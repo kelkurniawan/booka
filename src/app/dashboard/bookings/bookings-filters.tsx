@@ -24,7 +24,15 @@ import { Input } from "@/components/ui/input";
  * key berubah -> React me-remount komponen -> useState(q) di bawah jalan
  * ulang dengan nilai q yang baru.
  */
-export function BookingsFilters({ q, bayar }: { q: string; bayar: PaymentGroup | null }) {
+export function BookingsFilters({
+  q,
+  bayar,
+  counts,
+}: {
+  q: string;
+  bayar: PaymentGroup | null;
+  counts: Record<"ALL" | PaymentGroup, number> | null;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -67,7 +75,9 @@ export function BookingsFilters({ q, bayar }: { q: string; bayar: PaymentGroup |
       </form>
       <div role="group" aria-label="Filter pembayaran" className="flex flex-wrap gap-2">
         {([[null, "Semua"], ...(Object.entries(PAYMENT_GROUP_LABEL) as [PaymentGroup, string][])] as [PaymentGroup | null, string][]).map(
-          ([value, label]) => (
+          ([value, label]) => {
+            const n = counts?.[value ?? "ALL"];
+            return (
             <button
               key={label}
               type="button"
@@ -78,9 +88,10 @@ export function BookingsFilters({ q, bayar }: { q: string; bayar: PaymentGroup |
                 bayar === value ? "bg-foreground text-background border-foreground font-medium" : "text-muted-foreground",
               )}
             >
-              {label}
+              {n === undefined ? label : `${label} (${n})`}
             </button>
-          ),
+            );
+          },
         )}
       </div>
     </div>

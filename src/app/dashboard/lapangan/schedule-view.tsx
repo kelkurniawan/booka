@@ -3,25 +3,29 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/routes";
 
-import { PaymentBadge, PAYMENT_GROUP_STYLE } from "@/components/booking/payment-badge";
+import { PAYMENT_GROUP_STYLE } from "@/components/booking/payment-badge";
 import type { PaymentGroup } from "@/lib/booking/payment-state";
 
 import type { buildScheduleGrid } from "./schedule-grid";
 
-/** Legenda J1: empat kelompok status bayar, teks persis papan. */
-const LEGEND: { group: PaymentGroup; label: string }[] = [
-  { group: "LUNAS", label: "Lunas" },
-  { group: "DP", label: "DP dibayar, sisa di tempat" },
-  { group: "BELUM_BAYAR", label: "Belum bayar, di tempat atau menunggu QRIS" },
-  { group: "PERMINTAAN", label: "Permintaan, belum dikonfirmasi" },
+/** Legenda J1: kotak 16px bergaya blok, nama kelompok tebal, lalu keterangan. */
+const LEGEND: { group: PaymentGroup; name: string; rest: string }[] = [
+  { group: "LUNAS", name: "Lunas", rest: "" },
+  { group: "DP", name: "DP dibayar", rest: ", sisa di tempat" },
+  { group: "BELUM_BAYAR", name: "Belum bayar", rest: ", di tempat atau menunggu QRIS" },
+  { group: "PERMINTAAN", name: "Permintaan", rest: ", belum dikonfirmasi" },
 ];
 
 export function ScheduleLegend() {
   return (
     <ul aria-label="Arti tanda" data-tour="court-legend" className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
       {LEGEND.map((i) => (
-        <li key={i.group} className="flex items-center gap-1.5">
-          <PaymentBadge group={i.group} label={i.label} />
+        <li key={i.group} className="flex items-center gap-2">
+          <span aria-hidden="true" className={cn("size-4 shrink-0 rounded", PAYMENT_GROUP_STYLE[i.group])} />
+          <span>
+            <strong className="font-semibold">{i.name}</strong>
+            {i.rest}
+          </span>
         </li>
       ))}
     </ul>
@@ -101,8 +105,11 @@ export function ScheduleView({
                   selectedId === b.bookingId && "ring-muted-foreground ring-[3px]",
                 )}
               >
+                <span className="bg-background text-foreground border-foreground w-fit rounded border px-1 font-mono text-[11px]">
+                  {b.code}
+                </span>
                 <span className="truncate font-semibold">{b.label}</span>
-                <span className="font-mono text-xs">{b.code}</span>
+                <span className="truncate text-xs">{b.service}</span>
                 <span className="text-xs">{b.time}</span>
                 <span className="truncate text-xs">{b.payLabel}</span>
               </Link>

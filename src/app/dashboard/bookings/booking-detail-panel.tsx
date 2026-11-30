@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { CopyCodeButton } from "@/components/booking/copy-code-button";
 import { PaymentBadge } from "@/components/booking/payment-badge";
-import { PAYMENT_GROUP_LABEL, paymentState } from "@/lib/booking/payment-state";
+import { paymentBadgeLabel, paymentState } from "@/lib/booking/payment-state";
 import {
   attendanceWindow,
   rescheduleNoticeLink,
@@ -266,10 +266,12 @@ export function BookingDetailPanel({
             <dt className="text-muted-foreground">Sudah dibayar</dt>
             <dd className="text-right tabular-nums">{formatRupiah(pay.paid)}</dd>
             <dt className="text-muted-foreground">Sisa</dt>
-            <dd className="text-right tabular-nums">{formatRupiah(pay.rest)}</dd>
+            <dd className="text-right tabular-nums">
+              {pay.group === "PERMINTAAN" ? "Menunggu konfirmasi" : formatRupiah(pay.rest)}
+            </dd>
             <dt className="text-muted-foreground">Pembayaran</dt>
             <dd className="flex justify-end">
-              <PaymentBadge group={pay.group} label={pay.group === "LUNAS" ? pay.label : PAYMENT_GROUP_LABEL[pay.group]} />
+              <PaymentBadge group={pay.group} label={paymentBadgeLabel(pay)} />
             </dd>
           </dl>
         ) : null}

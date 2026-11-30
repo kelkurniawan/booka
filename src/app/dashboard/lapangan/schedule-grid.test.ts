@@ -27,6 +27,7 @@ const courts = [
 
 const bk = (over: Partial<ScheduleBooking> & Pick<ScheduleBooking, "id" | "courtId">, s: string, e: string): ScheduleBooking => ({
   customerName: "Dimas",
+  serviceName: "Sewa lapangan",
   startISO: wib(s),
   endISO: wib(e),
   status: "CONFIRMED",
@@ -134,6 +135,11 @@ test("blok membawa kode booking", () => {
   const g = grid([bk({ id, courtId: "c1" }, "10:00", "11:00")]);
   assert.equal(g.columns[0].blocks[0].code, bookingCode(id));
   assert.equal(g.columns[0].blocks[0].code, "BK-7F3A21");
+});
+
+test("blok membawa nama layanan", () => {
+  const g = grid([bk({ id: "x", courtId: "c1", serviceName: "Sewa padel" }, "10:00", "11:00")]);
+  assert.equal(g.columns[0].blocks[0].service, "Sewa padel");
 });
 
 test("aria blok memuat nama, lapangan, jam, kode, dan status bayar", () => {

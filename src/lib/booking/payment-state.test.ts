@@ -41,3 +41,12 @@ test("paymentGroupOrFilter", () => {
     "and(status.eq.CONFIRMED,amount_due_on_site.gt.0,paid_on_site_at.is.null),status.eq.PENDING");
   assert.equal(paymentGroupOrFilter("PERMINTAAN"), "status.eq.REQUESTED");
 });
+
+test("paymentBadgeLabel: DP memuat jumlah, kelompok lain nama kelompok", async () => {
+  const { paymentBadgeLabel } = await import("./payment-state");
+  const { formatRupiah } = await import("../format");
+  assert.equal(paymentBadgeLabel({ group: "DP", label: "x", paid: 200000 }), `DP ${formatRupiah(200000)}`);
+  assert.equal(paymentBadgeLabel({ group: "LUNAS", label: "Tanpa biaya", paid: 0 }), "Tanpa biaya");
+  assert.equal(paymentBadgeLabel({ group: "BELUM_BAYAR", label: "Belum bayar, di tempat", paid: 0 }), "Belum bayar");
+  assert.equal(paymentBadgeLabel({ group: "PERMINTAAN", label: "Permintaan", paid: 0 }), "Permintaan");
+});

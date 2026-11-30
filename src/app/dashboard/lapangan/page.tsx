@@ -51,7 +51,7 @@ async function loadDay(merchantId: string, dateISO: string) {
     supabase.from("court_price_rules").select("start_time, end_time").eq("merchant_id", merchantId).eq("day_of_week", dow),
     supabase
       .from("bookings")
-      .select("id, court_id, customer_name, start_datetime, end_datetime, status, amount_due_now, amount_due_on_site, paid_on_site_at, expires_at")
+      .select("id, court_id, customer_name, service_name, start_datetime, end_datetime, status, amount_due_now, amount_due_on_site, paid_on_site_at, expires_at")
       .eq("merchant_id", merchantId)
       .not("court_id", "is", null)
       .gte("start_datetime", dayStart)
@@ -200,6 +200,7 @@ export default async function CourtsPage({
       id: b.id,
       courtId: b.court_id!,
       customerName: b.customer_name,
+      serviceName: b.service_name,
       startISO: b.start_datetime,
       endISO: b.end_datetime,
       status: b.status,

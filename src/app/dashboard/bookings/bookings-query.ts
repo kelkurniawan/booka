@@ -19,11 +19,15 @@ export function applyBookingFilters<Q extends Filterable<Q>>(
   let q = query;
   if (searchTerm) {
     const range = codeToIdRange(searchTerm);
-    if (range) {
+    const pattern = `%${searchTerm}%`;
+    const byName = `customer_name.ilike.${pattern},customer_whatsapp.ilike.${pattern}`;
+    if (range && /^bk/i.test(searchTerm.trim())) {
       q = q.gte("id", range.gte).lte("id", range.lte);
+    } else if (range) {
+      // Enam angka/heksa tanpa BK bisa potongan nomor WhatsApp: cari kode ATAU nama/WhatsApp.
+      q = q.or(`and(id.gte.${range.gte},id.lte.${range.lte}),${byName}`);
     } else {
-      const pattern = `%${searchTerm}%`;
-      q = q.or(`customer_name.ilike.${pattern},customer_whatsapp.ilike.${pattern}`);
+      q = q.or(byName);
     }
   }
   if (bayar) q = q.or(paymentGroupOrFilter(bayar));

@@ -7,6 +7,7 @@ export type ScheduleBooking = {
   id: string;
   courtId: string;
   customerName: string;
+  serviceName: string;
   startISO: string;
   endISO: string;
   status: BookingStatus;
@@ -30,6 +31,7 @@ export type ScheduleBlock = {
   group: PaymentGroup;
   payLabel: string;
   label: string;
+  service: string;
   time: string;
   aria: string;
 };
@@ -88,6 +90,7 @@ export function buildScheduleGrid(params: {
         group: pay.group,
         payLabel: pay.label,
         label: b.customerName,
+        service: b.serviceName,
         time,
         aria: `${b.customerName}, ${court.name}, ${time}, ${bookingCode(b.id)}, ${pay.label}`,
       });

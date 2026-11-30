@@ -151,18 +151,25 @@ export async function BookingsList({
 
   if (totalCount === 0) {
     if (hasSearch) {
+      const searching = searchTerm !== "";
       return (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchX />
             </EmptyMedia>
-            <EmptyTitle>Tidak ada booking dengan kode atau nama itu.</EmptyTitle>
-            <EmptyDescription>Periksa lagi hurufnya, kode selalu diawali BK-.</EmptyDescription>
+            <EmptyTitle>
+              {searching ? "Tidak ada booking dengan kode atau nama itu." : "Tidak ada booking dengan status bayar ini."}
+            </EmptyTitle>
+            <EmptyDescription>
+              {searching ? "Periksa lagi hurufnya, kode selalu diawali BK-." : "Coba pilih kelompok pembayaran lain."}
+            </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild variant="outline" className="h-11">
-              <Link href={buildBookingsHref({ tab, q: "", page: 1, size: pageSize })}>Hapus pencarian</Link>
+              <Link href={buildBookingsHref({ tab, q: searching ? "" : searchTerm, bayar: searching ? bayar : null, page: 1, size: pageSize })}>
+                {searching ? "Hapus pencarian" : "Hapus filter"}
+              </Link>
             </Button>
           </EmptyContent>
         </Empty>

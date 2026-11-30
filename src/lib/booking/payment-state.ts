@@ -52,3 +52,10 @@ export function paymentGroupOrFilter(group: PaymentGroup): string {
       return "status.eq.REQUESTED";
   }
 }
+
+/** Teks lencana: Lunas memakai label rinci, DP memuat jumlahnya, lainnya nama kelompok. Satu sumber untuk tabel dan panel. */
+export function paymentBadgeLabel(pay: { group: PaymentGroup; label: string; paid: number }): string {
+  if (pay.group === "LUNAS") return pay.label;
+  if (pay.group === "DP") return `DP ${formatRupiah(pay.paid)}`;
+  return PAYMENT_GROUP_LABEL[pay.group];
+}

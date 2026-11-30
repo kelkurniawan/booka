@@ -38,8 +38,24 @@ test("cari nama: ilike nama atau WhatsApp", async () => {
   assert.equal(p.get("merchant_id"), "eq.m-1");
 });
 
-test("kode dan filter DP: id range plus or kelompok DP", async () => {
-  const p = await requestUrl({ searchTerm: "7F3A21", bayar: "DP" });
+test("BK-7F3A21: hanya rentang id, tanpa ilike", async () => {
+  const p = await requestUrl({ searchTerm: "BK-7F3A21", bayar: null });
+  assert.equal(p.getAll("id").length, 2);
+  assert.equal(p.get("or"), null);
+});
+
+test("081234 tanpa BK: id ATAU nama ATAU WhatsApp dalam satu or", async () => {
+  const p = await requestUrl({ searchTerm: "081234", bayar: null });
+  assert.equal(
+    p.get("or"),
+    "(and(id.gte.08123400-0000-0000-0000-000000000000,id.lte.081234ff-ffff-ffff-ffff-ffffffffffff),customer_name.ilike.%081234%,customer_whatsapp.ilike.%081234%)",
+  );
+  assert.equal(p.get("id"), null);
+  assert.equal(p.get("merchant_id"), "eq.m-1");
+});
+
+test("kode BK dan filter DP: id range plus or kelompok DP", async () => {
+  const p = await requestUrl({ searchTerm: "BK7F3A21", bayar: "DP" });
   assert.equal(p.get("or"), "(and(status.eq.PAID,amount_due_on_site.gt.0,paid_on_site_at.is.null))");
   assert.equal(p.getAll("id").length, 2);
   assert.equal(p.get("merchant_id"), "eq.m-1");

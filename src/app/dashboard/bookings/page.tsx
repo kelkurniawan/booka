@@ -19,7 +19,7 @@ import {
   PAGE_SIZE_OPTIONS,
   parsePaymentFilter,
 } from "./booking-state";
-import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts } from "./loaders";
+import { loadNotifications, loadPaymentCounts, loadOrigin, loadSelectedBooking, loadServiceCourts } from "./loaders";
 import { BookingTabs } from "./booking-tabs";
 import { BookingsFilters } from "./bookings-filters";
 import { BookingsList } from "./bookings-list";
@@ -82,7 +82,11 @@ export default async function BookingsPage({
     ? sizeParam
     : DEFAULT_PAGE_SIZE;
 
-  const [counts, selected] = await Promise.all([getTabCounts(), loadSelectedBooking(rawParams.b, user.id)]);
+  const [counts, selected, payCounts] = await Promise.all([
+    getTabCounts(),
+    loadSelectedBooking(rawParams.b, user.id),
+    loadPaymentCounts(tab, searchTerm, user.id),
+  ]);
   const [notifications, origin, serviceCourts] = selected
     ? await Promise.all([
         loadNotifications(selected.id, user.id),
@@ -110,7 +114,7 @@ export default async function BookingsPage({
       <BookingTabs active={tab} counts={counts} q={searchTerm} size={pageSize} bayar={bayar} />
 
       {/* key={q}: lihat catatan di bookings-filters.tsx. */}
-      <BookingsFilters key={rawParams.q ?? ""} q={rawParams.q ?? ""} bayar={bayar} />
+      <BookingsFilters key={rawParams.q ?? ""} q={rawParams.q ?? ""} bayar={bayar} counts={payCounts} />
 
       {searchError ? (
         <p className="text-muted-foreground text-sm" role="alert">

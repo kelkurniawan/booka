@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { PaymentBadge } from "@/components/booking/payment-badge";
 import { bookingCode } from "@/lib/booking/customer-manage";
 import { dayLabel, groupByJakartaDay } from "@/lib/booking/dashboard";
-import { PAYMENT_GROUP_LABEL, paymentState } from "@/lib/booking/payment-state";
+import { paymentBadgeLabel, paymentState } from "@/lib/booking/payment-state";
 import { seatText } from "@/lib/booking/reservation";
 import { formatRupiah, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ export function PaymentCell({ booking: b, nowMs }: { booking: BookingListItem; n
   else if (b.no_show_at) notes.push("Tidak datang");
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <PaymentBadge group={pay.group} label={pay.group === "LUNAS" ? pay.label : PAYMENT_GROUP_LABEL[pay.group]} />
+      <PaymentBadge group={pay.group} label={paymentBadgeLabel(pay)} />
       {notes.map((n) => (
         <span key={n} className="text-muted-foreground text-xs">
           {n}
