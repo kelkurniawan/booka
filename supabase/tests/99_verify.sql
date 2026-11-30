@@ -7564,3 +7564,299 @@ select pg_temp.expect_fail_code(
   $q$update public.merchant_onboarding_progress set tours_seen = '{beranda}'
      where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
   '23514', 't86b kunci di luar 16 ditolak');
+
+-- ===========================================================================
+-- 87. Pesan dari meja: skema, hak akses, pengaturan, meja massal (20261130)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('87878787-0000-0000-0000-000000000001', 'resto87@example.com'),
+  ('87878787-0000-0000-0000-000000000002', 'lain87@example.com');
+update public.merchants set username = 'resto-87', full_name = 'Warung 87', subscription_tier = 'PRO'
+  where id = '87878787-0000-0000-0000-000000000001';
+update public.merchants set username = 'resto-87b', subscription_tier = 'STARTER'
+  where id = '87878787-0000-0000-0000-000000000002';
+
+select pg_temp.expect_fail(
+  $q$update public.merchants set username = 'meja' where id = '87878787-0000-0000-0000-000000000001'$q$,
+  't87.1 username reserved "meja"');
+select case when not bool_or(has_table_privilege('anon', 'public.' || t, 'SELECT'))
+  then 'OK   t87.2 anon tidak bisa membaca tabel pesanan' else 'FAIL t87.2' end
+from unnest(array['menu_categories','menu_items','orders','order_items','order_payments','invoices',
+  'merchant_invoice_settings','order_counters','invoice_counters','order_attempts']) t;
+select case when not has_column_privilege('anon', 'public.dining_tables', 'qr_token', 'SELECT')
+  then 'OK   t87.3 anon tidak bisa membaca qr_token' else 'FAIL t87.3' end;
+select case when not has_table_privilege('authenticated', 'public.orders', 'INSERT, UPDATE, DELETE')
+             and not has_table_privilege('authenticated', 'public.order_payments', 'INSERT, UPDATE, DELETE')
+             and not has_table_privilege('authenticated', 'public.invoices', 'INSERT, UPDATE, DELETE')
+  then 'OK   t87.4 pemilik tidak bisa menulis pesanan, pembayaran, invoice langsung' else 'FAIL t87.4' end;
+select case when not has_function_privilege('authenticated', 'public.settle_order_payment(uuid,bigint,text,text)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.create_table_order(text,uuid,jsonb,text,text,public.order_payment_method,bigint)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.create_table_order(text,uuid,jsonb,text,text,public.order_payment_method,bigint)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.mark_order_paid_cashier(uuid,text)', 'EXECUTE')
+  then 'OK   t87.5 fungsi uang tertutup' else 'FAIL t87.5' end;
+
+select pg_temp.act34('t87.6 pajak tanpa tarif = 23514', '87878787-0000-0000-0000-000000000001',
+  $q$update public.merchant_settings set order_tax_enabled = true where merchant_id = '87878787-0000-0000-0000-000000000001'$q$, '23514');
+select pg_temp.act34('t87.7 tarif di atas 100 = 23514', '87878787-0000-0000-0000-000000000001',
+  $q$update public.merchant_settings set order_tax_rate = 101 where merchant_id = '87878787-0000-0000-0000-000000000001'$q$, '23514');
+select pg_temp.act34('t87.8 menyala tanpa cara bayar = 23514', '87878787-0000-0000-0000-000000000001',
+  $q$update public.merchant_settings set ordering_enabled = true, order_pay_cashier = false where merchant_id = '87878787-0000-0000-0000-000000000001'$q$, '23514');
+select pg_temp.act34('t87.9 online tanpa gateway = BK101', '87878787-0000-0000-0000-000000000001',
+  $q$update public.merchant_settings set order_pay_online = true where merchant_id = '87878787-0000-0000-0000-000000000001'$q$, 'BK101');
+select pg_temp.act34('t87.10 STARTER = BK098', '87878787-0000-0000-0000-000000000002',
+  $q$update public.merchant_settings set ordering_enabled = true where merchant_id = '87878787-0000-0000-0000-000000000002'$q$, 'BK098');
+select pg_temp.act34('t87.11 PRO boleh menyalakan', '87878787-0000-0000-0000-000000000001',
+  $q$update public.merchant_settings set ordering_enabled = true where merchant_id = '87878787-0000-0000-0000-000000000001'$q$);
+
+select pg_temp.act34('t87.12 buat 60 meja', '87878787-0000-0000-0000-000000000001',
+  $q$select public.bulk_create_tables(60)$q$);
+select case when count(*) = 60 and count(distinct qr_token) = 60 and count(distinct lower(name)) = 60
+             and count(distinct area_id) = 2 and not bool_or(bookable_online)
+  then 'OK   t87.13 60 meja di 2 area, token unik, tidak bisa direservasi' else 'FAIL t87.13 ' || count(*) end
+from public.dining_tables where merchant_id = '87878787-0000-0000-0000-000000000001';
+select case when not exists (
+  select 1 from public.dining_tables a join public.dining_tables b
+    on a.area_id = b.area_id and a.id < b.id
+   and a.grid_x < b.grid_x + b.grid_w and b.grid_x < a.grid_x + a.grid_w
+   and a.grid_y < b.grid_y + b.grid_h and b.grid_y < a.grid_y + a.grid_h
+  where a.merchant_id = '87878787-0000-0000-0000-000000000001')
+  then 'OK   t87.14 meja tidak bertumpuk' else 'FAIL t87.14' end;
+select pg_temp.act34('t87.15 melewati 100 meja = BK100', '87878787-0000-0000-0000-000000000001',
+  $q$select public.bulk_create_tables(41)$q$, 'BK100');
+select pg_temp.act34('t87.16 nol meja = BK100', '87878787-0000-0000-0000-000000000001',
+  $q$select public.bulk_create_tables(0)$q$, 'BK100');
+select pg_temp.act34('t87.17 ganti QR meja merchant lain = BK099', '87878787-0000-0000-0000-000000000002',
+  format($q$select public.regenerate_table_qr(%L)$q$,
+    (select id from public.dining_tables where merchant_id = '87878787-0000-0000-0000-000000000001' and name = 'Meja 1')), 'BK099');
+
+insert into public.menu_categories (id, merchant_id, name) values
+  ('87878787-ca00-0000-0000-000000000001', '87878787-0000-0000-0000-000000000001', 'Makanan'),
+  ('87878787-ca00-0000-0000-000000000002', '87878787-0000-0000-0000-000000000002', 'Lain');
+select pg_temp.expect_fail_code(
+  $q$insert into public.menu_items (merchant_id, category_id, name, price)
+     values ('87878787-0000-0000-0000-000000000001', '87878787-ca00-0000-0000-000000000002', 'X', 1000)$q$,
+  '23503', 't87.18 kategori merchant lain ditolak');
+select pg_temp.expect_fail_code(
+  $q$insert into public.menu_items (merchant_id, category_id, name, price, photo_path)
+     values ('87878787-0000-0000-0000-000000000001', '87878787-ca00-0000-0000-000000000001', 'X', 1000,
+             '87878787-0000-0000-0000-000000000002/menu/a.webp')$q$,
+  '23514', 't87.19 foto di folder merchant lain ditolak');
+select pg_temp.expect_ok(
+  $q$insert into public.menu_items (id, merchant_id, category_id, name, price, photo_path, is_available) values
+     ('87878787-1000-0000-0000-000000000001', '87878787-0000-0000-0000-000000000001', '87878787-ca00-0000-0000-000000000001', 'Nasi goreng', 35000,
+      '87878787-0000-0000-0000-000000000001/menu/a.webp', true),
+     ('87878787-1000-0000-0000-000000000002', '87878787-0000-0000-0000-000000000001', '87878787-ca00-0000-0000-000000000001', 'Es teh', 15000, null, true),
+     ('87878787-1000-0000-0000-000000000003', '87878787-0000-0000-0000-000000000001', '87878787-ca00-0000-0000-000000000001', 'Habis', 9000, null, false),
+     ('87878787-1000-0000-0000-000000000009', '87878787-0000-0000-0000-000000000002', '87878787-ca00-0000-0000-000000000002', 'Punya lain', 1000, null, true)$q$,
+  't87.20 menu tersimpan');
+
+-- ===========================================================================
+-- 88. Membuat pesanan: pajak, idempoten, dan setiap penolakan
+-- ===========================================================================
+select case when (select tax from public.order_tax(85000, null, false)) = 0
+             and (select total from public.order_tax(85000, null, false)) = 85000
+             and (select tax from public.order_tax(85000, 10, false)) = 8500
+             and (select total from public.order_tax(85000, 10, false)) = 93500
+             and (select tax from public.order_tax(85000, 10, true)) = 7727
+             and (select total from public.order_tax(85000, 10, true)) = 85000
+             and (select tax from public.order_tax(5, 10, false)) = 1
+  then 'OK   t88.1 hitungan pajak' else 'FAIL t88.1' end;
+
+create or replace function pg_temp.qr87(p_name text) returns text language sql as $$
+  select qr_token from public.dining_tables where merchant_id = '87878787-0000-0000-0000-000000000001' and name = p_name;
+$$;
+-- 2 nasi goreng + 1 es teh = 85000
+create or replace function pg_temp.items87() returns jsonb language sql immutable as $$
+  select '[{"id":"87878787-1000-0000-0000-000000000001","qty":2,"note":"pedas"},{"id":"87878787-1000-0000-0000-000000000002","qty":1}]'::jsonb;
+$$;
+create or replace function pg_temp.po87(p_table text, p_key integer, p_items jsonb default null,
+  p_total bigint default 85000, p_method text default 'CASHIER', p_name text default 'Tamu')
+returns text language sql as $$
+  select format($f$select * from public.create_table_order(%L, %L, %L::jsonb, %L, null, %L, %s)$f$,
+    pg_temp.qr87(p_table), '87878787-aaaa-0000-0000-' || lpad(p_key::text, 12, '0'),
+    coalesce(p_items, pg_temp.items87()), p_name, p_method, p_total);
+$$;
+create or replace function pg_temp.o87(p_key integer) returns public.orders language sql as $$
+  select * from public.orders where idempotency_key = ('87878787-aaaa-0000-0000-' || lpad(p_key::text, 12, '0'))::uuid;
+$$;
+
+select pg_temp.expect_ok(pg_temp.po87('Meja 1', 1), 't88.2 pesanan kasir');
+select case when (pg_temp.o87(1)).total = 85000 and (pg_temp.o87(1)).tax_amount = 0 and (pg_temp.o87(1)).tax_name is null
+             and (pg_temp.o87(1)).code = 'A001' and (pg_temp.o87(1)).expires_at is null
+             and (select count(*) from public.order_items where order_id = (pg_temp.o87(1)).id) = 2
+  then 'OK   t88.3 tanpa pajak, kode A001, 2 baris' else 'FAIL t88.3' end;
+select pg_temp.expect_ok(pg_temp.po87('Meja 1', 1), 't88.4 kirim ulang diterima');
+select case when count(*) = 1 then 'OK   t88.5 kirim ulang tidak membuat pesanan kedua' else 'FAIL t88.5' end
+from public.orders where merchant_id = '87878787-0000-0000-0000-000000000001';
+
+select pg_temp.expect_fail_code(
+  $q$select * from public.create_table_order('tidakada', gen_random_uuid(), '[]', 'a', null, 'CASHIER', 1)$q$,
+  'BK099', 't88.6 QR tidak dikenal');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 2, '[{"id":"87878787-1000-0000-0000-000000000003","qty":1}]', 9000), 'BK091', 't88.7 menu habis');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 3, '[{"id":"87878787-1000-0000-0000-000000000009","qty":1}]', 1000), 'BK091', 't88.8 menu merchant lain');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 4, '[]'), 'BK092', 't88.9 keranjang kosong');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 5, '[{"id":"87878787-1000-0000-0000-000000000001","qty":0}]', 0), 'BK092', 't88.10 jumlah 0');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 6, '[{"id":"87878787-1000-0000-0000-000000000001","qty":51}]', 1), 'BK092', 't88.11 jumlah 51');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 7, '[{"id":"87878787-1000-0000-0000-000000000001","qty":-1}]', 1), 'BK092', 't88.12 jumlah negatif');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 8, null, 85000, 'CASHIER', '   '), 'BK092', 't88.13 nama kosong');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 9, null, 80000), 'BK095', 't88.14 total berbeda');
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 2', 10, null, 85000, 'ONLINE'), 'BK094', 't88.15 online belum aktif');
+
+-- baris ganda untuk item yang sama dijumlahkan apa adanya, tidak digandakan oleh join
+select pg_temp.expect_ok(pg_temp.po87('Meja 2', 11,
+  '[{"id":"87878787-1000-0000-0000-000000000002","qty":1},{"id":"87878787-1000-0000-0000-000000000002","qty":2}]', 45000),
+  't88.16 dua baris item sama');
+select case when (select sum(qty) from public.order_items where order_id = (pg_temp.o87(11)).id) = 3
+  then 'OK   t88.17 jumlah baris benar' else 'FAIL t88.17' end;
+
+-- batas 5 pesanan belum lunas per meja
+select pg_temp.expect_ok(pg_temp.po87('Meja 3', 20 + g), 't88.18 meja 3 pesanan ' || g) from generate_series(1, 5) g;
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 3', 26), 'BK093', 't88.19 pesanan ke-6 ditolak');
+
+update public.dining_tables set ordering_active = false where merchant_id = '87878787-0000-0000-0000-000000000001' and name = 'Meja 4';
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 4', 30), 'BK090', 't88.20 meja nonaktif');
+update public.merchant_settings set ordering_enabled = false where merchant_id = '87878787-0000-0000-0000-000000000001';
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 5', 31), 'BK090', 't88.21 fitur mati');
+
+update public.merchant_settings set ordering_enabled = true, order_tax_enabled = true, order_tax_rate = 10
+  where merchant_id = '87878787-0000-0000-0000-000000000001';
+select pg_temp.expect_fail_code(pg_temp.po87('Meja 5', 32), 'BK095', 't88.22 pajak baru dinyalakan, total lama ditolak');
+select pg_temp.expect_ok(pg_temp.po87('Meja 5', 33, null, 93500), 't88.23 pajak ditambahkan');
+select case when (pg_temp.o87(33)).tax_amount = 8500 and (pg_temp.o87(33)).tax_name = 'PB1' and (pg_temp.o87(33)).subtotal = 85000
+  then 'OK   t88.24 pajak disalin ke pesanan' else 'FAIL t88.24' end;
+update public.merchant_settings set order_tax_inclusive = true where merchant_id = '87878787-0000-0000-0000-000000000001';
+select pg_temp.expect_ok(pg_temp.po87('Meja 5', 34), 't88.25 pajak termasuk');
+select case when (pg_temp.o87(34)).tax_amount = 7727 and (pg_temp.o87(34)).total = 85000 and (pg_temp.o87(33)).total = 93500
+  then 'OK   t88.26 termasuk pajak, pesanan lama tidak berubah' else 'FAIL t88.26' end;
+update public.merchant_settings set order_tax_enabled = false, order_tax_inclusive = false
+  where merchant_id = '87878787-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 89. Status, pembayaran, kedaluwarsa, dan invoice
+-- ===========================================================================
+create or replace function pg_temp.st87(p_key integer, p_status text) returns text language sql as $$
+  select format('select public.set_order_status(%L, %L)', (pg_temp.o87(p_key)).id, p_status);
+$$;
+create or replace function pg_temp.cash87(p_key integer, p_channel text default 'TUNAI') returns text language sql as $$
+  select format('select public.mark_order_paid_cashier(%L, %L)', (pg_temp.o87(p_key)).id, p_channel);
+$$;
+
+select pg_temp.act34('t89.1 lompat ke Siap = BK096', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'READY'), 'BK096');
+select pg_temp.act34('t89.2 merchant lain = BK099', '87878787-0000-0000-0000-000000000002', pg_temp.st87(1, 'PREPARING'), 'BK099');
+select pg_temp.act34('t89.3 kasir belum lunas boleh Diproses', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'PREPARING'));
+select pg_temp.act34('t89.4 mundur = BK096', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'PLACED'), 'BK096');
+select pg_temp.act34('t89.5 Siap', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'READY'));
+select pg_temp.act34('t89.6 Selesai belum lunas = BK097', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'COMPLETED'), 'BK097');
+select pg_temp.act34('t89.7 kanal tidak dikenal = BK092', '87878787-0000-0000-0000-000000000001', pg_temp.cash87(1, 'BON'), 'BK092');
+select pg_temp.act34('t89.8 kasir merchant lain = BK099', '87878787-0000-0000-0000-000000000002', pg_temp.cash87(1), 'BK099');
+select pg_temp.act34('t89.9 tandai lunas', '87878787-0000-0000-0000-000000000001', pg_temp.cash87(1));
+select pg_temp.act34('t89.10 lunas dua kali = BK096', '87878787-0000-0000-0000-000000000001', pg_temp.cash87(1), 'BK096');
+select case when i.number = 'INV-' || to_char(now() at time zone 'Asia/Jakarta', 'YYYYMM') || '-0001'
+             and i.seller ->> 'name' = 'Warung 87'
+             and (pg_temp.o87(1)).payment_state = 'PAID'
+             and (select channel from public.order_payments where id = i.payment_id) = 'TUNAI'
+  then 'OK   t89.11 lunas menerbitkan invoice 0001' else 'FAIL t89.11 ' || coalesce(i.number, '-') end
+from public.invoices i where i.order_id = (pg_temp.o87(1)).id;
+select pg_temp.act34('t89.12 Selesai setelah lunas', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'COMPLETED'));
+select pg_temp.act34('t89.13 batalkan yang selesai = BK096', '87878787-0000-0000-0000-000000000001', pg_temp.st87(1, 'CANCELLED'), 'BK096');
+
+select pg_temp.act34('t89.14 pengaturan invoice', '87878787-0000-0000-0000-000000000001',
+  $q$insert into public.merchant_invoice_settings (merchant_id, business_name, number_prefix, footer_note)
+     values ('87878787-0000-0000-0000-000000000001', 'PT Warung', 'WR', 'Terima kasih')$q$);
+select pg_temp.act34('t89.15 awalan tidak valid = 23514', '87878787-0000-0000-0000-000000000001',
+  $q$update public.merchant_invoice_settings set number_prefix = 'wr-1' where merchant_id = '87878787-0000-0000-0000-000000000001'$q$, '23514');
+select pg_temp.act34('t89.16 lunas kedua', '87878787-0000-0000-0000-000000000001', pg_temp.cash87(11, 'KARTU'));
+select case when (select number from public.invoices where order_id = (pg_temp.o87(11)).id)
+                  = 'WR-' || to_char(now() at time zone 'Asia/Jakarta', 'YYYYMM') || '-0002'
+             and (select seller ->> 'name' from public.invoices where order_id = (pg_temp.o87(1)).id) = 'Warung 87'
+  then 'OK   t89.17 urutan lanjut, invoice lama tidak berubah' else 'FAIL t89.17' end;
+
+-- tamu membatalkan
+select pg_temp.expect_ok(format('select public.cancel_order_by_guest(%L)', (pg_temp.o87(21)).access_token), 't89.18 tamu batal saat Dipesan');
+select pg_temp.expect_fail_code(format('select public.cancel_order_by_guest(%L)', (pg_temp.o87(1)).access_token), 'BK096', 't89.19 tamu batal pesanan selesai');
+select pg_temp.expect_fail_code($q$select public.cancel_order_by_guest('x')$q$, 'BK099', 't89.20 token salah');
+
+-- online
+insert into public.payment_connections (merchant_id, provider, status)
+  values ('87878787-0000-0000-0000-000000000001', 'MIDTRANS', 'ACTIVE')
+  on conflict (merchant_id, provider) do update set status = 'ACTIVE';
+update public.merchant_settings set order_pay_online = true where merchant_id = '87878787-0000-0000-0000-000000000001';
+select pg_temp.expect_ok(pg_temp.po87('Meja 6', 40, null, 85000, 'ONLINE'), 't89.21 pesanan online');
+select case when (pg_temp.o87(40)).expires_at between now() + interval '29 minutes' and now() + interval '31 minutes'
+  then 'OK   t89.22 kedaluwarsa 30 menit' else 'FAIL t89.22' end;
+select pg_temp.act34('t89.23 online belum lunas tidak bisa Diproses = BK097', '87878787-0000-0000-0000-000000000001', pg_temp.st87(40, 'PREPARING'), 'BK097');
+select pg_temp.expect_fail_code(format($f$select * from public.start_order_payment(%L, 'XENDIT')$f$, (pg_temp.o87(40)).access_token),
+  'BK094', 't89.24 provider tidak tersambung');
+select * from public.start_order_payment((pg_temp.o87(40)).access_token, 'MIDTRANS');
+select case when reference = 'ord_' || replace(order_id::text, '-', '') || '_1' and char_length(reference) <= 50 and amount = 85000
+  then 'OK   t89.25 referensi ord_ <= 50' else 'FAIL t89.25 ' || reference end
+from public.order_payments where order_id = (pg_temp.o87(40)).id;
+update public.order_payments set checkout_url = 'https://bayar.example/1' where order_id = (pg_temp.o87(40)).id;
+select * from public.start_order_payment((pg_temp.o87(40)).access_token, 'MIDTRANS');
+select case when count(*) = 1 then 'OK   t89.26 link yang masih hidup dipakai ulang' else 'FAIL t89.26 ' || count(*) end
+from public.order_payments where order_id = (pg_temp.o87(40)).id;
+
+create or replace function pg_temp.pay87(p_key integer) returns uuid language sql as $$
+  select id from public.order_payments where order_id = (pg_temp.o87(p_key)).id and source = 'GATEWAY' order by reference limit 1;
+$$;
+select pg_temp.expect_fail_code(format($f$select public.settle_order_payment(%L, 1, 'qris', 't1')$f$, pg_temp.pay87(40)),
+  'BK102', 't89.27 nominal beda ditolak');
+select case when (pg_temp.o87(40)).payment_state = 'UNPAID' then 'OK   t89.28 tetap belum lunas' else 'FAIL t89.28' end;
+select case when public.settle_order_payment(pg_temp.pay87(40), 85000, 'bank_transfer', 't1') = 'PAID'
+  then 'OK   t89.29 webhook melunasi' else 'FAIL t89.29' end;
+select case when public.settle_order_payment(pg_temp.pay87(40), 85000, 'bank_transfer', 't1') = 'ALREADY'
+             and (select count(*) from public.invoices where order_id = (pg_temp.o87(40)).id) = 1
+  then 'OK   t89.30 webhook ulang tidak menggandakan invoice' else 'FAIL t89.30' end;
+select pg_temp.act34('t89.31 lunas online boleh Diproses', '87878787-0000-0000-0000-000000000001', pg_temp.st87(40, 'PREPARING'));
+
+-- lunas di kasir lalu uang gateway tetap masuk = DUPLICATE
+select pg_temp.expect_ok(pg_temp.po87('Meja 7', 41, null, 85000, 'ONLINE'), 't89.32 online kedua');
+select * from public.start_order_payment((pg_temp.o87(41)).access_token, 'MIDTRANS');
+select pg_temp.act34('t89.33 kasir melunasi pesanan online', '87878787-0000-0000-0000-000000000001', pg_temp.cash87(41));
+select case when public.settle_order_payment(pg_temp.pay87(41), 85000, 'qris', 't2') = 'DUPLICATE'
+             and (pg_temp.o87(41)).payment_state = 'PAID'
+             and (select count(*) from public.invoices where order_id = (pg_temp.o87(41)).id) = 1
+  then 'OK   t89.34 bayar dobel ditandai DUPLICATE' else 'FAIL t89.34' end;
+
+-- kedaluwarsa, lalu uang telat = DUPLICATE
+select pg_temp.expect_ok(pg_temp.po87('Meja 8', 42, null, 85000, 'ONLINE'), 't89.35 online ketiga');
+select * from public.start_order_payment((pg_temp.o87(42)).access_token, 'MIDTRANS');
+update public.orders set expires_at = now() - interval '1 minute' where id = (pg_temp.o87(42)).id;
+select public.expire_table_orders('87878787-0000-0000-0000-000000000001');
+select case when (pg_temp.o87(42)).status = 'CANCELLED' and (pg_temp.o87(42)).cancel_reason = 'PAYMENT_EXPIRED'
+             and (select status from public.order_payments where id = pg_temp.pay87(42)) = 'EXPIRED'
+  then 'OK   t89.36 kedaluwarsa membatalkan' else 'FAIL t89.36' end;
+select case when public.settle_order_payment(pg_temp.pay87(42), 85000, 'qris', 't3') = 'DUPLICATE'
+             and (pg_temp.o87(42)).status = 'CANCELLED'
+  then 'OK   t89.37 uang untuk pesanan batal = DUPLICATE' else 'FAIL t89.37' end;
+
+-- pindah ke kasir menghapus kedaluwarsa
+select pg_temp.expect_ok(pg_temp.po87('Meja 9', 43, null, 85000, 'ONLINE'), 't89.38 online keempat');
+select public.switch_order_payment((pg_temp.o87(43)).access_token, 'CASHIER');
+select case when (pg_temp.o87(43)).payment_method = 'CASHIER' and (pg_temp.o87(43)).expires_at is null
+  then 'OK   t89.39 pindah ke kasir' else 'FAIL t89.39' end;
+select pg_temp.expect_fail_code(format($f$select public.switch_order_payment(%L, 'ONLINE')$f$, (pg_temp.o87(40)).access_token),
+  'BK096', 't89.40 pindah cara bayar setelah lunas ditolak');
+
+select case when public.check_table_order_rate_limit('ip87', '87878787-0000-0000-0000-000000000001') then 'OK   t89.41 batas laju lolos' else 'FAIL t89.41' end;
+insert into public.order_attempts (ip_hash, merchant_id) select 'ip87', '87878787-0000-0000-0000-000000000001' from generate_series(1, 60);
+select case when not public.check_table_order_rate_limit('ip87', '87878787-0000-0000-0000-000000000001') then 'OK   t89.42 batas laju menolak' else 'FAIL t89.42' end;
+
+-- hapus meja tidak menghapus pesanan
+delete from public.dining_tables where merchant_id = '87878787-0000-0000-0000-000000000001' and name = 'Meja 1';
+select case when (pg_temp.o87(1)).table_label = 'Meja 1' and (pg_temp.o87(1)).table_id is null
+  then 'OK   t89.43 pesanan bertahan' else 'FAIL t89.43' end;
+-- hapus akun membersihkan semuanya
+delete from auth.users where id = '87878787-0000-0000-0000-000000000001';
+select case when not exists (select 1 from public.orders where merchant_id = '87878787-0000-0000-0000-000000000001')
+             and not exists (select 1 from public.invoices where merchant_id = '87878787-0000-0000-0000-000000000001')
+             and not exists (select 1 from public.order_payments where merchant_id = '87878787-0000-0000-0000-000000000001')
+  then 'OK   t89.44 hapus akun membersihkan pesanan' else 'FAIL t89.44' end;
+
+-- ===========================================================================
+-- 90. Kunci panduan Pesanan meja (20261130000400)
+-- ===========================================================================
+select pg_temp.expect_ok(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{table_orders}'
+     where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
+  't90 kunci table_orders diterima');

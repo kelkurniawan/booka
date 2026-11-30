@@ -7,7 +7,7 @@ import type { GuidePageKey, ManualStepKey } from "@/types/database";
 export const GUIDE_PAGE_KEYS: readonly GuidePageKey[] = [
   "today", "bookings", "analytics", "services", "availability", "floor_plan", "staff",
   "payments", "appearance", "promo", "domain", "billing", "settings",
-  "links", "ads", "courts",
+  "links", "ads", "courts", "table_orders",
 ];
 
 export const MANUAL_STEP_KEYS: readonly ManualStepKey[] = ["PAGE", "SHARE"];
@@ -71,6 +71,7 @@ const PAGE_ROUTES: readonly [GuidePageKey, string][] = [
   ["links", ROUTES.links],
   ["ads", ROUTES.ads],
   ["courts", ROUTES.courts],
+  ["table_orders", ROUTES.tableOrders],
 ];
 
 export function guidePageForPath(pathname: string): GuidePageKey | null {
@@ -87,6 +88,7 @@ export type TourTarget =
   | "page-link" | "nav-today" | "nav-bookings" | "new-booking" | "page-guide" | "getting-started"
   | "booking-tabs" | "booking-search" | "analytics-summary" | "service-add" | "service-list"
   | "hours-days" | "dining-capacity" | "dining-editor" | "staff-list" | "payment-providers"
+  | "table-orders-tabs"
   | "appearance-editor" | "appearance-preview" | "promo-tabs" | "domain-form" | "billing-plans"
   | "settings-profile" | "settings-booking" | "settings-customer" | "settings-reminders" | "settings-account"
   | "links-editor" | "ads-tabs"

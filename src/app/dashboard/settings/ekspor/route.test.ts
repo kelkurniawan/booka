@@ -15,7 +15,7 @@ const COURT_TABLES = ["courts", "service_courts", "court_price_rules", "court_me
 
 function run(user: unknown, overrides: Record<string, FakeResult> = {}) {
   const tables: Record<string, FakeResult> = {};
-  for (const t of ["merchants", "merchant_profiles", "merchant_themes", "services", "service_media", "availability", "merchant_faqs", "bookings", "payment_connections", "merchant_settings", "vouchers", "merchant_banners", "dining_areas", "dining_tables", "ad_links", "merchant_links", "merchant_tracking", ...COURT_TABLES]) {
+  for (const t of ["merchants", "merchant_profiles", "merchant_themes", "services", "service_media", "availability", "merchant_faqs", "bookings", "payment_connections", "merchant_settings", "vouchers", "merchant_banners", "dining_areas", "dining_tables", "ad_links", "merchant_links", "merchant_tracking", "menu_categories", "menu_items", "orders", "order_items", "order_payments", "invoices", "merchant_invoice_settings", ...COURT_TABLES]) {
     tables[t] = { data: [{ t }] };
   }
   const selects: Record<string, string> = {};

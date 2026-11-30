@@ -14,7 +14,7 @@ const AREAS = [
   { id: aid(2), name: "Teras", sort_order: 1 },
 ];
 
-const TABLES: Omit<DiningTable, "merchant_id" | "created_at" | "updated_at">[] = [
+const TABLES: Omit<DiningTable, "merchant_id" | "created_at" | "updated_at" | "qr_token" | "ordering_active">[] = [
   {
     id: tid(1),
     area_id: aid(1),

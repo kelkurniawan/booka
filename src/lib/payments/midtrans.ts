@@ -6,6 +6,8 @@ import type { PaymentEnvironment } from "@/types/database";
 
 import { ChargeRejectedError } from "./errors";
 import type {
+  Checkout,
+  CheckoutParams,
   PaymentProviderAdapter,
   QrisCharge,
   QrisChargeParams,
@@ -127,6 +129,46 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
   };
 }
 
+export function getSnapUrl(environment: PaymentEnvironment): string {
+  const host = environment === "PRODUCTION" ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
+  return `${host}/snap/v1/transactions`;
+}
+
+async function createCheckout(params: CheckoutParams): Promise<Checkout> {
+  const minutes = Math.max(1, Math.ceil(params.expiresInSeconds / 60));
+  const response = await fetch(getSnapUrl(params.environment), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: basicAuthHeader(params.credential),
+      // Header ini tidak disebut di dokumentasi Snap; halaman Pembayaran tetap
+      // meminta merchant mengisi Payment Notification URL.
+      ...(params.notificationUrl ? { "X-Override-Notification": params.notificationUrl } : {}),
+    },
+    body: JSON.stringify({
+      transaction_details: { order_id: params.reference, gross_amount: params.amount },
+      // expiry membatasi transaksi, page_expiry membatasi halaman bayarnya.
+      expiry: { unit: "minutes", duration: minutes },
+      page_expiry: { unit: "minutes", duration: minutes },
+      callbacks: { finish: params.returnUrl },
+    }),
+  });
+
+  const body = (await response.json()) as { token?: string; redirect_url?: string; error_messages?: string[] };
+  if (!response.ok || !body.redirect_url) {
+    const providerMessage = body.error_messages?.join("; ") ?? "tidak diketahui";
+    throw new ChargeRejectedError(
+      "MIDTRANS",
+      `Midtrans Snap gagal (HTTP ${response.status}): ${providerMessage}`,
+      providerMessage,
+      String(response.status),
+    );
+  }
+  // transaction_id baru ada di notifikasi, setelah tamu memilih kanal bayar.
+  return { checkoutUrl: body.redirect_url, transactionId: null };
+}
+
 /**
  * Verifikasi signature webhook Midtrans:
  *   signature_key = SHA512(order_id + status_code + gross_amount + server_key)
@@ -161,5 +203,6 @@ function verifyWebhookSignature({ body, credential }: VerifyWebhookSignaturePara
 export const midtransAdapter: PaymentProviderAdapter = {
   provider: "MIDTRANS",
   createQrisCharge,
+  createCheckout,
   verifyWebhookSignature,
 };

@@ -37,6 +37,7 @@ export const ROUTES = {
   availability: "/dashboard/availability",
   floorPlan: "/dashboard/denah",
   courts: "/dashboard/lapangan",
+  tableOrders: "/dashboard/pesanan-meja",
   staff: "/dashboard/staf",
   staffClipApi: "/api/staff/clip",
   usernameCheck: "/api/username-check",
@@ -49,6 +50,12 @@ export const ROUTES = {
   industry: (slug: string) => `/untuk/${slug}`,
 
   merchantPage: (username: string) => `/${username}`,
+  // Pesan dari meja -- segmen `meja` dicadangkan di migration 20261130000100.
+  tableMenu: (qrToken: string) => `/meja/${qrToken}`,
+  tableOrderStatus: (token: string) => `/meja/status/${token}`,
+  tableOrderInvoice: (token: string) => `/meja/status/${token}/invoice`,
+  tableOrderApi: (qrToken: string) => `/api/meja/${qrToken}/pesan`,
+  tableOrderStatusApi: (token: string) => `/api/meja/status/${token}`,
   bookingStatus: (token: string) => `/pesanan/${token}`,
   thankYou: (username: string, eventId: string) => `/${username}/terima-kasih?e=${eventId}`,
   bookingPay: (token: string) => `/api/pesanan/${token}/bayar`,

@@ -98,6 +98,9 @@ function makeAdapter(verifyResult: boolean): PaymentProviderAdapter {
     async createQrisCharge() {
       throw new Error("tidak dipakai di test ini");
     },
+    async createCheckout() {
+      throw new Error("tidak dipakai di test ini");
+    },
     verifyWebhookSignature: () => verifyResult,
   };
 }

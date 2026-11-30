@@ -131,6 +131,14 @@ atomik, onboarding kategori Olahraga, dan landing `/untuk/lapangan`. Pelanggan
 tidak bisa pindah ke slot lebih mahal (BK073). Kode BK070 sampai BK073 dan semua
 pemetaan error ada di `docs/ERROR-CODES.md` (DECISIONS #43).
 
+Pesan dari meja untuk restoran: menu, QR per meja (`dining_tables.qr_token`),
+halaman tamu `/meja/[qr]` dan `/meja/status/[token]`, papan pesanan dan invoice di
+`/dashboard/pesanan-meja`, pajak opsional, bayar di kasir atau lewat Midtrans
+Snap/Xendit Invoice merchant. Uang dan status hanya dihitung RPC; pelunasan
+cuma lewat `settle_order_payment`. Rumus pajak punya dua sumber identik:
+`order_tax` (SQL) dan `orderTotals()` (`src/lib/orders/totals.ts`). Kode
+BK090 sampai BK102 (DECISIONS #44).
+
 Logo Marky "Cap m" (DESIGN.md bagian Logo): bentuk satu sumber di
 `src/lib/brand/mark.ts`, komponen di `src/components/brand/marky-mark.tsx`,
 favicon dan ikon dibuat ulang dengan `npm run brand:icons`.

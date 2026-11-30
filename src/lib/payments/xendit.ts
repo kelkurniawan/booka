@@ -6,6 +6,8 @@ import type { PaymentEnvironment } from "@/types/database";
 
 import { ChargeRejectedError } from "./errors";
 import type {
+  Checkout,
+  CheckoutParams,
   PaymentProviderAdapter,
   QrisCharge,
   QrisChargeParams,
@@ -88,6 +90,39 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
   };
 }
 
+async function createCheckout(params: CheckoutParams): Promise<Checkout> {
+  const response = await fetch(`${getXenditBaseUrl(params.environment)}/v2/invoices`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: basicAuthHeader(params.credential) },
+    body: JSON.stringify({
+      external_id: params.reference,
+      amount: params.amount,
+      currency: "IDR",
+      description: params.description,
+      invoice_duration: params.expiresInSeconds,
+      success_redirect_url: params.returnUrl,
+      failure_redirect_url: params.returnUrl,
+    }),
+  });
+
+  const body = (await response.json()) as {
+    id?: string;
+    invoice_url?: string;
+    message?: string;
+    error_code?: string;
+  };
+  if (!response.ok || !body.invoice_url) {
+    const providerMessage = body.message ?? body.error_code ?? "tidak diketahui";
+    throw new ChargeRejectedError(
+      "XENDIT",
+      `Xendit invoice gagal (HTTP ${response.status}): ${providerMessage}`,
+      providerMessage,
+      body.error_code ?? String(response.status),
+    );
+  }
+  return { checkoutUrl: body.invoice_url, transactionId: body.id ?? null };
+}
+
 /**
  * Verifikasi webhook Xendit: bandingkan header `x-callback-token` terhadap
  * token verifikasi webhook TERSENDIRI milik merchant (`webhookToken`) --
@@ -126,5 +161,6 @@ function verifyWebhookSignature({
 export const xenditAdapter: PaymentProviderAdapter = {
   provider: "XENDIT",
   createQrisCharge,
+  createCheckout,
   verifyWebhookSignature,
 };

@@ -63,7 +63,25 @@ export type VerifyWebhookSignatureParams = {
   webhookToken: string | null;
 };
 
+/** Halaman bayar milik gateway (Midtrans Snap, Xendit Invoice): semua kanal yang aktif di akun merchant. */
+export type CheckoutParams = {
+  /** order_id (Midtrans) / external_id (Xendit). Maksimal 50 karakter, sekali pakai. */
+  reference: string;
+  amount: number;
+  environment: PaymentEnvironment;
+  credential: string;
+  description: string;
+  /** Tujuan setelah tamu selesai membayar. */
+  returnUrl: string;
+  expiresInSeconds: number;
+  /** Sama dengan QrisChargeParams.notificationUrl; hanya Midtrans. */
+  notificationUrl?: string;
+};
+
+export type Checkout = { checkoutUrl: string; transactionId: string | null };
+
 export interface PaymentProviderAdapter {
+  createCheckout(params: CheckoutParams): Promise<Checkout>;
   readonly provider: PaymentProvider;
   createQrisCharge(params: QrisChargeParams): Promise<QrisCharge>;
   verifyWebhookSignature(params: VerifyWebhookSignatureParams): boolean;

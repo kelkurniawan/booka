@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { ORDER_COLUMNS } from "@/lib/orders/load";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -31,7 +32,7 @@ export async function handleExport(createSupabase: () => Promise<Pick<Awaited<Re
     return NextResponse.json({ error: "Tidak diizinkan" }, { status: 401 });
   }
 
-  const [merchant, profile, theme, services, media, availability, faqs, bookings, connections, settings, vouchers, banners, diningAreas, diningTables, adLinks, merchantLinks, tracking, courts, serviceCourts, courtPriceRules, courtMedia, venueAreas, venueMarkers] =
+  const [merchant, profile, theme, services, media, availability, faqs, bookings, connections, settings, vouchers, banners, diningAreas, diningTables, adLinks, merchantLinks, tracking, courts, serviceCourts, courtPriceRules, courtMedia, venueAreas, venueMarkers, menuCategories, menuItems, orders, orderItems, orderPayments, invoices, invoiceSettings] =
     await Promise.all([
       supabase.from("merchants").select("*").eq("id", user.id).maybeSingle(),
       supabase.from("merchant_profiles").select("*").eq("merchant_id", user.id).maybeSingle(),
@@ -65,9 +66,20 @@ export async function handleExport(createSupabase: () => Promise<Pick<Awaited<Re
       supabase.from("court_media").select("*").eq("merchant_id", user.id),
       supabase.from("venue_areas").select("*").eq("merchant_id", user.id),
       supabase.from("venue_markers").select("*").eq("merchant_id", user.id),
+      supabase.from("menu_categories").select("*").eq("merchant_id", user.id),
+      supabase.from("menu_items").select("*").eq("merchant_id", user.id),
+      // access_token pesanan tidak ikut: itu tautan milik tamu.
+      supabase.from("orders").select(ORDER_COLUMNS).eq("merchant_id", user.id).order("created_at"),
+      supabase.from("order_items").select("*").eq("merchant_id", user.id),
+      supabase
+        .from("order_payments")
+        .select("id, order_id, source, provider, reference, gateway_transaction_id, amount, status, channel, paid_at, created_at")
+        .eq("merchant_id", user.id),
+      supabase.from("invoices").select("*").eq("merchant_id", user.id),
+      supabase.from("merchant_invoice_settings").select("*").eq("merchant_id", user.id).maybeSingle(),
     ]);
 
-  const failed = [merchant, profile, theme, services, media, availability, faqs, bookings, connections, settings, vouchers, banners, diningAreas, diningTables, adLinks, merchantLinks, tracking, courts, serviceCourts, courtPriceRules, courtMedia, venueAreas, venueMarkers]
+  const failed = [merchant, profile, theme, services, media, availability, faqs, bookings, connections, settings, vouchers, banners, diningAreas, diningTables, adLinks, merchantLinks, tracking, courts, serviceCourts, courtPriceRules, courtMedia, venueAreas, venueMarkers, menuCategories, menuItems, orders, orderItems, orderPayments, invoices, invoiceSettings]
     .map((result) => result.error)
     .find(Boolean);
 
@@ -107,6 +119,13 @@ export async function handleExport(createSupabase: () => Promise<Pick<Awaited<Re
     court_media: courtMedia.data,
     venue_areas: venueAreas.data,
     venue_markers: venueMarkers.data,
+    menu_categories: menuCategories.data,
+    menu_items: menuItems.data,
+    orders: orders.data,
+    order_items: orderItems.data,
+    order_payments: orderPayments.data,
+    invoices: invoices.data,
+    invoice_settings: invoiceSettings.data,
   };
 
   const date = payload.exported_at.slice(0, 10);

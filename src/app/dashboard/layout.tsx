@@ -57,7 +57,7 @@ export default async function DashboardLayout({
           }}
         />
         <SidebarInset>
-          <header className="hidden h-14 shrink-0 items-center md:flex gap-2 border-b px-4">
+          <header data-print="hidden" className="hidden h-14 shrink-0 items-center md:flex gap-2 border-b px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <span className="text-sm font-medium">Dashboard</span>

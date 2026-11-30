@@ -252,6 +252,47 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
   },
 
   // Sumber: src/app/dashboard/denah/page.tsx, capacity-settings-form.tsx, floor-plan-editor.tsx
+  // Sumber: src/app/dashboard/pesanan-meja/*
+  table_orders: {
+    title: "Pesanan meja",
+    summary: "Tamu memindai QR di meja, memesan, lalu memantau pesanannya.",
+    points: [
+      {
+        term: "Pesanan",
+        text: "Kolom Baru, Diproses, dan Siap memperbarui sendiri. Pesanan bayar online baru bisa diproses setelah lunas. Selesai hanya untuk pesanan yang sudah lunas.",
+      },
+      {
+        term: "Tandai lunas",
+        text: "Untuk pembayaran di kasir, pilih metodenya lalu tekan Tandai lunas. Invoice terbit otomatis.",
+      },
+      {
+        term: "Menu",
+        text: "Buat kategori, tambahkan menu beserta harga dan foto, dan tekan Tandai habis saat stoknya kosong.",
+      },
+      {
+        term: "Meja dan QR",
+        text: "Buat beberapa meja sekaligus, cetak QR, dan pakai Ganti QR bila QR disalahgunakan.",
+      },
+      {
+        term: "Invoice",
+        text: "Cari dengan nomor invoice atau ID pembayaran. Pakai dialog cetak untuk menyimpan PDF.",
+      },
+      {
+        term: "Pengaturan",
+        text: "Nyalakan penerimaan pesanan, pilih cara bayar, atur pajak bila usaha Anda memungutnya, dan isi identitas invoice.",
+      },
+    ],
+    note: null,
+    video: null,
+    tour: [
+      intro("Pesanan meja", "Siapkan menu dan meja, nyalakan di Pengaturan, lalu pantau pesanan yang masuk."),
+      {
+        target: "table-orders-tabs",
+        title: "Bagian halaman",
+        body: "Pesanan, Menu, Meja dan QR, Invoice, dan Pengaturan.",
+      },
+    ],
+  },
   floor_plan: {
     title: "Denah meja",
     summary: "Atur area dan meja agar reservasi tidak melebihi tempat yang ada.",

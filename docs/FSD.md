@@ -821,6 +821,19 @@ Penegakan: trigger database (`enforce_service_limit`, `bookings_enforce_quota`, 
 
 ---
 
+## Pesan dari meja (restoran)
+
+Aktor: tamu (tanpa login) dan merchant. Rincian aturan ada di
+`docs/superpowers/specs/2026-11-30-pesan-meja-qr-dan-invoice-design.md`.
+
+| Use case | Alur | Aturan |
+| --- | --- | --- |
+| Menyiapkan | Merchant membuat menu dan meja, mencetak QR, menyalakan fitur | Paket Pro atau Studio; minimal satu cara bayar; maksimal 100 meja |
+| Memesan | Tamu memindai QR, mengisi keranjang, nama, dan cara bayar | Harga dan pajak dihitung database; maksimal 5 pesanan belum lunas per meja |
+| Memproses | Papan: Dipesan, Diproses, Siap, Selesai | Online harus lunas sebelum diproses; Selesai harus lunas |
+| Membayar | Kasir menekan Tandai lunas, atau tamu membayar di halaman gateway merchant | Online kedaluwarsa 30 menit; bayar ganda ditandai perlu pengembalian dana |
+| Invoice | Terbit otomatis saat lunas | Nomor per merchant per bulan; identitas disalin saat terbit |
+
 ## 8. Integrasi eksternal
 
 Nilai env tidak ditulis di dokumen ini. Daftar bersumber dari `docs/SETUP.md`, `docs/NOTIFIKASI.md`, dan `.env.example`.

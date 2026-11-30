@@ -673,3 +673,25 @@ Spek: `docs/superpowers/specs/2026-11-18-court-booking-design.md`. Papan desain 
 **Urutan migration:** `20261126000100` (enum), `000200` (skema), `000300` (baca dan simpan), `000350` (pengerasan), `000400` (mesin booking), `000500` (voucher total sewa), `000600` (aturan harga publik), `000700` (penjaga jadwal ulang), `000800` (`save_court_service`), `000900` (`p_activate`), `001000` (onboarding), `001200` (path foto), `001300` (pindah ke lapangan), `001400` (kunci panduan). Nomor `001100` tidak dipakai. Semuanya setelah migration funnel (`20261125*`) karena `create_booking` memakai versi funnel sebagai titik awal; parameter baru ber-default null, jadi kode lama tetap jalan di antara migration dan deploy.
 
 **Tes DB:** bagian 78 sampai 85 di `supabase/tests/99_verify.sql` (bukan 75 sampai 77 seperti rencana, karena funnel memakai 75 sampai 77), plus bagian 86 untuk kunci panduan. Jadwal ulang non-sewa masih bisa melewati tengah malam lewat `slot_within_hours` (bug lama, belum diperbaiki); jalur sewa sudah ketat.
+
+## 44. Pesan dari meja lewat QR, bayar, dan invoice
+
+Spek: `docs/superpowers/specs/2026-11-30-pesan-meja-qr-dan-invoice-design.md`.
+
+**Pendekatan.** Tabel sendiri (`menu_*`, `orders`, `order_items`, `order_payments`, `invoices`), bukan menumpang `bookings`. Meja memakai `dining_tables`; meja buatan fitur ini `bookable_online = false`.
+
+**Putusan:**
+
+1. **Satu jalur pelunasan,** `settle_order_payment`, dipakai webhook dan kasir. Uang untuk pesanan yang sudah lunas atau batal dicatat `DUPLICATE` dan ditandai "Perlu pengembalian dana".
+2. **Hitungan pajak punya dua sumber** yang wajib identik: `order_tax` (SQL) dan `orderTotals()` (`src/lib/orders/totals.ts`).
+3. **Bayar online memakai halaman milik gateway:** Midtrans Snap dan Xendit Invoice (`createCheckout`). Referensi `ord_<id>_<n>` membedakan webhook pesanan dari booking. Jalur QRIS booking tidak diubah.
+4. **Menu navigasi selalu tampil.** Katalog usaha tidak punya kategori restoran, jadi rencana "hanya untuk restoran" tidak bisa dipakai.
+5. **Papan memperbarui lewat polling** 5 detik, halaman tamu 7 detik.
+
+**Sumber API (dibaca 30 November 2026).** Midtrans Snap: https://docs.midtrans.com/docs/snap-snap-integration-guide , https://docs.midtrans.com/docs/snap-advanced-feature , https://docs.midtrans.com/docs/https-notification-webhooks . Daftar `transaction_status` di halaman notifikasi hanya terbaca lewat ringkasan. Header `X-Override-Notification` tidak disebut untuk Snap, jadi merchant diminta mengisi Payment Notification URL. Xendit Invoice: nama field, `invoice_duration`, dan status dari SDK resmi https://github.com/xendit/xendit-node (folder `invoice`). Halaman referensi API invoice tidak terbaca, dan tidak dikonfirmasi apakah `/v2/invoices` masih disarankan untuk akun baru.
+
+**Belum diuji dengan sandbox sungguhan:** pembuatan halaman bayar dan webhook Midtrans maupun Xendit. Yang ada tes dengan `fetch` palsu dan tes database.
+
+**Diterima sadar:** `expiry` Midtrans tanpa `start_time` dihitung sejak tamu memilih kanal, jadi transaksi bisa dibayar setelah pesanan kedaluwarsa; itu tertangkap sebagai `DUPLICATE`. Dua ketukan bayar yang benar-benar bersamaan bisa membuat dua tautan. Tidak ada cek status ke gateway bila webhook tidak sampai. Pembatalan pesanan kedaluwarsa terjadi saat data dibaca atau ditulis; tidak ditambahkan ke cron.
+
+**Migration:** `20261130000100` sampai `000400`. Sebelum produksi, pastikan tidak ada merchant ber-username `meja`. Terapkan migration sebelum deploy. **Tes DB:** bagian 87 sampai 90.

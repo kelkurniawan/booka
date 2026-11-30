@@ -35,3 +35,12 @@ test("scrubEvent membersihkan url, transaksi, breadcrumb, dan membuang data requ
   assert.equal(event.breadcrumbs?.[0].data?.to, "/pesanan/[token]");
   assert.equal(event.user, undefined);
 });
+
+test("token pesanan meja dan QR disensor", () => {
+  const qr = "a".repeat(32);
+  const token = "b".repeat(48);
+  assert.equal(scrubText(`GET /meja/${qr}`), "GET /meja/[token]");
+  assert.equal(scrubText(`/meja/status/${token}/invoice`), "/meja/status/[token]/invoice");
+  assert.equal(scrubText(`/api/meja/${qr}/pesan`), "/api/meja/[token]/pesan");
+  assert.equal(scrubText(`/api/meja/status/${token}`), "/api/meja/status/[token]");
+});

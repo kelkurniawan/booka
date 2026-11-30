@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/",
         "/auth/",
         "/pesanan/",
+        "/meja/",
         `${ROUTES.dashboard}/`,
         ROUTES.dashboard,
         ROUTES.onboarding,
