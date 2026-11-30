@@ -8,6 +8,7 @@ dibaca dan dipakai dari akun atau mesin lain tanpa akses ke kanvasnya.
 | `booking-flow/` | https://claude.ai/artifact/RSGQtRjX4RQivoVekkfgeo | Alur booking pelanggan, restoran, dashboard, promosi, latar bergerak, panduan, sewa lapangan (L1 sampai L6), funnel iklan (F1 sampai F6) |
 | `landing/` | https://claude.ai/artifact/LMDhFXG7AvvbmjpCGUhx5a | Landing page Marky |
 | `logo/` | https://claude.ai/artifact/EcQsGazAHZAP9ULhzKuiMx | Logo Marky: enam variasi simbol (B1), ukuran tab dan ikon HP (B2), animasi loading (B3). Terpilih: E Cap m |
+| `halaman/` | https://claude.ai/artifact/QPY1kEDCokt1krYTd5FcJY dan https://claude.ai/artifact/3fL9Qpn2iWafbKmvbiF6YB | Halaman lama "Arsitektur Booka" dan "Langkah manual ke produksi" (HTML mandiri, bisa dibuka langsung di browser; email pemilik disensor) |
 
 ## Cara membaca
 
