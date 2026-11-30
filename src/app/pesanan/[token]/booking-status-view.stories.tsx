@@ -119,10 +119,10 @@ const dpSisa = {
 const kodeDp = { ...dpSisa, payment_reference: "ORD-7F3A21-1" };
 const namaPanjang = "Studio Rias dan Busana Pengantin Sekar Kusuma Wardhani Jakarta Selatan";
 export const KodeMenonjol: Story = {
-  args: { booking: kodeDp, ...kelola(kodeDp), merchantName: namaPanjang },
+  args: { ...kelola(kodeDp), merchantName: namaPanjang },
 };
 export const KodeMenonjolMalam: Story = {
-  args: { booking: kodeDp, ...kelola(kodeDp), merchantName: namaPanjang, theme: sampleTheme("MALAM") },
+  args: { ...kelola(kodeDp), merchantName: namaPanjang, theme: sampleTheme("MALAM") },
 };
 const permintaan = {
   ...base,
