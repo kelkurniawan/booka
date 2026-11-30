@@ -8305,3 +8305,418 @@ select pg_temp.is79('t93.30 tidak datang, REQUESTED, CANCELLED, PENDING tidak ma
    from (select pg_temp.an93('93939393-0000-0000-0000-000000000001',
      $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$) v) x),
   '80000:1:60000|80000:1');
+
+-- ===========================================================================
+-- 94. Analitik: kehilangan, waktu, sumber daya, kanal, pesanan, pengingat (20261202000200)
+-- ===========================================================================
+-- Satu merchant per bagian supaya batasan bentrok jadwal tidak saling
+-- mengganggu: 1 kehilangan, 2 waktu, 3 sumber daya, 4 kanal, 5 pesanan,
+-- 6 pengingat, 7 B (pembanding, sedikit dari semuanya), 8 C kosong.
+-- Periode uji: Senin 16 sampai Minggu 22 Nov 2026 WIB = [15 Nov 17.00Z, 22 Nov 17.00Z).
+insert into auth.users (id, email)
+select ('94949494-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'm' || n || '-94@example.com'
+from generate_series(1, 8) n;
+update public.merchants set username = 'analitik-94-' || right(id::text, 1), subscription_tier = 'STUDIO'
+where id::text like '94949494-0000-0000-0000-00000000000_';
+-- Layanan merchant m nomor s = 94949494-5e00-0000-00mm-00000000000s.
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode)
+select ('94949494-5e00-0000-00' || lpad(m::text, 2, '0') || '-' || lpad(s::text, 12, '0'))::uuid,
+  ('94949494-0000-0000-0000-' || lpad(m::text, 12, '0'))::uuid, 'Layanan ' || s, 100000, 60, 'FULL'
+from generate_series(1, 8) m, generate_series(1, 7) s;
+
+create or replace function pg_temp.m94(p int) returns uuid language sql as $$
+  select ('94949494-0000-0000-0000-' || lpad(p::text, 12, '0'))::uuid $$;
+create or replace function pg_temp.s94(p_m int, p_s int) returns uuid language sql as $$
+  select ('94949494-5e00-0000-00' || lpad(p_m::text, 2, '0') || '-' || lpad(p_s::text, 12, '0'))::uuid $$;
+create or replace function pg_temp.b94(p int) returns uuid language sql as $$
+  select ('94949494-b000-0000-0000-' || lpad(p::text, 12, '0'))::uuid $$;
+-- Sisip booking dengan nilai bawaan; harga = bayar sekarang + di tempat + diskon.
+create or replace function pg_temp.bk94(
+  p_n int, p_m int, p_st timestamptz, p_cr timestamptz, p_status text default 'CONFIRMED', p_svc int default 1,
+  p_dur int default 60, p_wa text default null, p_now int default 0, p_site int default 0, p_mode text default 'FULL',
+  p_paid timestamptz default null, p_site_at timestamptz default null, p_att timestamptz default null,
+  p_ns timestamptz default null, p_reason text default null, p_staff uuid default null, p_court uuid default null,
+  p_table uuid default null, p_joined uuid default null, p_voucher uuid default null, p_code text default null,
+  p_disc int default 0, p_ad uuid default null, p_utm text default null, p_exp timestamptz default null
+) returns void language sql as $$
+  insert into public.bookings (id, merchant_id, service_id, service_name, service_price, duration_minutes,
+    start_datetime, end_datetime, customer_name, customer_whatsapp, status, expires_at,
+    amount_due_now, amount_due_on_site, payment_mode, paid_at, paid_on_site_at, paid_on_site_method,
+    attended_at, no_show_at, created_at, cancelled_at, cancel_reason, staff_id, court_id,
+    capacity_mode, party_size, table_id, joined_table_id, voucher_id, voucher_code, discount_amount, ad_link_id, utm_source)
+  values (pg_temp.b94(p_n), pg_temp.m94(p_m), pg_temp.s94(p_m, p_svc), 'Layanan ' || p_svc, p_now + p_site + p_disc, p_dur,
+    p_st, p_st + make_interval(mins => p_dur), 'Pelanggan 94', coalesce(p_wa, '+6281394' || lpad(p_n::text, 6, '0')),
+    p_status::public.booking_status, coalesce(p_exp, now() + interval '15 minutes'),
+    p_now, p_site, p_mode::public.payment_mode, p_paid, p_site_at,
+    case when p_site_at is not null then 'CASH'::public.on_site_payment_method end,
+    p_att, p_ns, p_cr, case when p_status = 'CANCELLED' then p_cr end, p_reason, p_staff, p_court,
+    case when p_table is not null then 'TABLE'::public.table_mode else 'NONE' end,
+    case when p_table is not null then 4 end, p_table, p_joined, p_voucher, p_code, p_disc, p_ad, p_utm)
+$$;
+
+-- 1. Kehilangan: alasan batal persis seperti yang ditulis migration dan route.
+select pg_temp.bk94(101, 1, '2026-11-16 03:00Z', '2026-11-16 01:00Z', 'CANCELLED', p_reason => 'DP tidak dibayar dalam batas waktu');
+select pg_temp.bk94(102, 1, '2026-11-16 03:00Z', '2026-11-17 01:00Z', 'CANCELLED', p_reason => 'DP tidak dibayar dalam batas waktu');
+select pg_temp.bk94(103, 1, '2026-11-16 03:00Z', '2026-11-17 01:00Z', 'CANCELLED', p_reason => 'Dibatalkan pelanggan');
+select pg_temp.bk94(104, 1, '2026-11-16 03:00Z', '2026-11-18 01:00Z', 'CANCELLED', p_reason => 'Dibatalkan oleh merchant');
+select pg_temp.bk94(105, 1, '2026-11-16 03:00Z', '2026-11-18 01:00Z', 'CANCELLED', p_reason => 'Permintaan ditolak merchant');
+select pg_temp.bk94(106, 1, '2026-11-16 03:00Z', '2026-11-19 01:00Z', 'CANCELLED', p_reason => 'Permintaan tidak dijawab dalam batas waktu');
+select pg_temp.bk94(107, 1, '2026-11-16 03:00Z', '2026-11-19 01:00Z', 'CANCELLED');
+-- dibuat sebelum periode: tidak dihitung
+select pg_temp.bk94(108, 1, '2026-11-16 03:00Z', '2026-11-10 01:00Z', 'CANCELLED', p_reason => 'Dibatalkan pelanggan');
+-- layanan 2
+select pg_temp.bk94(109, 1, '2026-11-16 03:00Z', '2026-11-20 01:00Z', 'CANCELLED', 2, p_reason => 'Dibatalkan pelanggan');
+-- Tidak datang per hari: Senin hadir + tidak datang; Minggu 06.00 WIB (= Sabtu 23.00Z) tidak datang.
+select pg_temp.bk94(111, 1, '2026-11-16 03:00Z', '2026-11-01 01:00Z', p_att => '2026-11-16 04:00Z');
+select pg_temp.bk94(112, 1, '2026-11-16 05:00Z', '2026-11-01 01:00Z', p_ns => '2026-11-16 06:00Z');
+select pg_temp.bk94(113, 1, '2026-11-21 23:00Z', '2026-11-01 01:00Z', p_ns => '2026-11-22 00:00Z');
+select pg_temp.bk94(114, 1, '2026-11-18 03:00Z', '2026-11-01 01:00Z');
+select pg_temp.bk94(115, 1, '2026-11-10 03:00Z', '2026-11-01 01:00Z', p_ns => '2026-11-10 04:00Z');
+
+-- 2. Waktu. Jam buka Senin sampai Sabtu 09.00 sampai 17.00.
+insert into public.availability (merchant_id, day_of_week, start_time, end_time)
+select pg_temp.m94(2), d, '09:00', '17:00' from generate_series(1, 6) d;
+-- Jam ramai (dibuat 2 Nov, minggu 2026-11-02 di grafik pelanggan)
+select pg_temp.bk94(201, 2, '2026-11-21 16:00Z', '2026-11-02 01:00Z', p_wa => '+6281394000901');  -- Sabtu 23.00 WIB
+select pg_temp.bk94(202, 2, '2026-11-16 03:00Z', '2026-11-02 02:00Z', 'PAID', p_dur => 30, p_wa => '+6281394000902');
+select pg_temp.bk94(204, 2, '2026-11-16 03:30Z', '2026-11-02 03:00Z', p_dur => 30);
+select pg_temp.bk94(203, 2, '2026-11-16 04:00Z', '2026-11-02 04:00Z', p_wa => '+6281394000902');
+-- tidak memegang slot: batal dan PENDING kedaluwarsa (dibuat dalam periode)
+select pg_temp.bk94(205, 2, '2026-11-16 05:00Z', '2026-11-16 00:30Z', 'CANCELLED');
+select pg_temp.bk94(206, 2, '2026-11-16 06:00Z', '2026-11-16 00:30Z', 'PENDING', p_now => 50000, p_exp => '2026-11-16 00:45Z');
+-- REQUESTED memegang slot, Selasa 07.00 WIB di luar jam buka
+select pg_temp.bk94(207, 2, '2026-11-17 00:00Z', '2026-11-16 00:30Z', 'REQUESTED', p_mode => 'REQUEST');
+-- Jarak pesan (dibuat dalam periode, terkonfirmasi): 0, 2, 5, 9 hari, plus 0 hari Jakarta yang di UTC beda tanggal
+select pg_temp.bk94(211, 2, '2026-11-20 08:00Z', '2026-11-20 01:00Z');
+select pg_temp.bk94(212, 2, '2026-11-21 03:00Z', '2026-11-19 03:00Z');
+select pg_temp.bk94(213, 2, '2026-11-23 03:00Z', '2026-11-18 03:00Z');
+select pg_temp.bk94(214, 2, '2026-11-26 03:00Z', '2026-11-17 03:00Z');
+select pg_temp.bk94(215, 2, '2026-11-17 02:00Z', '2026-11-16 17:30Z', p_wa => '+6281394000901');
+-- Pelanggan sebelumnya
+select pg_temp.bk94(221, 2, '2026-10-06 03:00Z', '2026-10-05 03:00Z', p_wa => '+6281394000901');
+select pg_temp.bk94(222, 2, '2026-09-21 03:00Z', '2026-09-20 03:00Z');
+
+-- 3. Sumber daya. Jam buka tiap hari 08.00 sampai 20.00 (720 menit), tujuh hari = 5040.
+insert into public.availability (merchant_id, day_of_week, start_time, end_time)
+select pg_temp.m94(3), d, '08:00', '20:00' from generate_series(1, 7) d;
+insert into public.staff (id, merchant_id, name, is_active, sort_order) values
+  ('94949494-57af-0000-0000-000000000001', pg_temp.m94(3), 'Ani', true, 0),
+  ('94949494-57af-0000-0000-000000000002', pg_temp.m94(3), 'Budi', true, 1),
+  ('94949494-57af-0000-0000-000000000003', pg_temp.m94(3), 'Cici', false, 2),
+  ('94949494-57af-0000-0000-000000000007', pg_temp.m94(7), 'Staf B', true, 0);
+-- Ani: Senin sampai Jumat 09.00 sampai 17.00 (5 x 480 = 2400). Budi tanpa jadwal: jam buka.
+insert into public.staff_availability (staff_id, merchant_id, day_of_week, start_time, end_time)
+select '94949494-57af-0000-0000-000000000001', pg_temp.m94(3), d, '09:00', '17:00' from generate_series(1, 5) d;
+select pg_temp.bk94(301, 3, '2026-11-16 03:00Z', '2026-11-01 01:00Z', p_staff => '94949494-57af-0000-0000-000000000001');
+select pg_temp.bk94(302, 3, '2026-11-17 03:00Z', '2026-11-01 01:00Z', p_staff => '94949494-57af-0000-0000-000000000001');
+select pg_temp.bk94(303, 3, '2026-11-18 03:00Z', '2026-11-01 01:00Z', 'CANCELLED', p_staff => '94949494-57af-0000-0000-000000000001');
+select pg_temp.bk94(304, 3, '2026-11-18 03:00Z', '2026-11-01 01:00Z', p_dur => 90, p_staff => '94949494-57af-0000-0000-000000000002');
+select pg_temp.bk94(305, 3, '2026-11-25 03:00Z', '2026-11-01 01:00Z', p_staff => '94949494-57af-0000-0000-000000000001');
+insert into public.courts (id, merchant_id, name, sort_order, is_active) values
+  ('94949494-c000-0000-0000-000000000001', pg_temp.m94(3), 'Lapangan 1', 0, true),
+  ('94949494-c000-0000-0000-000000000002', pg_temp.m94(3), 'Lapangan 2', 1, true),
+  ('94949494-c000-0000-0000-000000000003', pg_temp.m94(3), 'Lapangan 3', 2, false);
+select pg_temp.bk94(311, 3, '2026-11-19 03:00Z', '2026-11-01 01:00Z', p_dur => 120, p_court => '94949494-c000-0000-0000-000000000001');
+select pg_temp.bk94(312, 3, '2026-11-19 06:00Z', '2026-11-01 01:00Z', 'PENDING', p_now => 50000,
+  p_court => '94949494-c000-0000-0000-000000000001', p_exp => '2026-11-01 01:15Z');
+update public.merchant_settings set table_mode = 'TABLE' where merchant_id = pg_temp.m94(3);
+insert into public.dining_areas (id, merchant_id, name) values ('94949494-a000-0000-0000-000000000003', pg_temp.m94(3), 'Dalam');
+insert into public.dining_tables (id, merchant_id, area_id, name, max_seats, grid_x, grid_y, sort_order) values
+  ('94949494-7ab0-0000-0000-000000000001', pg_temp.m94(3), '94949494-a000-0000-0000-000000000003', 'M1', 4, 0, 0, 0),
+  ('94949494-7ab0-0000-0000-000000000002', pg_temp.m94(3), '94949494-a000-0000-0000-000000000003', 'M2', 4, 4, 0, 1);
+-- M1 digabung M2 (120 menit masuk keduanya), M2 sendiri 60 menit
+select pg_temp.bk94(321, 3, '2026-11-20 11:00Z', '2026-11-01 01:00Z', p_dur => 120,
+  p_table => '94949494-7ab0-0000-0000-000000000001', p_joined => '94949494-7ab0-0000-0000-000000000002');
+select pg_temp.bk94(322, 3, '2026-11-21 11:00Z', '2026-11-01 01:00Z', p_table => '94949494-7ab0-0000-0000-000000000002');
+-- Layanan teratas: tujuh layanan lunas dalam periode; layanan 1 juga sisa di tempat dari booking lama.
+select pg_temp.bk94(330 + s, 3, ('2026-12-0' || s || ' 03:00Z')::timestamptz, '2026-11-16 02:00Z', 'PAID', s,
+  p_now => 110000 - s * 10000, p_paid => '2026-11-16 03:00Z')
+from generate_series(1, 7) s;
+select pg_temp.bk94(338, 3, '2026-11-10 03:00Z', '2026-11-01 01:00Z', p_site => 30000, p_mode => 'ON_SITE',
+  p_site_at => '2026-11-17 03:00Z');
+
+-- 4. Kanal, tautan, voucher.
+insert into public.ad_links (id, merchant_id, slug, name, channel) values
+  ('94949494-ad00-0000-0000-000000000001', pg_temp.m94(4), 'ig-94', 'Bio IG', 'IG_BIO');
+select pg_temp.bk94(401, 4, '2026-12-01 03:00Z', '2026-11-16 02:00Z', 'PAID', p_now => 100000, p_paid => '2026-11-16 03:00Z',
+  p_ad => '94949494-ad00-0000-0000-000000000001', p_utm => 'ig');
+select pg_temp.bk94(402, 4, '2026-12-02 03:00Z', '2026-11-16 02:00Z', 'PAID', p_now => 50000, p_paid => '2026-11-16 03:00Z', p_utm => 'tiktok');
+select pg_temp.bk94(403, 4, '2026-11-17 03:00Z', '2026-11-16 02:00Z', p_now => 20000, p_site => 30000, p_mode => 'DEPOSIT',
+  p_paid => '2026-11-16 03:00Z', p_site_at => '2026-11-17 04:00Z');
+select pg_temp.bk94(404, 4, '2026-12-03 03:00Z', '2026-11-01 02:00Z', 'PAID', p_now => 70000, p_paid => '2026-11-01 03:00Z');
+insert into public.merchant_links (id, merchant_id, label, url, sort_order, is_visible) values
+  ('94949494-1100-0000-0000-000000000001', pg_temp.m94(4), 'Instagram', 'https://contoh.id/ig', 0, true),
+  ('94949494-1100-0000-0000-000000000002', pg_temp.m94(4), 'Menu', 'https://contoh.id/menu', 1, true),
+  ('94949494-1100-0000-0000-000000000003', pg_temp.m94(4), 'Lama', 'https://contoh.id/lama', 2, false),
+  ('94949494-1100-0000-0000-000000000007', pg_temp.m94(7), 'Tautan B', 'https://contoh.id/b', 0, true);
+insert into public.funnel_events (merchant_id, session_id, kind, merchant_link_id, created_at)
+select pg_temp.m94(m), gen_random_uuid(), k::public.funnel_event_kind, l::uuid, t::timestamptz
+from (values
+  (4, 'LINK_CLICK', '94949494-1100-0000-0000-000000000001', '2026-11-16 03:00Z'),
+  (4, 'LINK_CLICK', '94949494-1100-0000-0000-000000000001', '2026-11-17 03:00Z'),
+  (4, 'LINK_CLICK', '94949494-1100-0000-0000-000000000001', '2026-11-22 16:59Z'),
+  (4, 'LINK_CLICK', '94949494-1100-0000-0000-000000000002', '2026-11-18 03:00Z'),
+  (4, 'LINK_CLICK', '94949494-1100-0000-0000-000000000001', '2026-11-15 16:59Z'),  -- sebelum periode
+  (4, 'VIEW', null, '2026-11-18 03:00Z'),
+  (7, 'LINK_CLICK', '94949494-1100-0000-0000-000000000007', '2026-11-18 03:00Z')
+) v(m, k, l, t);
+insert into public.vouchers (id, merchant_id, code, kind, value) values
+  ('94949494-7c00-0000-0000-000000000001', pg_temp.m94(4), 'HEMAT10', 'FIXED', 10000),
+  ('94949494-7c00-0000-0000-000000000002', pg_temp.m94(4), 'BARU20', 'FIXED', 20000);
+-- 411 nomor baru (bookingnya yang lebih awal batal), 412 nomor lama (sudah terkonfirmasi Oktober)
+select pg_temp.bk94(417, 4, '2026-10-02 05:00Z', '2026-10-01 05:00Z', 'CANCELLED', p_wa => '+6281394000941');
+select pg_temp.bk94(411, 4, '2026-11-20 03:00Z', '2026-11-17 02:00Z', 'PAID', p_now => 50000, p_paid => '2026-11-17 03:00Z',
+  p_wa => '+6281394000941', p_voucher => '94949494-7c00-0000-0000-000000000001', p_code => 'HEMAT10', p_disc => 10000);
+select pg_temp.bk94(413, 4, '2026-10-02 03:00Z', '2026-10-01 03:00Z', p_wa => '+6281394000942');
+select pg_temp.bk94(412, 4, '2026-11-21 03:00Z', '2026-11-18 02:00Z', p_site => 50000, p_mode => 'ON_SITE',
+  p_wa => '+6281394000942', p_voucher => '94949494-7c00-0000-0000-000000000001', p_code => 'HEMAT10', p_disc => 10000);
+select pg_temp.bk94(414, 4, '2026-11-22 03:00Z', '2026-11-18 02:00Z', 'CANCELLED', p_now => 50000,
+  p_voucher => '94949494-7c00-0000-0000-000000000001', p_code => 'HEMAT10', p_disc => 10000);
+select pg_temp.bk94(415, 4, '2026-11-22 05:00Z', '2026-11-01 02:00Z', 'PAID', p_now => 30000, p_paid => '2026-11-01 03:00Z',
+  p_voucher => '94949494-7c00-0000-0000-000000000002', p_code => 'BARU20', p_disc => 20000);
+
+-- 5. Pesanan meja. Merchant 6 punya meja berpesan tanpa pesanan; merchant 3 punya meja tapi fitur pesan mati.
+insert into public.orders (id, merchant_id, table_label, code, idempotency_key, customer_name, payment_method,
+  payment_state, status, subtotal, tax_amount, total, paid_at, created_at, cancelled_at, cancel_reason)
+select ('94949494-0d00-0000-0000-' || lpad(n::text, 12, '0'))::uuid, pg_temp.m94(m), 'Meja 1', 'O94' || n, gen_random_uuid(),
+  'Tamu 94', 'CASHIER', ps::public.order_payment_state, st::public.order_status, sub, tax, sub + tax, paid, cr,
+  case when st = 'CANCELLED' then cr end, case when st = 'CANCELLED' then 'PAYMENT_EXPIRED' end
+from (values
+  (1, 5, 'PAID', 'COMPLETED', 50000, 5000, '2026-11-16 05:00Z'::timestamptz, '2026-11-16 04:00Z'::timestamptz),
+  (2, 5, 'PAID', 'COMPLETED', 30000, 3000, '2026-11-18 05:00Z', '2026-11-18 04:00Z'),
+  (3, 5, 'UNPAID', 'CANCELLED', 90000, 9000, null, '2026-11-18 04:00Z'),
+  (4, 5, 'PAID', 'COMPLETED', 10000, 0, '2026-11-10 05:00Z', '2026-11-10 04:00Z'),
+  (7, 7, 'PAID', 'COMPLETED', 12000, 0, '2026-11-18 05:00Z', '2026-11-18 04:00Z')
+) v(n, m, ps, st, sub, tax, paid, cr);
+insert into public.order_items (merchant_id, order_id, name, unit_price, qty, position)
+select pg_temp.m94(m), ('94949494-0d00-0000-0000-' || lpad(o::text, 12, '0'))::uuid, nm, 1000, q, p
+from (values
+  (5, 1, 'Kopi', 2, 0), (5, 1, 'Roti', 1, 1),
+  (5, 2, 'Kopi', 1, 0), (5, 2, 'Teh', 3, 1), (5, 2, 'Es', 1, 2), (5, 2, 'Air', 1, 3), (5, 2, 'Susu', 1, 4),
+  (5, 3, 'Kopi', 5, 0), (5, 4, 'Roti', 9, 0), (7, 7, 'Nasi', 1, 0)
+) v(m, o, nm, q, p);
+update public.merchant_settings set ordering_enabled = true where merchant_id = pg_temp.m94(6);
+insert into public.dining_areas (id, merchant_id, name) values ('94949494-a000-0000-0000-000000000006', pg_temp.m94(6), 'Dalam');
+insert into public.dining_tables (merchant_id, area_id, name, max_seats, grid_x, grid_y) values
+  (pg_temp.m94(6), '94949494-a000-0000-0000-000000000006', 'M1', 4, 0, 0);
+
+-- 6. Pengingat. SKIPPED dan PENDING tidak dihitung; PUSH yang hanya SKIPPED tidak muncul.
+select pg_temp.bk94(601, 6, '2026-11-17 03:00Z', '2026-11-16 01:00Z');
+insert into public.notification_log (booking_id, merchant_id, kind, channel, status, created_at)
+select pg_temp.b94(b), pg_temp.m94(m), k::public.notification_kind, c::public.notification_channel,
+  s::public.notification_status, t::timestamptz
+from (values
+  (601, 6, 'BOOKING_PAID_CUSTOMER', 'EMAIL', 'SENT', '2026-11-16 02:00Z'),
+  (601, 6, 'BOOKING_PAID_MERCHANT', 'EMAIL', 'SENT', '2026-11-16 02:00Z'),
+  (601, 6, 'REMINDER_CUSTOMER', 'EMAIL', 'FAILED', '2026-11-16 02:00Z'),
+  (601, 6, 'REMINDER_CUSTOMER_SAME_DAY', 'EMAIL', 'SENT', '2026-11-10 02:00Z'),  -- sebelum periode
+  (601, 6, 'REMINDER_CUSTOMER', 'WHATSAPP', 'SENT', '2026-11-16 02:00Z'),
+  (601, 6, 'BOOKING_PAID_CUSTOMER', 'WHATSAPP', 'SKIPPED', '2026-11-16 02:00Z'),
+  (601, 6, 'BOOKING_PAID_MERCHANT', 'WHATSAPP', 'PENDING', '2026-11-16 02:00Z'),
+  (601, 6, 'REMINDER_CUSTOMER', 'PUSH', 'SKIPPED', '2026-11-16 02:00Z')
+) v(b, m, k, c, s, t);
+
+-- 7. B: sedikit dari semuanya, pada jam yang sama dengan merchant lain supaya kebocoran mengubah angka mereka.
+select pg_temp.bk94(701, 7, '2026-11-16 03:00Z', '2026-11-17 01:00Z', 'CANCELLED', p_reason => 'Dibatalkan pelanggan');
+select pg_temp.bk94(702, 7, '2026-11-16 03:00Z', '2026-11-16 01:00Z', 'PAID', p_now => 10000, p_paid => '2026-11-16 02:00Z',
+  p_att => '2026-11-16 04:00Z', p_staff => '94949494-57af-0000-0000-000000000007', p_utm => 'wa');
+insert into public.notification_log (booking_id, merchant_id, kind, channel, status, created_at) values
+  (pg_temp.b94(702), pg_temp.m94(7), 'REMINDER_CUSTOMER', 'WHATSAPP', 'SENT', '2026-11-16 02:00Z');
+
+select pg_temp.is79('t94.0 fixture lengkap',
+  (select count(*)::text from public.bookings where id::text like '94949494-b000-%') || ':'
+    || (select count(*)::text from public.orders where id::text like '94949494-0d00-%') || ':'
+    || (select count(*)::text from public.notification_log where merchant_id::text like '94949494-0000-%') || ':'
+    || (select count(*)::text from public.funnel_events where merchant_id::text like '94949494-0000-%'),
+  '58:5:9:7');
+
+-- Ringkas larik objek jadi "a/b/c,a/b/c" menurut kunci p_keys; bukan larik = 'null'.
+create or replace function pg_temp.rows94(p jsonb, p_keys text[]) returns text language sql as $$
+  select case when jsonb_typeof(p) is distinct from 'array' then 'null' else coalesce((
+    select string_agg((select string_agg(coalesce(e ->> k, 'null'), '/' order by i)
+                       from unnest(p_keys) with ordinality u(k, i)), ',' order by o)
+    from jsonb_array_elements(p) with ordinality a(e, o)), '') end
+$$;
+create temp table r94 (k text primary key, v jsonb);
+insert into r94
+select k, pg_temp.an93(pg_temp.m94(m), format('select public.%s(''2026-11-15 17:00Z'', ''2026-11-22 17:00Z''%s)', f, coalesce(', ' || quote_literal(svc), '')))
+from (values
+  ('loss_1', 1, 'analytics_loss', null::text), ('loss_1_svc2', 1, 'analytics_loss', pg_temp.s94(1, 2)::text),
+  ('loss_1_svc_b', 1, 'analytics_loss', pg_temp.s94(7, 1)::text), ('loss_7', 7, 'analytics_loss', null), ('loss_8', 8, 'analytics_loss', null),
+  ('time_2', 2, 'analytics_timing', null), ('time_2_svc2', 2, 'analytics_timing', pg_temp.s94(2, 2)::text),
+  ('time_7', 7, 'analytics_timing', null), ('time_8', 8, 'analytics_timing', null),
+  ('res_3', 3, 'analytics_resources', null), ('res_3_svc2', 3, 'analytics_resources', pg_temp.s94(3, 2)::text),
+  ('res_7', 7, 'analytics_resources', null), ('res_8', 8, 'analytics_resources', null),
+  ('ch_4', 4, 'analytics_channels', null), ('ch_7', 7, 'analytics_channels', null), ('ch_8', 8, 'analytics_channels', null),
+  ('ord_5', 5, 'analytics_orders', null), ('ord_6', 6, 'analytics_orders', null), ('ord_3', 3, 'analytics_orders', null),
+  ('ord_7', 7, 'analytics_orders', null), ('ord_8', 8, 'analytics_orders', null),
+  ('nt_6', 6, 'analytics_notifications', null), ('nt_7', 7, 'analytics_notifications', null), ('nt_8', 8, 'analytics_notifications', null)
+) v(k, m, f, svc);
+insert into r94 values ('time_2_year', pg_temp.an93(pg_temp.m94(2),
+  $q$select public.analytics_timing('2025-11-30 17:00Z', '2026-11-30 17:00Z')$q$));
+create or replace function pg_temp.r94(p_k text) returns jsonb language sql as $$ select v from r94 where k = p_k $$;
+
+-- hak akses
+select case when (select bool_and(not has_function_privilege('anon', f, 'EXECUTE') and has_function_privilege('authenticated', f, 'EXECUTE'))
+                  from unnest(array['public.analytics_loss(timestamptz, timestamptz, uuid)',
+                                    'public.analytics_timing(timestamptz, timestamptz, uuid)',
+                                    'public.analytics_resources(timestamptz, timestamptz, uuid)',
+                                    'public.analytics_channels(timestamptz, timestamptz)',
+                                    'public.analytics_orders(timestamptz, timestamptz)',
+                                    'public.analytics_notifications(timestamptz, timestamptz)']) f)
+  then 'OK   t94.1 enam RPC: anon tidak bisa execute, authenticated bisa' else 'FAIL t94.1' end;
+create or replace function pg_temp.anon94(p_sql text) returns text language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.role', 'anon', true);
+  execute 'set local role anon';
+  execute p_sql;
+  execute 'reset role';
+  return 'tanpa error';
+exception when others then
+  execute 'reset role';
+  return sqlstate;
+end $$;
+select pg_temp.is79('t94.2 anon memanggil keenam RPC = 42501',
+  (select string_agg(pg_temp.anon94(format('select public.%s(''2026-11-15 17:00Z'', ''2026-11-22 17:00Z'')', f)), ',' order by f)
+   from unnest(array['analytics_channels', 'analytics_loss', 'analytics_notifications', 'analytics_orders',
+                     'analytics_resources', 'analytics_timing']) f),
+  '42501,42501,42501,42501,42501,42501');
+-- Pembantu ber-merchant_id baru (bila ada) wajib tertutup: semua fungsi public.analytics_* selain RPC.
+select pg_temp.is79('t94.3 tidak ada pembantu analytics_* yang terbuka untuk anon atau authenticated',
+  (select coalesce(string_agg(p.oid::regprocedure::text, ',' order by p.oid::regprocedure::text), '')
+   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'analytics\_%'
+     and p.proname not in ('analytics_overview', 'analytics_revenue', 'analytics_loss', 'analytics_timing',
+                           'analytics_resources', 'analytics_channels', 'analytics_orders', 'analytics_notifications')
+     and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))), '');
+select pg_temp.is79('t94.4 tanpa rentang = BK105 di keenam RPC',
+  (select string_agg(coalesce(pg_temp.an93(pg_temp.m94(1), format('select public.%s()', f)) ->> 'error', 'tanpa error'), ',' order by f)
+   from unnest(array['analytics_channels', 'analytics_loss', 'analytics_notifications', 'analytics_orders',
+                     'analytics_resources', 'analytics_timing']) f),
+  'BK105,BK105,BK105,BK105,BK105,BK105');
+
+-- kehilangan
+select pg_temp.is79('t94.5 enam kategori batal dari alasan nyata, dibuat dalam periode',
+  pg_temp.rows94(pg_temp.r94('loss_1') -> 'cancels', array['category', 'n']),
+  'CUSTOMER/2,PAYMENT_EXPIRED/2,MERCHANT/1,OTHER/1,REQUEST_EXPIRED/1,REQUEST_REJECTED/1');
+select pg_temp.is79('t94.6 tidak datang per hari Jakarta, 7 baris (Minggu 06.00 WIB = dow 7)',
+  pg_temp.rows94(pg_temp.r94('loss_1') -> 'no_show_by_dow', array['dow', 'marked', 'no_show']),
+  '1/2/1,2/0/0,3/0/0,4/0/0,5/0/0,6/0/0,7/1/1');
+select pg_temp.is79('t94.7 saringan layanan 2',
+  pg_temp.rows94(pg_temp.r94('loss_1_svc2') -> 'cancels', array['category', 'n']) || '|'
+    || pg_temp.sum93(pg_temp.r94('loss_1_svc2') -> 'no_show_by_dow', 'marked'), 'CUSTOMER/1|0');
+select pg_temp.is79('t94.8 layanan milik B dipanggil merchant 1 = kosong',
+  pg_temp.rows94(pg_temp.r94('loss_1_svc_b') -> 'cancels', array['category', 'n']) || '|'
+    || pg_temp.sum93(pg_temp.r94('loss_1_svc_b') -> 'no_show_by_dow', 'marked'), '|0');
+select pg_temp.is79('t94.9 B hanya melihat batal dan tandanya sendiri',
+  pg_temp.rows94(pg_temp.r94('loss_7') -> 'cancels', array['category', 'n']) || '|'
+    || pg_temp.rows94(pg_temp.r94('loss_7') -> 'no_show_by_dow', array['marked', 'no_show']),
+  'CUSTOMER/1|1/0,0/0,0/0,0/0,0/0,0/0,0/0');
+select pg_temp.is79('t94.10 C kosong: cancels [], no_show_by_dow 7 baris nol',
+  pg_temp.rows94(pg_temp.r94('loss_8') -> 'cancels', array['category']) || '|'
+    || pg_temp.rows94(pg_temp.r94('loss_8') -> 'no_show_by_dow', array['dow', 'marked', 'no_show']),
+  '|1/0/0,2/0/0,3/0/0,4/0/0,5/0/0,6/0/0,7/0/0');
+
+-- waktu
+select pg_temp.is79('t94.11 jam ramai: Sabtu 23.00 WIB = dow 6 jam 23; batal dan PENDING kedaluwarsa tidak dihitung',
+  pg_temp.rows94(pg_temp.r94('time_2') -> 'heat', array['dow', 'hour', 'n']),
+  '1/10/2,1/11/1,2/7/1,2/9/1,5/15/1,6/10/1,6/23/1');
+select pg_temp.is79('t94.12 rentang jam dari jam buka 9 sampai 17 dilebarkan booking 07.00 dan 23.00',
+  pg_temp.kv93(pg_temp.r94('time_2') -> 'hours'), 'end=24,start=7');
+select pg_temp.is79('t94.13 jarak pesan 0, 2, 5, 9 hari (hari Jakarta)',
+  pg_temp.rows94(pg_temp.r94('time_2') -> 'lead', array['bucket', 'n']), 'SAME_DAY/2,D1_2/1,D3_7/1,GT_7/1');
+select pg_temp.is79('t94.14 pelanggan baru dan kembali: 8 minggu terakhir mulai Senin',
+  pg_temp.rows94(pg_temp.r94('time_2') -> 'customers', array['start', 'new', 'returning']),
+  '2026-09-28/0/0,2026-10-05/1/0,2026-10-12/0/0,2026-10-19/0/0,2026-10-26/0/0,2026-11-02/2/2,2026-11-09/0/0,2026-11-16/4/1');
+select pg_temp.is79('t94.15 365 hari: 12 bulan Des 2025 sampai Nov 2026',
+  jsonb_array_length(pg_temp.r94('time_2_year') -> 'customers') || ':'
+    || (pg_temp.r94('time_2_year') -> 'customers' -> 0 ->> 'start') || ':'
+    || (select string_agg((e ->> 'start') || '/' || (e ->> 'new') || '/' || (e ->> 'returning'), ',' order by e ->> 'start')
+        from jsonb_array_elements(pg_temp.r94('time_2_year') -> 'customers') e
+        where (e ->> 'new')::int + (e ->> 'returning')::int > 0),
+  '12:2025-12-01:2026-09-01/1/0,2026-10-01/1/0,2026-11-01/6/3');
+select pg_temp.is79('t94.16 saringan layanan tanpa booking: heat kosong, jam = jam buka, lead nol',
+  pg_temp.rows94(pg_temp.r94('time_2_svc2') -> 'heat', array['n']) || '|' || pg_temp.kv93(pg_temp.r94('time_2_svc2') -> 'hours')
+    || '|' || pg_temp.sum93(pg_temp.r94('time_2_svc2') -> 'lead', 'n'), '|end=17,start=9|0');
+select pg_temp.is79('t94.17 B hanya melihat jamnya sendiri',
+  pg_temp.rows94(pg_temp.r94('time_7') -> 'heat', array['dow', 'hour', 'n']) || '|' || pg_temp.kv93(pg_temp.r94('time_7') -> 'hours'),
+  '1/10/1|end=21,start=8');
+select pg_temp.is79('t94.18 C kosong: heat [], jam bawaan 8 sampai 21, lead 4 nol, 8 minggu nol',
+  pg_temp.rows94(pg_temp.r94('time_8') -> 'heat', array['n']) || '|' || pg_temp.kv93(pg_temp.r94('time_8') -> 'hours') || '|'
+    || pg_temp.rows94(pg_temp.r94('time_8') -> 'lead', array['bucket', 'n']) || '|'
+    || jsonb_array_length(pg_temp.r94('time_8') -> 'customers') || ':' || pg_temp.sum93(pg_temp.r94('time_8') -> 'customers', 'new')
+    || ':' || pg_temp.sum93(pg_temp.r94('time_8') -> 'customers', 'returning'),
+  '|end=21,start=8|SAME_DAY/0,D1_2/0,D3_7/0,GT_7/0|8:0:0');
+
+-- sumber daya
+select pg_temp.is79('t94.19 layanan teratas 5 plus Lainnya',
+  pg_temp.rows94(pg_temp.r94('res_3') -> 'services', array['name', 'revenue', 'confirmed'])
+    || '|' || coalesce(pg_temp.r94('res_3') -> 'services' -> -1 ->> 'service_id', 'null')
+    || '|' || (pg_temp.r94('res_3') -> 'services' -> 0 ->> 'service_id'),
+  'Layanan 1/130000/1,Layanan 2/90000/1,Layanan 3/80000/1,Layanan 4/70000/1,Layanan 5/60000/1,Lainnya/90000/2|null|'
+    || pg_temp.s94(3, 1)::text);
+select pg_temp.is79('t94.20 staf: jadwal 5 x 8 jam = 2400 menit, tanpa jadwal = jam buka 5040; nonaktif tanpa booking tidak tampil',
+  pg_temp.rows94(pg_temp.r94('res_3') -> 'staff', array['name', 'booked_min', 'available_min']),
+  'Ani/120/2400,Budi/90/5040');
+select pg_temp.is79('t94.21 lapangan: PENDING kedaluwarsa tidak dihitung',
+  pg_temp.rows94(pg_temp.r94('res_3') -> 'courts', array['name', 'booked_min', 'available_min']),
+  'Lapangan 1/120/5040,Lapangan 2/0/5040');
+select pg_temp.is79('t94.22 meja: gabungan dihitung di kedua meja',
+  pg_temp.rows94(pg_temp.r94('res_3') -> 'tables', array['label', 'booked_min', 'available_min']),
+  'M1/120/5040,M2/180/5040');
+select pg_temp.is79('t94.23 saringan layanan: layanan teratas tetap, terisi nol',
+  jsonb_array_length(pg_temp.r94('res_3_svc2') -> 'services') || '|'
+    || pg_temp.rows94(pg_temp.r94('res_3_svc2') -> 'staff', array['booked_min']) || '|'
+    || pg_temp.rows94(pg_temp.r94('res_3_svc2') -> 'tables', array['booked_min']),
+  '6|0,0|0,0');
+select pg_temp.is79('t94.24 B: tanpa jam buka dan tanpa jadwal staf = 0 menit tersedia; tanpa lapangan dan meja = null',
+  pg_temp.rows94(pg_temp.r94('res_7') -> 'services', array['name', 'revenue', 'confirmed']) || '|'
+    || pg_temp.rows94(pg_temp.r94('res_7') -> 'staff', array['name', 'booked_min', 'available_min']) || '|'
+    || pg_temp.rows94(pg_temp.r94('res_7') -> 'courts', array['name']) || '|' || pg_temp.rows94(pg_temp.r94('res_7') -> 'tables', array['label']),
+  'Layanan 1/10000/1|Staf B/60/0|null|null');
+select pg_temp.is79('t94.25 C kosong: services [], staff/courts/tables null',
+  pg_temp.rows94(pg_temp.r94('res_8') -> 'services', array['name']) || '|' || jsonb_typeof(pg_temp.r94('res_8') -> 'staff')
+    || '|' || jsonb_typeof(pg_temp.r94('res_8') -> 'courts') || '|' || jsonb_typeof(pg_temp.r94('res_8') -> 'tables'),
+  '|null|null|null');
+
+-- kanal
+select pg_temp.is79('t94.26 uang masuk per kanal: tautan iklan, lalu utm_source, lalu LANGSUNG',
+  pg_temp.rows94(pg_temp.r94('ch_4') -> 'revenue_by_channel', array['channel', 'revenue']),
+  'IG_BIO/100000,LANGSUNG/100000,tiktok/50000');
+select pg_temp.is79('t94.27 LINK_CLICK per tautan dalam periode; tautan tersembunyi tanpa klik tidak tampil',
+  pg_temp.rows94(pg_temp.r94('ch_4') -> 'links', array['label', 'clicks'])
+    || '|' || (pg_temp.r94('ch_4') -> 'links' -> 0 ->> 'link_id'),
+  'Instagram/3,Menu/1|94949494-1100-0000-0000-000000000001');
+select pg_temp.is79('t94.28 voucher: terkonfirmasi saja; pelanggan baru = nomor tanpa booking terkonfirmasi sebelumnya',
+  pg_temp.rows94(pg_temp.r94('ch_4') -> 'vouchers', array['voucher_id', 'code', 'used', 'discount', 'revenue', 'new_customers']),
+  '94949494-7c00-0000-0000-000000000001/HEMAT10/2/20000/50000/1');
+select pg_temp.is79('t94.29 B hanya melihat kanal dan tautannya sendiri',
+  pg_temp.rows94(pg_temp.r94('ch_7') -> 'revenue_by_channel', array['channel', 'revenue']) || '|'
+    || pg_temp.rows94(pg_temp.r94('ch_7') -> 'links', array['label', 'clicks']) || '|'
+    || pg_temp.rows94(pg_temp.r94('ch_7') -> 'vouchers', array['code']),
+  'wa/10000|Tautan B/1|');
+select pg_temp.is79('t94.30 C kosong: tiga larik kosong',
+  pg_temp.rows94(pg_temp.r94('ch_8') -> 'revenue_by_channel', array['channel']) || '|'
+    || pg_temp.rows94(pg_temp.r94('ch_8') -> 'links', array['label']) || '|' || pg_temp.rows94(pg_temp.r94('ch_8') -> 'vouchers', array['code']),
+  '||');
+
+-- pesanan
+select pg_temp.is79('t94.31 pesanan lunas dalam periode; batal dan di luar periode tidak dihitung; 5 menu terlaris',
+  (select string_agg(k || '=' || (pg_temp.r94('ord_5') ->> k), ',' order by k) from unnest(array['count', 'revenue', 'tax']) k)
+    || '|' || pg_temp.rows94(pg_temp.r94('ord_5') -> 'top_items', array['name', 'qty']),
+  'count=2,revenue=88000,tax=8000|Kopi/3,Teh/3,Air/1,Es/1,Roti/1');
+select pg_temp.is79('t94.32 meja berpesan tanpa pesanan = nol, bukan null',
+  pg_temp.kv93(pg_temp.r94('ord_6') - 'top_items') || '|' || pg_temp.rows94(pg_temp.r94('ord_6') -> 'top_items', array['name']),
+  'count=0,revenue=0,tax=0|');
+select pg_temp.is79('t94.33 meja tanpa fitur pesan dan tanpa pesanan = null; C = null',
+  (pg_temp.r94('ord_3') is null)::text || '|' || (pg_temp.r94('ord_8') is null)::text, 'true|true');
+select pg_temp.is79('t94.34 B hanya melihat pesanannya sendiri',
+  pg_temp.kv93(pg_temp.r94('ord_7') - 'top_items') || '|' || pg_temp.rows94(pg_temp.r94('ord_7') -> 'top_items', array['name', 'qty']),
+  'count=1,revenue=12000,tax=0|Nasi/1');
+
+-- pengingat
+select pg_temp.is79('t94.35 pengingat per kanal: SKIPPED dan PENDING tidak dihitung',
+  pg_temp.rows94(pg_temp.r94('nt_6'), array['channel', 'sent', 'failed']), 'EMAIL/2/1,WHATSAPP/1/0');
+select pg_temp.is79('t94.36 B hanya melihat pengingatnya sendiri; C kosong',
+  pg_temp.rows94(pg_temp.r94('nt_7'), array['channel', 'sent', 'failed']) || '|' || pg_temp.rows94(pg_temp.r94('nt_8'), array['channel']),
+  'WHATSAPP/1/0|');

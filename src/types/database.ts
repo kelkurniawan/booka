@@ -926,6 +926,56 @@ export type AnalyticsRevenue = {
   dp_held: number;
 };
 
+/** analytics_loss. no_show_by_dow selalu 7 baris, Senin = 1. */
+export type AnalyticsLoss = {
+  cancels: { category: "PAYMENT_EXPIRED" | "CUSTOMER" | "MERCHANT" | "REQUEST_REJECTED" | "REQUEST_EXPIRED" | "OTHER"; n: number }[];
+  no_show_by_dow: { dow: number; marked: number; no_show: number }[];
+};
+
+/** analytics_timing. heat hanya sel berisi; hours.end eksklusif (paling besar 24). */
+export type AnalyticsTiming = {
+  heat: { dow: number; hour: number; n: number }[];
+  hours: { start: number; end: number };
+  /** Selalu 4 baris dalam urutan ini. */
+  lead: { bucket: "SAME_DAY" | "D1_2" | "D3_7" | "GT_7"; n: number }[];
+  /** 8 minggu terakhir (periode <= 90 hari) atau per bulan; start YYYY-MM-DD Jakarta. */
+  customers: { start: string; new: number; returning: number }[];
+};
+
+export type AnalyticsUtilization = { id: string; name: string; booked_min: number; available_min: number };
+
+/** analytics_resources. staff/courts/tables null bila merchant tidak memakainya. */
+export type AnalyticsResources = {
+  /** 5 teratas plus satu baris service_id null "Lainnya" bila ada sisa. Tidak disaring layanan. */
+  services: { service_id: string | null; name: string; revenue: number; confirmed: number }[];
+  staff: AnalyticsUtilization[] | null;
+  courts: AnalyticsUtilization[] | null;
+  tables: { id: string; label: string; booked_min: number; available_min: number }[] | null;
+};
+
+export type AnalyticsChannels = {
+  revenue_by_channel: { channel: string; revenue: number }[];
+  links: { link_id: string; label: string; clicks: number }[];
+  vouchers: {
+    voucher_id: string;
+    code: string;
+    used: number;
+    discount: number;
+    revenue: number;
+    new_customers: number;
+  }[];
+};
+
+/** analytics_orders; null bila merchant tanpa meja berpesan dan tanpa pesanan. */
+export type AnalyticsOrders = {
+  revenue: number;
+  count: number;
+  tax: number;
+  top_items: { name: string; qty: number }[];
+} | null;
+
+export type AnalyticsNotifications = { channel: "EMAIL" | "WHATSAPP" | "PUSH"; sent: number; failed: number }[];
+
 type Timestamps = "created_at" | "updated_at";
 
 /**
@@ -1933,6 +1983,36 @@ export type Database = {
           p_service_id?: string | null;
         };
         Returns: AnalyticsRevenue;
+      };
+      /** Batal per kategori dan tidak datang per hari. BK105 bila rentang tidak valid. */
+      analytics_loss: {
+        Args: { p_from?: string | null; p_to?: string | null; p_service_id?: string | null };
+        Returns: AnalyticsLoss;
+      };
+      /** Jam ramai, jarak pesan, pelanggan baru dan kembali. BK105 bila rentang tidak valid. */
+      analytics_timing: {
+        Args: { p_from?: string | null; p_to?: string | null; p_service_id?: string | null };
+        Returns: AnalyticsTiming;
+      };
+      /** Layanan teratas dan terisi staf/lapangan/meja. BK105 bila rentang tidak valid. */
+      analytics_resources: {
+        Args: { p_from?: string | null; p_to?: string | null; p_service_id?: string | null };
+        Returns: AnalyticsResources;
+      };
+      /** Uang masuk per kanal, klik tautan bio, voucher. BK105 bila rentang tidak valid. */
+      analytics_channels: {
+        Args: { p_from?: string | null; p_to?: string | null };
+        Returns: AnalyticsChannels;
+      };
+      /** Pesan dari meja. BK105 bila rentang tidak valid. */
+      analytics_orders: {
+        Args: { p_from?: string | null; p_to?: string | null };
+        Returns: AnalyticsOrders;
+      };
+      /** Pengingat terkirim dan gagal per kanal. BK105 bila rentang tidak valid. */
+      analytics_notifications: {
+        Args: { p_from?: string | null; p_to?: string | null };
+        Returns: AnalyticsNotifications;
       };
       /**
        * Merchant mencatat booking sendiri (source MANUAL). 42501 tanpa login,
