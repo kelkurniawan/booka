@@ -7,7 +7,7 @@ import type { GuidePageKey, ManualStepKey } from "@/types/database";
 export const GUIDE_PAGE_KEYS: readonly GuidePageKey[] = [
   "today", "bookings", "analytics", "services", "availability", "floor_plan", "staff",
   "payments", "appearance", "promo", "domain", "billing", "settings",
-  "links", "ads", "courts", "table_orders",
+  "links", "ads", "courts", "table_orders", "schedule",
 ];
 
 export const MANUAL_STEP_KEYS: readonly ManualStepKey[] = ["PAGE", "SHARE"];
@@ -72,6 +72,7 @@ const PAGE_ROUTES: readonly [GuidePageKey, string][] = [
   ["ads", ROUTES.ads],
   ["courts", ROUTES.courts],
   ["table_orders", ROUTES.tableOrders],
+  ["schedule", ROUTES.schedule],
 ];
 
 export function guidePageForPath(pathname: string): GuidePageKey | null {
@@ -93,7 +94,9 @@ export type TourTarget =
   | "settings-profile" | "settings-booking" | "settings-customer" | "settings-reminders" | "settings-account"
   | "links-editor" | "ads-tabs"
   | "court-tabs" | "court-date-nav" | "court-legend" | "court-grid" | "court-add-manual"
-  | "court-list" | "court-profile" | "court-photos" | "court-venue" | "nav-courts" | "nav-courts-mobile";
+  | "court-list" | "court-profile" | "court-photos" | "court-venue" | "nav-courts"
+  | "nav-schedule" | "nav-schedule-mobile" | "schedule-range" | "schedule-filters" | "schedule-legend"
+  | "schedule-grid" | "schedule-list";
 
 export type TourStep = { target: TourTarget | null; title: string; body: string; viewport?: TourViewport };
 

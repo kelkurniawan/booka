@@ -1,11 +1,16 @@
-// Logika murni jadwal lapangan harian (papan L3 dan L4). Tanpa JSX supaya bisa diuji.
+// Logika murni kisi jadwal (lapangan L3/L4 dan Jadwal J1). Tanpa JSX supaya bisa diuji.
 import { bookingCode } from "@/lib/booking/customer-manage";
 import { type PaymentGroup, paymentState } from "@/lib/booking/payment-state";
+import { hourWindow } from "@/lib/booking/schedule-columns";
+import { jakartaDateISO } from "@/lib/booking/slots";
 import type { BookingStatus } from "@/types/database";
 
 export type ScheduleBooking = {
   id: string;
-  courtId: string;
+  courtId: string | null;
+  tableId: string | null;
+  staffId: string | null;
+  expiresAt: string | null;
   customerName: string;
   serviceName: string;
   startISO: string;
@@ -27,6 +32,9 @@ export type ScheduleBlock = {
   bookingId: string;
   rowStart: number;
   rowSpan: number;
+  /** Jam mulai yang tergambar ("16.30") dan instant mulai untuk urutan daftar HP. */
+  start: string;
+  startMs: number;
   code: string;
   group: PaymentGroup;
   payLabel: string;
@@ -48,16 +56,25 @@ const GROUP_COUNT_KEY = { LUNAS: "lunas", DP: "dp", BELUM_BAYAR: "belum", PERMIN
 
 export type ScheduleCounts = { total: number; lunas: number; dp: number; belum: number; permintaan: number };
 
+export type ScheduleColumn = { id: string; name: string; note: string };
+
+export const OTHER_COLUMN: ScheduleColumn = { id: "__lainnya", name: "Lainnya", note: "" };
+
 export function buildScheduleGrid(params: {
-  courts: { id: string; name: string; note: string }[];
+  columns: ScheduleColumn[];
   bookings: ScheduleBooking[];
+  /** Id kolom booking; null atau id tak dikenal masuk kolom Lainnya. */
+  columnOf: (b: ScheduleBooking) => string | null;
   startHour: number;
   endHour: number;
   rowMinutes: 30 | 60;
   /** Menit sejak 00:00 yang termasuk jam ramai (opsional). */
   peak?: (minuteOfDay: number) => boolean;
+  /** Menyembunyikan blok kelompok lain; ringkasan tetap menghitung semua. */
+  paymentFilter?: PaymentGroup | null;
+  nowMs: number;
 }) {
-  const { courts, bookings, startHour, endHour, rowMinutes, peak } = params;
+  const { columns, bookings, columnOf, startHour, endHour, rowMinutes, peak, paymentFilter, nowMs } = params;
   const gridStart = startHour * 60;
   const gridEnd = endHour * 60;
 
@@ -67,47 +84,70 @@ export function buildScheduleGrid(params: {
   }
 
   const counts: ScheduleCounts = { total: 0, lunas: 0, dp: 0, belum: 0, permintaan: 0 };
-  const columns = courts.map((court) => {
-    const blocks: ScheduleBlock[] = [];
-    for (const b of bookings) {
-      if (b.courtId !== court.id) continue;
-      const pay = paymentState(b);
-      if (!pay) continue;
-      const startMin = jakartaMinutes(b.startISO);
-      // Akhir dihitung dari awal hari booking, jadi booking sampai tengah malam berakhir di 1440, bukan 0.
-      const endMin = startMin + Math.round((Date.parse(b.endISO) - Date.parse(b.startISO)) / 60_000);
-      const s = Math.max(startMin, gridStart);
-      const e = Math.min(endMin, gridEnd);
-      if (e <= s) continue;
-      const rowStart = Math.floor((s - gridStart) / rowMinutes);
-      const rowSpan = Math.ceil((e - gridStart) / rowMinutes) - rowStart;
-      const time = `${fmt(s)} sampai ${e === 1440 ? "24.00" : fmt(e)}`;
-      blocks.push({
-        bookingId: b.id,
-        rowStart,
-        rowSpan,
-        code: bookingCode(b.id),
-        group: pay.group,
-        payLabel: pay.label,
-        label: b.customerName,
-        service: b.serviceName,
-        time,
-        aria: `${b.customerName}, ${court.name}, ${time}, ${bookingCode(b.id)}, ${pay.label}`,
-      });
-      counts.total += 1;
-      counts[GROUP_COUNT_KEY[pay.group]] += 1;
-    }
-    blocks.sort((a, b) => a.rowStart - b.rowStart);
-    return { court, blocks };
-  });
+  const known = new Set(columns.map((c) => c.id));
+  const byColumn = new Map<string, ScheduleBlock[]>([...columns, OTHER_COLUMN].map((c) => [c.id, []]));
+  const nameOf = new Map([...columns, OTHER_COLUMN].map((c) => [c.id, c.name]));
+  let hasOther = false;
+  for (const b of bookings) {
+    if (!holdsSlot(b, nowMs)) continue;
+    const pay = paymentState(b);
+    if (!pay) continue;
+    const startMin = jakartaMinutes(b.startISO);
+    // Akhir dihitung dari awal hari booking, jadi booking sampai tengah malam berakhir di 1440, bukan 0.
+    const endMin = startMin + Math.round((Date.parse(b.endISO) - Date.parse(b.startISO)) / 60_000);
+    const s = Math.max(startMin, gridStart);
+    const e = Math.min(endMin, gridEnd);
+    if (e <= s) continue;
+    counts.total += 1;
+    counts[GROUP_COUNT_KEY[pay.group]] += 1;
+    const raw = columnOf(b);
+    const colId = raw !== null && known.has(raw) ? raw : OTHER_COLUMN.id;
+    // Kolom Lainnya tetap ada walau bloknya tersaring, supaya tata letak tidak melompat.
+    if (colId === OTHER_COLUMN.id) hasOther = true;
+    if (paymentFilter && pay.group !== paymentFilter) continue;
+    const rowStart = Math.floor((s - gridStart) / rowMinutes);
+    const rowSpan = Math.ceil((e - gridStart) / rowMinutes) - rowStart;
+    const time = `${fmt(s)} sampai ${e === 1440 ? "24.00" : fmt(e)}`;
+    const code = bookingCode(b.id);
+    byColumn.get(colId)!.push({
+      bookingId: b.id,
+      rowStart,
+      rowSpan,
+      start: fmt(s),
+      startMs: Date.parse(b.startISO),
+      code,
+      group: pay.group,
+      payLabel: pay.label,
+      label: b.customerName,
+      service: b.serviceName,
+      time,
+      aria: `${b.customerName}, ${nameOf.get(colId)}, ${time}, ${code}, ${pay.label}`,
+    });
+  }
 
-  return { hours, columns, counts };
+  const shown = hasOther ? [...columns, OTHER_COLUMN] : columns;
+  return {
+    hours,
+    counts,
+    columns: shown.map((column) => ({
+      column,
+      blocks: byColumn.get(column.id)!.sort((a, b) => a.rowStart - b.rowStart),
+    })),
+  };
 }
+
+export type ScheduleGrid = ReturnType<typeof buildScheduleGrid>;
 
 /** Kalimat ringkasan di bawah judul jadwal. */
 export function countsText(c: ScheduleCounts): string {
   if (c.total === 0) return "Belum ada booking di tanggal ini";
   return `${c.total} booking: ${c.lunas} lunas, ${c.dp} DP, ${c.belum} belum bayar, ${c.permintaan} permintaan`;
+}
+
+/** Tanggal `?date=` yang valid, atau hari ini. */
+export function parseScheduleDate(raw: string | undefined, todayISO: string): string {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return todayISO;
+  return jakartaDateISO(new Date(`${raw}T12:00:00+07:00`)) === raw ? raw : todayISO;
 }
 
 export function shiftDateISO(dateISO: string, days: number): string {
@@ -116,13 +156,9 @@ export function shiftDateISO(dateISO: string, days: number): string {
 
 const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
-/** Rentang jam grid dari jam buka hari itu (dibulatkan ke jam penuh); hari tutup jatuh ke bawaan 07 sampai 22. */
+/** Rentang jam grid lapangan dari jam buka hari itu; hari tutup jatuh ke bawaan 07 sampai 22. */
 export function gridHours(windows: { start_time: string; end_time: string }[]): { startHour: number; endHour: number } {
-  if (windows.length === 0) return { startHour: 7, endHour: 22 };
-  return {
-    startHour: Math.floor(Math.min(...windows.map((w) => toMin(w.start_time))) / 60),
-    endHour: Math.min(24, Math.ceil(Math.max(...windows.map((w) => toMin(w.end_time))) / 60)),
-  };
+  return windows.length === 0 ? { startHour: 7, endHour: 22 } : hourWindow(windows);
 }
 
 /** Penanda jam ramai: menit termasuk salah satu aturan hari itu. */

@@ -25,7 +25,13 @@ const courts = [
   { id: "c3", name: "Lapangan 3", note: "Outdoor" },
 ];
 
-const bk = (over: Partial<ScheduleBooking> & Pick<ScheduleBooking, "id" | "courtId">, s: string, e: string): ScheduleBooking => ({
+const NOW = Date.parse("2026-11-21T00:00:00Z");
+
+const bk = (over: Partial<ScheduleBooking> & Pick<ScheduleBooking, "id">, s: string, e: string): ScheduleBooking => ({
+  courtId: null,
+  tableId: null,
+  staffId: null,
+  expiresAt: null,
   customerName: "Dimas",
   serviceName: "Sewa lapangan",
   startISO: wib(s),
@@ -38,7 +44,7 @@ const bk = (over: Partial<ScheduleBooking> & Pick<ScheduleBooking, "id" | "court
 });
 
 const grid = (bookings: ScheduleBooking[], over: Partial<Parameters<typeof buildScheduleGrid>[0]> = {}) =>
-  buildScheduleGrid({ courts, bookings, startHour: 7, endHour: 22, rowMinutes: 30, ...over });
+  buildScheduleGrid({ columns: courts, bookings, columnOf: (b) => b.courtId, startHour: 7, endHour: 22, rowMinutes: 30, nowMs: NOW, ...over });
 
 test("blok 16.30 sampai 18.00 pada unit 30 mengisi 3 baris di kolom benar", () => {
   const g = grid([bk({ id: "b1", courtId: "c2" }, "16:30", "18:00")]);
@@ -68,9 +74,53 @@ test("booking CANCELLED tidak muncul dan tidak dihitung", () => {
   assert.deepEqual(g.counts, { total: 0, lunas: 0, dp: 0, belum: 0, permintaan: 0 });
 });
 
-test("booking di lapangan yang tidak ada di daftar dibuang", () => {
-  const g = grid([bk({ id: "x", courtId: "zzz" }, "10:00", "11:00")]);
-  assert.equal(g.counts.total, 0);
+test("booking tanpa kolom atau dengan kolom tak dikenal masuk kolom Lainnya di akhir", () => {
+  const g = grid([bk({ id: "x", courtId: "zzz" }, "10:00", "11:00"), bk({ id: "y" }, "12:00", "13:00")]);
+  assert.equal(g.counts.total, 2);
+  const last = g.columns[g.columns.length - 1];
+  assert.deepEqual(last.column, { id: "__lainnya", name: "Lainnya", note: "" });
+  assert.deepEqual(last.blocks.map((b) => b.bookingId), ["x", "y"]);
+});
+
+test("kolom Lainnya untuk booking tanpa staf; tidak muncul bila kosong", () => {
+  const staff = [
+    { id: "s1", name: "Dewi", note: "Senior stylist" },
+    { id: "s2", name: "Sari", note: "Stylist" },
+  ];
+  const byStaff = (bookings: ScheduleBooking[]) => grid(bookings, { columns: staff, columnOf: (b) => b.staffId });
+  const withOrphan = byStaff([bk({ id: "a", staffId: "s1" }, "10:00", "11:00"), bk({ id: "b" }, "11:00", "12:00")]);
+  assert.deepEqual(withOrphan.columns.map((c) => c.column.name), ["Dewi", "Sari", "Lainnya"]);
+  assert.deepEqual(withOrphan.columns[2].blocks.map((b) => b.bookingId), ["b"]);
+  assert.deepEqual(byStaff([bk({ id: "a", staffId: "s1" }, "10:00", "11:00")]).columns.map((c) => c.column.name), ["Dewi", "Sari"]);
+});
+
+test("PENDING kedaluwarsa tidak digambar dan tidak dihitung", () => {
+  const g = grid([
+    bk({ id: "old", courtId: "c1", status: "PENDING", amountDueNow: 50000, expiresAt: "2026-11-20T23:00:00Z" }, "10:00", "11:00"),
+    bk({ id: "live", courtId: "c1", status: "PENDING", amountDueNow: 50000, expiresAt: "2026-11-21T01:00:00Z" }, "12:00", "13:00"),
+  ]);
+  assert.deepEqual(g.columns[0].blocks.map((b) => b.bookingId), ["live"]);
+  assert.equal(g.counts.belum, 1);
+});
+
+test("paymentFilter DP hanya menyisakan blok DP, ringkasan tetap menghitung semua", () => {
+  const g = grid(
+    [
+      bk({ id: "lunas", courtId: "c1", status: "PAID", amountDueNow: 100000 }, "08:00", "09:00"),
+      bk({ id: "dp", courtId: "c1", status: "PAID", amountDueNow: 50000, amountDueOnSite: 50000 }, "10:00", "11:00"),
+      bk({ id: "belum", courtId: "c2", status: "CONFIRMED", amountDueOnSite: 90000 }, "10:00", "11:00"),
+      bk({ id: "minta", courtId: "c3", status: "REQUESTED" }, "10:00", "11:00"),
+    ],
+    { paymentFilter: "DP" },
+  );
+  assert.deepEqual(g.columns.flatMap((c) => c.blocks.map((b) => b.bookingId)), ["dp"]);
+  assert.deepEqual(g.counts, { total: 4, lunas: 1, dp: 1, belum: 1, permintaan: 1 });
+});
+
+test("blok membawa jam mulai untuk daftar HP", () => {
+  const g = grid([bk({ id: "x", courtId: "c1" }, "16:30", "18:00")]);
+  assert.equal(g.columns[0].blocks[0].start, "16.30");
+  assert.equal(g.columns[0].blocks[0].startMs, Date.parse(wib("16:30")));
 });
 
 test("rentang jam dipotong ke batas grid; di luar grid dibuang", () => {
@@ -112,7 +162,7 @@ test("label jam dan jam ramai", () => {
 
 test("kolom membawa nama dan catatan lapangan", () => {
   const g = grid([]);
-  assert.deepEqual(g.columns.map((c) => [c.court.name, c.court.note]), [["Lapangan 1", "Indoor"], ["Lapangan 2", "Indoor"], ["Lapangan 3", "Outdoor"]]);
+  assert.deepEqual(g.columns.map((c) => [c.column.name, c.column.note]), [["Lapangan 1", "Indoor"], ["Lapangan 2", "Indoor"], ["Lapangan 3", "Outdoor"]]);
 });
 
 test("blok CONFIRMED dengan sisa belum dibayar masuk BELUM_BAYAR, bukan gaya lunas", () => {

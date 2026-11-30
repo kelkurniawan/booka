@@ -186,7 +186,8 @@ export type GuidePageKey =
   | "links"
   | "ads"
   | "courts"
-  | "table_orders";
+  | "table_orders"
+  | "schedule";
 
 /** Progres panduan. Klien hanya membaca; tulis lewat save_onboarding_progress. */
 export type MerchantOnboardingProgress = {

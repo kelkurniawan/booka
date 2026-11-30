@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, Ellipsis, LayoutList, Palette, Plus, Sun, type LucideIcon } from "lucide-react";
+import { CalendarRange, Ellipsis, LayoutList, Plus, Sun, type LucideIcon } from "lucide-react";
 
 import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
@@ -64,12 +64,11 @@ function NavLink({
   );
 }
 
-export function MobileNav({ actionCount, showCourts = false }: { actionCount: number | null; showCourts?: boolean }) {
+export function MobileNav({ actionCount }: { actionCount: number | null }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const onBookings =
     pathname === ROUTES.bookings || (pathname.startsWith(`${ROUTES.bookings}/`) && pathname !== ROUTES.newBooking);
-  const onAppearance = pathname === ROUTES.appearance || pathname.startsWith(`${ROUTES.appearance}/`);
 
   return (
     <nav
@@ -77,14 +76,14 @@ export function MobileNav({ actionCount, showCourts = false }: { actionCount: nu
       data-print="hidden"
       className="bg-background fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
+      {/* Papan J2: Hari ini, Jadwal, Booking, Lainnya. Halaman dan Lapangan lewat Lainnya. */}
       <NavLink href={ROUTES.dashboard} label="Hari ini" icon={Sun} active={pathname === ROUTES.dashboard} tour="nav-today" />
       <NavLink
-        href={ROUTES.bookings}
-        label="Booking"
-        icon={LayoutList}
-        active={onBookings}
-        tour="nav-bookings"
-        badge={<ActionBadge count={actionCount} className="absolute -top-1.5 -right-2.5" />}
+        href={ROUTES.schedule}
+        label="Jadwal"
+        icon={CalendarRange}
+        active={pathname === ROUTES.schedule}
+        tour="nav-schedule-mobile"
       />
       <div className="flex items-center justify-center">
         <Link
@@ -97,18 +96,14 @@ export function MobileNav({ actionCount, showCourts = false }: { actionCount: nu
           <Plus className="size-6" />
         </Link>
       </div>
-      {showCourts ? (
-        // Papan L4: tab Lapangan menggantikan "Halaman" (tetap terjangkau lewat Lainnya).
-        <NavLink
-          href={ROUTES.courts}
-          label="Lapangan"
-          icon={CalendarRange}
-          active={pathname === ROUTES.courts || pathname.startsWith(`${ROUTES.courts}/`)}
-          tour="nav-courts-mobile"
-        />
-      ) : (
-        <NavLink href={ROUTES.appearance} label="Halaman" icon={Palette} active={onAppearance} />
-      )}
+      <NavLink
+        href={ROUTES.bookings}
+        label="Booking"
+        icon={LayoutList}
+        active={onBookings}
+        tour="nav-bookings"
+        badge={<ActionBadge count={actionCount} className="absolute -top-1.5 -right-2.5" />}
+      />
       <button
         type="button"
         onClick={() => setOpenMobile(true)}

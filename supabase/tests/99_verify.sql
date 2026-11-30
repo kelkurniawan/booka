@@ -7860,3 +7860,15 @@ select pg_temp.expect_ok(
   $q$update public.merchant_onboarding_progress set tours_seen = '{table_orders}'
      where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
   't90 kunci table_orders diterima');
+
+-- ===========================================================================
+-- 91. Kunci panduan Jadwal (20261201000100)
+-- ===========================================================================
+select pg_temp.expect_ok(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{schedule}'
+     where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
+  't91a kunci schedule diterima');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{jadwal}'
+     where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
+  '23514', 't91b kunci di luar 18 ditolak');

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-view";
 import { requireMerchant } from "@/lib/auth/session";
 import { ENVIRONMENT_LABEL } from "@/lib/booking/court-ui";
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
@@ -20,12 +21,12 @@ import {
   countsText,
   gridHours,
   holdsSlot,
+  parseScheduleDate,
   peakMatcher,
   shiftDateISO,
   type ScheduleBooking,
 } from "./schedule-grid";
 import { CourtsManager } from "./courts-manager";
-import { ScheduleLegend, ScheduleView } from "./schedule-view";
 
 export const metadata: Metadata = { title: "Jadwal lapangan" };
 
@@ -33,11 +34,6 @@ const TABS = [
   { key: "jadwal", label: "Jadwal" },
   { key: "lapangan", label: "Lapangan dan denah" },
 ] as const;
-
-function parseDate(raw: string | undefined, todayISO: string): string {
-  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return todayISO;
-  return jakartaDateISO(new Date(`${raw}T12:00:00+07:00`)) === raw ? raw : todayISO;
-}
 
 async function loadDay(merchantId: string, dateISO: string) {
   const supabase = await createClient();
@@ -77,7 +73,7 @@ export default async function CourtsPage({
   const { user, merchant } = await requireMerchant();
   const tab = raw.tab === "lapangan" ? "lapangan" : "jadwal";
   const todayISO = jakartaDateISO(new Date());
-  const dateISO = parseDate(raw.date, todayISO);
+  const dateISO = parseScheduleDate(raw.date, todayISO);
   const dateHref = (d: string) => `${ROUTES.courts}?date=${d}`;
 
   const header = (
@@ -194,30 +190,33 @@ export default async function CourtsPage({
   }
 
   const nowMs = new Date().getTime();
-  const bookings: ScheduleBooking[] = day.bookings
-    .filter((b) => holdsSlot({ status: b.status, expiresAt: b.expires_at }, nowMs))
-    .map((b) => ({
-      id: b.id,
-      courtId: b.court_id!,
-      customerName: b.customer_name,
-      serviceName: b.service_name,
-      startISO: b.start_datetime,
-      endISO: b.end_datetime,
-      status: b.status,
-      amountDueNow: b.amount_due_now,
-      amountDueOnSite: b.amount_due_on_site,
-      paidOnSiteAt: b.paid_on_site_at,
-    }));
+  const bookings: ScheduleBooking[] = day.bookings.map((b) => ({
+    id: b.id,
+    courtId: b.court_id,
+    tableId: null,
+    staffId: null,
+    expiresAt: b.expires_at,
+    customerName: b.customer_name,
+    serviceName: b.service_name,
+    startISO: b.start_datetime,
+    endISO: b.end_datetime,
+    status: b.status,
+    amountDueNow: b.amount_due_now,
+    amountDueOnSite: b.amount_due_on_site,
+    paidOnSiteAt: b.paid_on_site_at,
+  }));
   // Lapangan nonaktif hanya tampil bila hari itu masih punya booking.
-  const used = new Set(bookings.map((b) => b.courtId));
+  const used = new Set(bookings.filter((b) => holdsSlot(b, nowMs)).map((b) => b.courtId));
   const courts = day.courts
     .filter((c) => c.is_active || used.has(c.id))
     .map((c) => ({ id: c.id, name: c.name, note: ENVIRONMENT_LABEL[c.environment] }));
   const rowMinutes = day.services.some((s) => s.court_unit_minutes === 30) ? 30 : 60;
   const { startHour, endHour } = gridHours(day.windows);
   const grid = buildScheduleGrid({
-    courts,
+    columns: courts,
     bookings,
+    columnOf: (b) => b.courtId,
+    nowMs,
     startHour,
     endHour,
     rowMinutes,
@@ -251,12 +250,19 @@ export default async function CourtsPage({
         </Link>
       </div>
       {tabs}
-      <ScheduleLegend />
+      <ScheduleLegend tour="court-legend" />
       <p className="text-muted-foreground text-xs md:hidden">
         Geser ke samping untuk lapangan lain. Ketuk jam kosong untuk menambah booking.
       </p>
       <div className={selected ? "lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6" : undefined}>
-        <ScheduleView grid={grid} rowMinutes={rowMinutes} dateISO={dateISO} selectedId={selected?.id ?? null} />
+        <ScheduleView
+          grid={grid}
+          rowMinutes={rowMinutes}
+          hrefBase={dateHref(dateISO)}
+          addHref={(courtId, time) => `${ROUTES.newBooking}?court=${courtId}&date=${dateISO}&time=${time}`}
+          selectedId={selected?.id ?? null}
+          tour="court-grid"
+        />
         {selected ? (
           <BookingDetailShell closeHref={dateHref(dateISO)}>
             <BookingDetailPanel

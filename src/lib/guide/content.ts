@@ -132,6 +132,82 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     ],
   },
 
+  // Sumber: src/app/dashboard/jadwal/*, src/components/schedule/*, src/lib/booking/schedule-columns.ts
+  schedule: {
+    title: "Jadwal",
+    summary: "Semua booking dalam satu kisi jam, dengan kolom yang dipilih otomatis dari cara usaha Anda membagi jadwal.",
+    points: [
+      {
+        term: "Kolom otomatis",
+        text: "Usaha sewa lapangan mendapat kolom per lapangan, restoran mode per meja mendapat kolom per meja, usaha dengan lebih dari satu staf mendapat kolom per staf, dan selain itu satu kolom per hari.",
+      },
+      {
+        term: "Hari dan Minggu",
+        text: "Pindah antara tampilan satu hari dan satu minggu. Tampilan Minggu selalu memakai satu kolom per hari, Senin sampai Minggu.",
+      },
+      {
+        term: "Lainnya",
+        text: "Booking yang tidak punya lapangan, meja, atau staf masuk kolom Lainnya di paling kanan. Kolom ini hanya muncul bila ada isinya.",
+      },
+      {
+        term: "Status bayar",
+        text: "Bentuk blok menunjukkan pembayaran: hitam penuh berarti lunas, setengah terisi berarti DP, garis tebal berarti belum bayar, dan garis putus-putus berarti permintaan.",
+      },
+      {
+        term: "Cari dan saring",
+        text: "Ketik kode booking seperti BK-7F3A21 atau nama pelanggan untuk membuka detailnya, termasuk bila booking itu ada di tanggal lain. Tombol saring menyembunyikan blok dengan status bayar lain.",
+      },
+      {
+        term: "Di HP",
+        text: "Jadwal tampil sebagai daftar urut jam. Pilih nama di atas daftar untuk melihat satu kolom saja.",
+      },
+    ],
+    note: "Jam baris mengikuti jam buka di menu Jam buka. Booking di luar jam buka tidak tergambar di kisi, tetapi tetap ada di menu Booking.",
+    video: null,
+    tour: [
+      intro("Jadwal", "Lihat siapa datang jam berapa, dan siapa yang sudah membayar, dalam satu tampilan."),
+      {
+        target: "nav-schedule",
+        viewport: "desktop",
+        title: "Menu Jadwal",
+        body: "Buka jadwal dari menu ini kapan saja.",
+      },
+      {
+        target: "nav-schedule-mobile",
+        viewport: "mobile",
+        title: "Menu Jadwal",
+        body: "Ketuk Jadwal di menu bawah untuk membuka jadwal.",
+      },
+      {
+        target: "schedule-range",
+        title: "Hari atau Minggu",
+        body: "Pilih tampilan, lalu pindah tanggal dengan tombol panah.",
+      },
+      {
+        target: "schedule-filters",
+        title: "Cari dan saring",
+        body: "Cari kode booking atau nama, atau tampilkan satu status bayar saja.",
+      },
+      {
+        target: "schedule-legend",
+        title: "Arti tanda",
+        body: "Cocokkan bentuk blok di jadwal dengan keterangan ini.",
+      },
+      {
+        target: "schedule-grid",
+        viewport: "desktop",
+        title: "Kisi jadwal",
+        body: "Klik booking untuk membuka detailnya, atau klik jam kosong untuk mencatat booking manual.",
+      },
+      {
+        target: "schedule-list",
+        viewport: "mobile",
+        title: "Daftar jadwal",
+        body: "Ketuk kartu booking untuk membuka detailnya.",
+      },
+    ],
+  },
+
   // Sumber: src/app/dashboard/analitik/page.tsx
   analytics: {
     title: "Analitik",
@@ -630,7 +706,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     ],
   },
 
-  // Sumber: src/app/dashboard/lapangan/*
+  // Sumber: src/app/dashboard/lapangan/*, src/components/schedule/schedule-view.tsx
   courts: {
     title: "Lapangan",
     summary: "Jadwal sewa per lapangan, plus tempat mengatur lapangan, foto, dan denah tempat Anda.",
@@ -641,7 +717,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Arti tanda",
-        text: "Keterangan warna ada di bawah grid. Jam yang sudah terisi tidak bisa dipesan lagi di lapangan itu.",
+        text: "Keterangan di atas grid menjelaskan bentuk blok: Lunas, DP dibayar, Belum bayar, dan Permintaan. Jam yang sudah terisi tidak bisa dipesan lagi di lapangan itu.",
       },
       {
         term: "Lapangan dan denah",
@@ -667,14 +743,8 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       {
         target: "nav-courts",
         viewport: "desktop",
-        title: "Jadwal lapangan",
-        body: "Menu ini hanya ada untuk usaha sewa lapangan. Dari sini Anda membuka jadwal harian.",
-      },
-      {
-        target: "nav-courts-mobile",
-        viewport: "mobile",
-        title: "Jadwal lapangan",
-        body: "Ketuk Lapangan di menu bawah untuk membuka jadwal harian.",
+        title: "Lapangan",
+        body: "Menu ini hanya ada untuk usaha sewa lapangan. Dari sini Anda membuka jadwal harian dan mengatur lapangan.",
       },
       {
         target: "court-tabs",
@@ -694,7 +764,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       {
         target: "court-legend",
         title: "Arti tanda",
-        body: "Cocokkan warna di grid dengan keterangan ini.",
+        body: "Cocokkan bentuk blok di grid dengan keterangan ini.",
       },
       {
         target: "court-add-manual",
