@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Analitik: kosong, memuat, gagal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0a0a0a}
+button,a{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}
+.card{box-sizing:border-box;border:1px solid #e4e4e7;border-radius:14px;background:#ffffff;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h2{margin:0;font-size:14px;font-weight:600}
+.sk{display:block;border-radius:6px;background:#f1f1f2}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:500}
+</style>
+</helmet>
+<div style="width: 1280px; min-height: 900px; box-sizing: border-box; padding: 28px; background: #fafaf9; color: #0a0a0a; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600; flex: 1">Keadaan selain ada data</h1>
+    <div role="radiogroup" aria-label="Keadaan" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f4f4f5">
+      <sc-for list="{{modes}}" as="mo" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{mo.on}}" onClick="{{mo.pick}}" style="{{mo.style}}">{{mo.label}}</button></sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{isNew}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <section class="card" style="padding: 22px; flex-direction: row; flex-wrap: wrap; gap: 20px; align-items: center">
+        <svg viewBox="0 0 120 72" style="width: 160px; height: 96px; flex: none" aria-hidden="true">
+          <rect x="8" y="40" width="14" height="24" rx="3" fill="#FCD9A0"></rect>
+          <rect x="30" y="28" width="14" height="36" rx="3" fill="#FFB020"></rect>
+          <rect x="52" y="18" width="14" height="46" rx="3" fill="#F26A1B"></rect>
+          <rect x="74" y="34" width="14" height="30" rx="3" fill="#D6336C"></rect>
+          <rect x="96" y="10" width="14" height="54" rx="3" fill="#5B2A55"></rect>
+        </svg>
+        <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px">
+          <strong style="font-size: 17px">Grafik muncul setelah booking pertama</strong>
+          <span style="color: #52525b">Setiap booking, pembayaran, dan kunjungan ke halaman Anda tercatat di sini. Bagikan tautan halaman booking supaya pelanggan mulai memesan.</span>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+            <a href="#" class="btn" style="background: #0a0a0a; color: #ffffff">Salin tautan halaman</a>
+            <a href="#" class="btn" style="border: 1px solid #e4e4e7; background: #ffffff">Buat booking manual</a>
+          </span>
+        </div>
+      </section>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <section class="card" style="flex: 1 1 300px"><h2>Cara pelanggan membayar</h2><p style="margin: 0; color: #71717a; font-size: 13px">Belum ada pembayaran di 30 hari ini.</p></section>
+        <section class="card" style="flex: 1 1 300px"><h2>Dari kunjungan sampai bayar</h2><p style="margin: 0; color: #71717a; font-size: 13px">Belum ada kunjungan tercatat. Pasang tautan di bio Instagram atau buat tautan iklan.</p><a href="#" style="font-size: 13px">Buat tautan iklan</a></section>
+        <section class="card" style="flex: 1 1 300px"><h2>Tidak datang per hari</h2><p style="margin: 0; color: #71717a; font-size: 13px">Tandai kehadiran di Booking setelah jadwal lewat supaya angka ini terisi.</p></section>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isFew}}" hint-placeholder-val="{{false}}">
+    <section class="card" style="max-width: 760px">
+      <h2>Uang masuk</h2>
+      <div style="display: flex; align-items: flex-end; gap: 4px; height: 120px" role="img" aria-label="3 batang kecil, data masih sedikit">
+        <span style="flex: 1"></span><span style="flex: 1; height: 30%; background: #F26A1B; border-radius: 3px 3px 0 0"></span><span style="flex: 1"></span><span style="flex: 1; height: 55%; background: #F26A1B; border-radius: 3px 3px 0 0"></span><span style="flex: 1"></span><span style="flex: 1"></span><span style="flex: 1; height: 18%; background: #F26A1B; border-radius: 3px 3px 0 0"></span>
+      </div>
+      <p style="margin: 0; padding: 9px 11px; border-radius: 8px; background: #fff4ec; color: #7a3410; font-size: 13px">Baru 3 booking di rentang ini. Persentase dan perbandingan muncul setelah 10 booking supaya tidak menyesatkan.</p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+    <div aria-busy="true" aria-label="Memuat analitik" style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <sc-for list="{{six}}" as="x" hint-placeholder-count="6"><div class="card" style="flex: 1 1 170px; gap: 8px"><span class="sk" style="width: 60%; height: 10px"></span><span class="sk" style="width: 80%; height: 22px"></span><span class="sk" style="width: 100%; height: 24px"></span></div></sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <div class="card" style="flex: 2 1 560px; height: 280px"><span class="sk" style="width: 30%; height: 12px"></span><span class="sk" style="flex: 1"></span></div>
+        <div class="card" style="flex: 1 1 300px; height: 280px"><span class="sk" style="width: 50%; height: 12px"></span><span class="sk" style="width: 150px; height: 150px; border-radius: 50%"></span></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #71717a">Memuat analitik...</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isError}}" hint-placeholder-val="{{false}}">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div role="alert" class="card" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; border-color: #f3c2d2; background: #fff7fa">
+        <span style="flex: 1 1 300px; color: #7d1a3a">Analitik gagal dimuat. Data Anda aman; ini masalah koneksi atau server kami.</span>
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #0a0a0a; background: #0a0a0a; color: #ffffff; font-size: 13px">Coba lagi</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <section class="card" style="flex: 1 1 300px"><h2>Layanan teratas</h2><p style="margin: 0; color: #71717a; font-size: 13px">Bagian ini tetap tampil karena datanya berhasil dimuat. Hanya bagian yang gagal yang diganti pesan.</p></section>
+        <section class="card" style="flex: 1 1 300px; border-style: dashed"><h2>Pesan dari meja</h2><p style="margin: 0; color: #7d1a3a; font-size: 13px">Bagian ini gagal dimuat.</p><button type="button" style="align-self: flex-start; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #e4e4e7; background: #ffffff; font-size: 13px">Muat ulang bagian ini</button></section>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'new' }; }
+  renderVals() {
+    var self = this, mo = this.state.mode;
+    var modes = [['new', 'Usaha baru'], ['few', 'Data sedikit'], ['loading', 'Memuat'], ['error', 'Gagal']].map(function (x) {
+      var on = mo === x[0];
+      return { label: x[1], on: on, pick: function () { self.setState({ mode: x[0] }); }, style: 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 13px; ' + (on ? 'background: #ffffff; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: #52525b') };
+    });
+    return { modes: modes, isNew: mo === 'new', isFew: mo === 'few', isLoading: mo === 'loading', isError: mo === 'error', six: [1, 2, 3, 4, 5, 6] };
+  }
+}
+</script>
+</body>
+</html>

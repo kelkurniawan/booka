@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Analitik merchant, HP</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0a0a0a}
+button,a{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}
+.card{box-sizing:border-box;border:1px solid #e4e4e7;border-radius:14px;background:#ffffff;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.card h2{margin:0;font-size:14px;font-weight:600}
+.sub{margin:0;font-size:12px;color:#71717a}
+.num{font-variant-numeric:tabular-nums}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.nb a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;text-decoration:none;font-size:11px;color:#52525b}
+.nb a[aria-current=page]{color:#0a0a0a;font-weight:600}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2600px; box-sizing: border-box; background: #fafaf9; color: #0a0a0a; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600">Analitik</h1>
+    <div role="radiogroup" aria-label="Rentang waktu" style="display: flex; gap: 6px; overflow-x: auto">
+      <sc-for list="{{ranges}}" as="r" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{r.on}}" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button></sc-for>
+    </div>
+  </header>
+
+  <main style="flex: 1; padding: 4px 16px 90px; display: flex; flex-direction: column; gap: 10px">
+    <section aria-label="Ringkasan" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+        <article class="card" style="gap: 3px; padding: 10px 12px">
+          <span style="display: flex; align-items: center; gap: 5px; font-size: 11px; color: #52525b"><span class="sw" style="{{k.sw}}"></span>{{k.label}}</span>
+          <strong class="num" style="font-size: 19px; font-weight: 600">{{k.value}}</strong>
+          <span style="{{k.deltaStyle}}"><span aria-hidden="true">{{k.arrow}}</span> {{k.delta}}</span>
+        </article>
+      </sc-for>
+    </section>
+
+    <section class="card" aria-labelledby="h-rev">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="h-rev">Uang masuk</h2><strong class="num">{{revTotal}}</strong></div>
+      <div role="img" aria-label="{{revAria}}" style="height: 110px; display: flex; align-items: flex-end; gap: 3px">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="12"><span style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end"><span style="{{b.s3}}"></span><span style="{{b.s2}}"></span><span style="{{b.s1}}"></span></span></sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #3f3f46">
+        <span style="display: inline-flex; align-items: center; gap: 5px"><span class="sw" style="background: #F26A1B"></span>QRIS online</span>
+        <span style="display: inline-flex; align-items: center; gap: 5px"><span class="sw" style="background: #FFB020"></span>DP</span>
+        <span style="display: inline-flex; align-items: center; gap: 5px"><span class="sw" style="background: #5B2A55"></span>Bayar di tempat</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-pay">
+      <h2 id="h-pay">Cara bayar</h2>
+      <div aria-hidden="true" style="display: flex; height: 14px; border-radius: 7px; overflow: hidden"><span style="width: 58%; background: #F26A1B"></span><span style="width: 22%; background: #FFB020"></span><span style="width: 12%; background: #D6336C"></span><span style="width: 8%; background: #5B2A55"></span></div>
+      <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 12px">
+        <li style="display: flex; align-items: center; gap: 6px"><span class="sw" style="background: #F26A1B"></span>QRIS online <strong class="num" style="margin-left: auto">58%</strong></li>
+        <li style="display: flex; align-items: center; gap: 6px"><span class="sw" style="background: #FFB020"></span>Tunai <strong class="num" style="margin-left: auto">22%</strong></li>
+        <li style="display: flex; align-items: center; gap: 6px"><span class="sw" style="background: #D6336C"></span>QRIS kasir <strong class="num" style="margin-left: auto">12%</strong></li>
+        <li style="display: flex; align-items: center; gap: 6px"><span class="sw" style="background: #5B2A55"></span>Transfer <strong class="num" style="margin-left: auto">8%</strong></li>
+      </ul>
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #f4f0f7; color: #3b1838; text-decoration: none; font-size: 13px"><span>Belum ditagih di tempat</span><strong class="num">{{owed}}</strong></a>
+    </section>
+
+    <section class="card" aria-labelledby="h-fun">
+      <h2 id="h-fun">Di mana pelanggan berhenti</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{funnel}}" as="f" hint-placeholder-count="5">
+          <li style="display: flex; flex-direction: column; gap: 3px; font-size: 12px">
+            <span style="display: flex; justify-content: space-between"><span>{{f.label}}</span><span class="num"><strong>{{f.count}}</strong> <span style="{{f.dropStyle}}">{{f.drop}}</span></span></span>
+            <span aria-hidden="true" style="height: 10px; border-radius: 5px; background: #f4f4f5; overflow: hidden; display: block"><span style="{{f.bar}}"></span></span>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="h-cx">
+      <h2 id="h-cx">Kenapa batal</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+        <li style="display: flex; justify-content: space-between"><span>DP tidak dibayar tepat waktu</span><strong class="num">9</strong></li>
+        <li style="display: flex; justify-content: space-between"><span>Dibatalkan pelanggan</span><strong class="num">6</strong></li>
+        <li style="display: flex; justify-content: space-between"><span>Dibatalkan Anda</span><strong class="num">3</strong></li>
+        <li style="display: flex; justify-content: space-between"><span>Permintaan ditolak</span><strong class="num">1</strong></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-hm">
+      <div><h2 id="h-hm">Jam ramai</h2><p class="sub">Dikelompokkan per bagian hari</p></div>
+      <div style="display: grid; grid-template-columns: 34px repeat(4, minmax(0, 1fr)); gap: 3px; font-size: 11px; color: #71717a">
+        <span></span><span style="text-align: center">Pagi</span><span style="text-align: center">Siang</span><span style="text-align: center">Sore</span><span style="text-align: center">Malam</span>
+        <sc-for list="{{heat}}" as="row" hint-placeholder-count="7">
+          <span style="display: flex; align-items: center">{{row.day}}</span>
+          <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="4"><span role="img" aria-label="{{c.aria}}" style="{{c.style}}"></span></sc-for>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-svc">
+      <h2 id="h-svc">Layanan teratas</h2>
+      <sc-for list="{{services}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 3px; font-size: 12px">
+          <span style="display: flex; justify-content: space-between"><span>{{s.name}}</span><strong class="num">{{s.rev}}</strong></span>
+          <span aria-hidden="true" style="height: 8px; border-radius: 4px; background: #f4f4f5; overflow: hidden; display: block"><span style="{{s.bar}}"></span></span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section class="card" aria-labelledby="h-ut">
+      <h2 id="h-ut">Staf terisi</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+        <span style="display: grid; grid-template-columns: 64px 1fr 34px; gap: 8px; align-items: center">Sekar<span aria-hidden="true" style="height: 8px; border-radius: 4px; background: #f4f4f5; overflow: hidden; display: block"><span style="display: block; height: 100%; width: 82%; background: #5B2A55"></span></span><strong class="num" style="text-align: right">82%</strong></span>
+        <span style="display: grid; grid-template-columns: 64px 1fr 34px; gap: 8px; align-items: center">Dinda<span aria-hidden="true" style="height: 8px; border-radius: 4px; background: #f4f4f5; overflow: hidden; display: block"><span style="display: block; height: 100%; width: 64%; background: #F26A1B"></span></span><strong class="num" style="text-align: right">64%</strong></span>
+        <span style="display: grid; grid-template-columns: 64px 1fr 34px; gap: 8px; align-items: center">Ayu<span aria-hidden="true" style="height: 8px; border-radius: 4px; background: #f4f4f5; overflow: hidden; display: block"><span style="display: block; height: 100%; width: 47%; background: #FFB020"></span></span><strong class="num" style="text-align: right">47%</strong></span>
+      </div>
+    </section>
+
+    <a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; border: 1px solid #e4e4e7; background: #ffffff; text-decoration: none; font-size: 13px">Kanal, voucher, dan pengingat ada di bawah</a>
+    <p style="margin: 0; font-size: 11px; color: #71717a">Semua angka contoh.</p>
+  </main>
+
+  <nav class="nb" aria-label="Menu bawah" style="position: sticky; bottom: 0; display: flex; border-top: 1px solid #e4e4e7; background: #ffffff">
+    <a href="#">Hari ini</a><a href="#">Jadwal</a><a href="#">Booking</a><a href="Hp.dc.html" aria-current="page">Analitik</a><a href="#">Lainnya</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { range: 30 }; }
+  renderVals() {
+    var self = this, R = this.state.range, m = R / 30;
+    var C = { or: '#F26A1B', am: '#FFB020', ra: '#D6336C', pl: '#5B2A55' };
+    function rp(n) { if (n >= 1000000) return 'Rp' + (n / 1000000).toFixed(1).replace('.', ',') + ' jt'; if (n >= 1000) return 'Rp' + Math.round(n / 1000) + ' rb'; return 'Rp' + Math.round(n); }
+    function num(n) { return Math.round(n).toLocaleString('id-ID'); }
+    var ranges = [7, 30, 90, 365].map(function (d) { var on = R === d; return { label: d === 365 ? '1 tahun' : d + ' hari', on: on, pick: function () { self.setState({ range: d }); },
+      style: 'flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; border: 1px solid ' + (on ? '#0a0a0a' : '#e4e4e7') + '; background: ' + (on ? '#0a0a0a' : '#ffffff') + '; color: ' + (on ? '#ffffff' : '#3f3f46') }; });
+    var good = '#0f6b78', bad = '#b42350';
+    var kpis = [
+      ['Uang masuk', rp(18450000 * m), 'naik 12%', true, true, C.or],
+      ['Belum tertagih', rp(2150000 * m), 'turun 4%', true, false, C.pl],
+      ['Terkonfirmasi', num(142 * m), 'naik 9%', true, true, C.am],
+      ['Tidak datang', '6,3%', 'turun 1,2 poin', true, false, C.ra],
+      ['Batal', '11,1%', 'naik 2 poin', false, true, C.ra],
+      ['Kembali', '38%', 'naik 5 poin', true, true, C.pl]
+    ].map(function (k) { return { label: k[0], value: k[1], delta: k[2], arrow: k[4] ? '▲' : '▼', sw: 'background: ' + k[5], deltaStyle: 'font-size: 11px; font-weight: 500; color: ' + (k[3] ? good : bad) }; });
+    var nB = 12, raw = [], max = 0;
+    for (var i = 0; i < nB; i++) { var t = 0.7 + 0.45 * Math.abs(Math.sin(i * 1.7 + 0.4)); raw.push(t); max = Math.max(max, t); }
+    var bars = raw.map(function (t) { var h = t / max * 100; return { s1: 'display: block; height: ' + (h * 0.56) + '%; background: ' + C.or, s2: 'display: block; height: ' + (h * 0.18) + '%; background: ' + C.am, s3: 'display: block; height: ' + (h * 0.26) + '%; background: ' + C.pl + '; border-radius: 3px 3px 0 0' }; });
+    var F = [1240, 610, 302, 171, 142].map(function (v) { return v * m; }), FL = ['Kunjungan', 'Memilih layanan', 'Isi data diri', 'Booking dibuat', 'Dibayar'];
+    var funnel = F.map(function (v, i) { return { label: FL[i], count: num(v), drop: i === 0 ? '' : '-' + Math.round((1 - v / F[i - 1]) * 100) + '%', dropStyle: 'font-size: 11px; color: ' + (i === 1 ? bad : '#71717a'), bar: 'display: block; height: 100%; width: ' + Math.max(v / F[0] * 100, 2) + '%; background: ' + (i === 4 ? C.pl : C.or) }; });
+    var HC = ['#fdf3e7', '#FCD9A0', '#FFB020', '#F26A1B', '#5B2A55'];
+    var L = [[1, 1, 2, 1], [1, 1, 2, 1], [1, 2, 2, 1], [2, 1, 2, 1], [2, 2, 3, 2], [4, 3, 3, 2], [3, 2, 2, 1]];
+    var dn = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], pn = ['pagi', 'siang', 'sore', 'malam'];
+    var heat = L.map(function (r, di) { return { day: dn[di], cells: r.map(function (v, pi) { return { aria: dn[di] + ' ' + pn[pi] + ': tingkat ' + v + ' dari 4', style: 'height: 26px; border-radius: 5px; background: ' + HC[v] }; }) }; });
+    var services = [['Paket wisuda', 6200000, C.or], ['Makeup pesta', 4900000, C.am], ['Makeup akad nikah', 3800000, C.ra], ['Touch up', 1600000, C.pl]].map(function (s) { return { name: s[0], rev: rp(s[1] * m), bar: 'display: block; height: 100%; width: ' + (s[1] / 6200000 * 100) + '%; background: ' + s[2] }; });
+    return { ranges: ranges, kpis: kpis, bars: bars, revTotal: rp(18450000 * m), revAria: 'Uang masuk menurut cara bayar, total ' + rp(18450000 * m), owed: rp(2150000 * m), funnel: funnel, heat: heat, services: services };
+  }
+}
+</script>
+</body>
+</html>
