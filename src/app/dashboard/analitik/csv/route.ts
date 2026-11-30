@@ -3,27 +3,44 @@ import { NextResponse } from "next/server";
 import { toCsv, type Cell, type CsvSection } from "@/lib/analytics/csv";
 import * as load from "@/lib/analytics/load";
 import { parseAnalyticsParams, type AnalyticsParams } from "@/lib/analytics/params";
-import type { Section } from "@/lib/analytics/types";
+import type { summarizeFunnel } from "@/lib/analytics/funnel";
+import type { Channels, Loss, Notifications, Orders, Overview, Resources, Revenue, Section, Timing } from "@/lib/analytics/types";
 import { createClient } from "@/lib/supabase/server";
 
-type Loaders = { [K in keyof typeof LOADER_KEYS]: () => Promise<Section<any>> }; // eslint-disable-line @typescript-eslint/no-explicit-any
-const LOADER_KEYS = {
-  overview: load.loadOverview,
-  revenue: load.loadRevenue,
-  loss: load.loadLoss,
-  timing: load.loadTiming,
-  resources: load.loadResources,
-  channels: load.loadChannels,
-  orders: load.loadOrders,
-  notifications: load.loadNotifications,
-  funnel: load.loadFunnel,
+type Funnel = ReturnType<typeof summarizeFunnel>;
+type Data = {
+  overview: Overview;
+  revenue: Revenue;
+  loss: Loss;
+  timing: Timing;
+  resources: Resources;
+  channels: Channels;
+  orders: Orders;
+  notifications: Notifications;
+  funnel: Funnel;
 };
+type Loaders = { [K in keyof Data]: () => Promise<Section<Data[K]>> };
+type Results = { [K in keyof Data]: Section<Data[K]> };
+
+const bindLoaders = (sb: Parameters<typeof load.loadOverview>[0], p: AnalyticsParams): Loaders => ({
+  overview: () => load.loadOverview(sb, p),
+  revenue: () => load.loadRevenue(sb, p),
+  loss: () => load.loadLoss(sb, p),
+  timing: () => load.loadTiming(sb, p),
+  resources: () => load.loadResources(sb, p),
+  channels: () => load.loadChannels(sb, p),
+  orders: () => load.loadOrders(sb, p),
+  notifications: () => load.loadNotifications(sb, p),
+  funnel: () => load.loadFunnel(sb, p),
+});
 
 /** Seam test: route.test.ts menyuntik versi palsu, tanpa DB. */
 export type AnalyticsCsvDeps = {
   getUser: () => Promise<{ id: string } | null>;
+  /** Melempar bila cek paket gagal (beda dari paket bukan Studio). */
   getTier: (userId: string) => Promise<string | null>;
-  loaders: Loaders;
+  /** Fungsi dari params, supaya satu hasil parse menggerakkan loader dan nama berkas. */
+  loaders: (p: AnalyticsParams) => Loaders;
   now: Date;
 };
 
@@ -34,39 +51,44 @@ const day = (ms: number) => new Date(ms + 7 * 3600_000).toISOString().slice(0, 1
 const fileName = (p: AnalyticsParams) => `analitik-${day(Date.parse(p.from))}-${day(Date.parse(p.to) - 1)}.csv`;
 
 const FAILED: Cell[][] = [["Bagian ini gagal dimuat."]];
-const rowsOf = (s: Section<unknown>, f: (d: any) => Cell[][]): Cell[][] => (s.ok ? f(s.data) : FAILED); // eslint-disable-line @typescript-eslint/no-explicit-any
 const entries = (o: object): Cell[][] => Object.entries(o).map(([k, v]) => [k, v as Cell]);
+const usage = (x: { name?: string; label?: string; booked_min: number; available_min: number }): Cell[] => [x.name ?? x.label ?? "", x.booked_min, x.available_min];
 
-function build(r: { [K in keyof Loaders]: Section<any> }): CsvSection[] { // eslint-disable-line @typescript-eslint/no-explicit-any
-  const S = (title: string, key: keyof Loaders, f: (d: any) => Cell[][]): CsvSection => ({ title, rows: rowsOf(r[key], f) }); // eslint-disable-line @typescript-eslint/no-explicit-any
+function build(r: Results): CsvSection[] {
+  const S = <K extends keyof Data>(title: string, key: K, f: (d: Data[K]) => Cell[][]): CsvSection => {
+    const sec = r[key];
+    return { title, rows: sec.ok ? f(sec.data) : FAILED };
+  };
   return [
     S("Ringkasan periode ini", "overview", (d) => entries(d.current)),
     S("Ringkasan periode sebelumnya", "overview", (d) => entries(d.previous)),
     S("Pendapatan per ember waktu", "revenue", (d) => [
       ["Mulai", "Online", "DP", "Di tempat", "Pesanan meja", "Periode sebelumnya"],
-      ...d.buckets.map((b: any) => [b.start, b.online, b.deposit, b.on_site, b.orders, b.previous]), // eslint-disable-line @typescript-eslint/no-explicit-any
+      ...d.buckets.map((b) => [b.start, b.online, b.deposit, b.on_site, b.orders, b.previous]),
     ]),
     S("Metode bayar dan piutang", "revenue", (d) => [...entries(d.methods), ["owed", d.owed], ["owed_count", d.owed_count], ["dp_held", d.dp_held]]),
-    S("Alasan batal", "loss", (d) => [["Kategori", "Jumlah"], ...d.cancels.map((c: any) => [c.category, c.n])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("No-show per hari dalam minggu", "loss", (d) => [["Hari (0=Minggu)", "Ditandai", "No-show"], ...d.no_show_by_dow.map((x: any) => [x.dow, x.marked, x.no_show])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Jam ramai", "timing", (d) => [["Hari (0=Minggu)", "Jam", "Jumlah"], ...d.heat.map((x: any) => [x.dow, x.hour, x.n])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Selang pesan ke jadwal", "timing", (d) => [["Selang", "Jumlah"], ...d.lead.map((x: any) => [x.bucket, x.n])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Pelanggan baru dan kembali", "timing", (d) => [["Mulai", "Baru", "Kembali"], ...d.customers.map((x: any) => [x.start, x.new, x.returning])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Layanan", "resources", (d) => [["Layanan", "Pendapatan", "Terkonfirmasi"], ...d.services.map((x: any) => [x.name, x.revenue, x.confirmed])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Keterisian staf", "resources", (d) => [["Staf", "Menit terisi", "Menit tersedia"], ...(d.staff ?? []).map((x: any) => [x.name, x.booked_min, x.available_min])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Keterisian lapangan", "resources", (d) => [["Lapangan", "Menit terisi", "Menit tersedia"], ...(d.courts ?? []).map((x: any) => [x.name, x.booked_min, x.available_min])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Keterisian meja", "resources", (d) => [["Meja", "Menit terisi", "Menit tersedia"], ...(d.tables ?? []).map((x: any) => [x.label, x.booked_min, x.available_min])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Pendapatan per kanal", "channels", (d) => [["Kanal", "Pendapatan"], ...d.revenue_by_channel.map((x: any) => [x.channel, x.revenue])]), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Klik tautan", "channels", (d) => [["Tautan", "Klik"], ...d.links.map((x: any) => [x.label, x.clicks])]), // eslint-disable-line @typescript-eslint/no-explicit-any
+    S("Alasan batal", "loss", (d) => [["Kategori", "Jumlah"], ...d.cancels.map((c) => [c.category, c.n])]),
+    S("No-show per hari dalam minggu", "loss", (d) => [["Hari (0=Minggu)", "Ditandai", "No-show"], ...d.no_show_by_dow.map((x) => [x.dow, x.marked, x.no_show])]),
+    S("Jam ramai", "timing", (d) => [["Hari (0=Minggu)", "Jam", "Jumlah"], ...d.heat.map((x) => [x.dow, x.hour, x.n])]),
+    S("Selang pesan ke jadwal", "timing", (d) => [["Selang", "Jumlah"], ...d.lead.map((x) => [x.bucket, x.n])]),
+    S("Pelanggan baru dan kembali", "timing", (d) => [["Mulai", "Baru", "Kembali"], ...d.customers.map((x) => [x.start, x.new, x.returning])]),
+    S("Layanan", "resources", (d) => [["Layanan", "Pendapatan", "Terkonfirmasi"], ...d.services.map((x) => [x.name, x.revenue, x.confirmed])]),
+    S("Keterisian staf", "resources", (d) => [["Staf", "Menit terisi", "Menit tersedia"], ...(d.staff ?? []).map(usage)]),
+    S("Keterisian lapangan", "resources", (d) => [["Lapangan", "Menit terisi", "Menit tersedia"], ...(d.courts ?? []).map(usage)]),
+    S("Keterisian meja", "resources", (d) => [["Meja", "Menit terisi", "Menit tersedia"], ...(d.tables ?? []).map(usage)]),
+    S("Pendapatan per kanal", "channels", (d) => [["Kanal", "Pendapatan"], ...d.revenue_by_channel.map((x) => [x.channel, x.revenue])]),
+    S("Klik tautan", "channels", (d) => [["Tautan", "Klik"], ...d.links.map((x) => [x.label, x.clicks])]),
     S("Voucher", "channels", (d) => [
       ["Kode", "Dipakai", "Diskon", "Pendapatan", "Pelanggan baru"],
-      ...d.vouchers.map((x: any) => [x.code, x.used, x.discount, x.revenue, x.new_customers]), // eslint-disable-line @typescript-eslint/no-explicit-any
+      ...d.vouchers.map((x) => [x.code, x.used, x.discount, x.revenue, x.new_customers]),
     ]),
-    S("Pesanan meja", "orders", (d) => (d ? [...entries({ revenue: d.revenue, count: d.count, tax: d.tax }), ["Item", "Jumlah"], ...d.top_items.map((x: any) => [x.name, x.qty])] : [])), // eslint-disable-line @typescript-eslint/no-explicit-any
-    S("Notifikasi", "notifications", (d) => [["Kanal", "Terkirim", "Gagal"], ...d.map((x: any) => [x.channel, x.sent, x.failed])]), // eslint-disable-line @typescript-eslint/no-explicit-any
+    S("Pesanan meja", "orders", (d) =>
+      d ? [...entries({ revenue: d.revenue, count: d.count, tax: d.tax }), ["Item", "Jumlah"], ...d.top_items.map((x) => [x.name, x.qty])] : [],
+    ),
+    S("Notifikasi", "notifications", (d) => [["Kanal", "Terkirim", "Gagal"], ...d.map((x) => [x.channel, x.sent, x.failed])]),
     S("Funnel per kanal", "funnel", (d) => [
       ["Kanal", "Kunjungan", "Booking dibuat", "Dibayar", "Konversi", "Pendapatan"],
-      ...d.channels.map((x: any) => [x.channel, x.views, x.booked, x.paid, x.conversion, x.revenue]), // eslint-disable-line @typescript-eslint/no-explicit-any
+      ...d.channels.map((x) => [x.channel, x.views, x.booked, x.paid, x.conversion, x.revenue]),
     ]),
   ];
 }
@@ -78,24 +100,34 @@ export async function handleAnalyticsCsv(
 ): Promise<Response> {
   const user = await deps.getUser();
   if (!user) return json(401, "UNAUTHENTICATED", "Silakan masuk terlebih dahulu.");
-  if ((await deps.getTier(user.id)) !== "STUDIO") {
-    return json(403, "ANALYTICS_TIER_REQUIRED", "Unduh analitik khusus paket Studio.");
+  let tier: string | null;
+  try {
+    tier = await deps.getTier(user.id);
+  } catch {
+    return json(500, "ANALYTICS_LOAD_FAILED", "Bagian ini gagal dimuat.");
   }
+  if (tier !== "STUDIO") return json(403, "ANALYTICS_TIER_REQUIRED", "Unduh analitik khusus paket Studio.");
 
   const p = parseAnalyticsParams(sp, deps.now);
-  const keys = Object.keys(deps.loaders) as (keyof Loaders)[];
+  const loaders = deps.loaders(p);
+  const keys = Object.keys(loaders) as (keyof Loaders)[];
   // Satu bagian gagal tidak boleh membatalkan unduhan: loader yang melempar dianggap gagal dimuat.
   const settled = await Promise.all(
-    keys.map((k) =>
-      deps.loaders[k]().catch((): Section<never> => ({ ok: false, code: "ANALYTICS_LOAD_FAILED", message: "Bagian ini gagal dimuat." })),
-    ),
+    keys.map((k) => loaders[k]().catch((): Section<never> => ({ ok: false, code: "ANALYTICS_LOAD_FAILED", message: "Bagian ini gagal dimuat." }))),
   );
-  const results = Object.fromEntries(keys.map((k, i) => [k, settled[i]])) as { [K in keyof Loaders]: Section<any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const results = Object.fromEntries(keys.map((k, i) => [k, settled[i]])) as Results;
   if (settled.some((s) => !s.ok && s.code === "ANALYTICS_RANGE_INVALID")) {
     return json(400, "ANALYTICS_RANGE_INVALID", "Rentang analitik tidak valid.");
   }
 
-  return new Response(toCsv(build(results)), {
+  let body: string;
+  try {
+    body = toCsv(build(results));
+  } catch (e) {
+    console.error("[analitik/csv] susun CSV gagal", e);
+    return json(500, "ANALYTICS_LOAD_FAILED", "Bagian ini gagal dimuat.");
+  }
+  return new Response(body, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${fileName(p)}"`,
@@ -106,16 +138,17 @@ export async function handleAnalyticsCsv(
 
 export async function GET(req: Request) {
   const supabase = await createClient();
-  const sp = Object.fromEntries(new URL(req.url).searchParams);
-  const now = new Date();
-  const p = parseAnalyticsParams(sp, now);
-  return handleAnalyticsCsv(sp, {
+  return handleAnalyticsCsv(Object.fromEntries(new URL(req.url).searchParams), {
     getUser: async () => (await supabase.auth.getUser()).data.user,
     getTier: async (id) => {
-      const { data } = await supabase.from("merchants").select("subscription_tier").eq("id", id).maybeSingle();
+      const { data, error } = await supabase.from("merchants").select("subscription_tier").eq("id", id).maybeSingle();
+      if (error) {
+        console.error("[analitik/csv] cek paket gagal", error);
+        throw error;
+      }
       return data?.subscription_tier ?? null;
     },
-    loaders: Object.fromEntries(Object.entries(LOADER_KEYS).map(([k, f]) => [k, () => f(supabase, p)])) as Loaders,
-    now,
+    loaders: (p) => bindLoaders(supabase, p),
+    now: new Date(),
   });
 }

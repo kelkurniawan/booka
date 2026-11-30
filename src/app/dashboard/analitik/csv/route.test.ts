@@ -18,7 +18,7 @@ function deps(over: Partial<AnalyticsCsvDeps> = {}): AnalyticsCsvDeps {
     getUser: async () => ({ id: "u" }),
     getTier: async () => "STUDIO",
     now: NOW,
-    loaders: {
+    loaders: () => ({
       overview: async () => ({ ok: true, data: { current: { revenue: 150000, paid_bookings: 3 }, previous: { revenue: 100000 } } as never }),
       revenue: async () => ({ ok: true, data: { buckets: [], methods: { gateway: 1, cash: 2, qris_cashier: 0, transfer: 0, other: 0 }, owed: 0, owed_count: 0, dp_held: 0 } as never }),
       loss: async () => ({ ok: true, data: { cancels: [], no_show_by_dow: [] } }),
@@ -31,7 +31,7 @@ function deps(over: Partial<AnalyticsCsvDeps> = {}): AnalyticsCsvDeps {
       orders: async () => ({ ok: true, data: null }),
       notifications: async () => ({ ok: true, data: [] }),
       funnel: async () => ({ ok: true, data: { steps: [], worstStep: null, channels: [] } as never }),
-    },
+    }),
     ...over,
   };
 }
@@ -52,9 +52,8 @@ test("bukan STUDIO -> 403 ANALYTICS_TIER_REQUIRED", async () => {
 });
 
 test("rentang tidak valid -> 400", async () => {
-  const d = deps();
-  d.loaders.overview = async () => fail("ANALYTICS_RANGE_INVALID");
-  const r = await handle(sp, d);
+  const base = deps();
+  const r = await handle(sp, { ...base, loaders: (p) => ({ ...base.loaders(p), overview: async () => fail("ANALYTICS_RANGE_INVALID") }) });
   assert.equal(r.status, 400);
   assert.equal((await r.json()).error, "ANALYTICS_RANGE_INVALID");
 });
@@ -75,9 +74,8 @@ test("sukses -> 200 csv, attachment, nama berkas tanggal WIB, sel aman", async (
 });
 
 test("bagian gagal lain -> tetap 200, ditandai di CSV", async () => {
-  const d = deps();
-  d.loaders.loss = async () => fail("ANALYTICS_LOAD_FAILED");
-  const r = await handle(sp, d);
+  const base = deps();
+  const r = await handle(sp, { ...base, loaders: (p) => ({ ...base.loaders(p), loss: async () => fail("ANALYTICS_LOAD_FAILED") }) });
   assert.equal(r.status, 200);
   const t = await r.text();
   assert.ok(t.includes("Bagian ini gagal dimuat."));
@@ -85,11 +83,45 @@ test("bagian gagal lain -> tetap 200, ditandai di CSV", async () => {
 });
 
 test("loader melempar tidak merusak unduhan", async () => {
-  const d = deps();
-  d.loaders.timing = async () => {
-    throw new Error("boom");
-  };
-  const r = await handle(sp, d);
+  const base = deps();
+  const r = await handle(sp, {
+    ...base,
+    loaders: (p) => ({
+      ...base.loaders(p),
+      timing: async () => {
+        throw new Error("boom");
+      },
+    }),
+  });
   assert.equal(r.status, 200);
   assert.ok((await r.text()).includes("Bagian ini gagal dimuat."));
+});
+
+test("RANGE_INVALID dari loader non-overview -> 400", async () => {
+  const base = deps();
+  const r = await handle(sp, { ...base, loaders: (p) => ({ ...base.loaders(p), channels: async () => fail("ANALYTICS_RANGE_INVALID") }) });
+  assert.equal(r.status, 400);
+  assert.equal((await r.json()).error, "ANALYTICS_RANGE_INVALID");
+});
+
+test("401 dan 403 tidak memanggil loader", async () => {
+  for (const over of [{ getUser: async () => null }, { getTier: async () => "PRO" }]) {
+    let bound = 0;
+    const base = deps();
+    await handle(sp, { ...base, ...over, loaders: (p) => (bound++, base.loaders(p)) });
+    assert.equal(bound, 0);
+  }
+});
+
+test("cek paket gagal -> 500 ANALYTICS_LOAD_FAILED, bukan 403", async () => {
+  const r = await handle(sp, deps({ getTier: async () => { throw new Error("db"); } }));
+  assert.equal(r.status, 500);
+  assert.deepEqual(await r.json(), { error: "ANALYTICS_LOAD_FAILED", message: "Bagian ini gagal dimuat." });
+});
+
+test("loader mengembalikan data rusak (build melempar) -> 500 terpetakan", async () => {
+  const base = deps();
+  const r = await handle(sp, { ...base, loaders: (p) => ({ ...base.loaders(p), loss: async () => ({ ok: true, data: null as never }) }) });
+  assert.equal(r.status, 500);
+  assert.equal((await r.json()).error, "ANALYTICS_LOAD_FAILED");
 });
