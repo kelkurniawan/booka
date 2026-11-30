@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PAYMENT_GROUP_STYLE } from "@/components/booking/payment-badge";
-import type { ScheduleGrid } from "@/app/dashboard/lapangan/schedule-grid";
+import { scheduleListItems, type ScheduleGrid } from "@/app/dashboard/lapangan/schedule-grid";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,11 +23,9 @@ export function ScheduleList({
   selectedId: string | null;
   tour?: string;
 }) {
-  const [columnId, setColumnId] = useState<string | null>(null);
-  const items = grid.columns
-    .filter(({ column }) => columnId === null || column.id === columnId)
-    .flatMap(({ column, blocks }) => blocks.map((b) => ({ ...b, columnName: column.name })))
-    .sort((a, b) => a.startMs - b.startMs);
+  // State bertahan lintas navigasi lunak; id yang tak ada di rentang baru jatuh ke Semua.
+  const [picked, setColumnId] = useState<string | null>(null);
+  const { activeId: columnId, items } = scheduleListItems(grid, picked);
   const chips = [{ id: null, name: "Semua" }, ...grid.columns.map(({ column }) => column)];
   const chosen = chips.find((c) => c.id === columnId)?.name ?? "Semua";
 

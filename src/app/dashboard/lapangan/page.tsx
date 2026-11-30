@@ -19,6 +19,7 @@ import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts }
 import {
   buildScheduleGrid,
   countsText,
+  fitHours,
   gridHours,
   holdsSlot,
   parseScheduleDate,
@@ -211,7 +212,7 @@ export default async function CourtsPage({
     .filter((c) => c.is_active || used.has(c.id))
     .map((c) => ({ id: c.id, name: c.name, note: ENVIRONMENT_LABEL[c.environment] }));
   const rowMinutes = day.services.some((s) => s.court_unit_minutes === 30) ? 30 : 60;
-  const { startHour, endHour } = gridHours(day.windows);
+  const { startHour, endHour } = fitHours(gridHours(day.windows), bookings, nowMs);
   const grid = buildScheduleGrid({
     columns: courts,
     bookings,

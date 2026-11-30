@@ -1,6 +1,8 @@
 // Aturan murni halaman Jadwal: kolom mana yang dipakai, rentang minggu, dan jam baris.
+import { ENVIRONMENT_LABEL } from "./court-ui";
+import { jakartaDateISO } from "./slots";
 import { MONTHS_ID_SHORT, WEEKDAYS_ID } from "../format";
-import type { TableMode } from "../../types/database";
+import type { CourtEnvironment, TableMode } from "../../types/database";
 
 export type ColumnMode = "court" | "table" | "staff" | "day";
 
@@ -44,5 +46,60 @@ export function hourWindow(windows: { start_time: string; end_time: string }[]):
   return {
     startHour: Math.floor(Math.min(...windows.map((w) => toMin(w.start_time))) / 60),
     endHour: Math.min(24, Math.ceil(Math.max(...windows.map((w) => toMin(w.end_time))) / 60)),
+  };
+}
+
+export type ScheduleViewKind = "hari" | "minggu";
+
+type Column = { id: string; name: string; note: string };
+type ColumnBooking = { courtId: string | null; tableId: string | null; staffId: string | null; startISO: string };
+
+/**
+ * Kolom jadwal dan cara booking masuk kolom. Minggu dan mode hari memakai
+ * kolom per tanggal Jakarta; selain itu per sumber daya. Lapangan dan staf
+ * nonaktif tetap tampil bila masih dipakai `bookings` (sudah disaring holdsSlot).
+ */
+export function scheduleColumns(i: {
+  mode: ColumnMode;
+  view: ScheduleViewKind;
+  dateISO: string;
+  sources: {
+    courts: { id: string; name: string; environment: CourtEnvironment; is_active: boolean }[];
+    tables: { id: string; name: string; max_seats: number }[];
+    staff: { id: string; name: string; role: string | null; is_active: boolean }[];
+  };
+  bookings: ColumnBooking[];
+}): { byDay: boolean; columns: Column[]; columnOf: (b: ColumnBooking) => string | null } {
+  const { mode, view, dateISO, sources } = i;
+  if (view === "minggu" || mode === "day") {
+    return {
+      byDay: true,
+      columns: (view === "minggu" ? weekDays(dateISO) : [dateISO]).map(dayColumn),
+      columnOf: (b) => jakartaDateISO(new Date(b.startISO)),
+    };
+  }
+  const used = new Set(i.bookings.flatMap((b) => [b.courtId, b.staffId]));
+  if (mode === "court") {
+    return {
+      byDay: false,
+      columns: sources.courts
+        .filter((c) => c.is_active || used.has(c.id))
+        .map((c) => ({ id: c.id, name: c.name, note: ENVIRONMENT_LABEL[c.environment] })),
+      columnOf: (b) => b.courtId,
+    };
+  }
+  if (mode === "table") {
+    return {
+      byDay: false,
+      columns: sources.tables.map((t) => ({ id: t.id, name: t.name, note: `${t.max_seats} kursi` })),
+      columnOf: (b) => b.tableId,
+    };
+  }
+  return {
+    byDay: false,
+    columns: sources.staff
+      .filter((s) => s.is_active || used.has(s.id))
+      .map((s) => ({ id: s.id, name: s.name, note: s.role ?? "" })),
+    columnOf: (b) => b.staffId,
   };
 }

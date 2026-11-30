@@ -95,7 +95,7 @@ export type TourTarget =
   | "links-editor" | "ads-tabs"
   | "court-tabs" | "court-date-nav" | "court-legend" | "court-grid" | "court-add-manual"
   | "court-list" | "court-profile" | "court-photos" | "court-venue" | "nav-courts"
-  | "nav-schedule" | "nav-schedule-mobile" | "schedule-range" | "schedule-filters" | "schedule-legend"
+  | "nav-schedule" | "nav-schedule-mobile" | "schedule-summary" | "schedule-range" | "schedule-filters" | "schedule-legend"
   | "schedule-grid" | "schedule-list";
 
 export type TourStep = { target: TourTarget | null; title: string; body: string; viewport?: TourViewport };

@@ -6,8 +6,10 @@ import { bookingCode } from "@/lib/booking/customer-manage";
 import {
   buildScheduleGrid,
   countsText,
+  fitHours,
   gridHours,
   peakMatcher,
+  scheduleListItems,
   holdsSlot,
   shiftDateISO,
   type ScheduleBooking,
@@ -233,4 +235,42 @@ test("booking 23.00 sampai tengah malam tetap tergambar dan dihitung", () => {
   const b = g.columns[0].blocks[0];
   assert.deepEqual([b.rowStart, b.rowSpan], [32, 2]);
   assert.equal(b.time, "23.00 sampai 24.00");
+});
+
+test("kolom Lainnya tidak digambar bila filter bayar menyembunyikan semua isinya", () => {
+  const g = grid(
+    [bk({ id: "dp", courtId: "c1", status: "PAID", amountDueNow: 1, amountDueOnSite: 1 }, "10:00", "11:00"), bk({ id: "x" }, "12:00", "13:00")],
+    { paymentFilter: "DP" },
+  );
+  assert.deepEqual(g.columns.map((c) => c.column.id), ["c1", "c2", "c3"]);
+  assert.equal(g.counts.total, 2);
+});
+
+test("fitHours: jam buka jadi dasar, dilebarkan ke booking yang menahan jam", () => {
+  const base = { startHour: 9, endHour: 20 };
+  assert.deepEqual(fitHours(base, [], NOW), base);
+  assert.deepEqual(fitHours(base, [bk({ id: "a" }, "10:00", "11:00")], NOW), base);
+  assert.deepEqual(fitHours(base, [bk({ id: "a" }, "07:30", "08:00"), bk({ id: "b" }, "20:30", "22:15")], NOW), { startHour: 7, endHour: 23 });
+  assert.deepEqual(fitHours(base, [bk({ id: "late" }, "23:00", "24:00")], NOW), { startHour: 9, endHour: 24 });
+  const gone = [
+    bk({ id: "c", status: "CANCELLED" }, "06:00", "07:00"),
+    bk({ id: "e", status: "PENDING", expiresAt: "2026-11-20T00:00:00Z" }, "22:00", "23:00"),
+  ];
+  assert.deepEqual(fitHours(base, gone, NOW), base);
+});
+
+test("booking di luar jam buka tergambar dan terhitung setelah fitHours", () => {
+  const bookings = [bk({ id: "pagi", courtId: "c1", status: "PAID", amountDueNow: 1 }, "06:00", "07:00")];
+  const g = grid(bookings, fitHours({ startHour: 9, endHour: 20 }, bookings, NOW));
+  assert.equal(g.counts.total, 1);
+  assert.deepEqual(g.columns[0].blocks.map((b) => [b.bookingId, b.rowStart]), [["pagi", 0]]);
+});
+
+test("scheduleListItems: urut jam lintas kolom; id kolom basi jatuh ke Semua", () => {
+  const g = grid([bk({ id: "b", courtId: "c2" }, "12:00", "13:00"), bk({ id: "a", courtId: "c1" }, "09:00", "10:00")]);
+  assert.deepEqual(scheduleListItems(g, null).items.map((i) => [i.bookingId, i.columnName]), [["a", "Lapangan 1"], ["b", "Lapangan 2"]]);
+  assert.deepEqual(scheduleListItems(g, "c2"), { activeId: "c2", items: [{ ...g.columns[1].blocks[0], columnName: "Lapangan 2" }] });
+  const stale = scheduleListItems(g, "2026-11-23");
+  assert.equal(stale.activeId, null);
+  assert.equal(stale.items.length, 2);
 });

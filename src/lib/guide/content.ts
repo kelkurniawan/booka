@@ -162,10 +162,15 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         text: "Jadwal tampil sebagai daftar urut jam. Pilih nama di atas daftar untuk melihat satu kolom saja.",
       },
     ],
-    note: "Jam baris mengikuti jam buka di menu Jam buka. Booking di luar jam buka tidak tergambar di kisi, tetapi tetap ada di menu Booking.",
+    note: "Jam baris mengikuti jam buka di menu Jam buka, dan melebar sendiri bila ada booking di luar jam itu.",
     video: null,
     tour: [
       intro("Jadwal", "Lihat siapa datang jam berapa, dan siapa yang sudah membayar, dalam satu tampilan."),
+      {
+        target: "schedule-summary",
+        title: "Ringkasan",
+        body: "Jumlah booking di rentang ini menurut status bayar, dan alasan kolom jadwal dibagi seperti ini.",
+      },
       {
         target: "nav-schedule",
         viewport: "desktop",

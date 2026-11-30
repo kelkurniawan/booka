@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { COLUMN_HINT, dayColumn, hourWindow, pickColumnMode, weekDays } from "./schedule-columns";
+import { COLUMN_HINT, dayColumn, hourWindow, pickColumnMode, scheduleColumns, weekDays, type ColumnMode } from "./schedule-columns";
 
 test("pickColumnMode: lapangan, lalu meja, lalu staf, lalu hari", () => {
   const cases: [Parameters<typeof pickColumnMode>[0], string][] = [
@@ -49,4 +49,42 @@ test("hourWindow: tanpa jam buka 8 sampai 21; selain itu dibulatkan keluar", () 
 test("dayColumn: id tanggal, nama hari, catatan tanggal singkat", () => {
   assert.deepEqual(dayColumn("2026-11-23"), { id: "2026-11-23", name: "Senin", note: "23 Nov" });
   assert.deepEqual(dayColumn("2026-11-29"), { id: "2026-11-29", name: "Minggu", note: "29 Nov" });
+});
+
+test("scheduleColumns: kolom dan columnOf per mode dan tampilan", () => {
+  const sources = {
+    courts: [
+      { id: "c1", name: "Lapangan 1", environment: "INDOOR" as const, is_active: true },
+      { id: "c2", name: "Lapangan 2", environment: "OUTDOOR" as const, is_active: false },
+      { id: "c3", name: "Lapangan 3", environment: "OUTDOOR" as const, is_active: false },
+    ],
+    tables: [{ id: "t1", name: "Meja 1", max_seats: 4 }],
+    staff: [
+      { id: "s1", name: "Dewi", role: "Stylist", is_active: true },
+      { id: "s2", name: "Sari", role: null, is_active: false },
+      { id: "s3", name: "Maya", role: null, is_active: false },
+    ],
+  };
+  // 23.30 WIB Selasa 24 Nov = 16.30Z: kolom hari memakai tanggal Jakarta, bukan UTC.
+  const b = { courtId: "c2", tableId: "t1", staffId: "s2", startISO: "2026-11-24T16:30:00Z" };
+  const cases: [ColumnMode, "hari" | "minggu", string[], string | null][] = [
+    ["court", "hari", ["c1", "c2"], "c2"],
+    ["table", "hari", ["t1"], "t1"],
+    ["staff", "hari", ["s1", "s2"], "s2"],
+    ["day", "hari", ["2026-11-26"], "2026-11-24"],
+    ["day", "minggu", weekDays("2026-11-26"), "2026-11-24"],
+    ["court", "minggu", weekDays("2026-11-26"), "2026-11-24"],
+    ["staff", "minggu", weekDays("2026-11-26"), "2026-11-24"],
+  ];
+  for (const [mode, view, ids, col] of cases) {
+    const r = scheduleColumns({ mode, view, dateISO: "2026-11-26", sources, bookings: [b] });
+    assert.deepEqual(r.columns.map((c) => c.id), ids, `${mode}/${view}`);
+    assert.equal(r.columnOf(b), col, `${mode}/${view}`);
+  }
+  const court = scheduleColumns({ mode: "court", view: "hari", dateISO: "2026-11-26", sources, bookings: [] });
+  assert.deepEqual(court.columns, [{ id: "c1", name: "Lapangan 1", note: "Indoor" }]);
+  const table = scheduleColumns({ mode: "table", view: "hari", dateISO: "2026-11-26", sources, bookings: [] });
+  assert.deepEqual(table.columns, [{ id: "t1", name: "Meja 1", note: "4 kursi" }]);
+  const staff = scheduleColumns({ mode: "staff", view: "hari", dateISO: "2026-11-26", sources, bookings: [] });
+  assert.deepEqual(staff.columns, [{ id: "s1", name: "Dewi", note: "Stylist" }]);
 });

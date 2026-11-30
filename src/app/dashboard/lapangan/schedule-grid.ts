@@ -102,9 +102,9 @@ export function buildScheduleGrid(params: {
     counts[GROUP_COUNT_KEY[pay.group]] += 1;
     const raw = columnOf(b);
     const colId = raw !== null && known.has(raw) ? raw : OTHER_COLUMN.id;
-    // Kolom Lainnya tetap ada walau bloknya tersaring, supaya tata letak tidak melompat.
-    if (colId === OTHER_COLUMN.id) hasOther = true;
     if (paymentFilter && pay.group !== paymentFilter) continue;
+    // Lainnya hanya digambar bila ada blok yang terlihat di dalamnya.
+    if (colId === OTHER_COLUMN.id) hasOther = true;
     const rowStart = Math.floor((s - gridStart) / rowMinutes);
     const rowSpan = Math.ceil((e - gridStart) / rowMinutes) - rowStart;
     const time = `${fmt(s)} sampai ${e === 1440 ? "24.00" : fmt(e)}`;
@@ -137,6 +137,36 @@ export function buildScheduleGrid(params: {
 }
 
 export type ScheduleGrid = ReturnType<typeof buildScheduleGrid>;
+
+/**
+ * Jam grid dari jam buka, dilebarkan supaya booking yang menahan jam di luar
+ * jam buka tetap tergambar dan terhitung.
+ */
+export function fitHours(
+  base: { startHour: number; endHour: number },
+  bookings: ScheduleBooking[],
+  nowMs: number,
+): { startHour: number; endHour: number } {
+  let { startHour, endHour } = base;
+  for (const b of bookings) {
+    if (!holdsSlot(b, nowMs)) continue;
+    const startMin = jakartaMinutes(b.startISO);
+    const endMin = startMin + Math.round((Date.parse(b.endISO) - Date.parse(b.startISO)) / 60_000);
+    startHour = Math.min(startHour, Math.floor(startMin / 60));
+    endHour = Math.max(endHour, Math.min(24, Math.ceil(endMin / 60)));
+  }
+  return { startHour, endHour };
+}
+
+/** Isi daftar HP: blok urut jam lintas kolom; id kolom yang tak ada lagi (pindah tanggal) jatuh ke Semua. */
+export function scheduleListItems(grid: ScheduleGrid, columnId: string | null) {
+  const activeId = grid.columns.some(({ column }) => column.id === columnId) ? columnId : null;
+  const items = grid.columns
+    .filter(({ column }) => activeId === null || column.id === activeId)
+    .flatMap(({ column, blocks }) => blocks.map((b) => ({ ...b, columnName: column.name })))
+    .sort((a, b) => a.startMs - b.startMs);
+  return { activeId, items };
+}
 
 /** Kalimat ringkasan di bawah judul jadwal. */
 export function countsText(c: ScheduleCounts): string {

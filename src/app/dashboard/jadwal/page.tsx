@@ -8,8 +8,14 @@ import { ScheduleList } from "@/components/schedule/schedule-list";
 import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-view";
 import { requireMerchant } from "@/lib/auth/session";
 import { codeToIdRange } from "@/lib/booking/booking-code";
-import { ENVIRONMENT_LABEL } from "@/lib/booking/court-ui";
-import { COLUMN_HINT, dayColumn, hourWindow, pickColumnMode, weekDays } from "@/lib/booking/schedule-columns";
+import {
+  COLUMN_HINT,
+  hourWindow,
+  pickColumnMode,
+  scheduleColumns,
+  weekDays,
+  type ScheduleViewKind as View,
+} from "@/lib/booking/schedule-columns";
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
 import { formatLongDate } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
@@ -17,7 +23,16 @@ import { createClient } from "@/lib/supabase/server";
 import { bookingSearchSchema } from "@/lib/validations/booking";
 import { cn } from "@/lib/utils";
 
-import { buildScheduleGrid, countsText, OTHER_COLUMN, parseScheduleDate, shiftDateISO, type ScheduleBooking } from "../lapangan/schedule-grid";
+import {
+  buildScheduleGrid,
+  countsText,
+  fitHours,
+  holdsSlot,
+  OTHER_COLUMN,
+  parseScheduleDate,
+  shiftDateISO,
+  type ScheduleBooking,
+} from "../lapangan/schedule-grid";
 import { cancelBooking, decideRequest, markAttendance, markPaidOnSite, rescheduleBooking } from "../bookings/actions";
 import { BookingDetailPanel } from "../bookings/booking-detail-panel";
 import { BookingDetailShell } from "../bookings/booking-detail-shell";
@@ -27,8 +42,6 @@ import { applyBookingFilters } from "../bookings/bookings-query";
 import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts } from "../bookings/loaders";
 
 export const metadata: Metadata = { title: "Jadwal" };
-
-type View = "hari" | "minggu";
 
 /** Satu query per sumber; booking satu query untuk seluruh rentang. Semua difilter merchant_id. */
 async function loadSchedule(merchantId: string, rangeStart: string, rangeEnd: string) {
@@ -63,7 +76,7 @@ async function loadSchedule(merchantId: string, rangeStart: string, rangeEnd: st
   };
 }
 
-/** Booking pertama yang cocok dengan kode (semua tanggal) atau nama/WhatsApp (rentang ini). */
+/** Booking pertama yang cocok dengan kode (semua tanggal) atau nama/WhatsApp (rentang ini); `failed` bila query gagal. */
 async function findBooking(merchantId: string, term: string, rangeStart: string, rangeEnd: string) {
   const supabase = await createClient();
   let query = supabase.from("bookings").select("id, start_datetime").eq("merchant_id", merchantId).neq("status", "CANCELLED");
@@ -74,12 +87,11 @@ async function findBooking(merchantId: string, term: string, rangeStart: string,
   })
     .order("start_datetime")
     .limit(1);
-  if (error)
-    console.error("[dashboard/jadwal] gagal mencari booking", {
-      merchantId,
-      error,
-    });
-  return data?.[0] ?? null;
+  if (error) {
+    console.error("[dashboard/jadwal] gagal mencari booking", { merchantId, error });
+    return { failed: true, hit: null };
+  }
+  return { failed: false, hit: data?.[0] ?? null };
 }
 
 /** "23 sampai 29 November" atau "30 November sampai 6 Desember". */
@@ -183,16 +195,11 @@ export default async function SchedulePage({
   const searchParsed = rawQ ? bookingSearchSchema.safeParse(rawQ) : null;
   let searchMessage = searchParsed && !searchParsed.success ? (searchParsed.error.issues[0]?.message ?? "Pencarian tidak valid.") : null;
   if (searchParsed?.success && searchParsed.data) {
-    const hit = await findBooking(user.id, searchParsed.data, range.start, range.end);
-    if (hit)
-      redirect(
-        href({
-          date: jakartaDateISO(new Date(hit.start_datetime)),
-          bayar: null,
-          b: hit.id,
-        }),
-      );
-    searchMessage = "Tidak ada booking dengan kode, nama, atau WhatsApp itu di rentang ini.";
+    const { failed, hit } = await findBooking(user.id, searchParsed.data, range.start, range.end);
+    if (hit) redirect(href({ date: jakartaDateISO(new Date(hit.start_datetime)), bayar: null, b: hit.id }));
+    searchMessage = failed
+      ? "Pencarian gagal. Periksa koneksi, lalu coba lagi."
+      : "Tidak ada booking dengan kode, nama, atau WhatsApp itu di rentang ini.";
   }
 
   // Bandingkan instant, bukan string: Postgres mengirim "+00:00", toISOString memakai "Z".
@@ -214,51 +221,25 @@ export default async function SchedulePage({
     paidOnSiteAt: b.paid_on_site_at,
   }));
 
-  // Kolom per sumber daya hanya di tampilan Hari; Minggu selalu per hari.
-  const byDay = view === "minggu" || mode === "day";
-  const used = new Set(rows.flatMap((b) => [b.court_id, b.staff_id]));
-  const columns = byDay
-    ? (view === "minggu" ? week : [dateISO]).map(dayColumn)
-    : mode === "court"
-      ? data.courts
-          .filter((c) => c.is_active || used.has(c.id))
-          .map((c) => ({
-            id: c.id,
-            name: c.name,
-            note: ENVIRONMENT_LABEL[c.environment],
-          }))
-      : mode === "table"
-        ? data.tables.map((t) => ({
-            id: t.id,
-            name: t.name,
-            note: `${t.max_seats} kursi`,
-          }))
-        : data.staff.filter((s) => s.is_active || used.has(s.id)).map((s) => ({ id: s.id, name: s.name, note: s.role ?? "" }));
-  const columnOf: (b: ScheduleBooking) => string | null = byDay
-    ? (b) => jakartaDateISO(new Date(b.startISO))
-    : mode === "court"
-      ? (b) => b.courtId
-      : mode === "table"
-        ? (b) => b.tableId
-        : (b) => b.staffId;
+  const nowMs = new Date().getTime();
+  // Jumlah menit baris dan kolom nonaktif hanya dari booking yang masih menahan jam.
+  const holding = bookings.filter((b) => holdsSlot(b, nowMs));
+  const { byDay, columns, columnOf } = scheduleColumns({
+    mode,
+    view,
+    dateISO,
+    sources: { courts: data.courts, tables: data.tables, staff: data.staff },
+    bookings: holding,
+  });
 
   const dows = new Set(view === "minggu" ? [1, 2, 3, 4, 5, 6, 7] : [isoDayOfWeek(dateISO)]);
-  const { startHour, endHour } = hourWindow(data.windows.filter((w) => dows.has(w.day_of_week)));
+  const { startHour, endHour } = fitHours(hourWindow(data.windows.filter((w) => dows.has(w.day_of_week))), holding, nowMs);
   // WIB = UTC+7 tanpa menit, jadi menit UTC sama dengan menit Jakarta.
   const offHour = (iso: string) => new Date(iso).getUTCMinutes() !== 0;
   const rowMinutes =
-    data.services.some((s) => s.court_unit_minutes === 30) || rows.some((b) => offHour(b.start_datetime) || offHour(b.end_datetime)) ? 30 : 60;
-  const nowMs = new Date().getTime();
-  const grid = buildScheduleGrid({
-    columns,
-    bookings,
-    columnOf,
-    startHour,
-    endHour,
-    rowMinutes,
-    paymentFilter: bayar,
-    nowMs,
-  });
+    data.services.some((s) => s.court_unit_minutes === 30) || holding.some((b) => offHour(b.startISO) || offHour(b.endISO)) ? 30 : 60;
+  const grid = buildScheduleGrid({ columns, bookings, columnOf, startHour, endHour, rowMinutes, paymentFilter: bayar, nowMs });
+  const visible = grid.columns.some((col) => col.blocks.length > 0);
 
   const selected = await loadSelectedBooking(raw.b, user.id);
   const [notifications, origin, serviceCourts] = selected
@@ -285,7 +266,12 @@ export default async function SchedulePage({
   return (
     <>
       {header}
-      {c.total > 0 ? <p className="text-muted-foreground -mt-4 text-sm">{countsText(c)}</p> : null}
+      {/* Ringkasan J1 di bawah judul: kalimat status bayar, lalu alasan pilihan kolom. */}
+      <div data-tour="schedule-summary" className="text-muted-foreground -mt-4 space-y-1 text-sm">
+        {c.total > 0 ? <p>{countsText(c)}</p> : null}
+        {/* Kalimat kolom hanya di tampilan bawaan mode, karena tampilan lain memakai kolom berbeda. */}
+        {view === defaultView ? <p>{COLUMN_HINT[mode]}</p> : null}
+      </div>
 
       <div data-tour="schedule-range" className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Tampilan" className="bg-muted inline-flex rounded-lg p-0.5">
@@ -337,8 +323,6 @@ export default async function SchedulePage({
         </p>
       ) : null}
 
-      {/* Kalimat kolom hanya di tampilan bawaan mode, karena tampilan lain memakai kolom berbeda. */}
-      {view === defaultView ? <p className="text-muted-foreground text-sm">{COLUMN_HINT[mode]}</p> : null}
       <ScheduleLegend tour="schedule-legend" />
 
       <div className={selected ? "lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6" : undefined}>
@@ -353,6 +337,14 @@ export default async function SchedulePage({
               className="bg-primary text-primary-foreground inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium"
             >
               Booking manual
+            </Link>
+          </div>
+        ) : !visible ? (
+          <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8">
+            <strong>Tidak ada booking dengan status bayar ini.</strong>
+            <span className="text-muted-foreground text-sm">Coba pilih kelompok pembayaran lain.</span>
+            <Link href={href({ bayar: null })} className="inline-flex h-11 items-center rounded-lg border px-4 text-sm font-medium">
+              Hapus filter
             </Link>
           </div>
         ) : (
