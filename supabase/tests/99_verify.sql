@@ -7924,6 +7924,7 @@ returns text language plpgsql as $$
 declare v public.invoices;
 begin
   perform set_config('request.jwt.claim.sub', coalesce(p_sub::text, ''), true);
+  perform set_config('request.jwt.claim.role', p_role, true);
   execute format('set local role %I', p_role);
   select * into v from public.issue_booking_invoice(p_booking);
   execute 'reset role';
@@ -8015,3 +8016,27 @@ select pg_temp.is79('t92.23 setelah penghitung pulih, dibuka = terbit', pg_temp.
 -- hapus booking menghapus invoicenya
 delete from public.bookings where id = pg_temp.b92(4);
 select pg_temp.is79('t92.24 hapus booking menghapus invoice', pg_temp.bn92(4), 'NULL');
+
+-- Fix 1: booking lunas lalu dibatalkan tetap bisa mendapat invoice (paid_at tidak dihapus pembatalan)
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode, paid_at)
+select pg_temp.b92(n), '92929292-0000-0000-0000-000000000001', 'Layanan 92', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 92', '+62813920000' || lpad(n::text, 2, '0'), 'PAID', now() + interval '15 minutes', 100000, 0, 'FULL',
+  case when n = 6 then now() end
+from generate_series(6, 7) n;
+-- 6: dibayar lewat webhook sebelum fitur ini ada, lalu dibatalkan; 7: dibatalkan tanpa pernah dibayar
+update public.bookings set status = 'CANCELLED', cancelled_at = now() where id in (pg_temp.b92(6), pg_temp.b92(7));
+select pg_temp.is79('t92.25 lunas lalu dibatalkan, dibuka = terbit bernomor',
+  pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(6)) || ':' || pg_temp.bn92(6), pg_temp.n92(7) || ':' || pg_temp.n92(7));
+select pg_temp.is79('t92.26 dibatalkan tanpa pernah dibayar = null tanpa baris',
+  pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(7)) || ':' || pg_temp.bn92(7), 'NULL:NULL');
+
+-- Fix 2: JWT authenticated tanpa sub tidak melewati cek pemilik
+select pg_temp.is79('t92.27 authenticated tanpa sub = BK103', pg_temp.inv92(null, pg_temp.b92(1), 'authenticated'), 'BK103');
+
+-- Fix 4: booking_id ganda ditolak indeks unik
+select pg_temp.is79('t92.28 invoice kedua untuk booking yang sama ditolak invoices_booking_key',
+  pg_temp.err79(format($q$insert into public.invoices (merchant_id, booking_id, number, seller)
+    values ('92929292-0000-0000-0000-000000000001', %L, 'X92-3', '{}')$q$, pg_temp.b92(1))),
+  '23505:invoices_booking_key');
