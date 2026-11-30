@@ -8168,6 +8168,12 @@ select case when not has_function_privilege('anon', 'public.analytics_overview(t
              and not has_function_privilege('authenticated', 'public.analytics_cancel_category(text)', 'EXECUTE')
              and not has_function_privilege('anon', 'public.analytics_cancel_category(text)', 'EXECUTE')
   then 'OK   t93.1 anon tidak bisa execute, authenticated hanya dua RPC' else 'FAIL t93.1' end;
+-- Pembantu yang menerima merchant_id: terbuka = merchant mana pun bisa membaca uang merchant lain.
+select case when not has_function_privilege('anon', 'public.analytics_period_totals(uuid, timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.analytics_period_totals(uuid, timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.analytics_owed(uuid, uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.analytics_owed(uuid, uuid)', 'EXECUTE')
+  then 'OK   t93.1b pembantu ber-merchant_id tertutup untuk anon dan authenticated' else 'FAIL t93.1b' end;
 
 -- ringkasan A November
 select pg_temp.is79('t93.2 ringkasan A periode ini', pg_temp.kv93(pg_temp.r93('ov_a') -> 'current'),
@@ -8268,3 +8274,34 @@ select pg_temp.is79('t93.28 analytics_cancel_category',
   'PAYMENT_EXPIRED=PAYMENT_EXPIRED,DP tidak dibayar dalam batas waktu=PAYMENT_EXPIRED,CUSTOMER=CUSTOMER,Dibatalkan pelanggan=CUSTOMER,'
   || 'MERCHANT=MERCHANT,Dibatalkan oleh merchant=MERCHANT,Permintaan ditolak merchant=REQUEST_REJECTED,'
   || 'Permintaan tidak dijawab dalam batas waktu=REQUEST_EXPIRED,null=OTHER,xyz=OTHER');
+
+-- Pengecualian belum tertagih: sisa di tempat > 0 dan jadwal lewat, tapi tidak
+-- datang, REQUESTED, CANCELLED, atau PENDING. Disisipkan setelah semua cuplikan
+-- r93 diambil dan dibuat Juni 2026, jadi angka t93.2 sampai t93.22 tidak berubah.
+insert into public.bookings (id, merchant_id, service_id, service_name, service_price, duration_minutes,
+  start_datetime, end_datetime, customer_name, customer_whatsapp, status, expires_at,
+  amount_due_now, amount_due_on_site, payment_mode, paid_at, no_show_at, created_at, cancelled_at)
+select ('93939393-b000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '93939393-0000-0000-0000-000000000001',
+  '93939393-5e00-0000-0000-000000000001', 'Layanan 93', due_now + on_site, 60,
+  now() - make_interval(days => n - 26), now() - make_interval(days => n - 26) + interval '1 hour',
+  'Pelanggan 93', '+62813930000' || n, s::public.booking_status, now() + interval '15 minutes',
+  due_now, on_site, mode::public.payment_mode, paid, ns, '2026-06-10 03:00Z',
+  case when s = 'CANCELLED' then '2026-06-11 03:00Z'::timestamptz end
+from (values
+  (31, 'CONFIRMED', 0, 1000, 'ON_SITE', null::timestamptz, now() - interval '5 days'),   -- tidak datang
+  (32, 'REQUESTED', 0, 2000, 'REQUEST', null, null),                                     -- permintaan belum dijawab
+  (33, 'CANCELLED', 0, 4000, 'ON_SITE', null, null),                                     -- batal
+  (34, 'PENDING', 5000, 8000, 'DEPOSIT', null, null)                                     -- DP belum dibayar
+) v(n, s, due_now, on_site, mode, paid, ns);
+select pg_temp.is79('t93.29 fixture pengecualian belum tertagih masuk',
+  (select string_agg(status::text || ':' || amount_due_on_site::int || ':' || (start_datetime < now())::text, ',' order by id)
+   from public.bookings where id::text like '93939393-b000-0000-0000-00000000003_'),
+  'CONFIRMED:1000:true,REQUESTED:2000:true,CANCELLED:4000:true,PENDING:8000:true');
+select pg_temp.is79('t93.30 tidak datang, REQUESTED, CANCELLED, PENDING tidak masuk belum tertagih',
+  (select (v ->> 'owed') || ':' || (v ->> 'owed_count') || ':' || (v ->> 'dp_held')
+   from (select pg_temp.an93('93939393-0000-0000-0000-000000000001',
+     $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$) v) x)
+  || '|' || (select (v -> 'current' ->> 'owed') || ':' || (v -> 'current' ->> 'owed_count')
+   from (select pg_temp.an93('93939393-0000-0000-0000-000000000001',
+     $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$) v) x),
+  '80000:1:60000|80000:1');
