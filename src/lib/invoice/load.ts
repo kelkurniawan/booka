@@ -1,0 +1,73 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { serverEnv } from "@/lib/env/server";
+import { ROUTES } from "@/lib/routes";
+import type { Database, Invoice, InvoiceSeller } from "@/types/database";
+
+import { bookingInvoiceDoc, type InvoiceBooking, type InvoiceDoc } from "./doc";
+
+/** Kolom booking untuk invoice, eksplisit. `access_token` hanya untuk alamat halaman pesanan. */
+export const INVOICE_BOOKING_COLUMNS =
+  "id, merchant_id, access_token, status, service_name, service_price, duration_minutes, start_datetime, end_datetime, customer_name, customer_whatsapp, staff_name, party_size, table_label, court_name, voucher_code, discount_amount, amount_due_now, amount_due_on_site, paid_at, paid_on_site_at, paid_on_site_method, payment_reference, created_at" as const;
+
+export type InvoiceBookingRow = InvoiceBooking & { merchant_id: string; access_token: string };
+
+function fail(context: string, error: unknown): never {
+  console.error(`[invoice-booking] gagal memuat ${context}`, { error });
+  throw new Error("Gagal memuat invoice.");
+}
+
+/** Cermin `invoice_seller` di SQL, untuk Tagihan yang belum punya salinan penjual. */
+async function sellerFromSettings(client: SupabaseClient<Database>, merchantId: string): Promise<InvoiceSeller> {
+  const [cfg, merchant, theme] = await Promise.all([
+    client
+      .from("merchant_invoice_settings")
+      .select("business_name, address, contact, tax_id, footer_note, show_logo")
+      .eq("merchant_id", merchantId)
+      .maybeSingle(),
+    client.from("merchants").select("full_name, username").eq("id", merchantId).maybeSingle(),
+    client.from("merchant_themes").select("logo_path").eq("merchant_id", merchantId).maybeSingle(),
+  ]);
+  if (cfg.error || merchant.error || theme.error) fail("identitas penjual", cfg.error ?? merchant.error ?? theme.error);
+  const c = cfg.data;
+  return {
+    name: c?.business_name ?? merchant.data?.full_name ?? merchant.data?.username ?? "Merchant",
+    address: c?.address ?? null,
+    contact: c?.contact ?? null,
+    tax_id: c?.tax_id ?? null,
+    footer_note: c?.footer_note ?? null,
+    logo_path: (c?.show_logo ?? true) ? (theme.data?.logo_path ?? null) : null,
+  };
+}
+
+/**
+ * Dokumen invoice booking. Booking yang sudah dibayar tanpa invoice (booking
+ * lama) mendapat nomor di sini lewat `issue_booking_invoice` yang idempoten.
+ * Mengembalikan null untuk BK103 (bukan milik pemanggil) dan BK104 (batal
+ * sebelum dibayar); keduanya jadi 404. `client` admin atau bersesi; setiap
+ * query difilter `merchant_id` booking.
+ */
+export async function loadBookingInvoiceDoc(
+  client: SupabaseClient<Database>,
+  booking: InvoiceBookingRow,
+): Promise<InvoiceDoc | null> {
+  let invoice: Invoice | null = null;
+  if (booking.status === "PAID" || booking.paid_at || booking.paid_on_site_at) {
+    const { data, error } = await client.rpc("issue_booking_invoice", { p_booking_id: booking.id });
+    if (error) {
+      if (error.code === "BK103") return null;
+      fail("invoice", error);
+    }
+    // RPC mengembalikan baris berisi null semua bila tidak ada yang terbit.
+    if (data?.id && data.merchant_id === booking.merchant_id) invoice = data as Invoice;
+  }
+  const seller = invoice ? invoice.seller : await sellerFromSettings(client, booking.merchant_id);
+  return bookingInvoiceDoc({
+    booking,
+    invoice,
+    seller,
+    statusUrl: `${serverEnv().appUrl.replace(/\/$/, "")}${ROUTES.bookingStatus(booking.access_token)}`,
+  });
+}

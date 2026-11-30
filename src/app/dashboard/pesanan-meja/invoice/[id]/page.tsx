@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
+import { PrintToolbar } from "@/components/invoice/print-toolbar";
+import { Receipt } from "@/components/invoice/receipt";
 import { InvoiceView } from "@/components/orders/invoice-view";
-import { PrintButton } from "@/components/orders/print-button";
-import { Button } from "@/components/ui/button";
 import { requireMerchant } from "@/lib/auth/session";
+import { orderReceiptDoc, parseInvoiceFormat } from "@/lib/invoice/doc";
 import { ORDER_COLUMNS, type OrderWithDetails } from "@/lib/orders/load";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Invoice" };
 
-export default async function MerchantInvoicePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function MerchantInvoicePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ format?: string | string[] }>;
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.guid().safeParse(id).success) notFound();
   const { user } = await requireMerchant();
   const supabase = await createClient();
@@ -44,16 +50,25 @@ export default async function MerchantInvoicePage({ params }: { params: Promise<
   if (order.error || items.error || payment?.error) throw new Error("Gagal memuat rincian invoice.");
 
   const details: OrderWithDetails = { ...order.data, items: items.data, invoiceId: invoice.id, hasDuplicate: false };
+  const raw = typeof query.format === "string" ? query.format : undefined;
+  const format = parseInvoiceFormat(raw);
 
   return (
     <div className="flex w-full max-w-[480px] flex-col gap-4">
-      <div className="flex gap-2 print:hidden">
-        <PrintButton />
-        <Button asChild variant="ghost">
-          <Link href={`${ROUTES.tableOrders}?tab=invoice`}>Kembali</Link>
-        </Button>
-      </div>
-      <InvoiceView invoice={invoice} order={details} payment={payment?.data ?? null} />
+      <PrintToolbar
+        format={format}
+        basePath={`${ROUTES.tableOrders}/invoice/${id}`}
+        explicit={raw !== undefined}
+        backHref={`${ROUTES.tableOrders}?tab=invoice`}
+      />
+      {format === "a4" ? (
+        <InvoiceView invoice={invoice} order={details} payment={payment?.data ?? null} />
+      ) : (
+        <Receipt
+          doc={orderReceiptDoc({ invoice, order: details, payment: payment?.data ?? null })}
+          width={format === "80" ? 80 : 58}
+        />
+      )}
     </div>
   );
 }

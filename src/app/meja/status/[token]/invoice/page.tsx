@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PrintToolbar } from "@/components/invoice/print-toolbar";
+import { Receipt } from "@/components/invoice/receipt";
 import { InvoiceView } from "@/components/orders/invoice-view";
-import { PrintButton } from "@/components/orders/print-button";
-import { Button } from "@/components/ui/button";
+import { orderReceiptDoc, parseInvoiceFormat } from "@/lib/invoice/doc";
 import { loadGuestOrder } from "@/lib/orders/guest";
 import { ROUTES } from "@/lib/routes";
 
@@ -16,20 +16,32 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default async function GuestInvoicePage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+export default async function GuestInvoicePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ format?: string | string[] }>;
+}) {
+  const [{ token }, query] = await Promise.all([params, searchParams]);
   const data = await loadGuestOrder(token);
   if (!data?.invoice) notFound();
+  const raw = typeof query.format === "string" ? query.format : undefined;
+  const format = parseInvoiceFormat(raw);
 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-[480px] flex-col gap-4 bg-white p-4 text-neutral-900 print:p-0">
-      <div className="flex gap-2 print:hidden">
-        <PrintButton />
-        <Button asChild variant="ghost">
-          <Link href={ROUTES.tableOrderStatus(token)}>Kembali</Link>
-        </Button>
-      </div>
-      <InvoiceView invoice={data.invoice} order={data.order} payment={data.payment} />
+      <PrintToolbar
+        format={format}
+        basePath={ROUTES.tableOrderInvoice(token)}
+        explicit={raw !== undefined}
+        backHref={ROUTES.tableOrderStatus(token)}
+      />
+      {format === "a4" ? (
+        <InvoiceView invoice={data.invoice} order={data.order} payment={data.payment} />
+      ) : (
+        <Receipt doc={orderReceiptDoc({ invoice: data.invoice, order: data.order, payment: data.payment })} width={format === "80" ? 80 : 58} />
+      )}
     </main>
   );
 }

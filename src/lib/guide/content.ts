@@ -99,7 +99,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Yang bisa Anda lakukan",
-        text: "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, dan Batalkan.",
+        text: "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, Unduh invoice (A4, atau struk kasir 80 mm dan 58 mm untuk printer kasir), dan Batalkan.",
       },
       {
         term: "Tidak datang",

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, MessageCircle } from "lucide-react";
+import { Check, FileText, MessageCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ import { bookingCode } from "@/lib/booking/customer-manage";
 import { ON_SITE_METHOD_LABEL } from "@/lib/booking/payment-mode";
 import { jakartaDateISO } from "@/lib/booking/slots";
 import { formatDateTime, formatRupiah, formatSchedule } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { OnSitePaymentMethod, PaymentMode } from "@/types/database";
 
@@ -353,6 +355,16 @@ export function BookingDetailPanel({
           )
         ) : null}
       </section>
+
+      {/* Booking batal sebelum dibayar tidak punya dokumen (BK104). */}
+      {booking.status !== "CANCELLED" || booking.paid_at || booking.paid_on_site_at ? (
+        <Button asChild variant="outline" className={ACTION_BUTTON}>
+          <Link href={ROUTES.bookingInvoiceDashboard(booking.id)}>
+            <FileText />
+            Unduh invoice
+          </Link>
+        </Button>
+      ) : null}
 
       {canDecide ? (
         confirm === "reject" ? (

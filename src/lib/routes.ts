@@ -27,6 +27,7 @@ export const ROUTES = {
   dashboard: "/dashboard",
   bookings: "/dashboard/bookings",
   newBooking: "/dashboard/bookings/baru",
+  bookingInvoiceDashboard: (id: string) => `/dashboard/bookings/${id}/invoice`,
   schedule: "/dashboard/jadwal",
   analytics: "/dashboard/analitik",
   appearance: "/dashboard/halaman",
