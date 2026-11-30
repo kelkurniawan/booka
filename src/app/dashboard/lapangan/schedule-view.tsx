@@ -3,36 +3,25 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/routes";
 
-import { BLOCK_LABEL, type BlockKind, type buildScheduleGrid } from "./schedule-grid";
+import { PaymentBadge, PAYMENT_GROUP_STYLE } from "@/components/booking/payment-badge";
+import type { PaymentGroup } from "@/lib/booking/payment-state";
 
-const KIND_CLASS: Record<BlockKind, string> = {
-  paid: "bg-foreground text-background border border-foreground",
-  onsite: "bg-foreground text-background border border-foreground",
-  dp: "bg-muted text-foreground border border-border",
-  pending: "bg-background text-foreground border-2 border-foreground",
-  request: "bg-background text-muted-foreground border-2 border-dashed border-muted-foreground",
-};
+import type { buildScheduleGrid } from "./schedule-grid";
 
-/** Legenda status papan L3: empat gaya blok. */
+/** Legenda J1: empat kelompok status bayar, teks persis papan. */
+const LEGEND: { group: PaymentGroup; label: string }[] = [
+  { group: "LUNAS", label: "Lunas" },
+  { group: "DP", label: "DP dibayar, sisa di tempat" },
+  { group: "BELUM_BAYAR", label: "Belum bayar, di tempat atau menunggu QRIS" },
+  { group: "PERMINTAAN", label: "Permintaan, belum dikonfirmasi" },
+];
+
 export function ScheduleLegend() {
-  const items: { kind: BlockKind; swatch: string }[] = [
-    { kind: "paid", swatch: "bg-foreground" },
-    { kind: "dp", swatch: "bg-muted border" },
-    { kind: "pending", swatch: "border-2 border-foreground" },
-    { kind: "request", swatch: "border-2 border-dashed border-muted-foreground" },
-  ];
-  const text: Record<string, string> = {
-    paid: "Lunas atau terkonfirmasi",
-    dp: BLOCK_LABEL.dp,
-    pending: "Menunggu bayar",
-    request: BLOCK_LABEL.request,
-  };
   return (
-    <ul aria-label="Arti tanda" data-tour="court-legend" className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
-      {items.map((i) => (
-        <li key={i.kind} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className={cn("size-3.5 rounded", i.swatch)} />
-          {text[i.kind]}
+    <ul aria-label="Arti tanda" data-tour="court-legend" className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+      {LEGEND.map((i) => (
+        <li key={i.group} className="flex items-center gap-1.5">
+          <PaymentBadge group={i.group} label={i.label} />
         </li>
       ))}
     </ul>
@@ -108,14 +97,14 @@ export function ScheduleView({
                 }}
                 className={cn(
                   "focus-visible:ring-ring absolute right-1 left-1 z-[5] flex flex-col gap-0.5 overflow-hidden rounded-lg p-1.5 text-left text-[13px] outline-none focus-visible:ring-2",
-                  KIND_CLASS[b.status],
+                  PAYMENT_GROUP_STYLE[b.group],
                   selectedId === b.bookingId && "ring-muted-foreground ring-[3px]",
                 )}
               >
                 <span className="truncate font-semibold">{b.label}</span>
+                <span className="font-mono text-xs">{b.code}</span>
                 <span className="text-xs">{b.time}</span>
-                <span className="text-xs md:hidden">{b.statusLabelShort}</span>
-                <span className="hidden text-xs md:inline">{b.statusLabel}</span>
+                <span className="truncate text-xs">{b.payLabel}</span>
               </Link>
             ))}
           </div>

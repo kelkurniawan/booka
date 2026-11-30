@@ -17,6 +17,7 @@ import {
   buildBookingsHref,
   DEFAULT_PAGE_SIZE,
   PAGE_SIZE_OPTIONS,
+  parsePaymentFilter,
 } from "./booking-state";
 import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts } from "./loaders";
 import { BookingTabs } from "./booking-tabs";
@@ -40,7 +41,7 @@ export const metadata: Metadata = { title: "Booking" };
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; q?: string; page?: string; size?: string; b?: string }>;
+  searchParams: Promise<{ tab?: string; q?: string; page?: string; size?: string; b?: string; bayar?: string }>;
 }) {
   const rawParams = await searchParams;
   const { user, merchant } = await requireMerchant();
@@ -69,6 +70,8 @@ export default async function BookingsPage({
       ? (searchParsed.error.issues[0]?.message ?? "Pencarian tidak valid.")
       : null;
 
+  const bayar = parsePaymentFilter(rawParams.bayar);
+
   const pageParam = Number(rawParams.page);
   const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1;
 
@@ -88,7 +91,7 @@ export default async function BookingsPage({
       ])
     : [null, null, []];
   const nowMs = new Date().getTime();
-  const closeHref = buildBookingsHref({ tab, q: searchTerm, page, size: pageSize });
+  const closeHref = buildBookingsHref({ tab, q: searchTerm, bayar, page, size: pageSize });
 
   return (
     <>
@@ -104,10 +107,10 @@ export default async function BookingsPage({
         }
       />
 
-      <BookingTabs active={tab} counts={counts} q={searchTerm} size={pageSize} />
+      <BookingTabs active={tab} counts={counts} q={searchTerm} size={pageSize} bayar={bayar} />
 
       {/* key={q}: lihat catatan di bookings-filters.tsx. */}
-      <BookingsFilters key={rawParams.q ?? ""} q={rawParams.q ?? ""} />
+      <BookingsFilters key={rawParams.q ?? ""} q={rawParams.q ?? ""} bayar={bayar} />
 
       {searchError ? (
         <p className="text-muted-foreground text-sm" role="alert">
@@ -117,7 +120,7 @@ export default async function BookingsPage({
 
       <div className={selected ? "lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6" : undefined}>
         <Suspense
-          key={`${tab}|${searchTerm}|${page}|${pageSize}`}
+          key={`${tab}|${searchTerm}|${bayar}|${page}|${pageSize}`}
           fallback={<TableSkeleton rows={pageSize} columns={5} firstColumnTwoLine />}
         >
           <BookingsList
@@ -126,6 +129,7 @@ export default async function BookingsPage({
             page={page}
             pageSize={pageSize}
             selectedId={selected?.id ?? null}
+            bayar={bayar}
           />
         </Suspense>
 

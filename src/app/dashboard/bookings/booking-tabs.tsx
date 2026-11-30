@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { BOOKING_TABS, type BookingTab } from "@/lib/booking/dashboard";
+import type { PaymentGroup } from "@/lib/booking/payment-state";
 import { cn } from "@/lib/utils";
 
 import { buildBookingsHref } from "./booking-state";
@@ -15,11 +16,13 @@ export function BookingTabs({
   counts,
   q,
   size,
+  bayar = null,
 }: {
   active: BookingTab;
   counts: { action: number; upcoming: number } | null;
   q: string;
   size: number;
+  bayar?: PaymentGroup | null;
 }) {
   return (
     <nav aria-label="Kelompok booking" data-tour="booking-tabs" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
@@ -30,7 +33,7 @@ export function BookingTabs({
           return (
             <li key={tab}>
               <Link
-                href={buildBookingsHref({ tab, q, page: 1, size })}
+                href={buildBookingsHref({ tab, q, page: 1, size, bayar })}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "-mb-px inline-flex h-11 items-center gap-1.5 border-b-2 text-sm whitespace-nowrap",

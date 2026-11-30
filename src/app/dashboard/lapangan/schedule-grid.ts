@@ -1,4 +1,6 @@
 // Logika murni jadwal lapangan harian (papan L3 dan L4). Tanpa JSX supaya bisa diuji.
+import { bookingCode } from "@/lib/booking/customer-manage";
+import { type PaymentGroup, paymentState } from "@/lib/booking/payment-state";
 import type { BookingStatus } from "@/types/database";
 
 export type ScheduleBooking = {
@@ -8,44 +10,10 @@ export type ScheduleBooking = {
   startISO: string;
   endISO: string;
   status: BookingStatus;
+  amountDueNow: number;
   amountDueOnSite: number;
   paidOnSiteAt: string | null;
 };
-
-/** Empat gaya blok di legenda L3. */
-export type BlockKind = "paid" | "dp" | "onsite" | "pending" | "request";
-
-export const BLOCK_LABEL: Record<BlockKind, string> = {
-  paid: "Lunas",
-  dp: "DP dibayar, sisa di tempat",
-  onsite: "Bayar di tempat",
-  pending: "Menunggu bayar QRIS",
-  request: "Permintaan, perlu jawaban",
-};
-
-/** Label ringkas papan L4 (HP). */
-export const BLOCK_LABEL_SHORT: Record<BlockKind, string> = {
-  ...BLOCK_LABEL,
-  dp: "Sisa di tempat",
-  pending: "Menunggu bayar",
-};
-
-/** Null untuk CANCELLED: tidak digambar. */
-export function blockKind(b: Pick<ScheduleBooking, "status" | "amountDueOnSite" | "paidOnSiteAt">): BlockKind | null {
-  const owes = b.amountDueOnSite > 0 && !b.paidOnSiteAt;
-  switch (b.status) {
-    case "PAID":
-      return owes ? "dp" : "paid";
-    case "CONFIRMED":
-      return owes ? "onsite" : "paid";
-    case "PENDING":
-      return "pending";
-    case "REQUESTED":
-      return "request";
-    default:
-      return null;
-  }
-}
 
 /** PENDING dan REQUESTED yang lewat batas tidak lagi menahan jam (cron baru membatalkannya kemudian). */
 export function holdsSlot(b: { status: BookingStatus; expiresAt: string | null }, nowMs: number): boolean {
@@ -58,10 +26,9 @@ export type ScheduleBlock = {
   bookingId: string;
   rowStart: number;
   rowSpan: number;
-  status: BlockKind;
-  statusLabel: string;
-  /** Label HP (L4). */
-  statusLabelShort: string;
+  code: string;
+  group: PaymentGroup;
+  payLabel: string;
   label: string;
   time: string;
   aria: string;
@@ -74,6 +41,10 @@ const jakartaMinutes = (iso: string) => {
   const d = new Date(Date.parse(iso) + 7 * 3_600_000);
   return d.getUTCHours() * 60 + d.getUTCMinutes();
 };
+
+const GROUP_COUNT_KEY = { LUNAS: "lunas", DP: "dp", BELUM_BAYAR: "belum", PERMINTAAN: "permintaan" } as const;
+
+export type ScheduleCounts = { total: number; lunas: number; dp: number; belum: number; permintaan: number };
 
 export function buildScheduleGrid(params: {
   courts: { id: string; name: string; note: string }[];
@@ -93,13 +64,13 @@ export function buildScheduleGrid(params: {
     hours.push({ label: fmt(m), time: fmtColon(m), peak: peak?.(m) ?? false });
   }
 
-  const counts = { total: 0, unpaid: 0 };
+  const counts: ScheduleCounts = { total: 0, lunas: 0, dp: 0, belum: 0, permintaan: 0 };
   const columns = courts.map((court) => {
     const blocks: ScheduleBlock[] = [];
     for (const b of bookings) {
       if (b.courtId !== court.id) continue;
-      const kind = blockKind(b);
-      if (!kind) continue;
+      const pay = paymentState(b);
+      if (!pay) continue;
       const startMin = jakartaMinutes(b.startISO);
       // Akhir dihitung dari awal hari booking, jadi booking sampai tengah malam berakhir di 1440, bukan 0.
       const endMin = startMin + Math.round((Date.parse(b.endISO) - Date.parse(b.startISO)) / 60_000);
@@ -113,15 +84,15 @@ export function buildScheduleGrid(params: {
         bookingId: b.id,
         rowStart,
         rowSpan,
-        status: kind,
-        statusLabel: BLOCK_LABEL[kind],
-        statusLabelShort: BLOCK_LABEL_SHORT[kind],
+        code: bookingCode(b.id),
+        group: pay.group,
+        payLabel: pay.label,
         label: b.customerName,
         time,
-        aria: `${b.customerName}, ${court.name}, ${time}, ${BLOCK_LABEL[kind]}`,
+        aria: `${b.customerName}, ${court.name}, ${time}, ${bookingCode(b.id)}, ${pay.label}`,
       });
       counts.total += 1;
-      if (kind === "dp" || kind === "onsite" || kind === "pending") counts.unpaid += 1;
+      counts[GROUP_COUNT_KEY[pay.group]] += 1;
     }
     blocks.sort((a, b) => a.rowStart - b.rowStart);
     return { court, blocks };
@@ -130,11 +101,10 @@ export function buildScheduleGrid(params: {
   return { hours, columns, counts };
 }
 
-/** Teks ringkas di bawah judul: L3 menyebut jumlah lapangan, L4 tidak. */
-export function countsText(counts: { total: number; unpaid: number }, courtCount?: number): string {
-  if (counts.total === 0) return "Belum ada booking di tanggal ini";
-  const where = courtCount ? ` di ${courtCount} lapangan` : "";
-  return `${counts.total} booking${where}, ${counts.unpaid} belum lunas`;
+/** Kalimat ringkasan di bawah judul jadwal. */
+export function countsText(c: ScheduleCounts): string {
+  if (c.total === 0) return "Belum ada booking di tanggal ini";
+  return `${c.total} booking: ${c.lunas} lunas, ${c.dp} DP, ${c.belum} belum bayar, ${c.permintaan} permintaan`;
 }
 
 export function shiftDateISO(dateISO: string, days: number): string {

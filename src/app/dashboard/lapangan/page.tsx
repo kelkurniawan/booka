@@ -51,7 +51,7 @@ async function loadDay(merchantId: string, dateISO: string) {
     supabase.from("court_price_rules").select("start_time, end_time").eq("merchant_id", merchantId).eq("day_of_week", dow),
     supabase
       .from("bookings")
-      .select("id, court_id, customer_name, start_datetime, end_datetime, status, amount_due_on_site, paid_on_site_at, expires_at")
+      .select("id, court_id, customer_name, start_datetime, end_datetime, status, amount_due_now, amount_due_on_site, paid_on_site_at, expires_at")
       .eq("merchant_id", merchantId)
       .not("court_id", "is", null)
       .gte("start_datetime", dayStart)
@@ -203,6 +203,7 @@ export default async function CourtsPage({
       startISO: b.start_datetime,
       endISO: b.end_datetime,
       status: b.status,
+      amountDueNow: b.amount_due_now,
       amountDueOnSite: b.amount_due_on_site,
       paidOnSiteAt: b.paid_on_site_at,
     }));
@@ -235,10 +236,7 @@ export default async function CourtsPage({
   return (
     <>
       {header}
-      <p className="text-muted-foreground -mt-4 text-sm">
-        <span className="md:hidden">{countsText(grid.counts)}</span>
-        <span className="hidden md:inline">{countsText(grid.counts, courts.length)}</span>
-      </p>
+      <p className="text-muted-foreground -mt-4 text-sm">{countsText(grid.counts)}</p>
       <div data-tour="court-date-nav" className="flex flex-wrap items-center gap-1.5">
         <Link href={dateHref(shiftDateISO(dateISO, -1))} aria-label="Hari sebelumnya" className={navBtn}>
           <ChevronLeft className="size-4" />

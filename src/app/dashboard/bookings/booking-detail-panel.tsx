@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { CopyCodeButton } from "@/components/booking/copy-code-button";
+import { PaymentBadge } from "@/components/booking/payment-badge";
+import { PAYMENT_GROUP_LABEL, paymentState } from "@/lib/booking/payment-state";
 import {
   attendanceWindow,
   rescheduleNoticeLink,
@@ -110,6 +113,12 @@ export function BookingDetailPanel({
   const canReschedule =
     live && !attendanceDone && nowMs < startMs && remaining > 0;
   const amount = booking.amount_due_now + booking.amount_due_on_site;
+  const pay = paymentState({
+    status: booking.status,
+    amountDueNow: booking.amount_due_now,
+    amountDueOnSite: booking.amount_due_on_site,
+    paidOnSiteAt: booking.paid_on_site_at,
+  });
 
   function run(action: () => Promise<ActionResult>, onOk?: () => void) {
     setError(null);
@@ -146,12 +155,18 @@ export function BookingDetailPanel({
           {booking.customer_name}
         </h2>
         <p className="text-muted-foreground text-sm">
-          Kode {bookingCode(booking.id)}
-        </p>
-        <p className="text-muted-foreground text-sm">
           {booking.customer_whatsapp}
         </p>
       </header>
+
+      <section aria-label="Kode booking" className="flex flex-col gap-2 rounded-xl border p-4">
+        <p className="text-muted-foreground text-sm">Kode booking</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-mono text-2xl font-semibold tracking-wide">{bookingCode(booking.id)}</p>
+          <CopyCodeButton code={bookingCode(booking.id)} />
+        </div>
+        <p className="text-muted-foreground text-xs">Sama dengan kode di halaman pelanggan dan di invoice.</p>
+      </section>
 
       <Button asChild variant="outline" className={ACTION_BUTTON}>
         <a
@@ -243,6 +258,21 @@ export function BookingDetailPanel({
             </p>
           ) : null}
         </div>
+
+        {pay ? (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-muted-foreground">Total</dt>
+            <dd className="text-right tabular-nums">{formatRupiah(amount)}</dd>
+            <dt className="text-muted-foreground">Sudah dibayar</dt>
+            <dd className="text-right tabular-nums">{formatRupiah(pay.paid)}</dd>
+            <dt className="text-muted-foreground">Sisa</dt>
+            <dd className="text-right tabular-nums">{formatRupiah(pay.rest)}</dd>
+            <dt className="text-muted-foreground">Pembayaran</dt>
+            <dd className="flex justify-end">
+              <PaymentBadge group={pay.group} label={pay.group === "LUNAS" ? pay.label : PAYMENT_GROUP_LABEL[pay.group]} />
+            </dd>
+          </dl>
+        ) : null}
 
         {booking.paid_on_site_at ? (
           <p

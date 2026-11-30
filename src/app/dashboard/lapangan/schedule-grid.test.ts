@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { bookingCode } from "@/lib/booking/customer-manage";
+
 import {
-  BLOCK_LABEL,
-  BLOCK_LABEL_SHORT,
-  blockKind,
   buildScheduleGrid,
   countsText,
   gridHours,
@@ -31,6 +30,7 @@ const bk = (over: Partial<ScheduleBooking> & Pick<ScheduleBooking, "id" | "court
   startISO: wib(s),
   endISO: wib(e),
   status: "CONFIRMED",
+  amountDueNow: 0,
   amountDueOnSite: 0,
   paidOnSiteAt: null,
   ...over,
@@ -64,7 +64,7 @@ test("dua booking jam sama di lapangan berbeda berada di kolom berbeda", () => {
 test("booking CANCELLED tidak muncul dan tidak dihitung", () => {
   const g = grid([bk({ id: "x", courtId: "c1", status: "CANCELLED" }, "10:00", "11:00")]);
   assert.equal(g.columns[0].blocks.length, 0);
-  assert.deepEqual(g.counts, { total: 0, unpaid: 0 });
+  assert.deepEqual(g.counts, { total: 0, lunas: 0, dp: 0, belum: 0, permintaan: 0 });
 });
 
 test("booking di lapangan yang tidak ada di daftar dibuang", () => {
@@ -80,25 +80,24 @@ test("rentang jam dipotong ke batas grid; di luar grid dibuang", () => {
   assert.deepEqual(g.columns[0].blocks.map((b) => [b.bookingId, b.rowStart, b.rowSpan]), [["early", 0, 2]]);
 });
 
-test("hitungan papan L4: 8 booking, 4 belum lunas", () => {
+test("hitungan ringkasan memakai empat kelompok status bayar", () => {
   const owes = { amountDueOnSite: 100000 };
   const g = grid([
-    bk({ id: "1", courtId: "c1", status: "PAID" }, "07:00", "09:00"),
-    bk({ id: "2", courtId: "c1", status: "PAID", ...owes }, "16:00", "18:00"),
+    bk({ id: "1", courtId: "c1", status: "PAID", amountDueNow: 100000 }, "07:00", "09:00"),
+    bk({ id: "2", courtId: "c1", status: "PAID", amountDueNow: 50000, ...owes }, "16:00", "18:00"),
     bk({ id: "3", courtId: "c1", status: "CONFIRMED", ...owes }, "19:00", "21:00"),
-    bk({ id: "4", courtId: "c2", status: "PAID" }, "08:00", "09:30"),
-    bk({ id: "5", courtId: "c2", status: "PENDING" }, "16:30", "18:00"),
-    bk({ id: "6", courtId: "c2", status: "PAID" }, "18:00", "19:00"),
+    bk({ id: "4", courtId: "c2", status: "PAID", amountDueNow: 100000 }, "08:00", "09:30"),
+    bk({ id: "5", courtId: "c2", status: "PENDING", amountDueNow: 100000 }, "16:30", "18:00"),
+    bk({ id: "6", courtId: "c2", status: "PAID", amountDueNow: 100000 }, "18:00", "19:00"),
     bk({ id: "7", courtId: "c3", status: "REQUESTED" }, "10:00", "11:00"),
-    bk({ id: "8", courtId: "c3", status: "PAID", ...owes }, "17:00", "19:00"),
+    bk({ id: "8", courtId: "c3", status: "PAID", amountDueNow: 50000, ...owes }, "17:00", "19:00"),
   ]);
-  assert.deepEqual(g.counts, { total: 8, unpaid: 4 });
-  assert.equal(countsText(g.counts), "8 booking, 4 belum lunas");
-  assert.equal(countsText(g.counts, 3), "8 booking di 3 lapangan, 4 belum lunas");
+  assert.deepEqual(g.counts, { total: 8, lunas: 3, dp: 2, belum: 2, permintaan: 1 });
+  assert.equal(countsText(g.counts), "8 booking: 3 lunas, 2 DP, 2 belum bayar, 1 permintaan");
 });
 
 test("countsText tanpa booking", () => {
-  assert.equal(countsText({ total: 0, unpaid: 0 }, 3), "Belum ada booking di tanggal ini");
+  assert.equal(countsText({ total: 0, lunas: 0, dp: 0, belum: 0, permintaan: 0 }), "Belum ada booking di tanggal ini");
 });
 
 test("label jam dan jam ramai", () => {
@@ -115,22 +114,31 @@ test("kolom membawa nama dan catatan lapangan", () => {
   assert.deepEqual(g.columns.map((c) => [c.court.name, c.court.note]), [["Lapangan 1", "Indoor"], ["Lapangan 2", "Indoor"], ["Lapangan 3", "Outdoor"]]);
 });
 
-test("blockKind memetakan status ke empat gaya papan", () => {
-  const b = (status: ScheduleBooking["status"], owes = 0, paid: string | null = null) =>
-    blockKind({ status, amountDueOnSite: owes, paidOnSiteAt: paid });
-  assert.equal(b("PAID"), "paid");
-  assert.equal(b("CONFIRMED"), "paid");
-  assert.equal(b("PAID", 5000), "dp");
-  assert.equal(b("PAID", 5000, "2026-11-21T10:00:00Z"), "paid");
-  assert.equal(b("CONFIRMED", 5000), "onsite");
-  assert.equal(b("PENDING"), "pending");
-  assert.equal(b("REQUESTED"), "request");
-  assert.equal(b("CANCELLED"), null);
+test("blok CONFIRMED dengan sisa belum dibayar masuk BELUM_BAYAR, bukan gaya lunas", () => {
+  const g = grid([
+    bk({ id: "a", courtId: "c1", status: "CONFIRMED", amountDueOnSite: 90000 }, "10:00", "11:00"),
+    bk({ id: "b", courtId: "c1", status: "CONFIRMED", amountDueOnSite: 90000, paidOnSiteAt: "2026-11-21T04:00:00Z" }, "12:00", "13:00"),
+    bk({ id: "c", courtId: "c1", status: "PAID", amountDueNow: 50000, amountDueOnSite: 50000 }, "14:00", "15:00"),
+    bk({ id: "d", courtId: "c1", status: "REQUESTED" }, "16:00", "17:00"),
+  ]);
+  const by = Object.fromEntries(g.columns[0].blocks.map((b) => [b.bookingId, b]));
+  assert.equal(by.a.group, "BELUM_BAYAR");
+  assert.equal(by.a.payLabel, "Belum bayar, di tempat");
+  assert.equal(by.b.group, "LUNAS");
+  assert.equal(by.c.group, "DP");
+  assert.equal(by.d.group, "PERMINTAAN");
 });
 
-test("aria blok memuat nama, lapangan, jam, dan status", () => {
-  const g = grid([bk({ id: "b", courtId: "c1", status: "PAID", amountDueOnSite: 1000 }, "16:00", "18:00")]);
-  assert.equal(g.columns[0].blocks[0].aria, `Dimas, Lapangan 1, 16.00 sampai 18.00, ${BLOCK_LABEL.dp}`);
+test("blok membawa kode booking", () => {
+  const id = "7f3a21aa-0000-4000-8000-000000000001";
+  const g = grid([bk({ id, courtId: "c1" }, "10:00", "11:00")]);
+  assert.equal(g.columns[0].blocks[0].code, bookingCode(id));
+  assert.equal(g.columns[0].blocks[0].code, "BK-7F3A21");
+});
+
+test("aria blok memuat nama, lapangan, jam, kode, dan status bayar", () => {
+  const g = grid([bk({ id: "7f3a21aa-0000-4000-8000-000000000001", courtId: "c1", status: "CONFIRMED", amountDueOnSite: 1000 }, "16:00", "18:00")]);
+  assert.equal(g.columns[0].blocks[0].aria, "Dimas, Lapangan 1, 16.00 sampai 18.00, BK-7F3A21, Belum bayar, di tempat");
   assert.equal(g.columns[0].blocks[0].time, "16.00 sampai 18.00");
 });
 
@@ -169,16 +177,4 @@ test("booking 23.00 sampai tengah malam tetap tergambar dan dihitung", () => {
   const b = g.columns[0].blocks[0];
   assert.deepEqual([b.rowStart, b.rowSpan], [32, 2]);
   assert.equal(b.time, "23.00 sampai 24.00");
-});
-
-test("label HP (L4) memakai teks papan, label desktop tetap panjang", () => {
-  const g = grid([
-    bk({ id: "a", courtId: "c1", status: "PAID", amountDueOnSite: 1000 }, "16:00", "17:00"),
-    bk({ id: "b", courtId: "c2", status: "PENDING" }, "16:00", "17:00"),
-  ]);
-  assert.equal(g.columns[0].blocks[0].statusLabelShort, "Sisa di tempat");
-  assert.equal(g.columns[0].blocks[0].statusLabel, "DP dibayar, sisa di tempat");
-  assert.equal(g.columns[1].blocks[0].statusLabelShort, "Menunggu bayar");
-  assert.equal(g.columns[1].blocks[0].statusLabel, "Menunggu bayar QRIS");
-  assert.equal(BLOCK_LABEL_SHORT.paid, "Lunas");
 });

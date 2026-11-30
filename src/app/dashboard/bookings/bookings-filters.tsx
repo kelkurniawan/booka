@@ -4,6 +4,9 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 
+import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
+import { cn } from "@/lib/utils";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -21,7 +24,7 @@ import { Input } from "@/components/ui/input";
  * key berubah -> React me-remount komponen -> useState(q) di bawah jalan
  * ulang dengan nilai q yang baru.
  */
-export function BookingsFilters({ q }: { q: string }) {
+export function BookingsFilters({ q, bayar }: { q: string; bayar: PaymentGroup | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -47,14 +50,14 @@ export function BookingsFilters({ q }: { q: string }) {
   }
 
   return (
-    <div className="flex">
+    <div className="flex flex-col gap-3">
       <form onSubmit={handleSearchSubmit} className="flex flex-1 items-center gap-2">
         <Input
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
-          placeholder="Cari nama atau WhatsApp"
+          placeholder="Contoh: BK-7F3A21"
           maxLength={80}
-          aria-label="Cari booking"
+          aria-label="Cari kode booking, nama, atau WhatsApp"
           data-tour="booking-search"
           className="h-11"
         />
@@ -62,6 +65,24 @@ export function BookingsFilters({ q }: { q: string }) {
           <Search />
         </Button>
       </form>
+      <div role="group" aria-label="Filter pembayaran" className="flex flex-wrap gap-2">
+        {([[null, "Semua"], ...(Object.entries(PAYMENT_GROUP_LABEL) as [PaymentGroup, string][])] as [PaymentGroup | null, string][]).map(
+          ([value, label]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={bayar === value}
+              onClick={() => navigate({ bayar: value ?? "" })}
+              className={cn(
+                "inline-flex h-11 items-center rounded-lg border px-3 text-sm",
+                bayar === value ? "bg-foreground text-background border-foreground font-medium" : "text-muted-foreground",
+              )}
+            >
+              {label}
+            </button>
+          ),
+        )}
+      </div>
     </div>
   );
 }
