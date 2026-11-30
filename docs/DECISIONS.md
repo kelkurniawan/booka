@@ -713,3 +713,24 @@ Spek: `docs/superpowers/specs/2026-11-30-jadwal-umum-dan-kode-pesanan-design.md`
 9. **`@page` struk** memakai `{lebar}mm 297mm`, karena panjang diikuti `auto` bukan CSS yang sah.
 
 **Migration:** `20261201000100` (panduan halaman jadwal), `000200` (invoice booking), `000300` (`paid_at` dan pengerasan kepemilikan). Wajib diterapkan ke produksi SEBELUM deploy.
+
+## 46. Analitik Sunkist: agregasi SQL per bagian
+
+Spek: `docs/superpowers/specs/2026-12-01-analitik-sunkist-design.md`.
+
+**Putusan:**
+
+1. **Agregasi di SQL.** Satu RPC `security definer` per bagian, dibatasi `auth.uid()`, menggantikan agregasi TypeScript dengan `.limit(20000)` yang diam-diam memotong data merchant besar.
+2. **Palet Sunkist hanya untuk grafik.** Kerangka dashboard tetap monokrom (`DESIGN.md` diubah).
+3. **Uang masuk** dihitung menurut waktu bayar, mencakup pesanan meja, tetap menghitung booking yang lunas lalu dibatalkan; refund tidak dimodelkan. **Belum tertagih** adalah sisa tagihan booking aktif yang belum lunas.
+4. **Seri DP dan DP ditahan** mencakup booking `REQUEST` yang punya DP.
+5. **Pendapatan per kanal dihitung ulang dari `bookings`,** bukan `funnel_summary.revenue`.
+6. **Ambang sampel:** kurang dari 10 menampilkan "Data belum cukup"; pembanding 0 juga.
+7. **`paid_orders`** ditambahkan agar tren uang masuk dibuka oleh booking dan pesanan meja.
+8. **Utilisasi meja** hanya untuk `table_mode` TABLE. **Layanan teratas** mengabaikan filter layanan.
+9. **Belum tertagih membuka Booking "Perlu tindakan".** Filter khusus menyusul.
+10. **Error boundary** memakai `unstable_catchError` dan `unstable_retry` (Next 16.2).
+11. **Route CSV** memverifikasi sesi sendiri (di luar matcher proxy), hanya Studio, ekspor parsial, penjaga injeksi rumus.
+12. **Gating tetap Studio** (keputusan pemilik, 2026-12-01).
+
+**Migration:** `20261202000100`, `000200`, `000300`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK105, `ANALYTICS_*` di `docs/ERROR-CODES.md`.

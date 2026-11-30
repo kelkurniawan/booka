@@ -228,7 +228,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Kartu ringkasan",
-        text: "Uang masuk, Belum tertagih, Booking terkonfirmasi, Tidak datang, Batal, dan Pelanggan kembali. Kartu Belum tertagih membuka daftar Booking yang belum bayar.",
+        text: "Uang masuk, Belum tertagih, Booking terkonfirmasi, Tidak datang, Batal, dan Pelanggan kembali. Kartu Belum tertagih membuka tab Perlu tindakan di Booking.",
       },
       {
         term: "Uang masuk dan cara bayar",
@@ -259,7 +259,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       {
         target: "analytics-summary",
         title: "Ringkasan",
-        body: "Enam kartu dengan perubahan dibanding periode sebelumnya. Belum tertagih membuka booking yang belum bayar.",
+        body: "Enam kartu dengan perubahan dibanding periode sebelumnya. Belum tertagih membuka tab Perlu tindakan di Booking.",
       },
       {
         target: "analytics-revenue",
