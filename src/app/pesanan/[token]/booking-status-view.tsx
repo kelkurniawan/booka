@@ -155,6 +155,15 @@ export function BookingStatusView({
       ) : (
         <Pending booking={booking} contactButton={contactButton} />
       )}
+      {booking.status !== "PAID" && booking.status !== "CONFIRMED" && booking.status !== "CANCELLED" && !isExpiredPending ? (
+        // Sebelum dibayar isinya Tagihan; yang batal atau kedaluwarsa tidak punya invoice (404).
+        <Button asChild variant="outline" className={ACTION_CLASS}>
+          <Link href={ROUTES.bookingInvoice(token)}>
+            <FileText aria-hidden />
+            Invoice
+          </Link>
+        </Button>
+      ) : null}
     </BookingPageShell>
   );
 }

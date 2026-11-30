@@ -91,7 +91,11 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Cari booking",
-        text: "Ketik nama atau nomor WhatsApp pelanggan di kolom pencarian.",
+        text: "Ketik kode booking (misalnya BK-7F3A21, huruf kecil atau tanpa BK- juga bisa), nama, atau nomor WhatsApp pelanggan di kolom pencarian.",
+      },
+      {
+        term: "Filter pembayaran",
+        text: "Chip Semua, Lunas, DP, Belum bayar, dan Permintaan menyaring daftar menurut status bayar. Angkanya menunjukkan jumlah booking di tiap kelompok. Tabel menampilkan kolom Kode dan Pembayaran untuk tiap pesanan.",
       },
       {
         term: "Panel detail",
@@ -122,7 +126,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       {
         target: "booking-search",
         title: "Cari booking",
-        body: "Ketik nama atau nomor WhatsApp pelanggan untuk menemukan bookingnya.",
+        body: "Ketik kode booking (misalnya BK-7F3A21), nama, atau nomor WhatsApp pelanggan untuk menemukan bookingnya. Chip di bawahnya menyaring menurut status bayar.",
       },
       {
         target: "new-booking",
