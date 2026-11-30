@@ -91,8 +91,6 @@ const batal = {
 
 export const Lunas: Story = {};
 export const LunasMalam: Story = { args: { theme: sampleTheme("MALAM") } };
-export const KodeMenonjol: Story = {};
-export const KodeMenonjolMalam: Story = { args: { theme: sampleTheme("MALAM") } };
 export const MenungguBayar: Story = { args: { booking: menunggu } };
 export const MenungguBayarMalam: Story = {
   args: { booking: menunggu, theme: sampleTheme("MALAM") },
@@ -117,6 +115,14 @@ const dpSisa = {
   payment_mode: "DEPOSIT" as const,
   amount_due_now: 50000,
   amount_due_on_site: 55000,
+};
+const kodeDp = { ...dpSisa, payment_reference: "ORD-7F3A21-1" };
+const namaPanjang = "Studio Rias dan Busana Pengantin Sekar Kusuma Wardhani Jakarta Selatan";
+export const KodeMenonjol: Story = {
+  args: { booking: kodeDp, ...kelola(kodeDp), merchantName: namaPanjang },
+};
+export const KodeMenonjolMalam: Story = {
+  args: { booking: kodeDp, ...kelola(kodeDp), merchantName: namaPanjang, theme: sampleTheme("MALAM") },
 };
 const permintaan = {
   ...base,
