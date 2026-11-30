@@ -58,6 +58,8 @@ type Story = StoryObj<typeof meta>;
 export const PermintaanBerbayar: Story = { render: () => panel(REQUEST_ROW, []) };
 export const BayarDiTempatBelumLunas: Story = { render: () => panel(ON_SITE_UNPAID) };
 export const DpDenganSisaLunas: Story = { render: () => panel(PAID_DEPOSIT) };
+export const KelompokLunas: Story = { render: () => panel({ ...PAID_DEPOSIT, id: "7f3a21aa-0000-4000-8000-000000000001", amount_due_on_site: 0 }, []) };
+export const KelompokBelumBayarQris: Story = { render: () => panel({ ...PAID_DEPOSIT, id: "d7e8f9aa-0000-4000-8000-000000000004", status: "PENDING", paid_at: null }, []) };
 export const Dibatalkan: Story = { render: () => panel(CANCELLED) };
 const RESERVASI: BookingListItem = { ...ON_SITE_UNPAID, id: "r-1", service_name: "Reservasi meja", party_size: 4, table_label: "D5 + D6", customer_note: "Ulang tahun, minta kursi bayi", capacity_mode: "TABLE" };
 

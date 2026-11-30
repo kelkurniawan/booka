@@ -186,7 +186,8 @@ export type GuidePageKey =
   | "links"
   | "ads"
   | "courts"
-  | "table_orders";
+  | "table_orders"
+  | "schedule";
 
 /** Progres panduan. Klien hanya membaca; tulis lewat save_onboarding_progress. */
 export type MerchantOnboardingProgress = {
@@ -828,10 +829,12 @@ export type InvoiceSeller = {
   logo_path: string | null;
 };
 
+/** Tepat satu dari order_id dan booking_id terisi (invoices_one_parent). */
 export type Invoice = {
   id: string;
   merchant_id: string;
-  order_id: string;
+  order_id: string | null;
+  booking_id: string | null;
   number: string;
   payment_id: string | null;
   seller: InvoiceSeller;
@@ -1269,7 +1272,11 @@ export type Database = {
         Row: Invoice;
         Insert: never;
         Update: never;
-        Relationships: [Relationship<"order_id", "orders">, Relationship<"payment_id", "order_payments">];
+        Relationships: [
+          Relationship<"order_id", "orders">,
+          Relationship<"booking_id", "bookings">,
+          Relationship<"payment_id", "order_payments">,
+        ];
       };
       merchant_settings: {
         Row: MerchantSettings;
@@ -1484,6 +1491,12 @@ export type Database = {
         Returns: "PAID" | "ALREADY" | "DUPLICATE";
       };
       mark_order_paid_cashier: { Args: { p_order_id: string; p_channel: CashierChannel }; Returns: undefined };
+      /**
+       * Idempoten. Booking belum dibayar mengembalikan composite null, yang oleh
+       * PostgREST bisa dikirim sebagai objek bersemua kolom null: cek `id`.
+       * BK103 bila booking tidak ada atau bukan milik pemanggil.
+       */
+      issue_booking_invoice: { Args: { p_booking_id: string }; Returns: Invoice | { [K in keyof Invoice]: null } };
       /** Me-resolve ?t= untuk anon; tautan diarsipkan tidak dikembalikan. */
       resolve_ad_link: {
         Args: { p_username: string; p_slug: string };

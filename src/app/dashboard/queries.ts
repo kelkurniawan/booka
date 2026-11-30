@@ -36,7 +36,7 @@ export const getQuotaUsage = cache(async (): Promise<QuotaUsage> => {
   return { used: row?.used ?? 0, limit: row?.quota ?? null };
 });
 
-/** True bila merchant punya layanan sewa lapangan atau lapangan (menampilkan menu Jadwal lapangan). */
+/** True bila merchant punya layanan sewa lapangan atau lapangan (menampilkan menu Lapangan). */
 export const hasCourts = cache(async (): Promise<boolean> => {
   const supabase = await createClient();
   const user = await getSessionUser();

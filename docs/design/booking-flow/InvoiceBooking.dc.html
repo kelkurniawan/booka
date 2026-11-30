@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Invoice booking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+button,a{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:0.02em}
+@media print{.no-print{display:none !important}}
+td,th{padding:8px 0;text-align:left;vertical-align:top}
+</style>
+</helmet>
+<div style="width: 794px; min-height: 1123px; box-sizing: border-box; padding: 48px 56px; background: #ffffff; color: #0a0a0a; font-family: 'Geist', system-ui, sans-serif; font-size: 13px; display: flex; flex-direction: column; gap: 28px">
+
+  <div class="no-print" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; background: #f4f4f5">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div role="group" aria-label="Format cetak" style="display: flex; padding: 3px; border-radius: 10px; background: #e4e4e7">
+        <a href="InvoiceBooking.dc.html" aria-current="page" style="display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px; background: #ffffff; color: #0a0a0a; font-weight: 600; text-decoration: none">Invoice A4</a>
+        <a href="StrukKasir.dc.html" style="display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px; color: #3f3f46; text-decoration: none">Struk kasir 80 mm</a>
+        <a href="StrukKasir.dc.html" style="display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px; color: #3f3f46; text-decoration: none">Struk kasir 58 mm</a>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="height: 44px; padding: 0 14px; border: 1px solid #d4d4d8; border-radius: 8px; background: #ffffff; color: #0a0a0a; cursor: pointer">Cetak</button>
+        <button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #0a0a0a; color: #ffffff; font-weight: 500; cursor: pointer">Unduh PDF</button>
+      </div>
+    </div>
+    <span style="color: #52525b">Invoice A4 menonjolkan kode booking untuk pelanggan. Struk kasir lebih ringkas untuk printer kasir, kode tetap ada sebagai satu baris biasa. Bagian ini tidak ikut tercetak.</span>
+  </div>
+
+  <header style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px">
+    <div style="display: flex; gap: 14px; align-items: center">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 12px; background: #a8532e; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">RS</span>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <strong style="font-size: 17px">Rias by Sekar</strong>
+        <span style="color: #52525b">Jl. Contoh No. 12, Jakarta Selatan</span>
+        <span style="color: #52525b">WhatsApp 0812-xxxx-0000</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Invoice</h1>
+      <span>Nomor <span class="mono" style="font-weight: 600">INV-2026-000123</span></span>
+      <span style="color: #52525b">Diterbitkan 19 Nov 2026, 14.08 WIB</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="inv-kode" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 24px; border: 2px solid #0a0a0a; border-radius: 14px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="inv-kode" style="margin: 0; font-size: 13px; font-weight: 500; color: #52525b">Kode booking</h2>
+      <span class="mono" style="font-size: 40px; font-weight: 600; line-height: 1.1">BK-7F3A21</span>
+      <span style="color: #52525b">Tunjukkan kode ini saat datang.</span>
+    </div>
+    <span style="padding: 6px 18px; border: 3px solid #17603d; border-radius: 10px; color: #17603d; font-size: 22px; font-weight: 700; transform: rotate(-6deg)">Lunas</span>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #52525b">Ditagihkan kepada</h2>
+      <strong style="font-size: 15px">Rina Lestari</strong>
+      <span>WhatsApp 0812-xxxx-1101</span>
+      <span>rina@contoh.id</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #52525b">Jadwal</h2>
+      <strong style="font-size: 15px">Sabtu, 21 November 2026</strong>
+      <span>10.00 sampai 11.30 WIB</span>
+      <span>Dengan Dewi</span>
+    </div>
+  </section>
+
+  <table style="width: 100%; border-collapse: collapse">
+    <thead>
+      <tr style="border-bottom: 1px solid #0a0a0a; color: #52525b; font-size: 12px">
+        <th scope="col" style="font-weight: 500">Rincian</th>
+        <th scope="col" style="font-weight: 500; text-align: right">Jumlah</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom: 1px solid #e4e4e7"><td>Makeup Wisuda<br><span style="color: #52525b">90 menit</span></td><td class="mono" style="text-align: right">Rp380.000</td></tr>
+      <tr style="border-bottom: 1px solid #e4e4e7"><td>Voucher WISUDA30</td><td class="mono" style="text-align: right">-Rp30.000</td></tr>
+      <tr><td style="font-weight: 600">Total</td><td class="mono" style="text-align: right; font-weight: 600">Rp350.000</td></tr>
+      <tr><td>Dibayar lewat QRIS, 19 Nov 2026 14.08 WIB</td><td class="mono" style="text-align: right">Rp350.000</td></tr>
+      <tr style="border-top: 1px solid #0a0a0a"><td style="font-weight: 600">Sisa dibayar di tempat</td><td class="mono" style="text-align: right; font-weight: 600">Rp0</td></tr>
+    </tbody>
+  </table>
+
+  <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; color: #3f3f46">
+    <dt style="color: #52525b">ID pembayaran</dt><dd class="mono" style="margin: 0">ORD-7F3A21-1</dd>
+    <dt style="color: #52525b">ID transaksi gateway</dt><dd class="mono" style="margin: 0">a1b2c3d4-contoh</dd>
+    <dt style="color: #52525b">Halaman booking</dt><dd style="margin: 0">marky.id/pesanan/contoh-token</dd>
+  </dl>
+
+  <footer style="margin-top: auto; padding-top: 16px; border-top: 1px solid #e4e4e7; display: flex; justify-content: space-between; gap: 16px; color: #52525b; font-size: 12px">
+    <span>Kebijakan: ubah jadwal gratis sampai H-1, maksimal 1 kali.</span>
+    <span>Dibuat lewat Marky</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

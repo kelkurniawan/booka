@@ -1,24 +1,56 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { dayLabel, groupByJakartaDay, paymentSummary } from "@/lib/booking/dashboard";
+import { PaymentBadge } from "@/components/booking/payment-badge";
+import { bookingCode } from "@/lib/booking/customer-manage";
+import { dayLabel, groupByJakartaDay } from "@/lib/booking/dashboard";
+import { paymentBadgeLabel, paymentState } from "@/lib/booking/payment-state";
 import { seatText } from "@/lib/booking/reservation";
-import { formatTime } from "@/lib/format";
+import { formatRupiah, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { type BookingListItem, getDisplayStatus, STATUS_META } from "./booking-state";
 
-/** Label + gaya badge: kehadiran dan pelunasan di tempat mengalahkan status dasar. */
-function statusBadge(b: BookingListItem, nowMs: number): { label: string; filled: boolean } {
-  if (b.attended_at) return { label: "Hadir", filled: true };
-  if (b.no_show_at) return { label: "Tidak datang", filled: false };
-  if (b.paid_on_site_at) return { label: "Lunas di tempat", filled: true };
-  return { label: STATUS_META[getDisplayStatus(b, nowMs)].label, filled: false };
+/**
+ * Sel Pembayaran: lencana status bayar plus keterangan. Booking batal atau
+ * kedaluwarsa tidak punya status bayar, jadi tampil sebagai lencana status biasa.
+ */
+export function PaymentCell({ booking: b, nowMs }: { booking: BookingListItem; nowMs: number }) {
+  const display = getDisplayStatus(b, nowMs);
+  const pay =
+    display === "EXPIRED"
+      ? null
+      : paymentState({
+          status: b.status,
+          amountDueNow: b.amount_due_now,
+          amountDueOnSite: b.amount_due_on_site,
+          paidOnSiteAt: b.paid_on_site_at,
+        });
+  if (!pay) return <Badge variant="outline">{STATUS_META[display].label}</Badge>;
+
+  const notes: string[] = [];
+  if (b.status === "PENDING") {
+    const minutes = Math.max(1, Math.ceil((new Date(b.expires_at).getTime() - nowMs) / 60_000));
+    notes.push(`Menunggu QRIS, ${minutes} menit lagi`);
+  } else if (pay.group !== "PERMINTAAN" && pay.rest > 0) {
+    notes.push(`Sisa ${formatRupiah(pay.rest)} di tempat`);
+  }
+  if (b.attended_at) notes.push("Hadir");
+  else if (b.no_show_at) notes.push("Tidak datang");
+  return (
+    <div className="flex flex-col items-start gap-0.5">
+      <PaymentBadge group={pay.group} label={paymentBadgeLabel(pay)} />
+      {notes.map((n) => (
+        <span key={n} className="text-muted-foreground text-xs">
+          {n}
+        </span>
+      ))}
+    </div>
+  );
 }
 
-function StatusBadge({ booking, nowMs }: { booking: BookingListItem; nowMs: number }) {
-  const { label, filled } = statusBadge(booking, nowMs);
-  return <Badge variant={filled ? "default" : "outline"}>{label}</Badge>;
+function CodeChip({ id }: { id: string }) {
+  return <span className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{bookingCode(id)}</span>;
 }
 
 /**
@@ -47,11 +79,11 @@ export function BookingsTable({
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-muted-foreground text-left">
             <tr>
+              <th scope="col" className="px-4 py-2.5 font-medium">Kode</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Waktu</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Pelanggan</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Layanan</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Pembayaran</th>
-              <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
             </tr>
           </thead>
           {groups.map((group) => (
@@ -62,10 +94,12 @@ export function BookingsTable({
                 </th>
               </tr>
               {group.rows.map((b) => {
-                const pay = paymentSummary(b);
                 const selected = b.id === selectedId;
                 return (
                   <tr key={b.id} aria-current={selected ? "true" : undefined} className={cn("border-t align-top", selected && "bg-muted")}>
+                    <td className="px-4 py-3">
+                      <CodeChip id={b.id} />
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">{formatTime(b.start_datetime)}</td>
                     <td className="px-4 py-3">
                       <Link
@@ -85,11 +119,7 @@ export function BookingsTable({
                       {b.source === "MANUAL" ? <p className="text-muted-foreground">Manual</p> : null}
                     </td>
                     <td className="px-4 py-3">
-                      <p>{pay.main}</p>
-                      {pay.sub ? <p className="text-muted-foreground">{pay.sub}</p> : null}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge booking={b} nowMs={nowMs} />
+                      <PaymentCell booking={b} nowMs={nowMs} />
                     </td>
                   </tr>
                 );
@@ -115,10 +145,11 @@ export function BookingsTable({
                     <span className="font-medium tabular-nums">{formatTime(b.start_datetime)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{b.customer_name}</span>
+                      <span className="text-muted-foreground block font-mono text-xs">{bookingCode(b.id)}</span>
                       <span className="text-muted-foreground block truncate text-sm">{b.service_name}</span>
                       {seatText(b) ? <span className="text-muted-foreground block truncate text-sm">{seatText(b)}</span> : null}
                     </span>
-                    <StatusBadge booking={b} nowMs={nowMs} />
+                    <PaymentCell booking={b} nowMs={nowMs} />
                   </Link>
                 </li>
               ))}

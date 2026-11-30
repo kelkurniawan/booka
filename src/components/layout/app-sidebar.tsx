@@ -9,6 +9,7 @@ import {
   CreditCard,
   ExternalLink,
   Globe,
+  LandPlot,
   LayoutGrid,
   LayoutList,
   Link2,
@@ -50,6 +51,7 @@ const NAV_GROUPS = [
     items: [
       { title: "Hari ini", href: ROUTES.dashboard, icon: Sun, exact: true, tour: "nav-today" },
       { title: "Booking", href: ROUTES.bookings, icon: LayoutList, badge: true, tour: "nav-bookings" },
+      { title: "Jadwal", href: ROUTES.schedule, icon: CalendarRange, tour: "nav-schedule" },
       { title: "Analitik", href: ROUTES.analytics, icon: BarChart3 },
     ],
   },
@@ -83,7 +85,7 @@ const NAV_GROUPS = [
   },
 ] as const;
 
-const COURT_NAV_ITEM = { title: "Jadwal lapangan", href: ROUTES.courts, icon: CalendarRange, tour: "nav-courts" } as const;
+const COURT_NAV_ITEM = { title: "Lapangan", href: ROUTES.courts, icon: LandPlot, tour: "nav-courts" } as const;
 
 const TIER_LABEL: Record<SubscriptionTier, string> = {
   STARTER: "Starter",
@@ -138,7 +140,7 @@ export function AppSidebar({
             <SidebarGroupContent>
               <SidebarMenu>
                 {(group.label === null && showCourts
-                  ? [...group.items.slice(0, 2), COURT_NAV_ITEM, ...group.items.slice(2)]
+                  ? [...group.items.slice(0, 3), COURT_NAV_ITEM, ...group.items.slice(3)]
                   : group.items
                 ).map((item) => {
                   const active =

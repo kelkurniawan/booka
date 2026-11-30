@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { CalendarClock, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, FileText, XCircle } from "lucide-react";
 
 import { AddToCalendarButton } from "@/components/booking-page/add-to-calendar-button";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
+import { CopyCodeButton } from "@/components/booking/copy-code-button";
 import { QrisCode } from "@/components/qris-code";
 import { Button } from "@/components/ui/button";
 import { buildBookingIcs } from "@/lib/booking/calendar";
 import { contactWhatsappText } from "@/lib/booking/contact";
 import { CUSTOMER_CANCEL_REASON, type ManageState } from "@/lib/booking/customer-manage";
+import { paymentState } from "@/lib/booking/payment-state";
 import { REQUEST_EXPIRY_REASON, REQUEST_REJECT_REASON } from "@/lib/booking/payment-mode";
 import { formatDateTime, formatDayBlock, formatRupiah, formatSchedule, formatTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
@@ -39,6 +41,8 @@ export type BookingPageRow = {
   amount_due_now: number;
   amount_due_on_site: number;
   paid_on_site_at: string | null;
+  /** ID pembayaran dari gateway; null bila belum ada tagihan online. */
+  payment_reference: string | null;
   service_id: string | null;
   staff_id: string | null;
   attended_at: string | null;
@@ -134,6 +138,7 @@ export function BookingStatusView({
         />
       ) : booking.status === "CANCELLED" || isExpiredPending ? (
         <ExpiredOrCancelled
+          token={token}
           booking={booking}
           merchantName={merchantName}
           merchantUsername={merchantUsername}
@@ -150,6 +155,15 @@ export function BookingStatusView({
       ) : (
         <Pending booking={booking} contactButton={contactButton} />
       )}
+      {booking.status !== "PAID" && booking.status !== "CONFIRMED" && booking.status !== "CANCELLED" && !isExpiredPending ? (
+        // Sebelum dibayar isinya Tagihan; yang batal atau kedaluwarsa tidak punya invoice (404).
+        <Button asChild variant="outline" className={ACTION_CLASS}>
+          <Link href={ROUTES.bookingInvoice(token)}>
+            <FileText aria-hidden />
+            Invoice
+          </Link>
+        </Button>
+      ) : null}
     </BookingPageShell>
   );
 }
@@ -229,17 +243,29 @@ function Booked({
     location: merchantName,
   });
 
-  const onSiteRow = booking.amount_due_on_site > 0 && (
-    <Row label={booking.paid_on_site_at ? "Lunas di tempat" : confirmed ? "Bayar di tempat" : "Sisa di tempat"}>
-      {formatRupiah(Number(booking.amount_due_on_site))}
-      {confirmed && !booking.paid_on_site_at ? (
-        <span className="text-muted-foreground block text-xs font-normal">Dibayar saat layanan</span>
-      ) : null}
-    </Row>
-  );
+  const pay = paymentState({
+    status: booking.status,
+    amountDueNow: Number(booking.amount_due_now),
+    amountDueOnSite: Number(booking.amount_due_on_site),
+    paidOnSiteAt: booking.paid_on_site_at,
+  });
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Kartu terbalik (latar = warna teks tema) supaya menonjol dan kontras tetap dari token. */}
+      <section aria-labelledby="kode-h" className="bg-foreground text-background flex flex-col gap-2.5 rounded-[var(--radius)] p-4">
+        <h2 id="kode-h" className="text-sm font-medium opacity-80">Kode booking</h2>
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-3xl font-medium tracking-wider">{code}</span>
+          <CopyCodeButton
+            code={code}
+            className="border-background/50 text-background hover:bg-background/15 hover:text-background focus-visible:border-background focus-visible:ring-background/60 bg-transparent"
+          />
+        </div>
+        <p className="text-sm text-pretty opacity-80">
+          Sebutkan kode ini saat datang atau saat menghubungi {merchantName}. Kode yang sama ada di invoice Anda.
+        </p>
+      </section>
       {confirmed ? (
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">
@@ -264,17 +290,9 @@ function Booked({
       </div>
 
       <dl className="flex flex-col gap-3 text-sm">
-        {confirmed ? onSiteRow : null}
         <Row label="Atas nama">{booking.customer_name}</Row>
-        <Row label="Kode booking">{code}</Row>
         <ReservationRows booking={booking} />
         <VoucherRows booking={booking} />
-        {confirmed ? null : (
-          <>
-            <Row label="Dibayar">{formatRupiah(Number(booking.amount_due_now))} (QRIS)</Row>
-            {onSiteRow}
-          </>
-        )}
         <Row label="Status">
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="size-4" aria-hidden />
@@ -283,7 +301,7 @@ function Booked({
         </Row>
       </dl>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {manage.reschedule.allowed ? (
           <Button asChild variant="outline" className={ACTION_CLASS}>
             <Link href={ROUTES.bookingReschedule(token)}>
@@ -296,7 +314,33 @@ function Booked({
           <ContactButton merchantName={merchantName} whatsappText={whatsappText} contact={contact} className={ACTION_CLASS} />
         ) : null}
         <AddToCalendarButton ics={ics} fileName="booking.ics" label="Kalender" className={ACTION_CLASS} />
+        <Button asChild variant="outline" className={ACTION_CLASS}>
+          <Link href={ROUTES.bookingInvoice(token)}>
+            <FileText aria-hidden />
+            Invoice
+          </Link>
+        </Button>
       </div>
+
+      {pay ? (
+        <section aria-labelledby="bayar-h" className="border-border bg-card flex flex-col gap-2 rounded-[var(--radius)] border p-4 text-sm">
+          <h2 id="bayar-h" className="font-medium">Pembayaran</h2>
+          <Row label={booking.status === "PAID" && !booking.paid_on_site_at ? "Dibayar lewat QRIS" : "Dibayar"}>
+            {formatRupiah(pay.paid)}
+          </Row>
+          {booking.payment_reference ? (
+            <Row label="ID pembayaran">
+              <span className="text-muted-foreground font-mono text-xs break-all">{booking.payment_reference}</span>
+            </Row>
+          ) : null}
+          <Row label="Sisa di tempat">
+            {formatRupiah(pay.rest)}
+            {confirmed && pay.rest > 0 ? (
+              <span className="text-muted-foreground block text-xs font-normal">Dibayar saat layanan</span>
+            ) : null}
+          </Row>
+        </section>
+      ) : null}
 
       {pushPrompt ?? null}
       {reminders ? <ReminderSummary token={token} startISO={booking.start_datetime} reminders={reminders} /> : null}
@@ -333,16 +377,20 @@ function Booked({
 }
 
 function ExpiredOrCancelled({
+  token,
   booking,
   merchantName,
   merchantUsername,
   isExpiredPending,
 }: {
+  token: string;
   booking: BookingPageRow;
   merchantName: string;
   merchantUsername: string | null;
   isExpiredPending: boolean;
 }) {
+  // Sama dengan load.ts: batal setelah dibayar tetap punya invoice; batal sebelum dibayar tidak (BK104).
+  const hasInvoice = booking.status === "CANCELLED" && Boolean(booking.paid_at || booking.paid_on_site_at);
   const rejected =
     booking.status === "CANCELLED" && booking.cancel_reason === REQUEST_REJECT_REASON;
   const unanswered =
@@ -372,6 +420,14 @@ function ExpiredOrCancelled({
         </p>
       </div>
 
+      {hasInvoice ? (
+        <Button asChild variant="outline" className="min-h-11">
+          <Link href={ROUTES.bookingInvoice(token)}>
+            <FileText aria-hidden />
+            Invoice
+          </Link>
+        </Button>
+      ) : null}
       {merchantUsername ? (
         <Button asChild variant="outline">
           <a href={ROUTES.merchantPage(merchantUsername)}>Pesan ulang di {merchantName}</a>

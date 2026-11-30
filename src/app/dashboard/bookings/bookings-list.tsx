@@ -17,6 +17,7 @@ import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { type BookingTab } from "@/lib/booking/dashboard";
 import { jakartaDateISO } from "@/lib/booking/slots";
+import type { PaymentGroup } from "@/lib/booking/payment-state";
 
 import {
   BOOKING_LIST_COLUMNS,
@@ -24,6 +25,7 @@ import {
   PAGE_SIZE_OPTIONS,
   type BookingListItem,
 } from "./booking-state";
+import { applyBookingFilters } from "./bookings-query";
 import { BookingsTable } from "./bookings-table";
 
 const EMPTY_TEXT: Record<BookingTab, string> = {
@@ -44,7 +46,9 @@ export async function BookingsList({
   page,
   pageSize,
   selectedId,
+  bayar,
 }: {
+  bayar: PaymentGroup | null;
   tab: BookingTab;
   searchTerm: string;
   page: number;
@@ -64,12 +68,7 @@ export async function BookingsList({
     .select(BOOKING_LIST_COLUMNS)
     .eq("merchant_id", user.id);
 
-  if (searchTerm) {
-    const pattern = `%${searchTerm}%`;
-    bookingsQuery = bookingsQuery.or(
-      `customer_name.ilike.${pattern},customer_whatsapp.ilike.${pattern}`,
-    );
-  }
+  bookingsQuery = applyBookingFilters(bookingsQuery, { searchTerm, bayar });
   // Tab ke depan naik (yang terdekat dulu), tab ke belakang turun.
   const ascending = tab === "ACTION" || tab === "UPCOMING";
   bookingsQuery = bookingsQuery.order("start_datetime", { ascending }).range(from, to);
@@ -106,7 +105,7 @@ export async function BookingsList({
   // gagal (bukan cuma kalau memang kosong) -- karena itu cabang render di
   // bawah memeriksa bookingsResult.error LEBIH DULU, supaya "gagal memuat"
   // tidak pernah disalahartikan sebagai "belum ada booking".
-  const hasSearch = searchTerm !== "";
+  const hasSearch = searchTerm !== "" || bayar !== null;
 
   // Halaman diminta di luar jangkauan (mis. merchant mengetik ?page=99
   // langsung, filter/ukuran halaman diubah sampai halaman lama jadi kosong)
@@ -119,6 +118,7 @@ export async function BookingsList({
       buildBookingsHref({
         tab,
         q: searchTerm,
+        bayar,
         page: totalPages,
         size: pageSize,
         b: selectedId,
@@ -142,7 +142,7 @@ export async function BookingsList({
         </EmptyHeader>
         <EmptyContent>
           <Button asChild variant="outline">
-            <Link href={buildBookingsHref({ tab, q: searchTerm, page, size: pageSize })}>Muat ulang halaman</Link>
+            <Link href={buildBookingsHref({ tab, q: searchTerm, bayar, page, size: pageSize })}>Muat ulang halaman</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -151,17 +151,25 @@ export async function BookingsList({
 
   if (totalCount === 0) {
     if (hasSearch) {
+      const searching = searchTerm !== "";
       return (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchX />
             </EmptyMedia>
-            <EmptyTitle>Tidak ada booking yang cocok dengan pencarian.</EmptyTitle>
+            <EmptyTitle>
+              {searching ? "Tidak ada booking dengan kode atau nama itu." : "Tidak ada booking dengan status bayar ini."}
+            </EmptyTitle>
+            <EmptyDescription>
+              {searching ? "Periksa lagi hurufnya, kode selalu diawali BK-." : "Coba pilih kelompok pembayaran lain."}
+            </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild variant="outline" className="h-11">
-              <Link href={buildBookingsHref({ tab, q: "", page: 1, size: pageSize })}>Hapus pencarian</Link>
+              <Link href={buildBookingsHref({ tab, q: searching ? "" : searchTerm, bayar: searching ? bayar : null, page: 1, size: pageSize })}>
+                {searching ? "Hapus pencarian" : "Hapus filter"}
+              </Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -196,7 +204,7 @@ export async function BookingsList({
         nowMs={now.getTime()}
         todayISO={jakartaDateISO(now)}
         selectedId={selectedId}
-        hrefFor={(id) => buildBookingsHref({ tab, q: searchTerm, page, size: pageSize, b: id })}
+        hrefFor={(id) => buildBookingsHref({ tab, q: searchTerm, bayar, page, size: pageSize, b: id })}
       />
 
       <DataTablePagination
@@ -213,6 +221,7 @@ export async function BookingsList({
           buildBookingsHref({
             tab,
             q: searchTerm,
+            bayar,
             b: selectedId,
             // Mengubah ukuran halaman TANPA menyebut halaman tujuan
             // (pemilih 10/20/50 di DataTablePagination) selalu kembali ke

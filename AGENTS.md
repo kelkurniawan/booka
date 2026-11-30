@@ -139,6 +139,15 @@ cuma lewat `settle_order_payment`. Rumus pajak punya dua sumber identik:
 `order_tax` (SQL) dan `orderTotals()` (`src/lib/orders/totals.ts`). Kode
 BK090 sampai BK102 (DECISIONS #44).
 
+Jadwal semua usaha, status bayar, kode pesanan, dan invoice booking: jadwal
+harian di `/dashboard/jadwal` memilih kolomnya sendiri (lapangan, meja, staf,
+atau hari), status bayar satu aturan `paymentState`
+(`src/lib/booking/payment-state.ts`) di semua layar, pencarian kode `BK` di
+daftar booking, dan invoice booking di `/dashboard/bookings/[id]/invoice` dan
+`/pesanan/[token]/invoice` (A4 dan struk kasir) yang berbagi urutan nomor dengan
+invoice pesanan meja lewat `invoice_counters`. Terbit lewat trigger
+`bookings_issue_invoice`. Kode BK103 dan BK104 (DECISIONS #45).
+
 Logo Marky "Cap m" (DESIGN.md bagian Logo): bentuk satu sumber di
 `src/lib/brand/mark.ts`, komponen di `src/components/brand/marky-mark.tsx`,
 favicon dan ikon dibuat ulang dengan `npm run brand:icons`.

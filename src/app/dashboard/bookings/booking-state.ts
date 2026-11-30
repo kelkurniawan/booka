@@ -8,6 +8,7 @@
 
 import { type BookingTab, tabParam } from "@/lib/booking/dashboard";
 import { REQUEST_EXPIRY_REASON } from "@/lib/booking/payment-mode";
+import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
 import { ROUTES } from "@/lib/routes";
 import type { Booking, BookingStatus } from "@/types/database";
 
@@ -204,13 +205,20 @@ export function buildBookingsHref(params: {
   page: number;
   size: number;
   b?: string | null;
+  bayar?: PaymentGroup | null;
 }): string {
   const usp = new URLSearchParams();
   if (params.tab !== "UPCOMING") usp.set("tab", tabParam(params.tab));
   if (params.q) usp.set("q", params.q);
   if (params.page > 1) usp.set("page", String(params.page));
   if (params.size !== DEFAULT_PAGE_SIZE) usp.set("size", String(params.size));
+  if (params.bayar) usp.set("bayar", params.bayar);
   if (params.b) usp.set("b", params.b);
   const qs = usp.toString();
   return qs ? `${ROUTES.bookings}?${qs}` : ROUTES.bookings;
+}
+
+/** Nilai `?bayar=` yang sah; selain empat kelompok dianggap tanpa filter. */
+export function parsePaymentFilter(raw: string | undefined): PaymentGroup | null {
+  return raw !== undefined && Object.hasOwn(PAYMENT_GROUP_LABEL, raw) ? (raw as PaymentGroup) : null;
 }

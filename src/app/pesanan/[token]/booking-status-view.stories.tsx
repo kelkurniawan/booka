@@ -101,6 +101,10 @@ export const KedaluwarsaMalam: Story = {
 };
 export const Dibatalkan: Story = { args: { booking: batal } };
 export const DibatalkanMalam: Story = { args: { booking: batal, theme: sampleTheme("MALAM") } };
+// Batal setelah dibayar: invoice tetap bisa dibuka.
+export const DibatalkanSetelahBayar: Story = {
+  args: { booking: { ...batal, paid_at: "2026-11-19T07:08:00Z" } },
+};
 
 const terkonfirmasi = {
   ...base,
@@ -115,6 +119,14 @@ const dpSisa = {
   payment_mode: "DEPOSIT" as const,
   amount_due_now: 50000,
   amount_due_on_site: 55000,
+};
+const kodeDp = { ...dpSisa, payment_reference: "ORD-7F3A21-1" };
+const namaPanjang = "Studio Rias dan Busana Pengantin Sekar Kusuma Wardhani Jakarta Selatan";
+export const KodeMenonjol: Story = {
+  args: { ...kelola(kodeDp), merchantName: namaPanjang },
+};
+export const KodeMenonjolMalam: Story = {
+  args: { ...kelola(kodeDp), merchantName: namaPanjang, theme: sampleTheme("MALAM") },
 };
 const permintaan = {
   ...base,

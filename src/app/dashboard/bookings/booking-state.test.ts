@@ -18,6 +18,7 @@ import {
   BOOKING_LIST_COLUMNS,
   buildBookingsHref,
   getDisplayStatus,
+  parsePaymentFilter,
 } from "./booking-state";
 
 test("BOOKING_LIST_COLUMNS persis sama dengan BOOKING_LIST_COLUMN_LIST", () => {
@@ -89,4 +90,22 @@ test("buildBookingsHref: memuat tab, q, page, size, dan b", () => {
     buildBookingsHref({ tab: "ACTION", q: "ayu", page: 2, size: 50, b: "x" }),
     "/dashboard/bookings?tab=tindakan&q=ayu&page=2&size=50&b=x",
   );
+});
+
+test("buildBookingsHref: filter bayar ikut di URL, nilai kosong dihilangkan", () => {
+  assert.equal(
+    buildBookingsHref({ tab: "UPCOMING", q: "", page: 1, size: 20, bayar: "DP" }),
+    "/dashboard/bookings?bayar=DP",
+  );
+  assert.equal(buildBookingsHref({ tab: "UPCOMING", q: "", page: 1, size: 20, bayar: null }), "/dashboard/bookings");
+});
+
+test("parsePaymentFilter: hanya empat kelompok yang sah", () => {
+  assert.equal(parsePaymentFilter("DP"), "DP");
+  assert.equal(parsePaymentFilter("LUNAS"), "LUNAS");
+  assert.equal(parsePaymentFilter("BELUM_BAYAR"), "BELUM_BAYAR");
+  assert.equal(parsePaymentFilter("PERMINTAAN"), "PERMINTAAN");
+  assert.equal(parsePaymentFilter("dp"), null);
+  assert.equal(parsePaymentFilter("SEMUA"), null);
+  assert.equal(parsePaymentFilter(undefined), null);
 });

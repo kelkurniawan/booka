@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jadwal semua usaha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0a0a0a}
+button,a,input{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}
+.nav a{display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;color:#3f3f46;text-decoration:none;font-size:14px}
+.nav a:hover{background:#f4f4f5}
+.nav a[aria-current=page]{background:#f4f4f5;color:#0a0a0a;font-weight:600}
+.nav h3{margin:16px 10px 6px;font-size:12px;font-weight:500;color:#71717a}
+.cell:hover{background:#fafafa}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:0.02em}
+</style>
+</helmet>
+<div style="min-height: 1000px; display: flex; flex-wrap: wrap; background: #ffffff; color: #0a0a0a; font-family: 'Geist', system-ui, sans-serif; font-size: 14px">
+
+  <nav class="nav" aria-label="Menu utama" style="flex: 1 1 220px; max-width: 240px; box-sizing: border-box; padding: 16px 12px; background: #fafafa; border-right: 1px solid #e4e4e7; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px 12px">
+      <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 8px; background: #0a0a0a; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700">{{v.initials}}</span>
+      <span style="font-weight: 600">{{v.business}}</span>
+    </div>
+    <a href="#">Hari ini</a>
+    <a href="KodeBooking.dc.html">Booking</a>
+    <a href="JadwalUmum.dc.html" aria-current="page">Jadwal</a>
+    <a href="#">Analitik</a>
+    <h3>Atur usaha</h3>
+    <a href="#">Layanan</a>
+    <a href="#">{{v.resourceMenu}}</a>
+    <a href="#">Jam buka</a>
+    <a href="#">Pembayaran</a>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 16px">
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+      <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Jadwal</h1>
+        <p style="margin: 0; color: #71717a">{{v.counts}}</p>
+      </div>
+      <div role="group" aria-label="Rentang tampilan" style="display: flex; padding: 3px; border-radius: 10px; background: #f4f4f5">
+        <button type="button" aria-pressed="{{v.isDay}}" style="{{v.dayBtn}}">Hari</button>
+        <button type="button" aria-pressed="{{v.isWeek}}" style="{{v.weekBtn}}">Minggu</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px">
+        <button type="button" aria-label="Sebelumnya" style="width: 44px; height: 44px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #0a0a0a; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+        <span style="min-width: 170px; text-align: center; font-weight: 600">{{v.dateLabel}}</span>
+        <button type="button" aria-label="Berikutnya" style="width: 44px; height: 44px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #0a0a0a; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+      </div>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 8px; background: #0a0a0a; color: #ffffff; font-weight: 500; text-decoration: none">Booking manual</a>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <label style="flex: 0 1 320px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #52525b">Cari kode booking atau nama</span>
+        <input type="search" placeholder="Contoh: BK-7F3A21" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; font-size: 14px; color: #0a0a0a">
+      </label>
+      <p style="margin: 0; flex: 1 1 260px; font-size: 13px; color: #52525b">{{v.columnHint}}</p>
+    </div>
+
+    <ul aria-label="Arti tanda pembayaran" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #3f3f46">
+      <li style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; background: #0a0a0a"></span><strong style="font-weight: 600">Lunas</strong></li>
+      <li style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; box-sizing: border-box; border: 2px solid #0a0a0a; background: linear-gradient(90deg, #e4e4e7 50%, #ffffff 50%)"></span><strong style="font-weight: 600">DP dibayar</strong>, sisa di tempat</li>
+      <li style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="box-sizing: border-box; width: 16px; height: 16px; border-radius: 4px; border: 2px solid #0a0a0a; background: #ffffff"></span><strong style="font-weight: 600">Belum bayar</strong>, di tempat atau menunggu QRIS</li>
+      <li style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="box-sizing: border-box; width: 16px; height: 16px; border-radius: 4px; border: 2px dashed #71717a"></span>Permintaan, belum dikonfirmasi</li>
+    </ul>
+
+    <div role="group" aria-label="Saring pembayaran" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <sc-for list="{{payFilters}}" as="f" hint-placeholder-count="4">
+        <button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><p role="status" style="margin: 0; padding: 40px 0; text-align: center; color: #71717a">Memuat jadwal...</p></sc-if>
+    <sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><div role="alert" style="padding: 16px; border: 1px solid #fecaca; border-radius: 12px; background: #fef2f2; color: #991b1b; display: flex; align-items: center; gap: 12px"><span style="flex: 1">Jadwal gagal dimuat. Periksa koneksi, lalu coba lagi.</span><button type="button" style="height: 44px; padding: 0 12px; border: 1px solid #991b1b; border-radius: 8px; background: #ffffff; color: #991b1b; cursor: pointer">Coba lagi</button></div></sc-if>
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}"><div style="padding: 32px; border: 1px dashed #d4d4d8; border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px"><strong style="font-size: 15px">Belum ada booking di rentang ini</strong><span style="color: #71717a">Booking baru dari halaman Anda langsung muncul di sini. Anda juga bisa mencatat booking yang masuk lewat WhatsApp.</span><a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 8px; background: #0a0a0a; color: #ffffff; text-decoration: none">Booking manual</a></div></sc-if>
+
+    <sc-if value="{{isOk}}" hint-placeholder-val="{{true}}">
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; border: 1px solid #e4e4e7; border-radius: 12px; overflow-x: auto">
+          <div style="{{v.gridStyle}}">
+            <div style="position: sticky; left: 0; z-index: 2; background: #ffffff; border-right: 1px solid #e4e4e7">
+              <div style="height: 52px; border-bottom: 1px solid #e4e4e7"></div>
+              <sc-for list="{{v.hours}}" as="h" hint-placeholder-count="11">
+                <div style="{{h.style}}">{{h.label}}</div>
+              </sc-for>
+            </div>
+            <sc-for list="{{v.cols}}" as="c" hint-placeholder-count="3">
+              <div style="position: relative; border-right: 1px solid #e4e4e7">
+                <div style="height: 52px; box-sizing: border-box; padding: 6px 10px; border-bottom: 1px solid #e4e4e7; display: flex; flex-direction: column; justify-content: center">
+                  <span style="font-weight: 600">{{c.name}}</span>
+                  <span style="font-size: 12px; color: #71717a">{{c.note}}</span>
+                </div>
+                <sc-for list="{{c.cells}}" as="e" hint-placeholder-count="11">
+                  <button type="button" class="cell" aria-label="{{e.aria}}" style="{{e.style}}"></button>
+                </sc-for>
+                <sc-for list="{{c.blocks}}" as="b" hint-placeholder-count="2">
+                  <button type="button" aria-label="{{b.aria}}" aria-pressed="{{b.on}}" onClick="{{b.pick}}" style="{{b.style}}">
+                    <span class="mono" style="{{b.codeStyle}}">{{b.code}}</span>
+                    <span style="font-weight: 600">{{b.name}}</span>
+                    <span style="font-size: 12px">{{b.service}}</span>
+                    <span style="font-size: 12px">{{b.time}}</span>
+                    <span style="{{b.payStyle}}">{{b.pay}}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <aside aria-labelledby="det-h" style="flex: 1 1 280px; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px; background: #f4f4f5">
+            <span style="font-size: 12px; color: #52525b">Kode booking</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span class="mono" style="font-size: 22px; font-weight: 600">{{sel.code}}</span>
+              <button type="button" onClick="{{copy}}" style="height: 44px; padding: 0 12px; border: 1px solid #d4d4d8; border-radius: 8px; background: #ffffff; color: #0a0a0a; cursor: pointer">{{copyLabel}}</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="det-h" style="margin: 0; font-size: 16px; font-weight: 600">{{sel.name}}</h2>
+            <span style="color: #71717a">{{sel.wa}}</span>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px">
+            <dt style="color: #71717a">Layanan</dt><dd style="margin: 0">{{sel.service}}</dd>
+            <dt style="color: #71717a">Jadwal</dt><dd style="margin: 0">{{sel.time}}</dd>
+            <dt style="color: #71717a">{{v.columnLabel}}</dt><dd style="margin: 0">{{sel.col}}</dd>
+            <dt style="color: #71717a">Total</dt><dd style="margin: 0">{{sel.total}}</dd>
+            <dt style="color: #71717a">Sudah dibayar</dt><dd style="margin: 0">{{sel.paid}}</dd>
+            <dt style="color: #71717a">Sisa</dt><dd style="margin: 0; font-weight: 600">{{sel.rest}}</dd>
+            <dt style="color: #71717a">Pembayaran</dt><dd style="margin: 0"><span style="{{sel.payStyle}}">{{sel.pay}}</span></dd>
+          </dl>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-if value="{{sel.canMarkPaid}}" hint-placeholder-val="{{true}}"><button type="button" style="height: 44px; border: 0; border-radius: 8px; background: #0a0a0a; color: #ffffff; font-weight: 500; cursor: pointer">Tandai sisa sudah dibayar</button></sc-if>
+            <a href="InvoiceBooking.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid #e4e4e7; border-radius: 8px; color: #0a0a0a; text-decoration: none">Unduh invoice</a>
+            <a href="PesananKode.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 1px solid #e4e4e7; border-radius: 8px; color: #0a0a0a; text-decoration: none">Buka halaman pelanggan</a>
+            <button type="button" style="height: 44px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #0a0a0a; cursor: pointer">Ubah jadwal</button>
+            <button type="button" style="height: 44px; border: 1px solid #e4e4e7; border-radius: 8px; background: #ffffff; color: #b91c1c; font-weight: 500; cursor: pointer">Batalkan booking</button>
+          </div>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"usaha":{"editor":"enum","options":["Salon, kolom per staf","Restoran, kolom per meja","Usaha satu orang, kolom per hari"],"default":"Salon, kolom per staf","section":"Contoh"},"gridState":{"editor":"enum","options":["Normal","Memuat","Gagal","Kosong"],"default":"Normal","section":"Status"},"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: null, copied: false }; }
+  renderVals() {
+    var self = this, st = this.state, ROW = 48;
+    var fmt = function (m) { var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + '.' + (mm ? mm : '00'); };
+    var label = { PAID: 'Lunas', DP: 'DP dibayar, sisa di tempat', ONSITE: 'Belum bayar, bayar di tempat', PENDING: 'Belum bayar, menunggu QRIS', REQ: 'Permintaan, belum dikonfirmasi' };
+    var group = { PAID: 'Lunas', DP: 'DP', ONSITE: 'Belum bayar', PENDING: 'Belum bayar', REQ: 'Permintaan' };
+    var rp = function (n) { return 'Rp' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var paidOf = function (b) { return b.st === 'PAID' ? b.total : (b.st === 'DP' ? b.dp : 0); };
+    var payText = function (b) {
+      if (b.st === 'PAID') return 'Lunas';
+      if (b.st === 'DP') return 'DP ' + rp(b.dp) + ', sisa ' + rp(b.total - b.dp);
+      if (b.st === 'ONSITE') return 'Belum bayar, di tempat';
+      if (b.st === 'PENDING') return 'Belum bayar, menunggu QRIS';
+      return 'Permintaan';
+    };
+    var payLook = function (st, onDark) {
+      var base = 'align-self: flex-start; margin-top: 2px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; ';
+      if (st === 'PAID') return base + 'background: #ffffff; color: #0a0a0a';
+      if (st === 'DP') return base + 'background: #0a0a0a; color: #ffffff';
+      if (st === 'REQ') return base + 'border: 1px dashed #71717a; color: #3f3f46';
+      return base + 'border: 1px solid #0a0a0a; color: #0a0a0a';
+    };
+    var V = {
+      'Salon, kolom per staf': { business: 'Contoh: Salon Melati', initials: 'SM', resourceMenu: 'Staf', columnLabel: 'Staf', start: 9, end: 20, week: false,
+        dateLabel: 'Sabtu, 21 November', hint: 'Kolom per staf, karena layanan Anda memakai staf. Usaha satu orang otomatis satu kolom.',
+        cols: [['Dewi', 'Senior stylist'], ['Sari', 'Stylist'], ['Maya', 'Nail artist']],
+        B: [
+          { id: 'a1', c: 0, s: 600, e: 690, code: 'BK-7F3A21', name: 'Rina', svc: 'Potong dan cuci', wa: '0812-xxxx-1101', st: 'PAID', total: 180000 },
+          { id: 'a2', c: 0, s: 780, e: 900, code: 'BK-2C9D04', name: 'Ayu', svc: 'Smoothing', wa: '0812-xxxx-2202', st: 'DP', total: 650000, dp: 200000 },
+          { id: 'a3', c: 1, s: 570, e: 630, code: 'BK-A41E77', name: 'Lina', svc: 'Blow dry', wa: '0812-xxxx-3303', st: 'ONSITE', total: 90000 },
+          { id: 'a4', c: 1, s: 840, e: 960, code: 'BK-5B0F3C', name: 'Pelanggan online', svc: 'Hair color', wa: '0812-xxxx-4404', st: 'PENDING', total: 450000 },
+          { id: 'a5', c: 2, s: 660, e: 750, code: 'BK-E8122D', name: 'Nadia', svc: 'Gel polish', wa: '0812-xxxx-5505', st: 'PAID', total: 150000 },
+          { id: 'a6', c: 2, s: 1020, e: 1080, code: 'BK-91C6B0', name: 'Tari', svc: 'Nail art', wa: '0812-xxxx-6606', st: 'REQ', total: 200000 }
+        ] },
+      'Restoran, kolom per meja': { business: 'Contoh: Dapur Senja', initials: 'DS', resourceMenu: 'Denah dan meja', columnLabel: 'Meja', start: 11, end: 22, week: false,
+        dateLabel: 'Sabtu, 21 November', hint: 'Kolom per meja, karena reservasi Anda memakai mode per meja.',
+        cols: [['Meja 1', '2 kursi'], ['Meja 2', '4 kursi'], ['Meja 3', '6 kursi'], ['Teras', '4 kursi']],
+        B: [
+          { id: 'r1', c: 0, s: 720, e: 810, code: 'BK-3D7E10', name: 'Budi, 2 tamu', svc: 'Makan siang', wa: '0812-xxxx-1111', st: 'ONSITE', total: 150000 },
+          { id: 'r2', c: 1, s: 750, e: 840, code: 'BK-C02A9F', name: 'Kevin, 2 tamu', svc: 'Makan siang', wa: '0812-xxxx-2222', st: 'REQ', total: 120000 },
+          { id: 'r3', c: 1, s: 1080, e: 1200, code: 'BK-6E41B2', name: 'Keluarga Hadi, 4 tamu', svc: 'Makan malam', wa: '0812-xxxx-3333', st: 'DP', total: 800000, dp: 200000 },
+          { id: 'r4', c: 2, s: 1140, e: 1260, code: 'BK-0F9C55', name: 'Arisan Bu Rini, 6 tamu', svc: 'Paket arisan', wa: '0812-xxxx-4444', st: 'PAID', total: 1200000 },
+          { id: 'r5', c: 3, s: 1110, e: 1200, code: 'BK-B7D318', name: 'Sinta, 3 tamu', svc: 'Makan malam', wa: '0812-xxxx-5555', st: 'PENDING', total: 600000 }
+        ] },
+      'Usaha satu orang, kolom per hari': { business: 'Contoh: Gizi Seimbang', initials: 'GS', resourceMenu: 'Profil usaha', columnLabel: 'Hari', start: 9, end: 18, week: true,
+        dateLabel: '23 sampai 28 November', hint: 'Usaha Anda tidak membagi jadwal per staf, jadi satu minggu tampil sekaligus.',
+        cols: [['Senin', '23 Nov'], ['Selasa', '24 Nov'], ['Rabu', '25 Nov'], ['Kamis', '26 Nov'], ['Jumat', '27 Nov'], ['Sabtu', '28 Nov']],
+        B: [
+          { id: 's1', c: 0, s: 600, e: 660, code: 'BK-4A8C02', name: 'Rani', svc: 'Konsultasi gizi', wa: '0812-xxxx-1212', st: 'PAID', total: 200000 },
+          { id: 's2', c: 1, s: 540, e: 600, code: 'BK-D19E6A', name: 'Dodi', svc: 'Konsultasi gizi', wa: '0812-xxxx-2323', st: 'ONSITE', total: 200000 },
+          { id: 's3', c: 2, s: 780, e: 840, code: 'BK-72F0C4', name: 'Pelanggan online', svc: 'Konsultasi gizi', wa: '0812-xxxx-3434', st: 'PENDING', total: 200000 },
+          { id: 's4', c: 3, s: 660, e: 720, code: 'BK-E3B517', name: 'Wulan', svc: 'Program diet', wa: '0812-xxxx-4545', st: 'DP', total: 750000, dp: 250000 },
+          { id: 's5', c: 4, s: 900, e: 960, code: 'BK-58A9D0', name: 'Agus', svc: 'Konsultasi gizi', wa: '0812-xxxx-5656', st: 'REQ', total: 200000 },
+          { id: 's6', c: 5, s: 600, e: 720, code: 'BK-9C2E41', name: 'Mega', svc: 'Paket keluarga', wa: '0812-xxxx-6767', st: 'PAID', total: 500000 }
+        ] }
+    };
+    var key = this.props.usaha ?? 'Salon, kolom per staf';
+    var d = V[key] || V['Salon, kolom per staf'];
+    var look = function (s, on) {
+      var base = on ? 'box-shadow: 0 0 0 3px #a1a1aa; ' : '';
+      if (s === 'PAID') return base + 'background: #0a0a0a; color: #ffffff; border: 1px solid #0a0a0a';
+      if (s === 'DP') return base + 'background: linear-gradient(90deg, #e4e4e7 50%, #ffffff 50%); color: #0a0a0a; border: 2px solid #0a0a0a';
+      if (s === 'ONSITE' || s === 'PENDING') return base + 'background: #ffffff; color: #0a0a0a; border: 2px solid #0a0a0a';
+      return base + 'background: #ffffff; color: #3f3f46; border: 2px dashed #71717a';
+    };
+    var codeLook = function (s) {
+      return s === 'PAID' ? 'font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #ffffff; color: #0a0a0a' : 'font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #0a0a0a; color: #ffffff';
+    };
+    var hours = [];
+    for (var h = d.start; h < d.end; h++) hours.push({ label: fmt(h * 60), style: 'height: ' + ROW + 'px; box-sizing: border-box; padding: 4px 10px; border-bottom: 1px solid #f4f4f5; font-size: 12px; font-variant-numeric: tabular-nums' });
+    var selId = st.sel || d.B[0].id;
+    var pf = st.pf || 'Semua';
+    var cols = d.cols.map(function (cn, ci) {
+      var cells = [];
+      for (var h = d.start; h < d.end; h++) cells.push({ aria: 'Tambah booking ' + cn[0] + ' jam ' + fmt(h * 60), style: 'display: block; width: 100%; height: ' + ROW + 'px; padding: 0; border: 0; border-bottom: 1px solid #f4f4f5; background: transparent; cursor: pointer' });
+      var blocks = d.B.filter(function (b) { return b.c === ci && (pf === 'Semua' || group[b.st] === pf); }).map(function (b) {
+        var on = selId === b.id;
+        return { code: b.code, name: b.name, service: b.svc, time: fmt(b.s) + ' sampai ' + fmt(b.e), on: on, codeStyle: codeLook(b.st),
+          pay: payText(b), payStyle: payLook(b.st),
+          aria: b.code + ', ' + b.name + ', ' + cn[0] + ', ' + fmt(b.s) + ' sampai ' + fmt(b.e) + ', ' + label[b.st],
+          pick: function () { self.setState({ sel: b.id, copied: false }); },
+          style: 'position: absolute; left: 4px; right: 4px; top: ' + (52 + (b.s - d.start * 60) / 60 * ROW + 2) + 'px; height: ' + ((b.e - b.s) / 60 * ROW - 4) + 'px; box-sizing: border-box; padding: 6px 8px; border-radius: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; overflow: hidden; text-align: left; font: inherit; font-size: 13px; cursor: pointer; ' + look(b.st, on) };
+      });
+      return { name: cn[0], note: cn[1], cells: cells, blocks: blocks };
+    });
+    var s = d.B.filter(function (b) { return b.id === selId; })[0] || d.B[0];
+    var n = function (g) { return d.B.filter(function (b) { return group[b.st] === g; }).length; };
+    var seg = function (on) { return 'height: 38px; padding: 0 14px; border: 0; border-radius: 8px; cursor: pointer; font-weight: 500; ' + (on ? 'background: #ffffff; color: #0a0a0a; box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'background: transparent; color: #52525b'); };
+    var gs = this.props.gridState ?? 'Normal';
+    return {
+      isOk: gs === 'Normal', isLoading: gs === 'Memuat', isError: gs === 'Gagal', isEmpty: gs === 'Kosong',
+      copy: function () { self.setState({ copied: true }); },
+      payFilters: ['Semua', 'Lunas', 'DP', 'Belum bayar', 'Permintaan'].map(function (f) {
+        var on = f === pf, cnt = f === 'Semua' ? d.B.length : n(f);
+        return { label: f + ' (' + cnt + ')', on: on, pick: function () { self.setState({ pf: f }); },
+          style: 'height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-weight: 500; ' + (on ? 'border: 1px solid #0a0a0a; background: #0a0a0a; color: #ffffff' : 'border: 1px solid #e4e4e7; background: #ffffff; color: #0a0a0a') };
+      }),
+      copyLabel: st.copied ? 'Tersalin' : 'Salin',
+      v: { business: d.business, initials: d.initials, resourceMenu: d.resourceMenu, columnLabel: d.columnLabel, dateLabel: d.dateLabel, columnHint: d.hint,
+        isDay: !d.week, isWeek: d.week, dayBtn: seg(!d.week), weekBtn: seg(d.week),
+        counts: d.B.length + ' booking: ' + n('Lunas') + ' lunas, ' + n('DP') + ' DP, ' + n('Belum bayar') + ' belum bayar, ' + n('Permintaan') + ' permintaan',
+        gridStyle: 'display: grid; grid-template-columns: 64px repeat(' + d.cols.length + ', minmax(140px, 1fr)); min-width: ' + (64 + d.cols.length * 140) + 'px',
+        hours: hours, cols: cols },
+      sel: { code: s.code, name: s.name, wa: s.wa, service: s.svc, col: d.cols[s.c][0] + (d.week ? ', ' + d.cols[s.c][1] : ''),
+        time: (d.week ? d.cols[s.c][0] + ' ' + d.cols[s.c][1] : 'Sabtu 21 Nov') + ', ' + fmt(s.s) + ' sampai ' + fmt(s.e),
+        total: rp(s.total), paid: rp(paidOf(s)), rest: s.st === 'REQ' ? 'Menunggu konfirmasi' : rp(s.total - paidOf(s)),
+        pay: payText(s), payStyle: payLook(s.st).replace('align-self: flex-start; margin-top: 2px; ', '').replace('font-size: 11px', 'font-size: 12px'),
+        canMarkPaid: s.st === 'DP' || s.st === 'ONSITE' }
+    };
+  }
+}
+</script>
+</body>
+</html>

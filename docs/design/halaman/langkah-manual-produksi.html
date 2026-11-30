@@ -1,0 +1,473 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Booka — Langkah Manual ke Produksi</title>
+<style>
+  :root {
+    --paper: #ffffff;
+    --surface: #f5f6f8;
+    --ink: #14161a;
+    --ink-soft: #545b68;
+    --ink-faint: #858c9a;
+    --rule: #e3e5ea;
+    --rule-strong: #14161a;
+    --done: #1a7350;
+    --done-bg: #e8f3ee;
+    --wait: #8a6410;
+    --wait-bg: #f7f0dd;
+    --focus: #2563c9;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #101216;
+      --surface: #191c22;
+      --ink: #e9ebef;
+      --ink-soft: #a2a9b6;
+      --ink-faint: #767d8b;
+      --rule: #272b33;
+      --rule-strong: #e9ebef;
+      --done: #59c496;
+      --done-bg: #14261f;
+      --wait: #d9ad4e;
+      --wait-bg: #2a2314;
+      --focus: #7aa7f0;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #101216;
+    --surface: #191c22;
+    --ink: #e9ebef;
+    --ink-soft: #a2a9b6;
+    --ink-faint: #767d8b;
+    --rule: #272b33;
+    --rule-strong: #e9ebef;
+    --done: #59c496;
+    --done-bg: #14261f;
+    --wait: #d9ad4e;
+    --wait-bg: #2a2314;
+    --focus: #7aa7f0;
+  }
+
+  :root[data-theme="light"] {
+    --paper: #ffffff;
+    --surface: #f5f6f8;
+    --ink: #14161a;
+    --ink-soft: #545b68;
+    --ink-faint: #858c9a;
+    --rule: #e3e5ea;
+    --rule-strong: #14161a;
+    --done: #1a7350;
+    --done-bg: #e8f3ee;
+    --wait: #8a6410;
+    --wait-bg: #f7f0dd;
+    --focus: #2563c9;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Monospace HANYA untuk nilai yang harus ditempel persis. Tidak ada
+     elemen lain di halaman ini yang memakainya. */
+  .val, .val-inline {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+  header { padding: 3.5rem 0 2rem; }
+  .eyebrow {
+    font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 0.75rem;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.35rem); line-height: 1.15;
+    letter-spacing: -0.022em; font-weight: 650; margin: 0 0 0.85rem;
+    text-wrap: balance;
+  }
+  .lede { color: var(--ink-soft); font-size: 1.02rem; margin: 0; max-width: 40rem; text-wrap: pretty; }
+
+  .panel {
+    border: 1px solid var(--rule); background: var(--surface);
+    padding: 1.25rem 1.4rem; margin-top: 2rem;
+  }
+  .panel h2 {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 0.9rem; font-weight: 600;
+  }
+  .panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .panel li {
+    display: grid; grid-template-columns: 1.1rem 1fr; gap: 0.65rem;
+    align-items: start; font-size: 0.9rem; color: var(--ink-soft);
+  }
+  .tick { color: var(--done); font-weight: 700; line-height: 1.5; }
+
+  h2.section {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600;
+    margin: 3.25rem 0 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--rule);
+  }
+
+  .step { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 1rem; padding: 1.75rem 0; border-bottom: 1px solid var(--rule); }
+  .num {
+    font-size: 0.95rem; font-weight: 650; font-variant-numeric: tabular-nums;
+    color: var(--ink); padding-top: 0.1rem;
+  }
+  .step-body { min-width: 0; display: grid; gap: 0.85rem; }
+  .step-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; }
+  h3 { font-size: 1.06rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+  p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; max-width: 38rem; text-wrap: pretty; }
+  .step-body > p strong { color: var(--ink); font-weight: 600; }
+
+  .chip {
+    font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+    font-weight: 650; padding: 0.2rem 0.5rem; white-space: nowrap;
+    border: 1px solid currentColor;
+  }
+  .chip.wait { color: var(--wait); background: var(--wait-bg); }
+  .chip.opt { color: var(--ink-faint); background: transparent; }
+
+  .path {
+    font-size: 0.86rem; color: var(--ink-soft);
+    border-left: 2px solid var(--rule); padding-left: 0.85rem;
+  }
+  .path b { color: var(--ink); font-weight: 600; }
+
+  .field { display: grid; gap: 0.35rem; }
+  .field-label {
+    font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600;
+  }
+  .val {
+    display: flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--rule); background: var(--paper);
+    padding: 0.6rem 0.7rem; font-size: 0.85rem; overflow-x: auto;
+  }
+  .val code { white-space: nowrap; flex: 1; }
+  .copy {
+    flex: none; border: 1px solid var(--rule); background: var(--surface);
+    color: var(--ink-soft); font: inherit; font-size: 0.68rem;
+    letter-spacing: 0.06em; text-transform: uppercase; font-weight: 650;
+    padding: 0.25rem 0.5rem; cursor: pointer;
+  }
+  .copy:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .copy.ok { color: var(--done); border-color: var(--done); }
+
+  .val-inline {
+    font-size: 0.87em; background: var(--surface);
+    border: 1px solid var(--rule); padding: 0.08em 0.32em;
+  }
+
+  .verify {
+    font-size: 0.86rem; color: var(--ink-soft);
+    background: var(--surface); border: 1px solid var(--rule);
+    padding: 0.7rem 0.85rem;
+  }
+  .verify b {
+    color: var(--ink); font-weight: 600; display: block;
+    font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+
+  .why { font-size: 0.86rem; color: var(--ink-soft); }
+  .why b { color: var(--ink); font-weight: 600; }
+
+  ol.flow { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; color: var(--ink-soft); font-size: 0.94rem; }
+  ol.flow strong { color: var(--ink); font-weight: 600; }
+
+  a { color: var(--ink); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: 0.84rem; color: var(--ink-faint); }
+
+  @media (max-width: 34rem) {
+    .step { grid-template-columns: 1fr; gap: 0.5rem; }
+    .num { padding-top: 0; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Booka &middot; booka-azure.vercel.app</p>
+    <h1>Langkah manual menuju booking pertama</h1>
+    <p class="lede">
+      Empat langkah yang tidak bisa dikerjakan dari kode — semuanya di dashboard
+      pihak ketiga. Urutannya penting: langkah 3 butuh langkah 1 sudah ter-deploy,
+      dan langkah 4 butuh langkah 1 juga.
+    </p>
+  </header>
+
+  <div class="panel">
+    <h2>Sudah beres, jangan diulang</h2>
+    <ul>
+      <li><span class="tick">✓</span><span>Sepuluh migration terpasang di Supabase produksi, dan sudah saya verifikasi aktif</span></li>
+      <li><span class="tick">✓</span><span>Enam environment variable produksi terisi di Vercel</span></li>
+      <li><span class="tick">✓</span><span>Redirect URL sudah mencakup <span class="val-inline">/auth/callback</span></span></li>
+      <li><span class="tick">✓</span><span>Provider email aktif, dan konfirmasi email mati — jadi mendaftar langsung dapat sesi tanpa bolak-balik ke inbox</span></li>
+      <li><span class="tick">✓</span><span>Rute terproteksi berperilaku benar: <span class="val-inline">/dashboard</span> mengalihkan ke <span class="val-inline">/masuk</span></span></li>
+    </ul>
+  </div>
+
+  <h2 class="section">Yang perlu Anda kerjakan</h2>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div class="step-body">
+      <div class="step-head">
+        <h3>Merge branch ke <span class="val-inline">main</span></h3>
+        <span class="chip wait">Belum</span>
+      </div>
+      <p class="why">
+        <b>Kenapa duluan:</b> saya sudah menerapkan migration ke database produksi,
+        tapi kodenya belum ter-deploy. Sekarang database melempar kode error
+        <span class="val-inline">BK001</span> sementara kode yang live masih mengenali
+        <span class="val-inline">P0004</span> — jalur "slot di luar jam kerja" jadi
+        memberi pesan generik. Alur dashboard tidak terdampak, tapi ini harus rapi
+        sebelum ada pelanggan sungguhan.
+      </p>
+      <p class="path">
+        GitHub → buka pull request dari <b>fix/deploy-onboarding-dev-stage</b> ke <b>main</b> → merge.
+        Vercel akan deploy otomatis.
+      </p>
+      <div class="field">
+        <span class="field-label">Commit yang harus ikut ter-deploy</span>
+        <div class="val"><code>e30758d</code><button class="copy" data-copy="e30758d">Salin</button></div>
+      </div>
+      <div class="verify">
+        <b>Cara tahu berhasil</b>
+        Vercel menampilkan deployment produksi baru berstatus Ready, dan commit
+        teratasnya <span class="val-inline">e30758d</span>.
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">2</div>
+    <div class="step-body">
+      <div class="step-head">
+        <h3>Pastikan Site URL sudah bukan localhost</h3>
+        <span class="chip wait">Perlu dicek</span>
+      </div>
+      <p class="why">
+        <b>Kenapa saya tidak bisa cek:</b> nilai Site URL tidak diekspos ke publik
+        maupun ke MCP, jadi hanya Anda yang bisa melihatnya. Redirect URL Anda sudah
+        benar — ini kolom terpisah di halaman yang sama, dan defaultnya
+        <span class="val-inline">http://localhost:3000</span>. Kalau masih default,
+        setiap tautan auth yang gagal akan melempar pengguna ke localhost.
+      </p>
+      <p class="path">
+        Supabase → <b>Authentication</b> → <b>URL Configuration</b> → kolom <b>Site URL</b>
+      </p>
+      <div class="field">
+        <span class="field-label">Isi dengan</span>
+        <div class="val"><code>https://booka-azure.vercel.app</code><button class="copy" data-copy="https://booka-azure.vercel.app">Salin</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">3</div>
+    <div class="step-body">
+      <div class="step-head">
+        <h3>Aktifkan login Google</h3>
+        <span class="chip wait">Belum</span>
+      </div>
+      <p class="why">
+        <b>Status terkini:</b> saya cek endpoint auth-nya dan masih menjawab
+        <span class="val-inline">provider is not enabled</span>. Butuh dua sisi —
+        buat kredensial di Google, lalu tempel ke Supabase.
+      </p>
+
+      <p class="path">
+        <b>3a.</b> Google Cloud Console → <b>APIs &amp; Services</b> → <b>Credentials</b> →
+        <b>Create credentials</b> → <b>OAuth client ID</b> → tipe <b>Web application</b>.
+        Kalau diminta mengisi OAuth consent screen lebih dulu, isi seadanya —
+        untuk tes internal cukup mode Testing.
+      </p>
+
+      <div class="field">
+        <span class="field-label">Authorized JavaScript origins</span>
+        <div class="val"><code>https://booka-azure.vercel.app</code><button class="copy" data-copy="https://booka-azure.vercel.app">Salin</button></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Authorized redirect URI — ini yang paling sering salah</span>
+        <div class="val"><code>https://ydhllxeeymvthgfsqmkb.supabase.co/auth/v1/callback</code><button class="copy" data-copy="https://ydhllxeeymvthgfsqmkb.supabase.co/auth/v1/callback">Salin</button></div>
+      </div>
+
+      <p class="why">
+        Perhatikan: redirect URI ini menunjuk ke <b>Supabase</b>, bukan ke domain Booka.
+        Google mengembalikan pengguna ke Supabase dulu, baru Supabase meneruskan ke
+        <span class="val-inline">/auth/callback</span> milik Booka. Mengisinya dengan
+        domain Booka adalah kesalahan paling umum, dan gejalanya
+        <span class="val-inline">redirect_uri_mismatch</span> saat menekan tombol Google.
+      </p>
+
+      <p class="path">
+        <b>3b.</b> Supabase → <b>Authentication</b> → <b>Providers</b> → <b>Google</b> →
+        tempel Client ID dan Client Secret → aktifkan → Save.
+      </p>
+
+      <div class="verify">
+        <b>Cara tahu berhasil</b>
+        Buka <span class="val-inline">/masuk</span> di produksi, tekan "Lanjutkan dengan
+        Google". Kalau muncul halaman pemilihan akun Google, berarti sudah jalan.
+        Kalau muncul <span class="val-inline">provider is not enabled</span>, berarti
+        Save di 3b belum tersimpan.
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">4</div>
+    <div class="step-body">
+      <div class="step-head">
+        <h3>Hubungkan Midtrans sandbox</h3>
+        <span class="chip wait">Belum</span>
+      </div>
+      <p class="why">
+        Tanpa ini, pelanggan bisa memilih jadwal tapi <span class="val-inline">POST /api/bookings</span>
+        menolak dengan 409 <b>"Merchant belum mengaktifkan pembayaran"</b> — itu memang
+        disengaja, supaya tidak pernah ada booking yang tidak bisa dibayar.
+      </p>
+
+      <p class="path">
+        <b>4a.</b> Buka <b>dashboard.midtrans.com</b> → ganti environment ke <b>Sandbox</b>
+        lewat pemilih di bagian atas → <b>Settings</b> → <b>Access Keys</b> → salin <b>Server Key</b>.
+      </p>
+
+      <p class="path">
+        <b>4b.</b> Booka → <b>Dashboard</b> → <b>Pembayaran</b> → tempel Server Key,
+        pilih environment <b>Sandbox</b> → simpan. Key-nya disimpan terenkripsi
+        AES-256-GCM dan tidak pernah dikirim balik ke browser.
+      </p>
+
+      <p class="path">
+        <b>4c.</b> Kembali ke Midtrans → <b>Settings</b> → <b>Configuration</b> →
+        isi <b>Payment Notification URL</b> → Update.
+      </p>
+
+      <div class="field">
+        <span class="field-label">Payment Notification URL</span>
+        <div class="val"><code>https://booka-azure.vercel.app/api/webhooks/midtrans</code><button class="copy" data-copy="https://booka-azure.vercel.app/api/webhooks/midtrans">Salin</button></div>
+      </div>
+
+      <p class="why">
+        Langkah 4c inilah yang memindahkan booking dari <b>PENDING</b> ke <b>PAID</b>.
+        Tanpa itu QRIS tetap muncul dan pelanggan tetap bisa membayar, tapi status di
+        Booka tidak pernah berubah — dan setelah 15 menit booking-nya dibatalkan
+        otomatis meski uangnya sudah masuk.
+      </p>
+    </div>
+  </div>
+
+  <h2 class="section">Opsional, tapi saya sarankan</h2>
+
+  <div class="step">
+    <div class="num">5</div>
+    <div class="step-body">
+      <div class="step-head">
+        <h3>Nyalakan proteksi password bocor</h3>
+        <span class="chip opt">Opsional</span>
+      </div>
+      <p>
+        Advisor Supabase menandai ini masih mati. Supabase akan mencocokkan password
+        baru ke basis data HaveIBeenPwned dan menolak yang sudah pernah bocor. Sekali
+        klik, dan relevan karena Anda akan menguji pendaftaran email+password sungguhan.
+      </p>
+      <p class="path">Supabase → <b>Authentication</b> → <b>Policies</b> (bagian Password Protection)</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">6</div>
+    <div class="step-body">
+      <div class="step-head">
+        <h3>Rapikan daftar Redirect URL</h3>
+        <span class="chip opt">Opsional</span>
+      </div>
+      <p>
+        Dua baris terakhir Anda — <span class="val-inline">…vercel.app/auth/callback</span>
+        dan <span class="val-inline">localhost:3000/auth/callback</span> — sudah tercakup
+        oleh baris <span class="val-inline">/**</span> di atasnya, jadi aman dihapus.
+      </p>
+      <p>
+        Yang lebih perlu dipikirkan: <span class="val-inline">https://booka-*-michaels-projects-1a626a10.vercel.app/**</span>
+        mengizinkan <strong>semua</strong> preview deployment menerima kode auth. Untuk
+        project pribadi masih wajar. Begitu ada kolaborator yang bisa men-deploy, pola
+        itu memperlebar permukaan serangan — daftar ini satu-satunya yang mencegah kode
+        auth diarahkan ke tempat lain.
+      </p>
+    </div>
+  </div>
+
+  <h2 class="section">Setelah selesai — alur yang diuji</h2>
+
+  <div class="step">
+    <div class="num">→</div>
+    <div class="step-body">
+      <p>
+        Akun <span class="val-inline">[email pemilik]</span> sudah punya
+        password dan <strong>belum punya username</strong>, jadi begitu masuk akan
+        langsung mendarat di onboarding. Telusuri berurutan:
+      </p>
+      <ol class="flow">
+        <li>Masuk di <strong>/masuk</strong> → otomatis diarahkan ke <strong>/onboarding</strong></li>
+        <li>Tentukan username → mendarat di <strong>Dashboard</strong></li>
+        <li><strong>Layanan</strong> → tambah satu layanan (paket Starter dibatasi satu)</li>
+        <li><strong>Jam kerja</strong> → tambah rentang jam, coba juga tombol salin ke hari kerja</li>
+        <li><strong>Pembayaran</strong> → tempel Server Key sandbox</li>
+        <li>Buka <strong>/username-anda</strong> di jendela penyamaran, pesan satu slot</li>
+        <li>Bayar QRIS lewat Midtrans Simulator → status berubah jadi <strong>PAID</strong></li>
+      </ol>
+      <div class="verify">
+        <b>Kalau ada yang tersendat</b>
+        Kabari saya — saya bisa membaca keadaan akun dan booking langsung di database
+        produksi lewat MCP, jadi tidak perlu menebak dari gejala di layar.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Disusun setelah memverifikasi keadaan produksi: migration, environment variable,
+    konfigurasi auth publik, dan respons rute. Status setiap langkah di atas mencerminkan
+    kondisi saat panduan ini dibuat.
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      const text = btn.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      const original = btn.textContent;
+      btn.textContent = "Tersalin";
+      btn.classList.add("ok");
+      setTimeout(function () {
+        btn.textContent = original;
+        btn.classList.remove("ok");
+      }, 1500);
+    });
+  });
+</script>
+
+</body></html>

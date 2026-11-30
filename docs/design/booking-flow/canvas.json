@@ -419,6 +419,59 @@
       "w": 1280,
       "x": 2300,
       "y": 18340
+    },
+    "JadwalUmum.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "J1 Jadwal semua usaha, kolom otomatis",
+      "w": 1280,
+      "x": 0,
+      "y": 19860
+    },
+    "JadwalHP.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "J2 Jadwal di HP",
+      "w": 390,
+      "x": 1360,
+      "y": 19860
+    },
+    "KodeBooking.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "K1 Daftar booking dengan kode",
+      "w": 1280,
+      "x": 1830,
+      "y": 19860
+    },
+    "PesananKode.dc.html": {
+      "h": 1180,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "K2 Halaman pesanan, kode menonjol",
+      "w": 390,
+      "x": 3190,
+      "y": 19860
+    },
+    "InvoiceBooking.dc.html": {
+      "h": 1123,
+      "paper": "a4",
+      "print": "flow",
+      "title": "K3 Invoice booking untuk dicetak",
+      "w": 794,
+      "x": 3660,
+      "y": 19860
+    },
+    "StrukKasir.dc.html": {
+      "h": 820,
+      "is_interactive": true,
+      "title": "K4 Struk kasir minimalis (80 atau 58 mm)",
+      "w": 302,
+      "x": 4934,
+      "y": 19860
     }
   },
   "createdOnFiles": {
@@ -442,7 +495,9 @@
     "courtTitle",
     "courtSample",
     "funnelTitle",
-    "funnelSample"
+    "funnelSample",
+    "jadwalTitle",
+    "jadwalSample"
   ],
   "notes": {
     "afterTitle": {
@@ -546,6 +601,21 @@
       "x": 3660,
       "y": 17120,
       "fill": "gray"
+    },
+    "jadwalTitle": {
+      "kind": "title1",
+      "maxW": 5236,
+      "text": "Jadwal semua usaha dan kode pesanan",
+      "w": 240,
+      "x": 0,
+      "y": 19600
+    },
+    "jadwalSample": {
+      "text": "Semua nama usaha, staf, meja, pelanggan, kode, dan harga di baris ini contoh, bukan data nyata.",
+      "w": 320,
+      "x": 4534,
+      "y": 19860,
+      "fill": "gray"
     }
   },
   "order": [
@@ -595,7 +665,13 @@
     "FunTautan.dc.html",
     "FunPixel.dc.html",
     "FunAnalitik.dc.html",
-    "FunLinkEditor.dc.html"
+    "FunLinkEditor.dc.html",
+    "JadwalUmum.dc.html",
+    "JadwalHP.dc.html",
+    "KodeBooking.dc.html",
+    "PesananKode.dc.html",
+    "InvoiceBooking.dc.html",
+    "StrukKasir.dc.html"
   ],
   "pages": [],
   "title": "Marky Booking Flow"

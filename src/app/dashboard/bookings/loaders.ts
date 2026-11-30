@@ -1,8 +1,11 @@
 import { channelLabel } from "@/lib/analytics/funnel";
+import type { BookingTab } from "@/lib/booking/dashboard";
+import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
 import { createClient } from "@/lib/supabase/server";
 
 import { BOOKING_LIST_COLUMNS, type BookingListItem } from "./booking-state";
 import type { TimelineNotification } from "./booking-timeline";
+import { applyBookingFilters } from "./bookings-query";
 import { courtsFromLinks } from "./reschedule-op";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -83,4 +86,25 @@ export async function loadServiceCourts(serviceId: string | null, merchantId: st
     return [];
   }
   return courtsFromLinks(data ?? []);
+}
+
+export type PaymentCounts = Record<"ALL" | PaymentGroup, number>;
+
+/** Jumlah per chip filter bayar, dalam tab dan pencarian yang sama; null bila salah satu query gagal. */
+export async function loadPaymentCounts(tab: BookingTab, searchTerm: string, merchantId: string): Promise<PaymentCounts | null> {
+  const supabase = await createClient();
+  const keys = ["ALL", ...(Object.keys(PAYMENT_GROUP_LABEL) as PaymentGroup[])] as const;
+  const results = await Promise.all(
+    keys.map((key) =>
+      applyBookingFilters(
+        supabase.rpc("bookings_in_tab", { p_tab: tab }, { count: "exact", head: true }).eq("merchant_id", merchantId),
+        { searchTerm, bayar: key === "ALL" ? null : key },
+      ),
+    ),
+  );
+  if (results.some((r) => r.error)) {
+    console.error("[dashboard/bookings] gagal menghitung filter bayar", { merchantId, error: results.find((r) => r.error)?.error });
+    return null;
+  }
+  return Object.fromEntries(keys.map((k, i) => [k, results[i].count ?? 0])) as PaymentCounts;
 }

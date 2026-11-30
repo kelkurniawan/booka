@@ -7860,3 +7860,183 @@ select pg_temp.expect_ok(
   $q$update public.merchant_onboarding_progress set tours_seen = '{table_orders}'
      where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
   't90 kunci table_orders diterima');
+
+-- ===========================================================================
+-- 91. Kunci panduan Jadwal (20261201000100)
+-- ===========================================================================
+select pg_temp.expect_ok(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{schedule}'
+     where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
+  't91a kunci schedule diterima');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{jadwal}'
+     where merchant_id = '74747474-0000-0000-0000-000000000001'$q$,
+  '23514', 't91b kunci di luar 18 ditolak');
+
+-- ===========================================================================
+-- 92. Invoice booking: satu induk, terbit sekali, nomor berbagi urutan (20261201000200)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('92929292-0000-0000-0000-000000000001', 'resto92@example.com'),
+  ('92929292-0000-0000-0000-000000000002', 'lain92@example.com');
+update public.merchants set username = 'resto-92', full_name = 'Warung 92', subscription_tier = 'PRO'
+  where id = '92929292-0000-0000-0000-000000000001';
+update public.merchants set username = 'resto-92b', subscription_tier = 'PRO'
+  where id = '92929292-0000-0000-0000-000000000002';
+
+-- Pesanan meja lewat jalur aslinya (create_table_order + mark_order_paid_cashier).
+select pg_temp.act34('t92.0a nyalakan pesan dari meja', '92929292-0000-0000-0000-000000000001',
+  $q$update public.merchant_settings set ordering_enabled = true where merchant_id = '92929292-0000-0000-0000-000000000001'$q$);
+select pg_temp.act34('t92.0b buat 2 meja', '92929292-0000-0000-0000-000000000001', $q$select public.bulk_create_tables(2)$q$);
+insert into public.menu_categories (id, merchant_id, name) values
+  ('92929292-ca00-0000-0000-000000000001', '92929292-0000-0000-0000-000000000001', 'Makanan');
+insert into public.menu_items (id, merchant_id, category_id, name, price, is_available) values
+  ('92929292-1000-0000-0000-000000000001', '92929292-0000-0000-0000-000000000001', '92929292-ca00-0000-0000-000000000001', 'Nasi', 20000, true);
+create or replace function pg_temp.o92(p_key integer) returns public.orders language sql as $$
+  select * from public.orders where idempotency_key = ('92929292-aaaa-0000-0000-' || lpad(p_key::text, 12, '0'))::uuid;
+$$;
+select pg_temp.expect_ok(format($f$select * from public.create_table_order(%L, %L, '[{"id":"92929292-1000-0000-0000-000000000001","qty":1}]', 'Tamu', null, 'CASHIER', 20000)$f$,
+  (select qr_token from public.dining_tables where merchant_id = '92929292-0000-0000-0000-000000000001' and name = 'Meja ' || g),
+  '92929292-aaaa-0000-0000-' || lpad(g::text, 12, '0')), 't92.0c pesanan meja ' || g)
+from generate_series(1, 2) g;
+
+-- Booking dimasukkan langsung (setara hasil create_booking), jam berbeda supaya tidak bentrok.
+create or replace function pg_temp.b92(p_n integer) returns uuid language sql immutable as $$
+  select ('92929292-b000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+$$;
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode, paid_at)
+select pg_temp.b92(n), '92929292-0000-0000-0000-000000000001', 'Layanan 92', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 92', '+62813920000' || lpad(n::text, 2, '0'), s::public.booking_status,
+  now() + interval '15 minutes', due_now, 100000 - due_now, mode::public.payment_mode,
+  case when s = 'PAID' then now() end
+from (values
+  (1, 'PENDING', 50000, 'DEPOSIT'),     -- DP lewat webhook
+  (2, 'CONFIRMED', 0, 'ON_SITE'),       -- ditandai dibayar di tempat
+  (3, 'CONFIRMED', 0, 'ON_SITE'),       -- belum dibayar sama sekali
+  (4, 'PAID', 100000, 'FULL'),          -- dibayar sebelum fitur ini ada (tanpa invoice)
+  (5, 'PENDING', 100000, 'FULL')        -- dipakai uji bentrok nomor
+) v(n, s, due_now, mode);
+
+create or replace function pg_temp.inv92(p_sub uuid, p_booking uuid, p_role text default 'authenticated')
+returns text language plpgsql as $$
+declare v public.invoices;
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(p_sub::text, ''), true);
+  perform set_config('request.jwt.claim.role', p_role, true);
+  execute format('set local role %I', p_role);
+  select * into v from public.issue_booking_invoice(p_booking);
+  execute 'reset role';
+  return coalesce(v.number, 'NULL');
+exception when others then
+  execute 'reset role';
+  return sqlstate;
+end $$;
+create or replace function pg_temp.n92(p_seq integer) returns text language sql stable as $$
+  select 'INV-' || to_char(now() at time zone 'Asia/Jakarta', 'YYYYMM') || '-' || lpad(p_seq::text, 4, '0');
+$$;
+create or replace function pg_temp.bn92(p_n integer) returns text language sql as $$
+  select coalesce(string_agg(number, ',' order by number), 'NULL') from public.invoices where booking_id = pg_temp.b92(p_n);
+$$;
+
+-- constraint tepat satu induk
+select pg_temp.is79('t92.1 invoice tanpa pesanan dan booking ditolak invoices_one_parent',
+  pg_temp.err79($q$insert into public.invoices (merchant_id, number, seller)
+    values ('92929292-0000-0000-0000-000000000001', 'X92-1', '{}')$q$),
+  '23514:invoices_one_parent');
+select pg_temp.is79('t92.2 invoice dengan pesanan dan booking sekaligus ditolak invoices_one_parent',
+  pg_temp.err79(format($q$insert into public.invoices (merchant_id, order_id, booking_id, number, seller)
+    values ('92929292-0000-0000-0000-000000000001', %L, %L, 'X92-2', '{}')$q$, (pg_temp.o92(2)).id, pg_temp.b92(3))),
+  '23514:invoices_one_parent');
+
+-- urutan bersama: meja 0001, booking 0002, meja 0003, booking 0004
+select pg_temp.act34('t92.3 pesanan meja 1 lunas di kasir', '92929292-0000-0000-0000-000000000001',
+  format('select public.mark_order_paid_cashier(%L, %L)', (pg_temp.o92(1)).id, 'TUNAI'));
+update public.bookings set status = 'PAID', paid_at = now() where id = pg_temp.b92(1) and status = 'PENDING';
+select pg_temp.is79('t92.4 webhook PAID menerbitkan satu invoice booking', pg_temp.bn92(1), pg_temp.n92(2));
+select case when payment_id is null and order_id is null and merchant_id = '92929292-0000-0000-0000-000000000001'
+             and seller ->> 'name' = 'Warung 92'
+  then 'OK   t92.5 invoice booking tanpa payment_id, identitas penjual disalin' else 'FAIL t92.5' end
+from public.invoices where booking_id = pg_temp.b92(1);
+-- webhook ganda: update kedua (tanpa filter PENDING) tidak menerbitkan lagi
+update public.bookings set status = 'PAID', paid_at = now() where id = pg_temp.b92(1);
+select pg_temp.is79('t92.6 PAID dua kali tetap satu nomor', pg_temp.bn92(1), pg_temp.n92(2));
+select pg_temp.act34('t92.7 sisa DP ditandai dibayar di tempat', '92929292-0000-0000-0000-000000000001',
+  format($q$select public.mark_booking_paid_on_site(%L, 'CASH')$q$, pg_temp.b92(1)));
+select pg_temp.is79('t92.8 paid_on_site setelah PAID tidak menerbitkan yang kedua', pg_temp.bn92(1), pg_temp.n92(2));
+select pg_temp.act34('t92.9 pesanan meja 2 lunas di kasir', '92929292-0000-0000-0000-000000000001',
+  format('select public.mark_order_paid_cashier(%L, %L)', (pg_temp.o92(2)).id, 'KARTU'));
+select pg_temp.act34('t92.10 bayar di tempat ditandai', '92929292-0000-0000-0000-000000000001',
+  format($q$select public.mark_booking_paid_on_site(%L, 'QRIS')$q$, pg_temp.b92(2)));
+select pg_temp.is79('t92.11 urutan meja dan booking berselang tanpa ganda',
+  (select string_agg(coalesce(i.order_id::text, 'B'), ',' order by i.number) || '|' || string_agg(i.number, ',' order by i.number)
+     || '|' || count(distinct i.number)
+   from public.invoices i where i.merchant_id = '92929292-0000-0000-0000-000000000001'),
+  (pg_temp.o92(1)).id || ',B,' || (pg_temp.o92(2)).id || ',B|'
+    || pg_temp.n92(1) || ',' || pg_temp.n92(2) || ',' || pg_temp.n92(3) || ',' || pg_temp.n92(4) || '|4');
+
+-- issue_booking_invoice
+select pg_temp.is79('t92.12 booking belum dibayar = null tanpa baris', pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(3))
+  || ':' || pg_temp.bn92(3), 'NULL:NULL');
+select pg_temp.is79('t92.13 merchant lain = BK103', pg_temp.inv92('92929292-0000-0000-0000-000000000002', pg_temp.b92(1)), 'BK103');
+select pg_temp.is79('t92.14 booking tidak ada = BK103', pg_temp.inv92('92929292-0000-0000-0000-000000000001', gen_random_uuid()), 'BK103');
+select pg_temp.is79('t92.15 yang sudah ada dikembalikan, bukan diterbitkan ulang',
+  pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(1)) || ':' || pg_temp.bn92(1), pg_temp.n92(2) || ':' || pg_temp.n92(2));
+select pg_temp.is79('t92.16 booking lama yang sudah dibayar terbit saat dibuka',
+  pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(4)) || ':' || pg_temp.bn92(4), pg_temp.n92(5) || ':' || pg_temp.n92(5));
+select pg_temp.is79('t92.17 service_role (tanpa sub) mendapat invoice yang sama',
+  pg_temp.inv92(null, pg_temp.b92(4), 'service_role'), pg_temp.n92(5));
+
+-- hak akses
+select case when not has_table_privilege('anon', 'public.invoices', 'SELECT')
+             and not has_column_privilege('anon', 'public.invoices', 'booking_id', 'SELECT')
+  then 'OK   t92.18 anon tidak bisa membaca invoices' else 'FAIL t92.18' end;
+select case when has_function_privilege('authenticated', 'public.issue_booking_invoice(uuid)', 'EXECUTE')
+             and has_function_privilege('service_role', 'public.issue_booking_invoice(uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.issue_booking_invoice(uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.next_invoice_number(uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.next_invoice_number(uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.invoice_seller(uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.invoice_seller(uuid)', 'EXECUTE')
+  then 'OK   t92.19 hanya issue_booking_invoice terbuka untuk authenticated dan service_role' else 'FAIL t92.19' end;
+select case when not has_table_privilege('authenticated', 'public.invoices', 'INSERT, UPDATE, DELETE')
+  then 'OK   t92.20 pemilik tidak bisa menulis invoice langsung' else 'FAIL t92.20' end;
+
+-- gagal menerbitkan tidak membatalkan PAID dari webhook: nomor berikutnya sengaja dibuat bentrok
+update public.invoice_counters set last = 0 where merchant_id = '92929292-0000-0000-0000-000000000001';
+select pg_temp.expect_ok(format($q$update public.bookings set status = 'PAID', paid_at = now() where id = %L$q$, pg_temp.b92(5)),
+  't92.21 PAID tetap tersimpan walau nomor bentrok');
+select pg_temp.is79('t92.22 booking tetap PAID tanpa invoice, bisa diterbitkan nanti',
+  (select status::text from public.bookings where id = pg_temp.b92(5)) || ':' || pg_temp.bn92(5), 'PAID:NULL');
+update public.invoice_counters set last = 5 where merchant_id = '92929292-0000-0000-0000-000000000001';
+select pg_temp.is79('t92.23 setelah penghitung pulih, dibuka = terbit', pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(5)),
+  pg_temp.n92(6));
+
+-- hapus booking menghapus invoicenya
+delete from public.bookings where id = pg_temp.b92(4);
+select pg_temp.is79('t92.24 hapus booking menghapus invoice', pg_temp.bn92(4), 'NULL');
+
+-- Fix 1: booking lunas lalu dibatalkan tetap bisa mendapat invoice (paid_at tidak dihapus pembatalan)
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode, paid_at)
+select pg_temp.b92(n), '92929292-0000-0000-0000-000000000001', 'Layanan 92', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 92', '+62813920000' || lpad(n::text, 2, '0'), 'PAID', now() + interval '15 minutes', 100000, 0, 'FULL',
+  case when n = 6 then now() end
+from generate_series(6, 7) n;
+-- 6: dibayar lewat webhook sebelum fitur ini ada, lalu dibatalkan; 7: dibatalkan tanpa pernah dibayar
+update public.bookings set status = 'CANCELLED', cancelled_at = now() where id in (pg_temp.b92(6), pg_temp.b92(7));
+select pg_temp.is79('t92.25 lunas lalu dibatalkan, dibuka = terbit bernomor',
+  pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(6)) || ':' || pg_temp.bn92(6), pg_temp.n92(7) || ':' || pg_temp.n92(7));
+select pg_temp.is79('t92.26 dibatalkan tanpa pernah dibayar = null tanpa baris',
+  pg_temp.inv92('92929292-0000-0000-0000-000000000001', pg_temp.b92(7)) || ':' || pg_temp.bn92(7), 'NULL:NULL');
+
+-- Fix 2: JWT authenticated tanpa sub tidak melewati cek pemilik
+select pg_temp.is79('t92.27 authenticated tanpa sub = BK103', pg_temp.inv92(null, pg_temp.b92(1), 'authenticated'), 'BK103');
+
+-- Fix 4: booking_id ganda ditolak indeks unik
+select pg_temp.is79('t92.28 invoice kedua untuk booking yang sama ditolak invoices_booking_key',
+  pg_temp.err79(format($q$insert into public.invoices (merchant_id, booking_id, number, seller)
+    values ('92929292-0000-0000-0000-000000000001', %L, 'X92-3', '{}')$q$, pg_temp.b92(1))),
+  '23505:invoices_booking_key');

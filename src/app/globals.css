@@ -194,7 +194,8 @@
 @media print {
   [data-slot="sidebar"],
   [data-slot="sidebar-gap"],
-  [data-print="hidden"] {
+  [data-print="hidden"],
+  .no-print {
     display: none !important;
   }
 }
