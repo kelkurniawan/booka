@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { CalendarClock, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, FileText, XCircle } from "lucide-react";
 
 import { AddToCalendarButton } from "@/components/booking-page/add-to-calendar-button";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
+import { CopyCodeButton } from "@/components/booking/copy-code-button";
 import { QrisCode } from "@/components/qris-code";
 import { Button } from "@/components/ui/button";
 import { buildBookingIcs } from "@/lib/booking/calendar";
@@ -39,6 +40,8 @@ export type BookingPageRow = {
   amount_due_now: number;
   amount_due_on_site: number;
   paid_on_site_at: string | null;
+  /** ID pembayaran dari gateway; null bila belum ada tagihan online. */
+  payment_reference: string | null;
   service_id: string | null;
   staff_id: string | null;
   attended_at: string | null;
@@ -240,6 +243,20 @@ function Booked({
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Kartu terbalik (latar = warna teks tema) supaya menonjol dan kontras tetap dari token. */}
+      <section aria-labelledby="kode-h" className="bg-foreground text-background flex flex-col gap-2.5 rounded-[var(--radius)] p-4">
+        <h2 id="kode-h" className="text-sm font-medium opacity-80">Kode booking</h2>
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-3xl font-medium tracking-wider">{code}</span>
+          <CopyCodeButton
+            code={code}
+            className="border-background/50 text-background hover:bg-background/15 hover:text-background bg-transparent"
+          />
+        </div>
+        <p className="text-sm text-pretty opacity-80">
+          Sebutkan kode ini saat datang atau saat menghubungi {merchantName}. Kode yang sama ada di invoice Anda.
+        </p>
+      </section>
       {confirmed ? (
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">
@@ -266,12 +283,16 @@ function Booked({
       <dl className="flex flex-col gap-3 text-sm">
         {confirmed ? onSiteRow : null}
         <Row label="Atas nama">{booking.customer_name}</Row>
-        <Row label="Kode booking">{code}</Row>
         <ReservationRows booking={booking} />
         <VoucherRows booking={booking} />
         {confirmed ? null : (
           <>
             <Row label="Dibayar">{formatRupiah(Number(booking.amount_due_now))} (QRIS)</Row>
+            {booking.payment_reference ? (
+              <Row label="ID pembayaran">
+                <span className="font-mono text-xs break-all">{booking.payment_reference}</span>
+              </Row>
+            ) : null}
             {onSiteRow}
           </>
         )}
@@ -283,7 +304,7 @@ function Booked({
         </Row>
       </dl>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {manage.reschedule.allowed ? (
           <Button asChild variant="outline" className={ACTION_CLASS}>
             <Link href={ROUTES.bookingReschedule(token)}>
@@ -296,6 +317,12 @@ function Booked({
           <ContactButton merchantName={merchantName} whatsappText={whatsappText} contact={contact} className={ACTION_CLASS} />
         ) : null}
         <AddToCalendarButton ics={ics} fileName="booking.ics" label="Kalender" className={ACTION_CLASS} />
+        <Button asChild variant="outline" className={ACTION_CLASS}>
+          <Link href={ROUTES.bookingInvoice(token)}>
+            <FileText aria-hidden />
+            Invoice
+          </Link>
+        </Button>
       </div>
 
       {pushPrompt ?? null}

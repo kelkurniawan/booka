@@ -139,6 +139,7 @@ export const sampleBooking = {
   amount_due_now: 105000,
   amount_due_on_site: 0,
   paid_on_site_at: null,
+  payment_reference: "MRK-7F3A21-1732",
   voucher_code: null,
   discount_amount: 0,
   party_size: null,

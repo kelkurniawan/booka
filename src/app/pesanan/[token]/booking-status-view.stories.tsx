@@ -91,6 +91,8 @@ const batal = {
 
 export const Lunas: Story = {};
 export const LunasMalam: Story = { args: { theme: sampleTheme("MALAM") } };
+export const KodeMenonjol: Story = {};
+export const KodeMenonjolMalam: Story = { args: { theme: sampleTheme("MALAM") } };
 export const MenungguBayar: Story = { args: { booking: menunggu } };
 export const MenungguBayarMalam: Story = {
   args: { booking: menunggu, theme: sampleTheme("MALAM") },

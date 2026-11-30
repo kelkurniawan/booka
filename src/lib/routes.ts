@@ -59,6 +59,7 @@ export const ROUTES = {
   tableOrderStatusApi: (token: string) => `/api/meja/status/${token}`,
   bookingStatus: (token: string) => `/pesanan/${token}`,
   thankYou: (username: string, eventId: string) => `/${username}/terima-kasih?e=${eventId}`,
+  bookingInvoice: (token: string) => `/pesanan/${token}/invoice`,
   bookingPay: (token: string) => `/api/pesanan/${token}/bayar`,
   bookingReschedule: (token: string) => `/pesanan/${token}/ubah-jadwal`,
   bookingReminders: (token: string) => `/pesanan/${token}/pengingat`,
