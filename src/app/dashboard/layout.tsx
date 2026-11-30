@@ -62,7 +62,7 @@ export default async function DashboardLayout({
             <Separator orientation="vertical" className="mr-2 h-4" />
             <span className="text-sm font-medium">Dashboard</span>
           </header>
-          <div className="flex flex-1 flex-col gap-6 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6">
+          <div className="flex flex-1 flex-col gap-6 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6 print:p-0">
             {children}
           </div>
         </SidebarInset>

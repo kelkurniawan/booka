@@ -14,6 +14,7 @@ const cases = [
   ["CONFIRMED", 0, 90000, T, "LUNAS", "Lunas", 90000, 0],
   ["PENDING", 50000, 20000, null, "BELUM_BAYAR", "Belum bayar, menunggu QRIS", 0, 70000],
   ["REQUESTED", 0, 0, null, "PERMINTAAN", "Permintaan", 0, 0],
+  ["REQUESTED", 50000, 20000, null, "PERMINTAAN", "Permintaan", 0, 70000],
 ] as const;
 
 for (const [status, now, onSite, at, group, label, paid, rest] of cases) {

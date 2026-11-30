@@ -115,7 +115,7 @@ export function bookingInvoiceDoc(input: {
   });
   const total = Number(b.amount_due_now) + Number(b.amount_due_on_site);
   const paid = pay ? bookingPaid(b, effective, pay.paid) : null;
-  const rest = cancelled || !pay ? 0 : pay.group === "PERMINTAAN" ? total : pay.rest;
+  const rest = cancelled || !pay ? 0 : pay.rest;
 
   const stamp: InvoiceDoc["stamp"] = !invoice
     ? null

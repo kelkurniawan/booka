@@ -53,8 +53,16 @@ export async function loadBookingInvoiceDoc(
   client: SupabaseClient<Database>,
   booking: InvoiceBookingRow,
 ): Promise<InvoiceDoc | null> {
-  let invoice: Invoice | null = null;
-  if (booking.status === "PAID" || booking.paid_at || booking.paid_on_site_at) {
+  const existing = await client
+    .from("invoices")
+    .select("*")
+    .eq("merchant_id", booking.merchant_id)
+    .eq("booking_id", booking.id)
+    .maybeSingle();
+  if (existing.error) fail("invoice", existing.error);
+  let invoice = existing.data as Invoice | null;
+  // RPC (mengunci baris booking) hanya untuk booking dibayar yang belum punya invoice, yaitu booking lama.
+  if (!invoice && (booking.status === "PAID" || booking.paid_at || booking.paid_on_site_at)) {
     const { data, error } = await client.rpc("issue_booking_invoice", { p_booking_id: booking.id });
     if (error) {
       if (error.code === "BK103") return null;

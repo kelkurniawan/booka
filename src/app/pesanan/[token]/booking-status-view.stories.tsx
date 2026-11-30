@@ -101,6 +101,10 @@ export const KedaluwarsaMalam: Story = {
 };
 export const Dibatalkan: Story = { args: { booking: batal } };
 export const DibatalkanMalam: Story = { args: { booking: batal, theme: sampleTheme("MALAM") } };
+// Batal setelah dibayar: invoice tetap bisa dibuka.
+export const DibatalkanSetelahBayar: Story = {
+  args: { booking: { ...batal, paid_at: "2026-11-19T07:08:00Z" } },
+};
 
 const terkonfirmasi = {
   ...base,

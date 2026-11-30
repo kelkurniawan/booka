@@ -32,7 +32,7 @@ export function PaymentCell({ booking: b, nowMs }: { booking: BookingListItem; n
   if (b.status === "PENDING") {
     const minutes = Math.max(1, Math.ceil((new Date(b.expires_at).getTime() - nowMs) / 60_000));
     notes.push(`Menunggu QRIS, ${minutes} menit lagi`);
-  } else if (pay.rest > 0) {
+  } else if (pay.group !== "PERMINTAAN" && pay.rest > 0) {
     notes.push(`Sisa ${formatRupiah(pay.rest)} di tempat`);
   }
   if (b.attended_at) notes.push("Hadir");

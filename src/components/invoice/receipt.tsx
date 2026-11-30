@@ -35,7 +35,8 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
         width === 80 ? "w-[302px] px-3.5 py-4 text-xs" : "w-[219px] px-2.5 py-3.5 text-[11px]"
       }`}
     >
-      <style>{`@media print { @page { size: ${width}mm auto; margin: 2mm } [data-receipt] { width: 100% !important; padding: 0 !important } }`}</style>
+      {/* `size` tidak menerima panjang + auto; tinggi 297mm (sepanjang A4) cukup untuk struk biasa, sisa gulungan dipotong printer. */}
+      <style>{`@media print { @page { size: ${width}mm 297mm; margin: 2mm } [data-receipt] { width: 100% !important; padding: 0 !important } }`}</style>
       <div className="flex flex-col gap-0.5 text-center">
         <strong className="font-semibold">{doc.seller.name}</strong>
         {doc.seller.address ? <span>{doc.seller.address}</span> : null}
@@ -46,7 +47,9 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
       {doc.number ? <Line left="No" right={doc.number} /> : <p className="text-center font-semibold">{doc.title}</p>}
       <Line left="Tanggal" right={shortDateTime(doc.issuedAt)} />
       <Line left="Kode" right={doc.code} />
-      {doc.resource ? <p>{doc.resource}</p> : null}
+      {doc.resource ? (
+        doc.kind === "order" ? <Line left="Meja" right={doc.resource} /> : <p>{doc.resource}</p>
+      ) : null}
       <Line left="Pelanggan" right={doc.customer.name} />
       <Rule />
       {doc.lines.map((l, i) =>

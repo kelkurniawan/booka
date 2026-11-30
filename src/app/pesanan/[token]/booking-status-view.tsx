@@ -138,6 +138,7 @@ export function BookingStatusView({
         />
       ) : booking.status === "CANCELLED" || isExpiredPending ? (
         <ExpiredOrCancelled
+          token={token}
           booking={booking}
           merchantName={merchantName}
           merchantUsername={merchantUsername}
@@ -367,16 +368,20 @@ function Booked({
 }
 
 function ExpiredOrCancelled({
+  token,
   booking,
   merchantName,
   merchantUsername,
   isExpiredPending,
 }: {
+  token: string;
   booking: BookingPageRow;
   merchantName: string;
   merchantUsername: string | null;
   isExpiredPending: boolean;
 }) {
+  // Sama dengan load.ts: batal setelah dibayar tetap punya invoice; batal sebelum dibayar tidak (BK104).
+  const hasInvoice = booking.status === "CANCELLED" && Boolean(booking.paid_at || booking.paid_on_site_at);
   const rejected =
     booking.status === "CANCELLED" && booking.cancel_reason === REQUEST_REJECT_REASON;
   const unanswered =
@@ -406,6 +411,14 @@ function ExpiredOrCancelled({
         </p>
       </div>
 
+      {hasInvoice ? (
+        <Button asChild variant="outline" className="min-h-11">
+          <Link href={ROUTES.bookingInvoice(token)}>
+            <FileText aria-hidden />
+            Invoice
+          </Link>
+        </Button>
+      ) : null}
       {merchantUsername ? (
         <Button asChild variant="outline">
           <a href={ROUTES.merchantPage(merchantUsername)}>Pesan ulang di {merchantName}</a>

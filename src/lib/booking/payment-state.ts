@@ -19,7 +19,8 @@ export function paymentState(b: {
 }): { group: PaymentGroup; label: string; paid: number; rest: number } | null {
   const { status, amountDueNow: now, amountDueOnSite: onSite, paidOnSiteAt } = b;
   if (status === "CANCELLED") return null;
-  if (status === "REQUESTED") return { group: "PERMINTAAN", label: "Permintaan", paid: 0, rest: 0 };
+  // Belum ada yang ditagih, tetapi seluruh harga tetap terutang bila disetujui (dipakai Tagihan).
+  if (status === "REQUESTED") return { group: "PERMINTAAN", label: "Permintaan", paid: 0, rest: now + onSite };
   if (status === "PENDING") {
     return { group: "BELUM_BAYAR", label: "Belum bayar, menunggu QRIS", paid: 0, rest: now + onSite };
   }

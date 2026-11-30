@@ -122,6 +122,13 @@ test("CANCELLED dengan invoice: cap Dibatalkan, uang yang masuk tetap tercatat",
   assert.equal(d.rest, 0);
 });
 
+test("REQUESTED: Tagihan dengan sisa seluruh harga", () => {
+  const d = doc({ status: "REQUESTED", amount_due_now: 100000, amount_due_on_site: 280000 });
+  assert.equal(d?.title, "Tagihan");
+  assert.equal(d?.paid, null);
+  assert.equal(d?.rest, 380000);
+});
+
 test("CANCELLED tanpa invoice: tidak ada dokumen (BK104)", () => {
   assert.equal(doc({ status: "CANCELLED" }), null);
 });
