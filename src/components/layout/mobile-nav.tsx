@@ -74,6 +74,7 @@ export function MobileNav({ actionCount, showCourts = false }: { actionCount: nu
   return (
     <nav
       aria-label="Navigasi utama"
+      data-print="hidden"
       className="bg-background fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <NavLink href={ROUTES.dashboard} label="Hari ini" icon={Sun} active={pathname === ROUTES.dashboard} tour="nav-today" />

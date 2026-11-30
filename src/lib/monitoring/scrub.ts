@@ -7,6 +7,8 @@
  * Sentry, jadi semuanya dilewatkan ke sini.
  */
 const BOOKING_TOKEN_PATH = /\/pesanan\/[^/?#\s"']+/g;
+/** Token pesanan meja dan QR meja: /meja/status/{token}, /meja/{qr}, dan rute API-nya. */
+const TABLE_TOKEN_PATH = /\/meja\/(status\/)?(?!pesan\b)[0-9a-f]{32,48}/g;
 /** Nomor telepon Indonesia/E.164 yang ikut di pesan error (mis. dari gateway). */
 const PHONE = /\+?62\d{7,13}\b/g;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
@@ -14,6 +16,7 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 export function scrubText(value: string): string {
   return value
     .replace(BOOKING_TOKEN_PATH, "/pesanan/[token]")
+    .replace(TABLE_TOKEN_PATH, (_, status) => `/meja/${status ?? ""}[token]`)
     .replace(PHONE, "[nomor]")
     .replace(EMAIL, "[email]");
 }

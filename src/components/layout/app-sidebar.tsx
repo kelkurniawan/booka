@@ -19,6 +19,7 @@ import {
   Sun,
   Target,
   Users,
+  UtensilsCrossed,
   Wallet,
 } from "lucide-react";
 
@@ -58,6 +59,7 @@ const NAV_GROUPS = [
       { title: "Layanan", href: ROUTES.services, icon: Sparkles },
       { title: "Jam buka", href: ROUTES.availability, icon: CalendarClock },
       { title: "Denah meja", href: ROUTES.floorPlan, icon: LayoutGrid },
+      { title: "Pesanan meja", href: ROUTES.tableOrders, icon: UtensilsCrossed },
       { title: "Staf", href: ROUTES.staff, icon: Users },
       { title: "Pembayaran", href: ROUTES.payments, icon: Wallet },
     ],

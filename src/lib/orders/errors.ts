@@ -1,0 +1,25 @@
+/** Errcode pesanan meja -> status HTTP dan pesan Indonesia. Lihat docs/ERROR-CODES.md. */
+export type OrderError = { status: number; message: string };
+
+const ERRORS: Record<string, OrderError> = {
+  BK090: { status: 409, message: "Restoran sedang tidak menerima pesanan dari meja ini. Silakan pesan lewat staf." },
+  BK091: { status: 409, message: "Ada menu yang baru saja habis. Muat ulang menu, lalu pesan lagi." },
+  BK092: { status: 422, message: "Pesanan tidak valid. Periksa isian lalu coba lagi." },
+  BK093: { status: 409, message: "Terlalu banyak pesanan yang belum dibayar. Selesaikan pembayaran lewat staf dulu." },
+  BK094: { status: 409, message: "Cara bayar itu sedang tidak tersedia. Pilih cara lain." },
+  BK095: { status: 409, message: "Harga atau pajak baru saja berubah. Periksa total baru, lalu kirim lagi." },
+  BK096: { status: 409, message: "Status pesanan sudah berubah. Muat ulang lalu coba lagi." },
+  BK097: { status: 409, message: "Pesanan ini belum lunas." },
+  BK098: { status: 403, message: "Pesan dari meja tersedia di paket Pro dan Studio." },
+  BK099: { status: 404, message: "Meja atau pesanan tidak ditemukan." },
+  BK100: { status: 422, message: "Jumlah meja harus 1 sampai 100, dengan total paling banyak 100 meja." },
+  BK101: { status: 409, message: "Hubungkan payment gateway di menu Pembayaran sebelum menyalakan bayar online." },
+  BK102: { status: 422, message: "Nominal pembayaran tidak cocok." },
+};
+
+export const GENERIC_ORDER_ERROR: OrderError = { status: 500, message: "Terjadi gangguan. Coba lagi sebentar lagi." };
+
+/** Kode tak dikenal jatuh ke pesan umum; teks Postgres tidak pernah diteruskan. */
+export function mapOrderError(code: string | null | undefined): OrderError {
+  return (code && ERRORS[code]) || GENERIC_ORDER_ERROR;
+}

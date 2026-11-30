@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { notifyBookingPaid } from "@/lib/notify/dispatch";
+import { handleOrderWebhook, parseOrderWebhook } from "@/lib/orders/webhook";
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
 import { parseProviderParam } from "@/lib/payments/oauth-config";
@@ -263,6 +264,10 @@ export async function POST(
   request.headers.forEach((value, key) => {
     headers[key.toLowerCase()] = value;
   });
+
+  // Pembayaran pesanan meja memakai referensi berawalan ord_; sisanya booking.
+  const order = parseOrderWebhook(provider, body);
+  if (order) return handleOrderWebhook(provider, order, body, headers);
 
   return handleWebhook(provider, body, headers);
 }

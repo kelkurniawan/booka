@@ -22,6 +22,12 @@ export type BannerSource = "TEMPLATE" | "IMAGE";
 export type BannerColor = "ACCENT" | "DARK" | "SOFT";
 export type BannerTarget = "VOUCHER" | "SERVICE" | "URL";
 export type PaymentProvider = "MIDTRANS" | "XENDIT";
+export type OrderStatus = "PLACED" | "PREPARING" | "READY" | "COMPLETED" | "CANCELLED";
+export type OrderPaymentMethod = "CASHIER" | "ONLINE";
+export type OrderPaymentState = "UNPAID" | "PAID";
+export type OrderPaymentStatus = "PENDING" | "PAID" | "EXPIRED" | "DUPLICATE";
+export type OrderPaymentSource = "GATEWAY" | "CASHIER";
+export type CashierChannel = "TUNAI" | "KARTU" | "QRIS_KASIR" | "TRANSFER" | "LAINNYA";
 export type ConnectionStatus = "ACTIVE" | "EXPIRED" | "REVOKED";
 export type ConnectionMode = "OAUTH" | "MANUAL_KEY";
 export type PaymentEnvironment = "SANDBOX" | "PRODUCTION";
@@ -179,7 +185,8 @@ export type GuidePageKey =
   | "settings"
   | "links"
   | "ads"
-  | "courts";
+  | "courts"
+  | "table_orders";
 
 /** Progres panduan. Klien hanya membaca; tulis lewat save_onboarding_progress. */
 export type MerchantOnboardingProgress = {
@@ -579,6 +586,13 @@ export type MerchantLink = {
 
 export type MerchantSettings = {
   merchant_id: string;
+  ordering_enabled: boolean;
+  order_pay_cashier: boolean;
+  order_pay_online: boolean;
+  order_tax_enabled: boolean;
+  order_tax_name: string;
+  order_tax_rate: number | null;
+  order_tax_inclusive: boolean;
   allow_pay_on_site: boolean;
   auto_confirm_on_site: boolean;
   /** null = tanpa batas. */
@@ -720,6 +734,119 @@ export type DiningTable = {
   joinable_with: string[];
   sort_order: number;
   created_at: string;
+  updated_at: string;
+  /** Rahasia: anon tidak punya hak atas kolom ini. */
+  qr_token: string;
+  ordering_active: boolean;
+};
+
+export type MenuCategory = {
+  id: string;
+  merchant_id: string;
+  name: string;
+  sort_order: number;
+  created_at: string;
+};
+
+export type MenuItem = {
+  id: string;
+  merchant_id: string;
+  category_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  photo_path: string | null;
+  is_available: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Order = {
+  id: string;
+  merchant_id: string;
+  table_id: string | null;
+  table_label: string;
+  code: string;
+  access_token: string;
+  idempotency_key: string;
+  customer_name: string;
+  note: string | null;
+  status: OrderStatus;
+  payment_method: OrderPaymentMethod;
+  payment_state: OrderPaymentState;
+  subtotal: number;
+  tax_name: string | null;
+  tax_rate: number | null;
+  tax_inclusive: boolean;
+  tax_amount: number;
+  total: number;
+  expires_at: string | null;
+  paid_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type OrderItem = {
+  id: string;
+  merchant_id: string;
+  order_id: string;
+  menu_item_id: string | null;
+  name: string;
+  unit_price: number;
+  qty: number;
+  note: string | null;
+  position: number;
+};
+
+export type OrderPayment = {
+  id: string;
+  merchant_id: string;
+  order_id: string;
+  source: OrderPaymentSource;
+  provider: PaymentProvider | null;
+  reference: string;
+  gateway_transaction_id: string | null;
+  amount: number;
+  status: OrderPaymentStatus;
+  channel: string | null;
+  checkout_url: string | null;
+  expires_at: string | null;
+  paid_at: string | null;
+  created_at: string;
+};
+
+/** Salinan identitas merchant saat invoice terbit. */
+export type InvoiceSeller = {
+  name: string;
+  address: string | null;
+  contact: string | null;
+  tax_id: string | null;
+  footer_note: string | null;
+  logo_path: string | null;
+};
+
+export type Invoice = {
+  id: string;
+  merchant_id: string;
+  order_id: string;
+  number: string;
+  payment_id: string | null;
+  seller: InvoiceSeller;
+  issued_at: string;
+};
+
+export type MerchantInvoiceSettings = {
+  merchant_id: string;
+  business_name: string | null;
+  address: string | null;
+  contact: string | null;
+  tax_id: string | null;
+  footer_note: string | null;
+  number_prefix: string;
+  show_logo: boolean;
   updated_at: string;
 };
 
@@ -1097,6 +1224,53 @@ export type Database = {
           Relationship<"target_service_id", "services">,
         ];
       };
+      menu_categories: {
+        Row: MenuCategory;
+        Insert: Pick<MenuCategory, "merchant_id" | "name"> & Partial<Pick<MenuCategory, "sort_order">>;
+        Update: Partial<Pick<MenuCategory, "name" | "sort_order">>;
+        Relationships: [Relationship<"merchant_id", "merchants">];
+      };
+      menu_items: {
+        Row: MenuItem;
+        Insert: Pick<MenuItem, "merchant_id" | "category_id" | "name" | "price"> &
+          Partial<Pick<MenuItem, "description" | "photo_path" | "is_available" | "sort_order">>;
+        Update: Partial<
+          Pick<MenuItem, "category_id" | "name" | "description" | "price" | "photo_path" | "is_available" | "sort_order">
+        >;
+        Relationships: [Relationship<"merchant_id", "merchants">, Relationship<"category_id", "menu_categories">];
+      };
+      merchant_invoice_settings: {
+        Row: MerchantInvoiceSettings;
+        Insert: Pick<MerchantInvoiceSettings, "merchant_id"> &
+          Partial<Omit<MerchantInvoiceSettings, "merchant_id" | "updated_at">>;
+        Update: Partial<Omit<MerchantInvoiceSettings, "merchant_id" | "updated_at">>;
+        Relationships: [Relationship<"merchant_id", "merchants">];
+      };
+      orders: {
+        Row: Order;
+        Insert: never;
+        Update: never;
+        Relationships: [Relationship<"merchant_id", "merchants">, Relationship<"table_id", "dining_tables">];
+      };
+      order_items: {
+        Row: OrderItem;
+        Insert: never;
+        Update: never;
+        Relationships: [Relationship<"order_id", "orders">];
+      };
+      order_payments: {
+        Row: OrderPayment;
+        Insert: never;
+        /** Hanya service role: menyimpan URL checkout setelah gateway menjawab. */
+        Update: Partial<Pick<OrderPayment, "checkout_url" | "gateway_transaction_id" | "status">>;
+        Relationships: [Relationship<"order_id", "orders">];
+      };
+      invoices: {
+        Row: Invoice;
+        Insert: never;
+        Update: never;
+        Relationships: [Relationship<"order_id", "orders">, Relationship<"payment_id", "order_payments">];
+      };
       merchant_settings: {
         Row: MerchantSettings;
         Insert: Pick<MerchantSettings, "merchant_id">;
@@ -1127,6 +1301,13 @@ export type Database = {
             | "reminder_push"
             | "reminder_day_before"
             | "reminder_same_day"
+            | "ordering_enabled"
+            | "order_pay_cashier"
+            | "order_pay_online"
+            | "order_tax_enabled"
+            | "order_tax_name"
+            | "order_tax_rate"
+            | "order_tax_inclusive"
             | "table_mode"
             | "seats_per_slot"
             | "table_hold_minutes"
@@ -1274,6 +1455,35 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      bulk_create_tables: { Args: { p_count: number }; Returns: number };
+      set_table_ordering: { Args: { p_table_id: string; p_active: boolean }; Returns: undefined };
+      regenerate_table_qr: { Args: { p_table_id: string }; Returns: string };
+      expire_table_orders: { Args: { p_merchant_id: string }; Returns: undefined };
+      check_table_order_rate_limit: { Args: { p_ip_hash: string; p_merchant_id: string }; Returns: boolean };
+      create_table_order: {
+        Args: {
+          p_qr_token: string;
+          p_key: string;
+          p_items: { id: string; qty: number; note?: string }[];
+          p_customer_name: string;
+          p_note: string | null;
+          p_method: OrderPaymentMethod;
+          p_expected_total: number;
+        };
+        Returns: { order_id: string; access_token: string }[];
+      };
+      set_order_status: { Args: { p_order_id: string; p_status: OrderStatus }; Returns: undefined };
+      cancel_order_by_guest: { Args: { p_token: string }; Returns: undefined };
+      switch_order_payment: { Args: { p_token: string; p_method: OrderPaymentMethod }; Returns: undefined };
+      start_order_payment: {
+        Args: { p_token: string; p_provider: PaymentProvider };
+        Returns: { payment_id: string; reference: string; amount: number; checkout_url: string | null; expires_at: string }[];
+      };
+      settle_order_payment: {
+        Args: { p_payment_id: string; p_amount: number; p_channel: string | null; p_txn: string | null };
+        Returns: "PAID" | "ALREADY" | "DUPLICATE";
+      };
+      mark_order_paid_cashier: { Args: { p_order_id: string; p_channel: CashierChannel }; Returns: undefined };
       /** Me-resolve ?t= untuk anon; tautan diarsipkan tidak dikembalikan. */
       resolve_ad_link: {
         Args: { p_username: string; p_slug: string };

@@ -208,8 +208,8 @@ export function ProviderCard({
             </div>
             <p className="text-xs text-muted-foreground">
               {provider === "XENDIT"
-                ? "Wajib: tempel URL ini di dashboard Xendit, menu Settings lalu Webhooks, pada baris QR code. Tanpa ini booking yang sudah dibayar tidak tercatat lunas dan otomatis dibatalkan."
-                : "Marky mengirim URL ini otomatis di setiap transaksi QRIS. Sebagai cadangan, tempel juga di dashboard Midtrans pada kolom Payment Notification URL."}
+                ? "Wajib: tempel URL ini di dashboard Xendit, menu Settings lalu Webhooks, pada baris QR code, dan juga pada baris Invoices paid bila Anda memakai bayar online pesanan meja. Tanpa ini pembayaran tidak tercatat lunas dan otomatis dibatalkan."
+                : "Marky mengirim URL ini otomatis di setiap transaksi QRIS. Tempel juga di dashboard Midtrans pada kolom Payment Notification URL; ini wajib bila Anda memakai bayar online pesanan meja."}
             </p>
           </div>
         </CardContent>

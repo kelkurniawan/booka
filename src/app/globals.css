@@ -189,3 +189,12 @@
     animation: none;
   }
 }
+
+/* Cetak QR meja dan invoice: kerangka dashboard tidak ikut tercetak. */
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  [data-print="hidden"] {
+    display: none !important;
+  }
+}

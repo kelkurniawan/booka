@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import type { DiningArea, DiningTable } from "@/types/database";
 
 type Area = Pick<DiningArea, "id" | "name" | "sort_order">;
-type Table = Omit<DiningTable, "merchant_id" | "created_at" | "updated_at">;
+type Table = Omit<DiningTable, "merchant_id" | "created_at" | "updated_at" | "qr_token" | "ordering_active">;
 type SaveResult = { ok: true } | { ok: false; error: string };
 type Dialogs = { kind: "add" | "rename" | "delete" } | null;
 
