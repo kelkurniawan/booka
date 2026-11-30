@@ -1,7 +1,7 @@
 import { pctText, rpFull, rpShort } from "@/lib/analytics/format";
 import type { Period } from "@/lib/analytics/params";
 import type { Revenue } from "@/lib/analytics/types";
-import { num, periodPhrase, type Color } from "@/lib/analytics/view";
+import { periodPhrase, type Color } from "@/lib/analytics/view";
 
 import { FG, Swatch } from "./bar";
 import { DataTable } from "./data-table";
@@ -82,9 +82,10 @@ export function PaymentDonut({ revenue, period, owedHref }: { revenue: Revenue; 
           <span className="text-muted-foreground">DP diterima, sisa di tempat</span>
           <strong className="tabular-nums">{rpShort(revenue.dp_held)}</strong>
         </div>
-        {owedHref && revenue.owed_count > 0 ? (
+        {/* Tanpa angka: halaman Booking belum punya saringan yang persis sama dengan "belum ditagih". */}
+        {owedHref && revenue.owed > 0 ? (
           <a href={owedHref} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
-            Lihat {num(revenue.owed_count)} booking yang belum lunas
+            Tagih di Booking
           </a>
         ) : null}
       </div>

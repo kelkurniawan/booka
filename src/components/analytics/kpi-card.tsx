@@ -27,6 +27,7 @@ export function KpiCard({
   spark,
   color,
   href,
+  action,
 }: {
   label: string;
   short?: string;
@@ -36,6 +37,8 @@ export function KpiCard({
   spark: number[];
   color: Color;
   href?: string;
+  /** Teks tautan yang tampil bila `href` ada, misalnya "Tagih di Booking". */
+  action?: string;
 }) {
   const s = spark.length > 1 ? sparkPath(spark) : null;
   const body = (
@@ -61,6 +64,7 @@ export function KpiCard({
       ) : null}
       {/* Di HP catatan disembunyikan, kecuali nilainya "Data belum cukup": angka mentah tetap tampil. */}
       <span className={cn("text-muted-foreground text-xs md:block", value !== NOT_ENOUGH && "hidden")}>{note}</span>
+      {href && action ? <span className="text-xs font-medium underline underline-offset-4">{action}</span> : null}
     </>
   );
   const cls = "bg-card text-card-foreground flex min-w-0 flex-col gap-1.5 rounded-xl border p-3 md:p-4";

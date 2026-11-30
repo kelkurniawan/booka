@@ -41,6 +41,7 @@ test("kpiRows: enam kartu urutan papan", () => {
   assert.deepEqual(rows.map((r) => r.label), [
     "Uang masuk", "Belum tertagih", "Booking terkonfirmasi", "Tidak datang", "Batal", "Pelanggan kembali",
   ]);
+  assert.deepEqual(rows.map((r) => r.id), ["revenue", "owed", "confirmed", "no_show", "cancelled", "returning"]);
   assert.equal(rows[0].trend?.text, "naik 12%");
   assert.equal(rows[0].note, "dari 40 booking lunas");
   assert.equal(rows[3].value, "10%");

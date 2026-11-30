@@ -25,7 +25,11 @@ export function fewText(created: number): string | null {
 // ---------------------------------------------------------------------------
 // Kartu ringkasan
 
+export type KpiId = "revenue" | "owed" | "confirmed" | "no_show" | "cancelled" | "returning";
+
 export type KpiRow = {
+  /** Kunci stabil untuk dicocokkan pemanggil (jangan cocokkan label). */
+  id: KpiId;
   label: string;
   short: string;
   value: string;
@@ -46,35 +50,35 @@ export function kpiRows(o: Overview, compare = true): KpiRow[] {
   const r = (part: number, whole: number) => rate(part, whole) ?? 0;
   return [
     {
-      label: "Uang masuk", short: "Uang masuk", color: 1,
+      id: "revenue", label: "Uang masuk", short: "Uang masuk", color: 1,
       value: rpShort(c.revenue), note: `dari ${num(c.paid_bookings)} booking lunas`, spark: o.spark.revenue,
       // Uang masuk memuat pesanan meja, jadi sampelnya booking lunas ditambah pesanan lunas.
       trend: t(c.revenue, p.revenue, true, "pct", Math.min(c.paid_bookings + c.paid_orders, p.paid_bookings + p.paid_orders)),
     },
     {
       // Belum tertagih tidak punya angka periode sebelumnya.
-      label: "Belum tertagih", short: "Belum tertagih", color: 4,
+      id: "owed", label: "Belum tertagih", short: "Belum tertagih", color: 4,
       value: rpShort(c.owed), note: `${num(c.owed_count)} booking bayar di tempat`, spark: [], trend: null,
     },
     {
-      label: "Booking terkonfirmasi", short: "Terkonfirmasi", color: 2,
+      id: "confirmed", label: "Booking terkonfirmasi", short: "Terkonfirmasi", color: 2,
       value: num(c.confirmed), note: `dari ${num(c.created)} yang dibuat`, spark: o.spark.confirmed,
       trend: t(c.confirmed, p.confirmed, true, "pct", Math.min(c.created, p.created)),
     },
     {
-      label: "Tidak datang", short: "Tidak datang", color: 3,
+      id: "no_show", label: "Tidak datang", short: "Tidak datang", color: 3,
       value: pctText(rate(c.no_show, c.marked), c.marked), note: `dari ${num(c.marked)} yang ditandai`,
       spark: o.spark.no_show,
       trend: t(r(c.no_show, c.marked), r(p.no_show, p.marked), false, "point", Math.min(c.marked, p.marked)),
     },
     {
-      label: "Batal", short: "Batal", color: 3,
+      id: "cancelled", label: "Batal", short: "Batal", color: 3,
       value: pctText(rate(c.cancelled, c.created), c.created), note: `${num(c.cancelled)} booking`,
       spark: o.spark.cancelled,
       trend: t(r(c.cancelled, c.created), r(p.cancelled, p.created), false, "point", Math.min(c.created, p.created)),
     },
     {
-      label: "Pelanggan kembali", short: "Kembali", color: 4,
+      id: "returning", label: "Pelanggan kembali", short: "Kembali", color: 4,
       value: pctText(rate(c.returning, c.confirmed), c.confirmed), note: "pernah booking sebelumnya", spark: [],
       trend: t(r(c.returning, c.confirmed), r(p.returning, p.confirmed), true, "point", Math.min(c.confirmed, p.confirmed)),
     },

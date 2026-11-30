@@ -31,7 +31,7 @@ export function SectionCard({
     <section aria-labelledby={id} className={cn("bg-card text-card-foreground flex min-w-0 flex-col gap-3 rounded-xl border p-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
-          <h2 id={id} className="text-sm font-semibold">{title}</h2>
+          <h3 id={id} className="text-sm font-semibold">{title}</h3>
           {sub ? <p className="text-muted-foreground text-xs">{sub}</p> : null}
           {filterOn ? <p className="text-muted-foreground text-xs">Tidak disaring per layanan</p> : null}
         </div>

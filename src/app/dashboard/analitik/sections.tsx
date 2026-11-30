@@ -50,8 +50,13 @@ const funnel = cache(async (p: AnalyticsParams) => loadFunnel(await client(), p)
 
 type P = { params: AnalyticsParams };
 
-/** Belum tertagih = jadwal sudah lewat, jadi tab Riwayat dengan saringan Belum bayar. */
-const OWED_HREF = buildBookingsHref({ tab: "HISTORY", q: "", page: 1, size: DEFAULT_PAGE_SIZE, bayar: "BELUM_BAYAR" });
+/**
+ * Belum tertagih: booking lewat dengan sisa di tempat ada di tab Perlu tindakan (selama 7 hari).
+ * Tanpa saringan bayar: kelompok Belum bayar tidak memuat sisa DP. shortcut: tautan tidak
+ * persis sama dengan angka kartu, ganti ke saringan "sisa belum ditagih" bila Booking punya.
+ */
+const OWED_HREF = buildBookingsHref({ tab: "ACTION", q: "", page: 1, size: DEFAULT_PAGE_SIZE });
+const OWED_ACTION = "Tagih di Booking";
 
 // Bagian yang tidak kena saringan layanan memberi catatan saat saringan aktif.
 const filterOn = (p: AnalyticsParams) => p.serviceId !== null;
@@ -80,7 +85,7 @@ export async function KpiSection({ params }: P) {
   return (
     <section aria-label="Ringkasan" className={KPI_GRID}>
       {kpiRows(o.data, params.compare).map((k) => (
-        <KpiCard key={k.label} {...k} href={k.label === "Belum tertagih" ? OWED_HREF : undefined} />
+        <KpiCard key={k.id} {...k} {...(k.id === "owed" ? { href: OWED_HREF, action: OWED_ACTION } : {})} />
       ))}
     </section>
   );
@@ -145,7 +150,7 @@ export async function ServicesSection({ params }: P) {
 export async function UtilizationSection({ params }: P) {
   const r = await resources(params);
   if (!r.ok) return <Fail id="analitik-terisi" title="Terisi" message={r.message} params={params} />;
-  return <Utilization resources={r.data} />;
+  return <Utilization key={chartKey(params)} resources={r.data} />;
 }
 
 export async function CustomersSection({ params }: P) {

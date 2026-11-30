@@ -15,13 +15,14 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { parseAnalyticsParams } from "@/lib/analytics/params";
+import { analyticsHref, parseAnalyticsParams } from "@/lib/analytics/params";
 import { requireMerchant } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 import { FilterLine, HeaderControls } from "./controls";
+import { PartBoundary } from "./part-boundary";
 import {
   CancelSection,
   ChannelSection,
@@ -46,11 +47,18 @@ export const metadata: Metadata = { title: "Analitik" };
 
 const DESCRIPTION = "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti.";
 
-/** Satu kartu dalam baris flex-wrap; kosong (bagian mengembalikan null) = disembunyikan. */
-function Part({ className, tall, tour, children }: { className: string; tall?: boolean; tour?: string; children: ReactNode }) {
+type PartProps = { className: string; title: string; retry: string; tall?: boolean; tour?: string; children: ReactNode };
+
+/**
+ * Satu kartu dalam baris flex-wrap; kosong (bagian mengembalikan null) = disembunyikan.
+ * Batas error per kartu dikunci URL supaya reset saat periode atau saringan berubah.
+ */
+function Part({ className, title, retry, tall, tour, children }: PartProps) {
   return (
     <div className={cn("grid min-w-0 empty:hidden", className)} data-tour={tour}>
-      <Suspense fallback={<CardSkeleton tall={tall} />}>{children}</Suspense>
+      <PartBoundary key={retry} id={`analitik-gagal-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`} title={title} retryHref={retry}>
+        <Suspense fallback={<CardSkeleton tall={tall} />}>{children}</Suspense>
+      </PartBoundary>
     </div>
   );
 }
@@ -92,16 +100,21 @@ export default async function AnalyticsPage({
 
   const params = parseAnalyticsParams(await searchParams, new Date());
   const supabase = await createClient();
-  const [any, service] = await Promise.all([
-    // Usaha baru = belum pernah ada booking sama sekali (bukan hanya di periode ini).
+  const retry = analyticsHref({}, params);
+  const [firstBooking, firstOrder, service] = await Promise.all([
+    // Usaha baru = belum pernah ada booking maupun pesanan meja (bukan hanya di periode ini).
     supabase.from("bookings").select("id").eq("merchant_id", user.id).limit(1),
+    supabase.from("orders").select("id").eq("merchant_id", user.id).limit(1),
     params.serviceId
       ? supabase.from("services").select("name").eq("id", params.serviceId).eq("merchant_id", user.id).maybeSingle()
       : null,
   ]);
-  if (any.error) console.error("[analitik] gagal memeriksa booking pertama", { userId: user.id, error: any.error });
+  for (const [what, r] of [["booking", firstBooking], ["pesanan meja", firstOrder]] as const) {
+    if (r.error) console.error(`[analitik] gagal memeriksa ${what} pertama`, { userId: user.id, error: r.error });
+  }
+  if (service?.error) console.error("[analitik] gagal memuat nama layanan", { userId: user.id, error: service.error });
   // Gagal memeriksa = anggap bukan usaha baru; bagian-bagian di bawah menangani gagalnya sendiri.
-  const isNew = !any.error && any.data.length === 0;
+  const isNew = !firstBooking.error && !firstOrder.error && firstBooking.data.length === 0 && firstOrder.data.length === 0;
   const serviceName = params.serviceId ? (service?.data?.name ?? "tidak ditemukan") : null;
 
   const header = (
@@ -138,9 +151,9 @@ export default async function AnalyticsPage({
           </div>
         </section>
         <Row>
-          <Part className="flex-[1_1_300px]"><PaymentSection params={params} /></Part>
-          <Part className="flex-[1_1_300px]"><FunnelSection params={params} /></Part>
-          <Part className="flex-[1_1_300px]"><NoShowSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" title="Cara pelanggan membayar" retry={retry}><PaymentSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" title="Dari kunjungan sampai bayar" retry={retry}><FunnelSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" title="Tidak datang per hari" retry={retry}><NoShowSection params={params} /></Part>
         </Row>
       </>
     );
@@ -151,43 +164,46 @@ export default async function AnalyticsPage({
       {header}
 
       <div data-tour="analytics-summary">
-        <Suspense fallback={<KpiSkeleton />}>
-          <KpiSection params={params} />
-        </Suspense>
+        <PartBoundary key={retry} id="analitik-gagal-ringkasan" title="Ringkasan" retryHref={retry}>
+          <Suspense fallback={<KpiSkeleton />}>
+            <KpiSection params={params} />
+          </Suspense>
+        </PartBoundary>
       </div>
 
+      <h2 className="sr-only">Uang masuk dan cara bayar</h2>
       <Row>
-        <Part className="flex-[2_1_560px]" tall tour="analytics-revenue"><RevenueSection params={params} /></Part>
-        <Part className="flex-[1_1_300px]" tall><PaymentSection params={params} /></Part>
+        <Part className="flex-[2_1_560px]" tall tour="analytics-revenue" title="Uang masuk" retry={retry}><RevenueSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" tall title="Cara pelanggan membayar" retry={retry}><PaymentSection params={params} /></Part>
       </Row>
 
       <Group>Di mana pelanggan berhenti</Group>
       <Row>
-        <Part className="flex-[2_1_460px]"><FunnelSection params={params} /></Part>
-        <Part className="flex-[1_1_280px]"><CancelSection params={params} /></Part>
-        <Part className="flex-[1_1_260px]"><NoShowSection params={params} /></Part>
+        <Part className="flex-[2_1_460px]" title="Dari kunjungan sampai bayar" retry={retry}><FunnelSection params={params} /></Part>
+        <Part className="flex-[1_1_280px]" title="Kenapa booking batal" retry={retry}><CancelSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" title="Tidak datang per hari" retry={retry}><NoShowSection params={params} /></Part>
       </Row>
 
       <Group>Kapan dan apa yang laku</Group>
       <Row>
-        <Part className="flex-[2_1_520px]" tall><HeatmapSection params={params} /></Part>
-        <Part className="flex-[1_1_380px]" tour="analytics-services"><ServicesSection params={params} /></Part>
+        <Part className="flex-[2_1_520px]" tall title="Jam ramai" retry={retry}><HeatmapSection params={params} /></Part>
+        <Part className="flex-[1_1_380px]" tour="analytics-services" title="Layanan teratas" retry={retry}><ServicesSection params={params} /></Part>
       </Row>
       <Row>
-        <Part className="flex-[1_1_340px]"><UtilizationSection params={params} /></Part>
-        <Part className="flex-[1_1_340px]"><CustomersSection params={params} /></Part>
-        <Part className="flex-[1_1_280px]"><LeadSection params={params} /></Part>
+        <Part className="flex-[1_1_340px]" title="Terisi" retry={retry}><UtilizationSection params={params} /></Part>
+        <Part className="flex-[1_1_340px]" title="Pelanggan baru dan kembali" retry={retry}><CustomersSection params={params} /></Part>
+        <Part className="flex-[1_1_280px]" title="Seberapa jauh hari mereka memesan" retry={retry}><LeadSection params={params} /></Part>
       </Row>
 
       <Group>Dari mana pelanggan datang</Group>
       <Row>
-        <Part className="flex-[2_1_520px]"><ChannelSection params={params} /></Part>
-        <Part className="flex-[1_1_260px]"><LinksSection params={params} /></Part>
+        <Part className="flex-[2_1_520px]" title="Kanal" retry={retry}><ChannelSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" title="Klik tautan di halaman bio" retry={retry}><LinksSection params={params} /></Part>
       </Row>
       <Row>
-        <Part className="flex-[1_1_300px]"><VoucherSection params={params} /></Part>
-        <Part className="flex-[1_1_300px]"><OrdersSection params={params} /></Part>
-        <Part className="flex-[1_1_260px]"><NotifSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" title="Voucher" retry={retry}><VoucherSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" title="Pesan dari meja" retry={retry}><OrdersSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" title="Pesan otomatis terkirim" retry={retry}><NotifSection params={params} /></Part>
       </Row>
 
       <p className="text-muted-foreground text-xs">
