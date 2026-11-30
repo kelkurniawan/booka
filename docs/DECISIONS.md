@@ -695,3 +695,21 @@ Spek: `docs/superpowers/specs/2026-11-30-pesan-meja-qr-dan-invoice-design.md`.
 **Diterima sadar:** `expiry` Midtrans tanpa `start_time` dihitung sejak tamu memilih kanal, jadi transaksi bisa dibayar setelah pesanan kedaluwarsa; itu tertangkap sebagai `DUPLICATE`. Dua ketukan bayar yang benar-benar bersamaan bisa membuat dua tautan. Tidak ada cek status ke gateway bila webhook tidak sampai. Pembatalan pesanan kedaluwarsa terjadi saat data dibaca atau ditulis; tidak ditambahkan ke cron.
 
 **Migration:** `20261130000100` sampai `000400`. Sebelum produksi, pastikan tidak ada merchant ber-username `meja`. Terapkan migration sebelum deploy. **Tes DB:** bagian 87 sampai 90.
+
+## 45. Jadwal semua usaha, status bayar, kode pesanan, dan invoice booking
+
+Spek: `docs/superpowers/specs/2026-11-30-jadwal-umum-dan-kode-pesanan-design.md`.
+
+**Putusan:**
+
+1. **Kolom jadwal dipilih otomatis** di `/dashboard/jadwal`: lapangan, lalu meja (`table_mode` TABLE), lalu staf (lebih dari satu aktif), lalu hari. Kolom "Lainnya" hanya muncul bila punya blok yang terlihat. Rentang jam melebar sampai menutup booking di luar jam buka. `PENDING` yang sudah kedaluwarsa tidak digambar (`holdsSlot`).
+2. **Empat kelompok status bayar dari satu aturan,** `paymentState` (`src/lib/booking/payment-state.ts`), dipakai di setiap layar. Sisa bayar booking `REQUESTED` adalah harga penuh.
+3. **Pencarian kode:** awalan `BK` hanya mencocokkan rentang id. Istilah 6 heksadesimal tanpa awalan juga mencocokkan nama dan WhatsApp. Query selalu memakai `.eq("merchant_id")`.
+4. **Invoice booking berbagi penomoran** dengan invoice pesanan meja lewat `invoice_counters`. `next_invoice_number` dan `invoice_seller` dipisahkan dari fungsi pesanan meja, yang perilakunya tidak berubah.
+5. **Terbit lewat trigger** `bookings_issue_invoice` saat status menjadi `PAID` atau `paid_on_site_at` terisi. `issue_booking_invoice` juga menerbitkan bila `paid_at` terisi (lunas lalu dibatalkan).
+6. **Trigger menelan kegagalan penerbitan** dengan peringatan, supaya update `PAID` dari webhook tidak pernah ter-rollback. Invoice lalu terbit saat pertama dibuka, memakai periode dan `issued_at` saat dibuka.
+7. **`issue_booking_invoice` tidak memegang kunci advisory merchant,** karena berisiko deadlock dengan `move_booking_slot`. Kunci baris penghitung dan `unique(merchant_id, number)` sudah cukup.
+8. **BK103 dan BK104** sama-sama tampil sebagai halaman 404.
+9. **`@page` struk** memakai `{lebar}mm 297mm`, karena panjang diikuti `auto` bukan CSS yang sah.
+
+**Migration:** `20261201000100` (panduan halaman jadwal), `000200` (invoice booking), `000300` (`paid_at` dan pengerasan kepemilikan). Wajib diterapkan ke produksi SEBELUM deploy.

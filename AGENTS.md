@@ -139,27 +139,18 @@ cuma lewat `settle_order_payment`. Rumus pajak punya dua sumber identik:
 `order_tax` (SQL) dan `orderTotals()` (`src/lib/orders/totals.ts`). Kode
 BK090 sampai BK102 (DECISIONS #44).
 
+Jadwal semua usaha, status bayar, kode pesanan, dan invoice booking: jadwal
+harian di `/dashboard/jadwal` memilih kolomnya sendiri (lapangan, meja, staf,
+atau hari), status bayar satu aturan `paymentState`
+(`src/lib/booking/payment-state.ts`) di semua layar, pencarian kode `BK` di
+daftar booking, dan invoice booking di `/dashboard/bookings/[id]/invoice` dan
+`/pesanan/[token]/invoice` (A4 dan struk kasir) yang berbagi urutan nomor dengan
+invoice pesanan meja lewat `invoice_counters`. Terbit lewat trigger
+`bookings_issue_invoice`. Kode BK103 dan BK104 (DECISIONS #45).
+
 Logo Marky "Cap m" (DESIGN.md bagian Logo): bentuk satu sumber di
 `src/lib/brand/mark.ts`, komponen di `src/components/brand/marky-mark.tsx`,
 favicon dan ikon dibuat ulang dengan `npm run brand:icons`.
-
-## Pekerjaan berjalan (serah terima)
-
-Fitur "Jadwal semua usaha, status bayar, kode pesanan, dan invoice booking"
-sedang dikerjakan di cabang `fitur/jadwal-kode`. Akun atau sesi lain bisa
-melanjutkan dari sini:
-
-- Spek (mengikat): `docs/superpowers/specs/2026-11-30-jadwal-umum-dan-kode-pesanan-design.md`
-- Rencana kerja 7 tugas: `docs/superpowers/plans/2026-11-30-jadwal-umum-dan-kode-pesanan.md`
-- Papan Claude Design: J1, J2, K1 sampai K4 di `docs/design/booking-flow/`
-  (`JadwalUmum`, `JadwalHP`, `KodeBooking`, `PesananKode`, `InvoiceBooking`,
-  `StrukKasir`), kanvas https://claude.ai/artifact/RSGQtRjX4RQivoVekkfgeo
-- Progres per tugas tercatat di `.superpowers/sdd/2026-11-30-jadwal-umum-dan-kode-pesanan/progress.md`
-  (tidak di-commit). Tugas yang sudah punya baris `Task N: complete` tidak
-  dikerjakan ulang; cocokkan juga dengan `git log`.
-- Cara melanjutkan: jalankan skill `superpowers:executing-plans` (atau
-  `superpowers:subagent-driven-development`) dengan path rencana di atas.
-- Hapus bagian ini di Task 7 rencana, saat fitur selesai.
 
 Rute auth berbahasa Indonesia: `/masuk`, `/daftar`, `/lupa-password`,
 `/reset-password`. Email+password adalah jalur utama; Google dan Magic Link

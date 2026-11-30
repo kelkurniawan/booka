@@ -988,6 +988,15 @@ Daftar lengkap: `docs/ERROR-CODES.md` (satu tabel untuk semua lapisan; pemetaan 
 
 Catatan ketidakkonsistenan antarlapisan ada di akhir `docs/ERROR-CODES.md`: satu kode punya kalimat berbeda menurut lapisan (nada publik, pelanggan, merchant) secara sengaja; `POST /api/vouchers/check` belum punya `code` mesin stabil; 23505 pada `POST /api/bookings` jatuh ke 500 umum.
 
+### 5.16 Jadwal, status bayar, dan invoice booking
+
+Spek dan putusan: DECISIONS #45.
+
+- Jadwal `/dashboard/jadwal`: kolom dipilih otomatis (lapangan, meja, staf, hari), kolom "Lainnya" hanya bila ada blok terlihat, rentang jam melebar menutup booking di luar jam buka, `PENDING` kedaluwarsa tidak digambar.
+- Status bayar: empat kelompok dari `paymentState`, sama di semua layar; sisa bayar `REQUESTED` adalah harga penuh.
+- Pencarian kode di daftar booking: awalan `BK` hanya rentang id; istilah 6 heksadesimal juga mencocokkan nama dan WhatsApp.
+- Invoice booking terbit lewat trigger `bookings_issue_invoice` (status `PAID`, `paid_on_site_at`, atau `paid_at` untuk lunas lalu batal), bernomor bersama invoice pesanan meja. Tanpa pembayaran, tidak ada invoice (BK104, 404).
+
 ---
 
 ## Lampiran A. Daftar rute
@@ -1003,6 +1012,7 @@ Catatan ketidakkonsistenan antarlapisan ada di akhir `docs/ERROR-CODES.md`: satu
 | `/[username]/terima-kasih` | `?e=<pixel_event_id>` (belum rilis) |
 | `/pesanan/[token]` | Status dan kelola booking |
 | `/pesanan/[token]/ubah-jadwal`, `/pesanan/[token]/pengingat` | Ubah jadwal dan pengingat |
+| `/pesanan/[token]/invoice` | Invoice booking untuk pelanggan (A4 dan struk; 404 bila belum ada invoice) |
 | `/sw.js`, `robots`, `sitemap`, OG | Service worker dan SEO |
 
 **Auth**
@@ -1018,7 +1028,9 @@ Catatan ketidakkonsistenan antarlapisan ada di akhir `docs/ERROR-CODES.md`: satu
 | --- | --- |
 | `/onboarding` | Wizard |
 | `/dashboard` | Hari ini |
-| `/dashboard/bookings`, `/dashboard/bookings/baru` | Booking dan booking manual |
+| `/dashboard/jadwal` | Jadwal harian semua usaha; kolom otomatis (lapangan, meja, staf, atau hari) |
+| `/dashboard/bookings`, `/dashboard/bookings/baru` | Booking (pencarian kode `BK`) dan booking manual |
+| `/dashboard/bookings/[id]/invoice` | Invoice booking untuk merchant (A4 dan struk kasir) |
 | `/dashboard/analitik` | Analitik (Studio) |
 | `/dashboard/halaman` | Tampilan halaman |
 | `/dashboard/tautan` | Link-in-bio (belum rilis) |
