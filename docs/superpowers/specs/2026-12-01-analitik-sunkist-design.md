@@ -1,6 +1,6 @@
 # Analitik lengkap dengan grafik interaktif "Sunkist"
 
-Tanggal: 2026-12-01. Status: disetujui pemilik (desain di kanvas), menunggu rencana kerja.
+Tanggal: 2026-12-01. Status: disetujui pemilik (desain di kanvas, tier diputuskan).
 
 Papan Claude Design: https://claude.ai/artifact/S1upmXzo6thKVpuk6vove9 (salinan lokal di
 `docs/design/analitik/`: `Main` desktop, `Hp` ponsel, `Kosong` keadaan kosong/memuat/gagal,
@@ -236,8 +236,8 @@ kosongnya sendiri.
 
 ## Keputusan pemilik
 
-- Gating tier: Analitik saat ini khusus Studio (semua merchant Studio selama akses awal gratis).
-  Spek ini tidak mengubahnya kecuali pemilik memutuskan lain.
+- Gating tier (diputuskan 2026-12-01): Analitik tetap khusus Studio. Starter dan Pro tetap melihat
+  kartu ajakan upgrade; ringkasan 7 hari di Hari ini tetap untuk semua.
 
 ## Keputusan builder check (keputusan penulis spek, boleh dikoreksi pemilik)
 
