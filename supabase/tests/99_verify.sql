@@ -8040,3 +8040,231 @@ select pg_temp.is79('t92.28 invoice kedua untuk booking yang sama ditolak invoic
   pg_temp.err79(format($q$insert into public.invoices (merchant_id, booking_id, number, seller)
     values ('92929292-0000-0000-0000-000000000001', %L, 'X92-3', '{}')$q$, pg_temp.b92(1))),
   '23505:invoices_booking_key');
+
+-- ===========================================================================
+-- 93. Analitik: ringkasan dan uang (20261202000100)
+-- ===========================================================================
+-- A berisi, B pembanding, C kosong. Periode uji tetap: November 2026 WIB
+-- ([1 Nov 00.00, 1 Des 00.00) +07). Jadwal yang menentukan "belum tertagih"
+-- dan "DP diterima" relatif terhadap now() karena keduanya ukuran saat ini.
+insert into auth.users (id, email) values
+  ('93939393-0000-0000-0000-000000000001', 'a93@example.com'),
+  ('93939393-0000-0000-0000-000000000002', 'b93@example.com'),
+  ('93939393-0000-0000-0000-000000000003', 'c93@example.com');
+update public.merchants set username = 'analitik-93a', subscription_tier = 'STUDIO' where id = '93939393-0000-0000-0000-000000000001';
+update public.merchants set username = 'analitik-93b', subscription_tier = 'STUDIO' where id = '93939393-0000-0000-0000-000000000002';
+update public.merchants set username = 'analitik-93c', subscription_tier = 'STUDIO' where id = '93939393-0000-0000-0000-000000000003';
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode) values
+  ('93939393-5e00-0000-0000-000000000001', '93939393-0000-0000-0000-000000000001', 'Layanan A93', 100000, 60, 'FULL'),
+  ('93939393-5e00-0000-0000-000000000002', '93939393-0000-0000-0000-000000000002', 'Layanan B93', 100000, 60, 'FULL');
+
+insert into public.bookings (id, merchant_id, service_id, service_name, service_price, duration_minutes,
+  start_datetime, end_datetime, customer_name, customer_whatsapp, status, expires_at,
+  amount_due_now, amount_due_on_site, payment_mode, paid_at, paid_on_site_at, paid_on_site_method,
+  attended_at, no_show_at, created_at, cancelled_at, cancel_reason)
+select ('93939393-b000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, m::uuid, svc::uuid, 'Layanan 93', due_now + on_site, 60,
+  st, st + interval '1 hour', 'Pelanggan 93', wa, s::public.booking_status, now() + interval '15 minutes',
+  due_now, on_site, mode::public.payment_mode, paid, site_at, site_m::public.on_site_payment_method,
+  att, ns, cr, case when s = 'CANCELLED' then cr end, case when s = 'CANCELLED' then 'Dibatalkan pelanggan' end
+from (values
+  -- A1: FULL lunas 23.30 WIB 30 Nov (batas hari terakhir periode)
+  (1, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'PAID', 100000, 0, 'FULL',
+   now() + interval '2 days', '+6281393000001', '2026-11-30 16:30Z'::timestamptz, null::timestamptz, null,
+   null::timestamptz, null::timestamptz, '2026-11-10 03:00Z'::timestamptz),
+  -- A2: DEPOSIT 50.000 lunas, sisa 30.000 dibayar di tempat tunai
+  (2, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'PAID', 50000, 30000, 'DEPOSIT',
+   now() - interval '3 days', '+6281393000002', '2026-11-12 03:00Z', '2026-11-15 05:00Z', 'CASH', null, null, '2026-11-11 03:00Z'),
+  -- A3: ON_SITE 80.000 belum dibayar, jadwal sudah lewat
+  (3, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'CONFIRMED', 0, 80000, 'ON_SITE',
+   now() - interval '1 day', '+6281393000003', null, null, null, null, null, '2026-11-12 03:00Z'),
+  -- A4: DEPOSIT 40.000 lunas Oktober (periode sebelumnya), jadwal besok, sisa 60.000
+  (4, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'PAID', 40000, 60000, 'DEPOSIT',
+   now() + interval '1 day', '+6281393000004', '2026-10-20 03:00Z', null, null, null, null, '2026-10-20 03:00Z'),
+  -- A5: lunas September lalu dibatalkan
+  (5, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'CANCELLED', 70000, 0, 'FULL',
+   '2026-09-20 03:00Z', '+6281393000005', '2026-09-10 03:00Z', null, null, null, null, '2026-09-10 03:00Z'),
+  -- A6, A7: gratis, nomor sama; A6 hadir, A7 tidak datang (A7 = pelanggan kembali)
+  (6, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'CONFIRMED', 0, 0, 'FULL',
+   '2026-11-05 03:00Z', '+6281393000006', null, null, null, '2026-11-05 04:00Z', null, '2026-11-01 03:00Z'),
+  (7, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'CONFIRMED', 0, 0, 'FULL',
+   '2026-11-06 03:00Z', '+6281393000006', null, null, null, null, '2026-11-06 04:00Z', '2026-11-02 03:00Z'),
+  -- A8: dibuat November, batal tanpa dibayar
+  (8, '93939393-0000-0000-0000-000000000001', '93939393-5e00-0000-0000-000000000001', 'CANCELLED', 50000, 0, 'FULL',
+   '2026-11-08 03:00Z', '+6281393000008', null, null, null, null, null, '2026-11-03 03:00Z'),
+  -- B1: milik B, FULL 10.000 lunas November
+  (21, '93939393-0000-0000-0000-000000000002', '93939393-5e00-0000-0000-000000000002', 'PAID', 10000, 0, 'FULL',
+   now() + interval '3 days', '+6281393000021', '2026-11-10 03:00Z', null, null, null, null, '2026-11-10 03:00Z')
+) v(n, m, svc, s, due_now, on_site, mode, st, wa, paid, site_at, site_m, att, ns, cr);
+
+-- Pesanan meja 25.000 lunas di kasir lewat QRIS kasir, 20 Nov
+insert into public.orders (id, merchant_id, table_label, code, idempotency_key, customer_name, payment_method,
+  payment_state, status, subtotal, total, paid_at, created_at) values
+  ('93939393-0d00-0000-0000-000000000001', '93939393-0000-0000-0000-000000000001', 'Meja 1', 'A93', gen_random_uuid(),
+   'Tamu 93', 'CASHIER', 'PAID', 'COMPLETED', 25000, 25000, '2026-11-20 05:00Z', '2026-11-20 04:00Z');
+insert into public.order_payments (merchant_id, order_id, source, reference, amount, status, channel, paid_at) values
+  ('93939393-0000-0000-0000-000000000001', '93939393-0d00-0000-0000-000000000001', 'CASHIER', 'kasir_93', 25000,
+   'PAID', 'QRIS_KASIR', '2026-11-20 05:00Z');
+
+select pg_temp.is79('t93.0 fixture lengkap',
+  (select count(*)::text from public.bookings where merchant_id::text like '93939393-%')
+    || ':' || (select count(*)::text from public.orders where merchant_id = '93939393-0000-0000-0000-000000000001'), '9:1');
+
+-- Memanggil RPC sebagai authenticated dengan sub tertentu; error = {"error": sqlstate}.
+create or replace function pg_temp.an93(p_sub uuid, p_sql text) returns jsonb language plpgsql as $$
+declare v jsonb;
+begin
+  perform set_config('request.jwt.claim.sub', p_sub::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  execute 'set local role authenticated';
+  execute p_sql into v;
+  execute 'reset role';
+  return v;
+exception when others then
+  execute 'reset role';
+  return jsonb_build_object('error', sqlstate);
+end $$;
+create temp table r93 (k text primary key, v jsonb);
+insert into r93 values
+  ('ov_a', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('ov_a_svc', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z', '93939393-5e00-0000-0000-000000000001')$q$)),
+  ('ov_a_svc_b', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z', '93939393-5e00-0000-0000-000000000002')$q$)),
+  ('ov_a_sep', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_overview('2026-08-31 17:00Z', '2026-09-30 17:00Z')$q$)),
+  ('ov_b', pg_temp.an93('93939393-0000-0000-0000-000000000002',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('ov_c', pg_temp.an93('93939393-0000-0000-0000-000000000003',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('rv_a', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('rv_a_week', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z', 'week')$q$)),
+  ('rv_a_svc', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z', 'day', '93939393-5e00-0000-0000-000000000001')$q$)),
+  ('rv_a_svc_b', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z', 'day', '93939393-5e00-0000-0000-000000000002')$q$)),
+  ('rv_b', pg_temp.an93('93939393-0000-0000-0000-000000000002',
+    $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('rv_c', pg_temp.an93('93939393-0000-0000-0000-000000000003',
+    $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$));
+create or replace function pg_temp.r93(p_k text) returns jsonb language sql as $$ select v from r93 where k = p_k $$;
+-- Ringkas satu objek jadi "kunci=nilai,..." urut kunci, supaya tes membandingkan semuanya sekaligus.
+create or replace function pg_temp.kv93(p jsonb) returns text language sql as $$
+  select coalesce(string_agg(key || '=' || coalesce(value #>> '{}', 'null'), ',' order by key), 'NULL') from jsonb_each(p)
+$$;
+create or replace function pg_temp.sum93(p jsonb, p_key text) returns text language sql as $$
+  select coalesce(sum((e ->> p_key)::numeric), 0)::text from jsonb_array_elements(p) e
+$$;
+
+-- hak akses
+select case when not has_function_privilege('anon', 'public.analytics_overview(timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.analytics_revenue(timestamptz, timestamptz, text, uuid)', 'EXECUTE')
+             and has_function_privilege('authenticated', 'public.analytics_overview(timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and has_function_privilege('authenticated', 'public.analytics_revenue(timestamptz, timestamptz, text, uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.analytics_window(timestamptz, timestamptz)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.analytics_window(timestamptz, timestamptz)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.analytics_cancel_category(text)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.analytics_cancel_category(text)', 'EXECUTE')
+  then 'OK   t93.1 anon tidak bisa execute, authenticated hanya dua RPC' else 'FAIL t93.1' end;
+
+-- ringkasan A November
+select pg_temp.is79('t93.2 ringkasan A periode ini', pg_temp.kv93(pg_temp.r93('ov_a') -> 'current'),
+  'cancelled=1,confirmed=5,created=6,marked=2,no_show=1,owed=80000,owed_count=1,paid_bookings=2,returning=1,revenue=205000,revenue_bookings=180000');
+select pg_temp.is79('t93.3 periode sebelumnya: DP Oktober, owed null', pg_temp.kv93(pg_temp.r93('ov_a') -> 'previous'),
+  'cancelled=0,confirmed=1,created=1,marked=0,no_show=0,owed=null,owed_count=null,paid_bookings=1,returning=0,revenue=40000,revenue_bookings=40000');
+select pg_temp.is79('t93.4 spark 12 irisan, jumlahnya sama dengan periode',
+  (select string_agg(k || ':' || jsonb_array_length(pg_temp.r93('ov_a') -> 'spark' -> k)
+     || ':' || (select sum(x::numeric) from jsonb_array_elements_text(pg_temp.r93('ov_a') -> 'spark' -> k) x), ',' order by k)
+   from unnest(array['cancelled', 'confirmed', 'no_show', 'revenue']) k),
+  'cancelled:12:1,confirmed:12:5,no_show:12:1,revenue:12:205000');
+select pg_temp.is79('t93.5 spark irisan terakhir memuat 23.30 WIB 30 Nov',
+  pg_temp.r93('ov_a') -> 'spark' -> 'revenue' ->> 11, '100000');
+select pg_temp.is79('t93.6 lunas lalu batal: masuk uang masuk dan batal, bukan terkonfirmasi',
+  (select string_agg(k || '=' || (pg_temp.r93('ov_a_sep') -> 'current' ->> k), ',' order by k)
+   from unnest(array['cancelled', 'confirmed', 'created', 'revenue']) k),
+  'cancelled=1,confirmed=0,created=1,revenue=70000');
+select pg_temp.is79('t93.7 saringan layanan sendiri: tanpa pesanan meja',
+  (pg_temp.r93('ov_a_svc') -> 'current' ->> 'revenue') || ':' || (pg_temp.r93('ov_a_svc') -> 'current' ->> 'created'), '180000:6');
+select pg_temp.is79('t93.8 layanan milik B dipanggil A = semua nol', pg_temp.kv93(pg_temp.r93('ov_a_svc_b') -> 'current'),
+  'cancelled=0,confirmed=0,created=0,marked=0,no_show=0,owed=0,owed_count=0,paid_bookings=0,returning=0,revenue=0,revenue_bookings=0');
+select pg_temp.is79('t93.9 B hanya melihat angkanya sendiri',
+  (pg_temp.r93('ov_b') -> 'current' ->> 'revenue') || ':' || (pg_temp.r93('ov_b') -> 'current' ->> 'created')
+    || ':' || (pg_temp.r93('ov_b') -> 'current' ->> 'owed'), '10000:1:0');
+select pg_temp.is79('t93.10 C kosong = nol, bukan null', pg_temp.kv93(pg_temp.r93('ov_c') -> 'current')
+    || '|' || (select string_agg(jsonb_array_length(v)::text || ':' || (select coalesce(sum(x::numeric), -1) from jsonb_array_elements_text(v) x), ',' order by k)
+               from jsonb_each(pg_temp.r93('ov_c') -> 'spark') s(k, v)),
+  'cancelled=0,confirmed=0,created=0,marked=0,no_show=0,owed=0,owed_count=0,paid_bookings=0,returning=0,revenue=0,revenue_bookings=0|12:0,12:0,12:0,12:0');
+
+-- uang A November per hari
+select pg_temp.is79('t93.11 total per seri', pg_temp.sum93(pg_temp.r93('rv_a') -> 'buckets', 'online') || ','
+    || pg_temp.sum93(pg_temp.r93('rv_a') -> 'buckets', 'deposit') || ',' || pg_temp.sum93(pg_temp.r93('rv_a') -> 'buckets', 'on_site') || ','
+    || pg_temp.sum93(pg_temp.r93('rv_a') -> 'buckets', 'orders') || ',' || pg_temp.sum93(pg_temp.r93('rv_a') -> 'buckets', 'previous'),
+  '100000,50000,30000,25000,40000');
+select pg_temp.is79('t93.12 belum tertagih dan DP diterima',
+  (pg_temp.r93('rv_a') ->> 'owed') || ':' || (pg_temp.r93('rv_a') ->> 'owed_count') || ':' || (pg_temp.r93('rv_a') ->> 'dp_held'),
+  '80000:1:60000');
+select pg_temp.is79('t93.13 cara bayar: gateway, tunai, QRIS kasir', pg_temp.kv93(pg_temp.r93('rv_a') -> 'methods'),
+  'cash=30000,gateway=150000,other=0,qris_cashier=25000,transfer=0');
+select pg_temp.is79('t93.14 30 ember harian lengkap, 1 sampai 30 Nov',
+  jsonb_array_length(pg_temp.r93('rv_a') -> 'buckets') || ':' || (pg_temp.r93('rv_a') -> 'buckets' -> 0 ->> 'start')
+    || ':' || (pg_temp.r93('rv_a') -> 'buckets' -> -1 ->> 'start'), '30:2026-11-01:2026-11-30');
+select pg_temp.is79('t93.15 lunas 23.30 WIB 30 Nov masuk ember 2026-11-30',
+  (select e ->> 'online' from jsonb_array_elements(pg_temp.r93('rv_a') -> 'buckets') e where e ->> 'start' = '2026-11-30'), '100000');
+select pg_temp.is79('t93.16 ember per seri pada tanggal Jakarta',
+  (select string_agg(e ->> 'start', ',' order by e ->> 'start') from jsonb_array_elements(pg_temp.r93('rv_a') -> 'buckets') e
+   where (e ->> 'online')::numeric + (e ->> 'deposit')::numeric + (e ->> 'on_site')::numeric + (e ->> 'orders')::numeric
+       + (e ->> 'previous')::numeric > 0),
+  '2026-11-12,2026-11-15,2026-11-19,2026-11-20,2026-11-30');
+select pg_temp.is79('t93.17 ember week mulai Senin',
+  (pg_temp.r93('rv_a_week') -> 'buckets' -> 0 ->> 'start') || ':'
+    || (select bool_and(extract(isodow from (e ->> 'start')::date) = 1)::text from jsonb_array_elements(pg_temp.r93('rv_a_week') -> 'buckets') e)
+    || ':' || pg_temp.sum93(pg_temp.r93('rv_a_week') -> 'buckets', 'online'),
+  '2026-10-26:true:100000');
+select pg_temp.is79('t93.18 saringan layanan: pesanan meja nol',
+  pg_temp.sum93(pg_temp.r93('rv_a_svc') -> 'buckets', 'orders') || ':' || (pg_temp.r93('rv_a_svc') -> 'methods' ->> 'qris_cashier')
+    || ':' || (pg_temp.r93('rv_a_svc') -> 'methods' ->> 'gateway'), '0:0:150000');
+select pg_temp.is79('t93.19 layanan milik B dipanggil A = nol',
+  pg_temp.sum93(pg_temp.r93('rv_a_svc_b') -> 'buckets', 'online') || ':' || pg_temp.kv93(pg_temp.r93('rv_a_svc_b') -> 'methods')
+    || ':' || (pg_temp.r93('rv_a_svc_b') ->> 'owed') || ':' || (pg_temp.r93('rv_a_svc_b') ->> 'dp_held'),
+  '0:cash=0,gateway=0,other=0,qris_cashier=0,transfer=0:0:0');
+select pg_temp.is79('t93.20 B tidak melihat uang A',
+  pg_temp.sum93(pg_temp.r93('rv_b') -> 'buckets', 'online') || ':' || pg_temp.sum93(pg_temp.r93('rv_b') -> 'buckets', 'orders')
+    || ':' || (pg_temp.r93('rv_b') ->> 'owed'), '10000:0:0');
+select pg_temp.is79('t93.21 C kosong: 30 ember nol, metode nol',
+  jsonb_array_length(pg_temp.r93('rv_c') -> 'buckets') || ':'
+    || (select sum((e ->> 'online')::numeric + (e ->> 'deposit')::numeric + (e ->> 'on_site')::numeric + (e ->> 'orders')::numeric
+          + (e ->> 'previous')::numeric)::text from jsonb_array_elements(pg_temp.r93('rv_c') -> 'buckets') e)
+    || ':' || pg_temp.kv93(pg_temp.r93('rv_c') -> 'methods') || ':' || (pg_temp.r93('rv_c') ->> 'owed') || ':'
+    || (pg_temp.r93('rv_c') ->> 'owed_count') || ':' || (pg_temp.r93('rv_c') ->> 'dp_held'),
+  '30:0:cash=0,gateway=0,other=0,qris_cashier=0,transfer=0:0:0:0');
+-- Keputusan builder 6: order_payments lunas = orders.total, jadi donut dan kartu 1 berjumlah sama.
+select pg_temp.is79('t93.22 jumlah cara bayar = uang masuk',
+  (select sum(value::numeric)::text from jsonb_each_text(pg_temp.r93('rv_a') -> 'methods')) || ':'
+    || (pg_temp.r93('ov_a') -> 'current' ->> 'revenue'), '205000:205000');
+
+-- BK105
+select pg_temp.is79('t93.23 p_to <= p_from = BK105', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+  $q$select public.analytics_overview('2026-11-30 17:00Z', '2026-11-30 17:00Z')$q$) ->> 'error', 'BK105');
+select pg_temp.is79('t93.24 tanpa rentang = BK105', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+  $q$select public.analytics_revenue()$q$) ->> 'error', 'BK105');
+select pg_temp.is79('t93.25 lebih dari 400 hari = BK105', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+  $q$select public.analytics_overview('2025-01-01 00:00Z', '2026-11-30 17:00Z')$q$) ->> 'error', 'BK105');
+select pg_temp.is79('t93.26 ember tidak dikenal = BK105', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+  $q$select public.analytics_revenue('2026-10-31 17:00Z', '2026-11-30 17:00Z', 'year')$q$) ->> 'error', 'BK105');
+select pg_temp.is79('t93.27 365 hari per bulan: 12 ember, Des 2025 sampai Nov 2026',
+  (select jsonb_array_length(v -> 'buckets') || ':' || (v -> 'buckets' -> 0 ->> 'start') || ':' || (v -> 'buckets' -> -1 ->> 'start')
+   from (select pg_temp.an93('93939393-0000-0000-0000-000000000001',
+     $q$select public.analytics_revenue('2025-11-30 17:00Z', '2026-11-30 17:00Z', 'month')$q$) v) x),
+  '12:2025-12-01:2026-11-01');
+
+-- kategori batal: tabel kasus sama dengan src/lib/analytics/cancel.test.ts
+select pg_temp.is79('t93.28 analytics_cancel_category',
+  (select string_agg(coalesce(r, 'null') || '=' || public.analytics_cancel_category(r), ',' order by o)
+   from (values (1, 'PAYMENT_EXPIRED'), (2, 'DP tidak dibayar dalam batas waktu'), (3, 'CUSTOMER'), (4, 'Dibatalkan pelanggan'),
+                (5, 'MERCHANT'), (6, 'Dibatalkan oleh merchant'), (7, 'Permintaan ditolak merchant'),
+                (8, 'Permintaan tidak dijawab dalam batas waktu'), (9, null), (10, 'xyz')) v(o, r)),
+  'PAYMENT_EXPIRED=PAYMENT_EXPIRED,DP tidak dibayar dalam batas waktu=PAYMENT_EXPIRED,CUSTOMER=CUSTOMER,Dibatalkan pelanggan=CUSTOMER,'
+  || 'MERCHANT=MERCHANT,Dibatalkan oleh merchant=MERCHANT,Permintaan ditolak merchant=REQUEST_REJECTED,'
+  || 'Permintaan tidak dijawab dalam batas waktu=REQUEST_EXPIRED,null=OTHER,xyz=OTHER');

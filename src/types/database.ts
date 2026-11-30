@@ -885,6 +885,47 @@ export type PaymentConnection = {
   updated_at: string;
 };
 
+/** Angka satu periode dari analytics_overview. owed/owed_count null di periode sebelumnya. */
+export type AnalyticsTotals = {
+  revenue: number;
+  revenue_bookings: number;
+  paid_bookings: number;
+  owed: number | null;
+  owed_count: number | null;
+  created: number;
+  confirmed: number;
+  marked: number;
+  no_show: number;
+  cancelled: number;
+  returning: number;
+};
+
+export type AnalyticsOverview = {
+  current: AnalyticsTotals;
+  previous: AnalyticsTotals;
+  /** 12 irisan sama panjang dari periode ini. */
+  spark: { revenue: number[]; confirmed: number[]; no_show: number[]; cancelled: number[] };
+};
+
+export type AnalyticsRevenueBucket = {
+  /** Tanggal awal ember di Asia/Jakarta, YYYY-MM-DD. */
+  start: string;
+  online: number;
+  deposit: number;
+  on_site: number;
+  orders: number;
+  /** Total ember yang sama satu periode sebelumnya. */
+  previous: number;
+};
+
+export type AnalyticsRevenue = {
+  buckets: AnalyticsRevenueBucket[];
+  methods: { gateway: number; cash: number; qris_cashier: number; transfer: number; other: number };
+  owed: number;
+  owed_count: number;
+  dp_held: number;
+};
+
 type Timestamps = "created_at" | "updated_at";
 
 /**
@@ -1877,6 +1918,21 @@ export type Database = {
       prune_funnel_events: {
         Args: Record<string, never>;
         Returns: number;
+      };
+      /** Kartu ringkasan analitik merchant yang login. BK105 bila rentang tidak valid. */
+      analytics_overview: {
+        Args: { p_from?: string | null; p_to?: string | null; p_service_id?: string | null };
+        Returns: AnalyticsOverview;
+      };
+      /** Uang masuk per ember (bawaan day) dan cara bayar. BK105 bila rentang atau ember tidak valid. */
+      analytics_revenue: {
+        Args: {
+          p_from?: string | null;
+          p_to?: string | null;
+          p_bucket?: "day" | "week" | "month" | null;
+          p_service_id?: string | null;
+        };
+        Returns: AnalyticsRevenue;
       };
       /**
        * Merchant mencatat booking sendiri (source MANUAL). 42501 tanpa login,
