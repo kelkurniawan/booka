@@ -217,40 +217,59 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     ],
   },
 
-  // Sumber: src/app/dashboard/analitik/page.tsx
+  // Sumber: src/app/dashboard/analitik/page.tsx, sections.tsx, controls.tsx, src/components/analytics/*
   analytics: {
     title: "Analitik",
-    summary: "Pendapatan, tingkat konfirmasi, dan layanan terlaris dari booking yang terkonfirmasi atau sudah dibayar.",
+    summary: "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti, dalam waktu Indonesia Barat.",
     points: [
       {
-        term: "Uang diterima",
-        text: "DP atau pelunasan online ditambah pelunasan di tempat, menurut tanggal uang diterima.",
+        term: "Periode dan perbandingan",
+        text: "Pilih 7 hari, 30 hari, 90 hari, atau 1 tahun. Bandingkan periode sebelumnya menampilkan naik atau turun di setiap kartu dan garis putus-putus di grafik Uang masuk.",
       },
       {
-        term: "Booking terkonfirmasi",
-        text: "Jumlah booking terkonfirmasi dibandingkan dengan pesanan yang dibuat, ditambah tingkat konfirmasi dan pelanggan kembali.",
+        term: "Kartu ringkasan",
+        text: "Uang masuk, Belum tertagih, Booking terkonfirmasi, Tidak datang, Batal, dan Pelanggan kembali. Kartu Belum tertagih membuka daftar Booking yang belum bayar.",
       },
       {
-        term: "Periode",
-        text: "Pilih 30 hari, 90 hari, atau 12 bulan. Hitungan memakai waktu Indonesia Barat.",
+        term: "Uang masuk dan cara bayar",
+        text: "Uang yang benar-benar diterima menurut tanggal terima, dipisah QRIS online, DP, bayar di tempat, dan pesanan meja. Di sebelahnya bagian per cara bayar dan sisa yang belum ditagih.",
       },
       {
-        term: "Layanan terlaris",
-        text: "Lima layanan teratas menurut pendapatan.",
+        term: "Di mana pelanggan berhenti",
+        text: "Langkah dari kunjungan sampai bayar, alasan booking batal, dan hari yang paling sering tidak datang, lengkap dengan saran.",
       },
       {
-        term: "Hari tersibuk dan per staf",
-        text: "Jumlah booking terkonfirmasi menurut hari dalam seminggu, dan menurut staf.",
+        term: "Saringan layanan",
+        text: "Klik layanan di Layanan teratas untuk menyaring halaman. Bagian yang tidak ikut tersaring diberi tanda Tidak disaring per layanan.",
+      },
+      {
+        term: "Data belum cukup",
+        text: "Persentase dan perubahan baru muncul setelah ada 10 booking supaya tidak menyesatkan. Angka mentahnya tetap tampil.",
       },
     ],
-    note: "Analitik khusus paket Studio.",
+    note: "Analitik khusus paket Studio. Unduh CSV mengekspor angka yang sama.",
     video: null,
     tour: [
-      intro("Analitik", "Ringkasan uang dan booking Anda, dihitung dari booking yang terkonfirmasi atau sudah dibayar."),
+      intro("Analitik", "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti untuk periode yang Anda pilih."),
+      {
+        target: "analytics-controls",
+        title: "Periode",
+        body: "Pilih rentang waktu dan nyalakan perbandingan dengan periode sebelumnya.",
+      },
       {
         target: "analytics-summary",
         title: "Ringkasan",
-        body: "Uang diterima, booking terkonfirmasi, tingkat konfirmasi, dan pelanggan kembali untuk periode yang Anda pilih.",
+        body: "Enam kartu dengan perubahan dibanding periode sebelumnya. Belum tertagih membuka booking yang belum bayar.",
+      },
+      {
+        target: "analytics-revenue",
+        title: "Uang masuk",
+        body: "Klik keterangan untuk menyembunyikan seri, klik batang untuk melihat angkanya.",
+      },
+      {
+        target: "analytics-services",
+        title: "Saring per layanan",
+        body: "Klik satu layanan untuk menyaring seluruh halaman. Hapus saringan lewat chip di atas.",
       },
     ],
   },
