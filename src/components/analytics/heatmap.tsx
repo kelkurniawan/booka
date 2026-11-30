@@ -11,8 +11,14 @@ import { FOCUS } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
 
-// Skala panas Sunkist: kecerahan turun terus dari sepi ke ramai.
-const HEAT = ["bg-chart-5/40", "bg-chart-5", "bg-chart-2", "bg-chart-1", "bg-chart-4"];
+// Skala panas Sunkist: terang menggelap ke ramai, dan sebaliknya di mode gelap (redup ke terang).
+const HEAT = [
+  "bg-chart-5/40",
+  "bg-chart-5",
+  "bg-chart-2 dark:bg-chart-4",
+  "bg-chart-1",
+  "bg-chart-4 dark:bg-chart-2",
+];
 
 export function Heatmap({ heat, hours, period }: { heat: Timing["heat"]; hours: Timing["hours"]; period: Period }) {
   const g = heatGrid({ heat, hours });

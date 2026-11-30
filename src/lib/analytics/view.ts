@@ -51,7 +51,7 @@ export function kpiRows(o: Overview, compare = true): KpiRow[] {
   return [
     {
       id: "revenue", label: "Uang masuk", short: "Uang masuk", color: 1,
-      value: rpShort(c.revenue), note: `dari ${num(c.paid_bookings)} booking lunas`, spark: o.spark.revenue,
+      value: rpShort(c.revenue), note: c.paid_orders > 0 ? `dari ${num(c.paid_bookings)} booking dan ${num(c.paid_orders)} pesanan meja` : `dari ${num(c.paid_bookings)} booking dibayar`, spark: o.spark.revenue,
       // Uang masuk memuat pesanan meja, jadi sampelnya booking lunas ditambah pesanan lunas.
       trend: t(c.revenue, p.revenue, true, "pct", Math.min(c.paid_bookings + c.paid_orders, p.paid_bookings + p.paid_orders)),
     },

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { DAY_LONG } from "@/lib/analytics/view";
 import { toCsv, type Cell, type CsvSection } from "@/lib/analytics/csv";
 import * as load from "@/lib/analytics/load";
 import { parseAnalyticsParams, type AnalyticsParams } from "@/lib/analytics/params";
@@ -68,8 +69,8 @@ function build(r: Results): CsvSection[] {
     ]),
     S("Metode bayar dan piutang", "revenue", (d) => [...entries(d.methods), ["owed", d.owed], ["owed_count", d.owed_count], ["dp_held", d.dp_held]]),
     S("Alasan batal", "loss", (d) => [["Kategori", "Jumlah"], ...d.cancels.map((c) => [c.category, c.n])]),
-    S("No-show per hari dalam minggu", "loss", (d) => [["Hari (0=Minggu)", "Ditandai", "No-show"], ...d.no_show_by_dow.map((x) => [x.dow, x.marked, x.no_show])]),
-    S("Jam ramai", "timing", (d) => [["Hari (0=Minggu)", "Jam", "Jumlah"], ...d.heat.map((x) => [x.dow, x.hour, x.n])]),
+    S("No-show per hari dalam minggu", "loss", (d) => [["Hari", "Ditandai", "No-show"], ...d.no_show_by_dow.map((x) => [DAY_LONG[x.dow - 1], x.marked, x.no_show])]),
+    S("Jam ramai", "timing", (d) => [["Hari", "Jam", "Jumlah"], ...d.heat.map((x) => [DAY_LONG[x.dow - 1], x.hour, x.n])]),
     S("Selang pesan ke jadwal", "timing", (d) => [["Selang", "Jumlah"], ...d.lead.map((x) => [x.bucket, x.n])]),
     S("Pelanggan baru dan kembali", "timing", (d) => [["Mulai", "Baru", "Kembali"], ...d.customers.map((x) => [x.start, x.new, x.returning])]),
     S("Layanan", "resources", (d) => [["Layanan", "Pendapatan", "Terkonfirmasi"], ...d.services.map((x) => [x.name, x.revenue, x.confirmed])]),

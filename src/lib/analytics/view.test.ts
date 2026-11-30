@@ -43,7 +43,8 @@ test("kpiRows: enam kartu urutan papan", () => {
   ]);
   assert.deepEqual(rows.map((r) => r.id), ["revenue", "owed", "confirmed", "no_show", "cancelled", "returning"]);
   assert.equal(rows[0].trend?.text, "naik 12%");
-  assert.equal(rows[0].note, "dari 40 booking lunas");
+  assert.equal(rows[0].note, "dari 40 booking dibayar");
+  assert.equal(kpiRows(overview({ paid_orders: 5 }, {}))[0].note, "dari 40 booking dan 5 pesanan meja");
   assert.equal(rows[3].value, "10%");
   assert.equal(rows[3].note, "dari 30 yang ditandai");
   assert.equal(rows[5].value, "30%");

@@ -32,7 +32,7 @@ export function NotifCard({
     <SectionCard
       id="analitik-pesan-otomatis"
       title="Pesan otomatis terkirim"
-      sub="Pengingat dan kabar booking ke pelanggan"
+      sub="Pesan otomatis ke pelanggan dan ke Anda"
       filterOn={filterOn}
       empty={total === 0 ? "Belum ada pesan otomatis di periode ini." : undefined}
     >

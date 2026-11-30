@@ -37,6 +37,23 @@ function deps(over: Partial<AnalyticsCsvDeps> = {}): AnalyticsCsvDeps {
 }
 const sp = { periode: "30" };
 
+test("hari CSV memakai nama hari ISO: 7 Minggu, 1 Senin", async () => {
+  const base = deps();
+  const r = await handle(sp, {
+    ...base,
+    loaders: (p) => ({
+      ...base.loaders(p),
+      loss: async () => ({ ok: true, data: { cancels: [], no_show_by_dow: [{ dow: 7, marked: 4, no_show: 1 }, { dow: 1, marked: 2, no_show: 0 }] } }),
+      timing: async () => ({ ok: true, data: { heat: [{ dow: 7, hour: 9, n: 3 }], hours: { start: 8, end: 20 }, lead: [], customers: [] } }),
+    }),
+  });
+  const body = await r.text();
+  assert.match(body, /Minggu,4,1/);
+  assert.match(body, /Senin,2,0/);
+  assert.match(body, /Minggu,9,3/);
+  assert.doesNotMatch(body, /0=Minggu/);
+});
+
 test("tanpa user -> 401 UNAUTHENTICATED", async () => {
   const r = await handle(sp, deps({ getUser: async () => null }));
   assert.equal(r.status, 401);
