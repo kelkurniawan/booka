@@ -26,7 +26,8 @@ export default async function MerchantInvoicePage({ params }: { params: Promise<
     .eq("merchant_id", user.id)
     .maybeSingle();
   if (error) throw new Error("Gagal memuat invoice.");
-  if (!invoice) notFound();
+  // Invoice booking punya halamannya sendiri; di sini hanya invoice pesanan meja.
+  if (!invoice?.order_id) notFound();
 
   const [order, items, payment] = await Promise.all([
     supabase.from("orders").select(ORDER_COLUMNS).eq("id", invoice.order_id).eq("merchant_id", user.id).single(),
