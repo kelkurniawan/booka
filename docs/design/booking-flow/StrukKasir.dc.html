@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Struk kasir minimalis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+.rule{border:0;border-top:1px dashed #0a0a0a;margin:8px 0}
+.line{display:flex;justify-content:space-between;gap:8px}
+.line span:last-child{text-align:right;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 302px; min-height: 820px; background: #e4e4e7; display: flex; justify-content: center; padding: 16px 0; box-sizing: border-box">
+  <div style="{{paper}}">
+    <div style="text-align: center; display: flex; flex-direction: column; gap: 2px">
+      <strong style="font-weight: 600">{{title}}</strong>
+      <span>Jl. Contoh No. 12, Jakarta</span>
+      <span>WA 0812-xxxx-0000</span>
+    </div>
+    <hr class="rule">
+    <div class="line"><span>No</span><span>INV-2026-000123</span></div>
+    <div class="line"><span>Tanggal</span><span>21/11/26 11.32</span></div>
+    <div class="line"><span>Kode</span><span>{{code}}</span></div>
+    <sc-if value="{{isOrder}}" hint-placeholder-val="{{false}}"><div class="line"><span>Meja</span><span>Meja 3</span></div></sc-if>
+    <div class="line"><span>Pelanggan</span><span>{{customer}}</span></div>
+    <hr class="rule">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column">
+        <span>{{it.name}}</span>
+        <div class="line"><span>{{it.qty}}</span><span>{{it.amount}}</span></div>
+      </div>
+    </sc-for>
+    <hr class="rule">
+    <sc-for list="{{totals}}" as="t" hint-placeholder-count="3">
+      <div class="line" style="{{t.style}}"><span>{{t.label}}</span><span>{{t.amount}}</span></div>
+    </sc-for>
+    <hr class="rule">
+    <div class="line"><span>Bayar</span><span>{{payMethod}}</span></div>
+    <div class="line"><span>Status</span><span>Lunas</span></div>
+    <hr class="rule">
+    <div style="text-align: center; display: flex; flex-direction: column; gap: 2px">
+      <span>Terima kasih</span>
+      <span>Dibuat lewat Marky</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lebar":{"editor":"enum","options":["80 mm","58 mm"],"default":"80 mm","section":"Kertas"},"jenis":{"editor":"enum","options":["Booking layanan","Pesanan meja"],"default":"Booking layanan","section":"Isi"},"$preview":{"width":302,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var w58 = (this.props.lebar ?? '80 mm') === '58 mm';
+    var order = (this.props.jenis ?? 'Booking layanan') === 'Pesanan meja';
+    var items = order
+      ? [{ name: 'Nasi goreng kampung', qty: '2 x 32.000', amount: '64.000' }, { name: 'Es teh manis', qty: '2 x 8.000', amount: '16.000' }]
+      : [{ name: 'Makeup Wisuda, 90 menit', qty: '1 x 380.000', amount: '380.000' }, { name: 'Voucher WISUDA30', qty: '', amount: '-30.000' }];
+    var totals = order
+      ? [{ label: 'Subtotal', amount: '80.000', style: '' }, { label: 'Pajak 10%', amount: '8.000', style: '' }, { label: 'Total', amount: 'Rp88.000', style: 'font-weight: 600' }]
+      : [{ label: 'Total', amount: 'Rp350.000', style: 'font-weight: 600' }, { label: 'Dibayar QRIS', amount: '350.000', style: '' }, { label: 'Sisa di tempat', amount: '0', style: '' }];
+    return {
+      paper: 'width: ' + (w58 ? 219 : 302) + 'px; box-sizing: border-box; padding: ' + (w58 ? '14px 10px' : '16px 14px') + '; background: #ffffff; color: #0a0a0a; font-family: \'Geist Mono\', ui-monospace, monospace; font-size: ' + (w58 ? 11 : 12) + 'px; line-height: 1.5; display: flex; flex-direction: column; align-self: flex-start',
+      title: order ? 'Dapur Senja' : 'Rias by Sekar',
+      code: order ? 'ORD-4C21' : 'BK-7F3A21',
+      customer: order ? 'Tamu meja 3' : 'Rina',
+      isOrder: order,
+      items: items,
+      totals: totals,
+      payMethod: order ? 'Tunai di kasir' : 'QRIS online'
+    };
+  }
+}
+</script>
+</body>
+</html>
