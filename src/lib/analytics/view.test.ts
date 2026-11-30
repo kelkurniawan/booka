@@ -18,7 +18,7 @@ import {
 } from "./view";
 
 const totals = {
-  revenue: 1_000_000, revenue_bookings: 900_000, paid_bookings: 40,
+  revenue: 1_000_000, revenue_bookings: 900_000, paid_bookings: 40, paid_orders: 0,
   created: 50, confirmed: 40, marked: 30, no_show: 3, cancelled: 5, returning: 12,
 };
 const overview = (cur: Partial<typeof totals> = {}, prev: Partial<typeof totals> = {}): Overview => ({
@@ -59,6 +59,22 @@ test("kpiRows: penyebut < 10 menampilkan Data belum cukup", () => {
 test("kpiRows: periode sebelumnya kecil juga Data belum cukup, bukan tetap", () => {
   const rows = kpiRows(overview({}, { paid_bookings: 0, revenue: 0 }));
   assert.equal(rows[0].trend?.text, "Data belum cukup");
+});
+
+test("kpiRows: dari 0 ke N bukan tetap", () => {
+  const rows = kpiRows(overview({ confirmed: 30, created: 40 }, { confirmed: 0, created: 40, revenue: 0 }));
+  assert.equal(rows[2].trend?.text, "Data belum cukup");
+  assert.equal(rows[0].trend?.text, "Data belum cukup");
+});
+
+test("kpiRows: restoran tanpa booking, tren uang masuk dari pesanan meja", () => {
+  const rows = kpiRows(overview(
+    { paid_bookings: 0, paid_orders: 40, revenue: 1_200_000 },
+    { paid_bookings: 0, paid_orders: 30, revenue: 1_000_000 },
+  ));
+  assert.equal(rows[0].trend?.text, "naik 20%");
+  const few = kpiRows(overview({ paid_bookings: 2, paid_orders: 3 }, { paid_bookings: 1, paid_orders: 4 }));
+  assert.equal(few[0].trend?.text, "Data belum cukup");
 });
 
 test("kpiRows: tanpa banding atau tanpa angka sebelumnya tidak ada perubahan", () => {

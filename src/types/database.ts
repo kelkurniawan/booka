@@ -890,6 +890,7 @@ export type AnalyticsTotals = {
   revenue: number;
   revenue_bookings: number;
   paid_bookings: number;
+  paid_orders: number;
   owed: number | null;
   owed_count: number | null;
   created: number;

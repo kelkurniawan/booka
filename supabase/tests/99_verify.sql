@@ -8176,9 +8176,9 @@ select case when not has_function_privilege('anon', 'public.analytics_period_tot
   then 'OK   t93.1b pembantu ber-merchant_id tertutup untuk anon dan authenticated' else 'FAIL t93.1b' end;
 
 -- ringkasan A November
-select pg_temp.is79('t93.2 ringkasan A periode ini', pg_temp.kv93(pg_temp.r93('ov_a') -> 'current'),
+select pg_temp.is79('t93.2 ringkasan A periode ini', pg_temp.kv93((pg_temp.r93('ov_a') -> 'current') - 'paid_orders'),
   'cancelled=1,confirmed=5,created=6,marked=2,no_show=1,owed=80000,owed_count=1,paid_bookings=2,returning=1,revenue=205000,revenue_bookings=180000');
-select pg_temp.is79('t93.3 periode sebelumnya: DP Oktober, owed null', pg_temp.kv93(pg_temp.r93('ov_a') -> 'previous'),
+select pg_temp.is79('t93.3 periode sebelumnya: DP Oktober, owed null', pg_temp.kv93((pg_temp.r93('ov_a') -> 'previous') - 'paid_orders'),
   'cancelled=0,confirmed=1,created=1,marked=0,no_show=0,owed=null,owed_count=null,paid_bookings=1,returning=0,revenue=40000,revenue_bookings=40000');
 select pg_temp.is79('t93.4 spark 12 irisan, jumlahnya sama dengan periode',
   (select string_agg(k || ':' || jsonb_array_length(pg_temp.r93('ov_a') -> 'spark' -> k)
@@ -8193,12 +8193,12 @@ select pg_temp.is79('t93.6 lunas lalu batal: masuk uang masuk dan batal, bukan t
   'cancelled=1,confirmed=0,created=1,revenue=70000');
 select pg_temp.is79('t93.7 saringan layanan sendiri: tanpa pesanan meja',
   (pg_temp.r93('ov_a_svc') -> 'current' ->> 'revenue') || ':' || (pg_temp.r93('ov_a_svc') -> 'current' ->> 'created'), '180000:6');
-select pg_temp.is79('t93.8 layanan milik B dipanggil A = semua nol', pg_temp.kv93(pg_temp.r93('ov_a_svc_b') -> 'current'),
+select pg_temp.is79('t93.8 layanan milik B dipanggil A = semua nol', pg_temp.kv93((pg_temp.r93('ov_a_svc_b') -> 'current') - 'paid_orders'),
   'cancelled=0,confirmed=0,created=0,marked=0,no_show=0,owed=0,owed_count=0,paid_bookings=0,returning=0,revenue=0,revenue_bookings=0');
 select pg_temp.is79('t93.9 B hanya melihat angkanya sendiri',
   (pg_temp.r93('ov_b') -> 'current' ->> 'revenue') || ':' || (pg_temp.r93('ov_b') -> 'current' ->> 'created')
     || ':' || (pg_temp.r93('ov_b') -> 'current' ->> 'owed'), '10000:1:0');
-select pg_temp.is79('t93.10 C kosong = nol, bukan null', pg_temp.kv93(pg_temp.r93('ov_c') -> 'current')
+select pg_temp.is79('t93.10 C kosong = nol, bukan null', pg_temp.kv93((pg_temp.r93('ov_c') -> 'current') - 'paid_orders')
     || '|' || (select string_agg(jsonb_array_length(v)::text || ':' || (select coalesce(sum(x::numeric), -1) from jsonb_array_elements_text(v) x), ',' order by k)
                from jsonb_each(pg_temp.r93('ov_c') -> 'spark') s(k, v)),
   'cancelled=0,confirmed=0,created=0,marked=0,no_show=0,owed=0,owed_count=0,paid_bookings=0,returning=0,revenue=0,revenue_bookings=0|12:0,12:0,12:0,12:0');
@@ -8720,3 +8720,43 @@ select pg_temp.is79('t94.35 pengingat per kanal: SKIPPED dan PENDING tidak dihit
 select pg_temp.is79('t94.36 B hanya melihat pengingatnya sendiri; C kosong',
   pg_temp.rows94(pg_temp.r94('nt_7'), array['channel', 'sent', 'failed']) || '|' || pg_temp.rows94(pg_temp.r94('nt_8'), array['channel']),
   'WHATSAPP/1/0|');
+
+-- ---------------------------------------------------------------------------
+-- 95. analytics_overview.paid_orders (ambang sampel tren uang masuk)
+-- t93 mengeluarkan paid_orders dari kv93 supaya labelnya tetap; diuji di sini.
+-- Pesanan tambahan A: Oktober lunas (periode sebelumnya), Oktober belum bayar
+-- (tidak dihitung), dan lunas di luar dua periode.
+insert into public.orders (id, merchant_id, table_label, code, idempotency_key, customer_name, payment_method,
+  payment_state, status, subtotal, total, paid_at, created_at) values
+  ('95959595-0d00-0000-0000-000000000001', '93939393-0000-0000-0000-000000000001', 'Meja 1', 'A95a', gen_random_uuid(),
+   'Tamu 95', 'CASHIER', 'PAID', 'COMPLETED', 15000, 15000, '2026-10-20 05:00Z', '2026-10-20 04:00Z'),
+  ('95959595-0d00-0000-0000-000000000002', '93939393-0000-0000-0000-000000000001', 'Meja 1', 'A95b', gen_random_uuid(),
+   'Tamu 95', 'CASHIER', 'UNPAID', 'PLACED', 9000, 9000, null, '2026-10-21 04:00Z'),
+  ('95959595-0d00-0000-0000-000000000003', '93939393-0000-0000-0000-000000000001', 'Meja 1', 'A95c', gen_random_uuid(),
+   'Tamu 95', 'CASHIER', 'PAID', 'COMPLETED', 7000, 7000, '2026-08-10 05:00Z', '2026-08-10 04:00Z');
+create temp table r95 (k text primary key, v jsonb);
+insert into r95 values
+  ('ov_a', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('ov_a_svc', pg_temp.an93('93939393-0000-0000-0000-000000000001',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z', '93939393-5e00-0000-0000-000000000001')$q$)),
+  ('ov_b', pg_temp.an93('93939393-0000-0000-0000-000000000002',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$)),
+  ('ov_c', pg_temp.an93('93939393-0000-0000-0000-000000000003',
+    $q$select public.analytics_overview('2026-10-31 17:00Z', '2026-11-30 17:00Z')$q$));
+create or replace function pg_temp.po95(p_k text) returns text language sql as $$
+  select (v -> 'current' ->> 'paid_orders') || ':' || (v -> 'previous' ->> 'paid_orders') from r95 where k = p_k $$;
+
+select pg_temp.is79('t95.1 paid_orders A: Nov 1 lunas, Okt 1 lunas (belum bayar dan di luar periode tidak dihitung)',
+  pg_temp.po95('ov_a'), '1:1');
+select pg_temp.is79('t95.2 paid_orders = 0 saat saringan layanan aktif, periode ini dan sebelumnya',
+  pg_temp.po95('ov_a_svc'), '0:0');
+select pg_temp.is79('t95.3 B tidak melihat pesanan A; C kosong = 0, bukan null',
+  pg_temp.po95('ov_b') || '|' || pg_temp.po95('ov_c'), '0:0|0:0');
+select pg_temp.is79('t95.4 uang masuk periode sebelumnya ikut pesanan Oktober',
+  (select v -> 'previous' ->> 'revenue' from r95 where k = 'ov_a'), '55000');
+select case when not has_function_privilege('anon', 'public.analytics_period_totals(uuid, timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.analytics_period_totals(uuid, timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and has_function_privilege('authenticated', 'public.analytics_overview(timestamptz, timestamptz, uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.analytics_overview(timestamptz, timestamptz, uuid)', 'EXECUTE')
+  then 'OK   t95.5 hak akses tetap setelah create or replace' else 'FAIL t95.5' end;

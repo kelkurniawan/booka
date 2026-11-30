@@ -1,7 +1,7 @@
 import { pctText, rpFull, rpShort } from "@/lib/analytics/format";
 import type { Period } from "@/lib/analytics/params";
 import type { Revenue } from "@/lib/analytics/types";
-import { num, periodText, type Color } from "@/lib/analytics/view";
+import { num, periodPhrase, type Color } from "@/lib/analytics/view";
 
 import { FG, Swatch } from "./bar";
 import { DataTable } from "./data-table";
@@ -32,7 +32,7 @@ export function PaymentDonut({ revenue, period, owedHref }: { revenue: Revenue; 
       id="analitik-cara-bayar"
       title="Cara pelanggan membayar"
       sub={total > 0 ? `Dari ${rpShort(total)} yang sudah masuk` : undefined}
-      empty={total === 0 && revenue.owed === 0 && revenue.dp_held === 0 ? `Belum ada pembayaran di ${periodText(period)} ini.` : undefined}
+      empty={total === 0 && revenue.owed === 0 && revenue.dp_held === 0 ? `Belum ada pembayaran dalam ${periodPhrase(period)}.` : undefined}
     >
       {total > 0 ? (
         <div className="flex items-center gap-4">

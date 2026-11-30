@@ -29,7 +29,9 @@ test("trend", () => {
   assert.equal(trend(0.08, 0.092, { higherIsBetter: false, unit: "point", whole: 171 }).text, "turun 1,2 poin");
   assert.equal(trend(0.08, 0.092, { higherIsBetter: false, unit: "point", whole: 171 }).tone, "good");
   assert.equal(trend(5, null, { higherIsBetter: true, unit: "pct", whole: 50 }).tone, "flat");
-  assert.equal(trend(5, 0, { higherIsBetter: true, unit: "pct", whole: 50 }).text, "tetap");
+  assert.equal(trend(5, 0, { higherIsBetter: true, unit: "pct", whole: 50 }).text, "Data belum cukup");
+  assert.equal(trend(0, 0, { higherIsBetter: true, unit: "pct", whole: 50 }).text, "Data belum cukup");
+  assert.equal(trend(0.2, 0, { higherIsBetter: true, unit: "point", whole: 50 }).text, "naik 20 poin");
   assert.equal(trend(100, 100, { higherIsBetter: true, unit: "pct", whole: 50 }).text, "tetap");
   assert.deepEqual(trend(9, 1, { higherIsBetter: true, unit: "pct", whole: 3 }), {
     text: "Data belum cukup", tone: "flat", arrow: "",

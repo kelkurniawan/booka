@@ -1,8 +1,8 @@
-import type { Trend } from "@/lib/analytics/format";
+import { NOT_ENOUGH, type Trend } from "@/lib/analytics/format";
 import type { Color } from "@/lib/analytics/view";
 import { cn } from "@/lib/utils";
 
-import { FG, Swatch } from "./bar";
+import { FG, FOCUS, Swatch } from "./bar";
 
 const TONE: Record<Trend["tone"], string> = {
   good: "text-trend-good",
@@ -52,18 +52,20 @@ export function KpiCard({
           <path d={s.line} fill="none" stroke="currentColor" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
         </svg>
       ) : null}
-      {trend ? (
+      {/* Nilai sudah "Data belum cukup": jangan ulangi teks yang sama di baris perubahan. */}
+      {trend && trend.text !== value ? (
         <span className={cn("text-xs font-medium", TONE[trend.tone])}>
           {trend.arrow ? <span aria-hidden="true">{trend.arrow} </span> : null}
           {trend.text}
         </span>
       ) : null}
-      <span className="text-muted-foreground hidden text-xs md:block">{note}</span>
+      {/* Di HP catatan disembunyikan, kecuali nilainya "Data belum cukup": angka mentah tetap tampil. */}
+      <span className={cn("text-muted-foreground text-xs md:block", value !== NOT_ENOUGH && "hidden")}>{note}</span>
     </>
   );
   const cls = "bg-card text-card-foreground flex min-w-0 flex-col gap-1.5 rounded-xl border p-3 md:p-4";
   return href ? (
-    <a href={href} className={cn(cls, "hover:bg-muted/50")}>{body}</a>
+    <a href={href} className={cn(cls, "hover:bg-muted/50", FOCUS)}>{body}</a>
   ) : (
     <article className={cls}>{body}</article>
   );

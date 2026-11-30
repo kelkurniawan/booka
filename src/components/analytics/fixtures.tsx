@@ -18,7 +18,7 @@ export const dark: Decorator = (Story) => (
   </div>
 );
 
-const T = { revenue: 18_450_000, revenue_bookings: 18_450_000, paid_bookings: 142, created: 171, confirmed: 142, marked: 142, no_show: 9, cancelled: 19, returning: 54 };
+const T = { revenue: 18_450_000, revenue_bookings: 18_450_000, paid_bookings: 142, paid_orders: 0, created: 171, confirmed: 142, marked: 142, no_show: 9, cancelled: 19, returning: 54 };
 export const overview: Overview = {
   current: { ...T, owed: 2_150_000, owed_count: 8 },
   previous: { ...T, revenue: 16_470_000, confirmed: 130, no_show: 11, cancelled: 15, returning: 43, owed: null, owed_count: null },
@@ -30,8 +30,8 @@ export const overview: Overview = {
   },
 };
 export const overviewFew: Overview = {
-  current: { revenue: 450_000, revenue_bookings: 450_000, paid_bookings: 3, created: 4, confirmed: 3, marked: 1, no_show: 0, cancelled: 1, returning: 0, owed: 0, owed_count: 0 },
-  previous: { revenue: 0, revenue_bookings: 0, paid_bookings: 0, created: 0, confirmed: 0, marked: 0, no_show: 0, cancelled: 0, returning: 0, owed: null, owed_count: null },
+  current: { revenue: 450_000, revenue_bookings: 450_000, paid_bookings: 3, paid_orders: 0, created: 4, confirmed: 3, marked: 1, no_show: 0, cancelled: 1, returning: 0, owed: 0, owed_count: 0 },
+  previous: { revenue: 0, revenue_bookings: 0, paid_bookings: 0, paid_orders: 0, created: 0, confirmed: 0, marked: 0, no_show: 0, cancelled: 0, returning: 0, owed: null, owed_count: null },
   spark: { revenue: [0, 0, 150_000, 300_000], confirmed: [0, 1, 1, 1], no_show: [0, 0, 0, 0], cancelled: [0, 0, 1, 0] },
 };
 

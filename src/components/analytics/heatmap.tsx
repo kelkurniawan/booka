@@ -4,9 +4,10 @@ import { useState } from "react";
 
 import type { Period } from "@/lib/analytics/params";
 import type { Timing } from "@/lib/analytics/types";
-import { DAY_LONG, heatGrid, PART_LABELS } from "@/lib/analytics/view";
+import { DAY_LONG, heatGrid, num, PART_LABELS, periodPhrase } from "@/lib/analytics/view";
 import { cn } from "@/lib/utils";
 
+import { FOCUS } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
 
@@ -17,8 +18,7 @@ export function Heatmap({ heat, hours, period }: { heat: Timing["heat"]; hours: 
   const g = heatGrid({ heat, hours });
   const [cell, setCell] = useState<{ dow: number; hour: number } | null>(null);
   const picked = cell && g.days[cell.dow - 1].cells.find((c) => c.hour === cell.hour);
-  const span = period === 365 ? "setahun" : `${period} hari`;
-  const text = picked ? `${picked.label}: ${picked.n} booking dalam ${span}` : g.peakText;
+  const text = picked ? `${picked.label}: ${num(picked.n)} booking dalam ${periodPhrase(period)}` : g.peakText;
   const cols = { gridTemplateColumns: `2.25rem repeat(${g.hours.length}, minmax(0, 1fr))` };
 
   return (
@@ -59,7 +59,7 @@ export function Heatmap({ heat, hours, period }: { heat: Timing["heat"]; hours: 
                   aria-label={c.aria}
                   aria-pressed={on}
                   onClick={() => setCell(on ? null : { dow: d.dow, hour: c.hour })}
-                  className={cn("h-6 rounded-[4px] pointer-coarse:h-11", HEAT[c.level], on && "ring-foreground ring-2")}
+                  className={cn("h-6 rounded-[4px] pointer-coarse:h-11", HEAT[c.level], FOCUS, on && "ring-foreground ring-2")}
                 />
               );
             })}

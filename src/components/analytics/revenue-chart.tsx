@@ -1,7 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { Bar as RBar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useEffect, useState } from "react";
+import {
+  Bar as RBar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  useActiveTooltipDataPoints,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import { useMedia } from "@/components/booking-page/use-motion-allowed";
 import { rpFull, rpShort } from "@/lib/analytics/format";
@@ -10,7 +20,7 @@ import type { Revenue } from "@/lib/analytics/types";
 import { BUCKET_NAME, bucketLabel, type Color } from "@/lib/analytics/view";
 import { cn } from "@/lib/utils";
 
-import { Swatch } from "./bar";
+import { FOCUS, Swatch } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
 
@@ -23,6 +33,16 @@ const SERIES: { key: Key; label: string; color: Color }[] = [
   { key: "on_site", label: "Bayar di tempat", color: 4 },
   { key: "orders", label: "Pesan dari meja", color: 6 },
 ];
+
+/**
+ * Melaporkan ember yang sedang aktif di tooltip (tetikus atau panah keyboard lewat
+ * accessibilityLayer) ke induk, supaya baris detail aria-live ikut berubah.
+ */
+function ActiveBucket({ onChange }: { onChange: (start: string | null) => void }) {
+  const start = useActiveTooltipDataPoints<{ start: string }>()?.[0]?.start ?? null;
+  useEffect(() => onChange(start), [start, onChange]);
+  return null;
+}
 
 /** Uang masuk per ember, kolom bertumpuk menurut cara bayar, garis putus-putus periode sebelumnya. */
 export function RevenueChart({
@@ -39,6 +59,7 @@ export function RevenueChart({
 }) {
   const [hidden, setHidden] = useState<Partial<Record<Key, boolean>>>({});
   const [picked, setPicked] = useState<number | null>(null);
+  const [active, setActive] = useState<string | null>(null);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
 
   const series = SERIES.filter((s) => s.key !== "orders" || buckets.some((b) => b.orders > 0));
@@ -49,10 +70,11 @@ export function RevenueChart({
   const totalOf = (k: Key) => buckets.reduce((a, b) => a + b[k], 0);
   const name = BUCKET_NAME[bucket];
   const empty = total === 0 && !(compare && buckets.some((b) => b.previous > 0));
-  const p = picked !== null ? data[picked] : undefined;
+  // Ember aktif (tetikus atau keyboard) didahulukan, lalu batang yang diklik.
+  const p = data.find((b) => b.start === active) ?? (picked !== null ? data[picked] : undefined);
   const pickedText = p
-    ? `${p.full}: ${rpFull(sum(p))}${compare ? ` (sebelumnya ${rpShort(p.previous)})` : ""}`
-    : "Klik batang untuk melihat angkanya.";
+    ? `${p.full}: ${rpShort(sum(p))}${compare ? ` (sebelumnya ${rpShort(p.previous)})` : ""}`
+    : "Klik batang atau pakai tombol panah untuk melihat angkanya.";
   const notes = [bucket === "month" ? "Bulan pertama dan terakhir bisa tidak penuh." : null, note].filter(Boolean).join(" ");
 
   return (
@@ -75,6 +97,7 @@ export function RevenueChart({
               onClick={() => setHidden((h) => ({ ...h, [s.key]: on }))}
               className={cn(
                 "hover:bg-muted inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs pointer-coarse:min-h-11",
+                FOCUS,
                 !on && "text-muted-foreground line-through",
               )}
             >
@@ -92,6 +115,7 @@ export function RevenueChart({
             aria-label={`Uang masuk per ${name}, total ${rpShort(total)}`}
             margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
           >
+            <ActiveBucket onChange={setActive} />
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="tick" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} minTickGap={8} />
             <YAxis tickFormatter={rpShort} tickLine={false} axisLine={false} width={64} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />

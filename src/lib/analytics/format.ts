@@ -46,7 +46,8 @@ export function trend(
   if (prev === null) return FLAT("tetap");
   let delta: number;
   if (opts.unit === "pct") {
-    if (prev === 0) return FLAT("tetap");
+    // Dari 0 ke N bukan "tetap" dan tidak punya persen: anggap sampel belum cukup.
+    if (prev === 0) return FLAT(NOT_ENOUGH);
     delta = ((cur - prev) / Math.abs(prev)) * 100;
   } else {
     delta = (cur - prev) * 100;

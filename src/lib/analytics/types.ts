@@ -6,6 +6,8 @@ type Totals = {
   revenue: number;
   revenue_bookings: number;
   paid_bookings: number;
+  /** Pesanan meja lunas dalam rentang; 0 saat saringan layanan aktif. */
+  paid_orders: number;
   created: number;
   confirmed: number;
   marked: number;

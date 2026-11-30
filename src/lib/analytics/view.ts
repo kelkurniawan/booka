@@ -14,7 +14,7 @@ const ratio = (part: number, whole: number) => (whole > 0 ? Math.min(1, Math.max
 export const DAY_SHORT = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 export const DAY_LONG = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
-export const periodText = (p: Period) => (p === 365 ? "1 tahun" : `${p} hari`);
+export const periodPhrase = (p: Period) => (p === 365 ? "setahun terakhir" : `${p} hari terakhir`);
 
 /** Kalimat papan "Data sedikit" bila baru ada 1 sampai 9 booking. */
 export function fewText(created: number): string | null {
@@ -48,7 +48,8 @@ export function kpiRows(o: Overview, compare = true): KpiRow[] {
     {
       label: "Uang masuk", short: "Uang masuk", color: 1,
       value: rpShort(c.revenue), note: `dari ${num(c.paid_bookings)} booking lunas`, spark: o.spark.revenue,
-      trend: t(c.revenue, p.revenue, true, "pct", Math.min(c.paid_bookings, p.paid_bookings)),
+      // Uang masuk memuat pesanan meja, jadi sampelnya booking lunas ditambah pesanan lunas.
+      trend: t(c.revenue, p.revenue, true, "pct", Math.min(c.paid_bookings + c.paid_orders, p.paid_bookings + p.paid_orders)),
     },
     {
       // Belum tertagih tidak punya angka periode sebelumnya.

@@ -1,4 +1,4 @@
-import { pctText, rate } from "@/lib/analytics/format";
+import { NOT_ENOUGH, pctText, rate } from "@/lib/analytics/format";
 import type { Notifications } from "@/lib/analytics/types";
 import { num, type Color } from "@/lib/analytics/view";
 
@@ -41,7 +41,7 @@ export function NotifCard({
           <li key={r.channel} className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
             <span>{r.label}</span>
             <Bar width={r.width} color={r.color} />
-            <strong className="text-right tabular-nums">{r.pct === "Data belum cukup" ? `${num(r.sent)} terkirim` : r.pct}</strong>
+            <strong className="text-right tabular-nums">{r.pct === NOT_ENOUGH ? `${num(r.sent)} terkirim` : r.pct}</strong>
           </li>
         ))}
       </ul>
