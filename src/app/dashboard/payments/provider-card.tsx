@@ -48,6 +48,7 @@ export function ProviderCard({
   maskedCredential,
   isUsedForBooking,
   oauthAvailable,
+  liveOnly,
   webhookUrl,
 }: {
   provider: PaymentProvider;
@@ -68,11 +69,16 @@ export function ProviderCard({
    * "belum aktif" -- jalan buntu yang membuat merchant mengira Marky rusak.
    */
   oauthAvailable: boolean;
+  /** True di produksi tanpa ALLOW_SANDBOX_PAYMENTS: kunci uji ditolak (BK108). */
+  liveOnly: boolean;
   /** URL webhook Marky untuk provider ini, lihat src/lib/payments/webhook-url.ts. */
   webhookUrl: string;
 }) {
   const meta = PROVIDER_META[provider];
   const isActive = connection?.status === "ACTIVE";
+  const isTestMode = isActive && connection?.environment === "SANDBOX";
+  // Koneksi uji lama di produksi: charge ditolak (BK108), merchant harus ganti kunci.
+  const sandboxBlocked = isTestMode && liveOnly;
 
   /**
    * Peringatan "pembayaran sedang gagal" -- lihat insiden di komentar
@@ -122,7 +128,11 @@ export function ProviderCard({
           <CardTitle>{meta.name}</CardTitle>
           <CardDescription>{meta.description}</CardDescription>
           <CardAction className="flex flex-col items-end gap-1">
-            {isActive && chargeFailing ? (
+            {sandboxBlocked ? (
+              <Badge variant="destructive">
+                <AlertTriangle /> Diblokir: kunci uji
+              </Badge>
+            ) : isActive && chargeFailing ? (
               <Badge variant="destructive">
                 <AlertTriangle /> Pembayaran gagal
               </Badge>
@@ -135,6 +145,7 @@ export function ProviderCard({
             ) : (
               <Badge variant="outline">Belum terhubung</Badge>
             )}
+            {isTestMode && !liveOnly ? <Badge variant="outline">Mode uji</Badge> : null}
             {isActive && isUsedForBooking ? (
               <Badge variant="default">Dipakai untuk booking baru</Badge>
             ) : null}
@@ -142,7 +153,24 @@ export function ProviderCard({
         </CardHeader>
 
         <CardContent className="flex flex-col gap-2 text-sm">
-          {connection && chargeFailing ? (
+          {sandboxBlocked ? (
+            <Alert variant="destructive">
+              <AlertTriangle />
+              <AlertTitle>Pembayaran online dimatikan: koneksi ini memakai kunci uji</AlertTitle>
+              <AlertDescription>
+                <p>
+                  Halaman Anda sudah tayang, jadi kunci uji (sandbox) {meta.name} tidak dipakai
+                  untuk menagih pelanggan. Booking berbayar tidak bisa menampilkan QRIS sampai
+                  Anda mengganti kunci.
+                </p>
+                <p>
+                  Yang perlu dilakukan: putuskan koneksi ini, lalu hubungkan lagi dengan Server
+                  Key produksi dari dashboard {meta.name} dan pilih environment Production.
+                </p>
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          {connection && chargeFailing && !sandboxBlocked ? (
             <Alert variant="destructive">
               <AlertTriangle />
               <AlertTitle>Pembayaran sedang gagal. Pelanggan tidak bisa menyelesaikan booking</AlertTitle>
@@ -236,7 +264,12 @@ export function ProviderCard({
         </CardFooter>
       </Card>
 
-      <ManualKeyDialog open={manualKeyOpen} onOpenChange={setManualKeyOpen} provider={provider} />
+      <ManualKeyDialog
+        open={manualKeyOpen}
+        onOpenChange={setManualKeyOpen}
+        provider={provider}
+        liveOnly={liveOnly}
+      />
 
       <Dialog open={disconnectOpen} onOpenChange={setDisconnectOpen}>
         <DialogContent>

@@ -33,15 +33,17 @@ export function ManualKeyDialog({
   open,
   onOpenChange,
   provider,
+  liveOnly,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   provider: PaymentProvider;
+  liveOnly: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <ManualKeyForm provider={provider} onSuccess={() => onOpenChange(false)} />
+        <ManualKeyForm provider={provider} liveOnly={liveOnly} onSuccess={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -49,9 +51,11 @@ export function ManualKeyDialog({
 
 function ManualKeyForm({
   provider,
+  liveOnly,
   onSuccess,
 }: {
   provider: PaymentProvider;
+  liveOnly: boolean;
   onSuccess: () => void;
 }) {
   const [state, formAction] = useActionState(saveManualKey, INITIAL_MANUAL_KEY_FORM_STATE);
@@ -81,12 +85,12 @@ function ManualKeyForm({
 
       <Field data-invalid={Boolean(state.fieldErrors?.environment)}>
         <FieldLabel htmlFor="environment">Environment</FieldLabel>
-        <Select name="environment" defaultValue="SANDBOX">
+        <Select name="environment" defaultValue={liveOnly ? "PRODUCTION" : "SANDBOX"}>
           <SelectTrigger id="environment" className="w-full" aria-invalid={Boolean(state.fieldErrors?.environment)}>
             <SelectValue placeholder="Pilih environment" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="SANDBOX">Sandbox (untuk uji coba)</SelectItem>
+            {liveOnly ? null : <SelectItem value="SANDBOX">Sandbox (untuk uji coba)</SelectItem>}
             <SelectItem value="PRODUCTION">Production (transaksi sungguhan)</SelectItem>
           </SelectContent>
         </Select>
@@ -94,7 +98,9 @@ function ManualKeyForm({
           <FieldError>{state.fieldErrors.environment}</FieldError>
         ) : (
           <FieldDescription>
-            Pakai Sandbox dulu untuk uji coba sebelum menerima pembayaran sungguhan.
+            {liveOnly
+              ? "Halaman sudah tayang: hanya kunci produksi yang diterima."
+              : "Pakai Sandbox dulu untuk uji coba sebelum menerima pembayaran sungguhan."}
           </FieldDescription>
         )}
       </Field>

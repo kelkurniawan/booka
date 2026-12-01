@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { getSessionUser } from "@/lib/auth/session";
 import { serverEnv } from "@/lib/env/server";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { paymentsLiveOnly } from "@/lib/payments/environment";
 import { getOAuthConfig, isOAuthConfigured } from "@/lib/payments/oauth-config";
 import { selectActiveConnection } from "@/lib/payments/select-connection";
 import { paymentWebhookUrl } from "@/lib/payments/webhook-url";
@@ -85,6 +86,8 @@ export default async function PaymentsPage({
     }),
   );
 
+  const liveOnly = paymentsLiveOnly();
+
   return (
     <>
       <PageHeader
@@ -101,6 +104,7 @@ export default async function PaymentsPage({
             connection={connection}
             maskedCredential={maskedCredential}
             isUsedForBooking={isUsedForBooking}
+            liveOnly={liveOnly}
             oauthAvailable={isOAuthConfigured(getOAuthConfig(provider))}
             webhookUrl={paymentWebhookUrl(serverEnv().appUrl, provider)}
           />

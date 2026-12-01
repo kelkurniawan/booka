@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ChargeRejectedError, getAdapter, recordChargeRejection, recordChargeSuccess } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { assertChargeAllowed, isSandboxBlocked, paymentsLiveOnly, SandboxBlockedError } from "@/lib/payments/environment";
 import { selectActiveConnection } from "@/lib/payments/select-connection";
 import { isDeliverableWebhookUrl, paymentWebhookUrl } from "@/lib/payments/webhook-url";
 import { serverEnv } from "@/lib/env/server";
@@ -14,17 +15,20 @@ import type { Database, PaymentProvider } from "@/types/database";
  * koneksi ACTIVE. Merchant bisa punya koneksi ACTIVE di kedua provider:
  * pilihan eksplisit (`active_payment_provider`) menang selama masih ACTIVE,
  * selain itu yang paling lama tersambung (aturan di select-connection.ts,
- * dipakai juga halaman Pembayaran). Melempar bila query gagal.
+ * dipakai juga halaman Pembayaran). Saat `liveOnly` koneksi SANDBOX dilewati,
+ * jadi merchant itu diperlakukan seperti tanpa koneksi (BK108, tanpa QR).
+ * Melempar bila query gagal.
  */
 export async function findChargeProvider(
   admin: SupabaseClient<Database>,
   merchantId: string,
+  liveOnly = paymentsLiveOnly(),
 ): Promise<PaymentProvider | null> {
   const [merchant, connections] = await Promise.all([
     admin.from("merchants").select("active_payment_provider").eq("id", merchantId).maybeSingle(),
     admin
       .from("payment_connections")
-      .select("provider")
+      .select("provider, environment")
       .eq("merchant_id", merchantId)
       .eq("status", "ACTIVE")
       .order("connected_at", { ascending: true }),
@@ -33,8 +37,10 @@ export async function findChargeProvider(
   if (connections.error) throw connections.error;
 
   return (
-    selectActiveConnection(connections.data ?? [], merchant.data?.active_payment_provider ?? null)
-      ?.provider ?? null
+    selectActiveConnection(
+      (connections.data ?? []).filter((c) => !isSandboxBlocked(c.environment, liveOnly)),
+      merchant.data?.active_payment_provider ?? null,
+    )?.provider ?? null
   );
 }
 
@@ -62,6 +68,8 @@ export async function chargeBooking(
       // Race langka: koneksi dicabut tepat setelah findChargeProvider.
       throw new Error("Kredensial payment gateway tidak ditemukan");
     }
+    // Sebelum panggilan gateway apa pun (BK108).
+    assertChargeAllowed(provider, credential);
 
     const notificationUrl = paymentWebhookUrl(serverEnv().appUrl, provider);
     const charge = await getAdapter(provider).createQrisCharge({
@@ -98,6 +106,9 @@ export async function chargeBooking(
 
 /** Pesan untuk pelanggan; pesan provider mentah tidak pernah diteruskan. */
 export function chargeFailureMessage(error: unknown): string {
+  if (error instanceof SandboxBlockedError) {
+    return "Merchant belum bisa menerima pembayaran QRIS saat ini. Silakan hubungi merchant secara langsung.";
+  }
   return error instanceof ChargeRejectedError
     ? "Merchant belum bisa menerima pembayaran QRIS saat ini karena ada masalah pada koneksi payment gateway-nya. Ini bukan gangguan sementara. Silakan hubungi merchant secara langsung, bukan mencoba lagi."
     : "Gagal membuat kode pembayaran, silakan coba lagi.";
