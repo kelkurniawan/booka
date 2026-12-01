@@ -16,7 +16,16 @@ const METHODS: { key: keyof Revenue["methods"]; label: string; color: Color }[] 
 ];
 
 /** Donut SVG (tanpa Recharts): bagian uang masuk per cara bayar, plus yang belum tertagih. */
-export function PaymentDonut({ revenue, period, owedHref }: { revenue: Revenue; period: Period; owedHref?: string }) {
+export function PaymentDonut({
+  revenue,
+  period,
+  owed,
+}: {
+  revenue: Revenue;
+  period: Period;
+  /** Tautan ke filter Sisa belum ditagih di Booking, dari owedLink. */
+  owed?: { href: string; label: string };
+}) {
   const total = METHODS.reduce((a, m) => a + revenue.methods[m.key], 0);
   const rows = METHODS.map((m) => ({ ...m, v: revenue.methods[m.key], share: total > 0 ? revenue.methods[m.key] / total : 0 })).filter(
     (m) => m.v > 0,
@@ -82,10 +91,9 @@ export function PaymentDonut({ revenue, period, owedHref }: { revenue: Revenue; 
           <span className="text-muted-foreground">DP diterima, sisa di tempat</span>
           <strong className="tabular-nums">{rpShort(revenue.dp_held)}</strong>
         </div>
-        {/* Tanpa angka: halaman Booking belum punya saringan yang persis sama dengan "belum ditagih". */}
-        {owedHref && revenue.owed > 0 ? (
-          <a href={owedHref} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
-            Tagih di Booking
+        {owed && revenue.owed > 0 ? (
+          <a href={owed.href} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
+            {owed.label}
           </a>
         ) : null}
       </div>

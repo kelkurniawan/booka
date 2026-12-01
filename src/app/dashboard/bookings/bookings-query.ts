@@ -1,5 +1,35 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import { codeToIdRange } from "@/lib/booking/booking-code";
+import type { BookingTab } from "@/lib/booking/dashboard";
 import { type PaymentGroup, paymentGroupOrFilter } from "@/lib/booking/payment-state";
+import type { Database } from "@/types/database";
+
+import { BOOKING_LIST_COLUMNS } from "./booking-state";
+
+/**
+ * Sumber baris daftar Booking, merchant_id selalu eksplisit. `owed` (filter SISA)
+ * mengabaikan tab dan membaca tabel langsung (RLS) dengan syarat yang persis sama
+ * dengan `owed` di analytics_owed; selain itu satu tab lewat RPC bookings_in_tab.
+ */
+export function bookingsSource(
+  supabase: SupabaseClient<Database>,
+  { tab, owed, merchantId, nowISO, head = false }: { tab: BookingTab; owed: boolean; merchantId: string; nowISO: string; head?: boolean },
+) {
+  const opts = { count: "exact", head } as const;
+  if (!owed) {
+    return supabase.rpc("bookings_in_tab", { p_tab: tab }, opts).select(BOOKING_LIST_COLUMNS).eq("merchant_id", merchantId);
+  }
+  return supabase
+    .from("bookings")
+    .select(BOOKING_LIST_COLUMNS, opts)
+    .eq("merchant_id", merchantId)
+    .in("status", ["PAID", "CONFIRMED"])
+    .gt("amount_due_on_site", 0)
+    .is("paid_on_site_at", null)
+    .is("no_show_at", null)
+    .lt("start_datetime", nowISO);
+}
 
 type Filterable<Q> = {
   or(filters: string): Q;

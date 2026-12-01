@@ -2,7 +2,6 @@ import "server-only";
 
 import { cache } from "react";
 
-import { buildBookingsHref, DEFAULT_PAGE_SIZE } from "@/app/dashboard/bookings/booking-state";
 import { CancelBars } from "@/components/analytics/cancel-bars";
 import { CardSkeleton } from "@/components/analytics/card-skeleton";
 import { ChannelTable } from "@/components/analytics/channel-table";
@@ -36,6 +35,8 @@ import { analyticsHref, type AnalyticsParams } from "@/lib/analytics/params";
 import { fewText, kpiRows } from "@/lib/analytics/view";
 import { createClient } from "@/lib/supabase/server";
 
+import { owedLink } from "./links";
+
 // Satu render = satu objek params, jadi cache() memanggil tiap RPC sekali walau dipakai beberapa bagian.
 const client = cache(createClient);
 const overview = cache(async (p: AnalyticsParams) => loadOverview(await client(), p));
@@ -50,13 +51,10 @@ const funnel = cache(async (p: AnalyticsParams) => loadFunnel(await client(), p)
 
 type P = { params: AnalyticsParams };
 
-/**
- * Belum tertagih: booking lewat dengan sisa di tempat ada di tab Perlu tindakan (selama 7 hari).
- * Tanpa saringan bayar: kelompok Belum bayar tidak memuat sisa DP. shortcut: tautan tidak
- * persis sama dengan angka kartu, ganti ke saringan "sisa belum ditagih" bila Booking punya.
- */
-const OWED_HREF = buildBookingsHref({ tab: "ACTION", q: "", page: 1, size: DEFAULT_PAGE_SIZE });
-const OWED_ACTION = "Tagih di Booking";
+const owedAction = (p: AnalyticsParams, count: number) => {
+  const l = owedLink(p, count);
+  return { href: l.href, action: l.label };
+};
 
 // Bagian yang tidak kena saringan layanan memberi catatan saat saringan aktif.
 const filterOn = (p: AnalyticsParams) => p.serviceId !== null;
@@ -85,7 +83,7 @@ export async function KpiSection({ params }: P) {
   return (
     <section aria-label="Ringkasan" className={KPI_GRID}>
       {kpiRows(o.data, params.compare).map((k) => (
-        <KpiCard key={k.id} {...k} {...(k.id === "owed" ? { href: OWED_HREF, action: OWED_ACTION } : {})} />
+        <KpiCard key={k.id} {...k} {...(k.id === "owed" ? owedAction(params, o.data.current.owed_count) : {})} />
       ))}
     </section>
   );
@@ -108,7 +106,7 @@ export async function RevenueSection({ params }: P) {
 export async function PaymentSection({ params }: P) {
   const r = await revenue(params);
   if (!r.ok) return <Fail id="analitik-cara-bayar" title="Cara pelanggan membayar" message={r.message} params={params} />;
-  return <PaymentDonut revenue={r.data} period={params.period} owedHref={OWED_HREF} />;
+  return <PaymentDonut revenue={r.data} period={params.period} owed={owedLink(params, r.data.owed_count)} />;
 }
 
 export async function FunnelSection({ params }: P) {

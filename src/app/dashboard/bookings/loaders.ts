@@ -3,9 +3,9 @@ import type { BookingTab } from "@/lib/booking/dashboard";
 import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
 import { createClient } from "@/lib/supabase/server";
 
-import { BOOKING_LIST_COLUMNS, type BookingListItem } from "./booking-state";
+import { BOOKING_LIST_COLUMNS, type BookingListItem, type BookingsPayFilter, OWED_FILTER } from "./booking-state";
 import type { TimelineNotification } from "./booking-timeline";
-import { applyBookingFilters } from "./bookings-query";
+import { applyBookingFilters, bookingsSource } from "./bookings-query";
 import { courtsFromLinks } from "./reschedule-op";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -88,17 +88,18 @@ export async function loadServiceCourts(serviceId: string | null, merchantId: st
   return courtsFromLinks(data ?? []);
 }
 
-export type PaymentCounts = Record<"ALL" | PaymentGroup, number>;
+export type PaymentCounts = Record<"ALL" | BookingsPayFilter, number>;
 
-/** Jumlah per chip filter bayar, dalam tab dan pencarian yang sama; null bila salah satu query gagal. */
+/** Jumlah per chip filter bayar, dalam tab (SISA lintas tab) dan pencarian yang sama; null bila salah satu query gagal. */
 export async function loadPaymentCounts(tab: BookingTab, searchTerm: string, merchantId: string): Promise<PaymentCounts | null> {
   const supabase = await createClient();
-  const keys = ["ALL", ...(Object.keys(PAYMENT_GROUP_LABEL) as PaymentGroup[])] as const;
+  const nowISO = new Date().toISOString();
+  const keys = ["ALL", ...(Object.keys(PAYMENT_GROUP_LABEL) as PaymentGroup[]), OWED_FILTER] as const;
   const results = await Promise.all(
     keys.map((key) =>
       applyBookingFilters(
-        supabase.rpc("bookings_in_tab", { p_tab: tab }, { count: "exact", head: true }).eq("merchant_id", merchantId),
-        { searchTerm, bayar: key === "ALL" ? null : key },
+        bookingsSource(supabase, { tab, owed: key === OWED_FILTER, merchantId, nowISO, head: true }),
+        { searchTerm, bayar: key === "ALL" || key === OWED_FILTER ? null : key },
       ),
     ),
   );

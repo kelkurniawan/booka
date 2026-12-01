@@ -18,6 +18,7 @@ import {
   BOOKING_LIST_COLUMNS,
   buildBookingsHref,
   getDisplayStatus,
+  parseBookingsPayFilter,
   parsePaymentFilter,
 } from "./booking-state";
 
@@ -108,4 +109,19 @@ test("parsePaymentFilter: hanya empat kelompok yang sah", () => {
   assert.equal(parsePaymentFilter("dp"), null);
   assert.equal(parsePaymentFilter("SEMUA"), null);
   assert.equal(parsePaymentFilter(undefined), null);
+});
+
+test("buildBookingsHref: SISA lintas tab, jadi tab tidak ikut di URL", () => {
+  assert.equal(
+    buildBookingsHref({ tab: "HISTORY", q: "ayu", page: 2, size: 20, bayar: "SISA" }),
+    "/dashboard/bookings?q=ayu&page=2&bayar=SISA",
+  );
+});
+
+test("parseBookingsPayFilter: empat kelompok plus SISA; Jadwal tetap tanpa SISA", () => {
+  assert.equal(parseBookingsPayFilter("SISA"), "SISA");
+  assert.equal(parseBookingsPayFilter("DP"), "DP");
+  assert.equal(parseBookingsPayFilter("sisa"), null);
+  assert.equal(parseBookingsPayFilter(undefined), null);
+  assert.equal(parsePaymentFilter("SISA"), null);
 });

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { parseAnalyticsParams } from "@/lib/analytics/params";
 
-import { controlLinks, rangeText } from "./links";
+import { controlLinks, owedLink, rangeText } from "./links";
 
 const NOW = new Date("2026-11-30T05:00:00Z"); // 30 Nov 2026 siang WIB
 const SVC = "11111111-2222-3333-4444-555555555555";
@@ -43,5 +43,17 @@ describe("rangeText", () => {
     assert.equal(rangeText(p({ periode: "30" })), "1 sampai 30 Nov 2026");
     assert.equal(rangeText(p({ periode: "90" })), "2 Sep sampai 30 Nov 2026");
     assert.equal(rangeText(p({ periode: "365" })), "1 Des 2025 sampai 30 Nov 2026");
+  });
+});
+
+describe("owedLink", () => {
+  it("membuka filter Sisa belum ditagih di Booking, lintas tab", () => {
+    assert.equal(owedLink(p({}), 3).href, "/dashboard/bookings?bayar=SISA");
+  });
+  it("menyebut jumlah booking bila tanpa saringan layanan", () => {
+    assert.equal(owedLink(p({}), 1200).label, "Lihat 1.200 booking sisa belum ditagih");
+  });
+  it("tanpa angka saat saringan layanan aktif, karena Booking tidak menyaring per layanan", () => {
+    assert.equal(owedLink(p({ layanan: SVC }), 3).label, "Lihat semua sisa belum ditagih");
   });
 });
