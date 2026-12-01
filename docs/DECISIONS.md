@@ -754,3 +754,22 @@ Temuan: `docs/superpowers/security/2026-12-01-code-review.md`. Rencana dan lapor
 11. **CSP ber-nonce** dengan `script-src 'self' 'nonce-...' 'strict-dynamic'`. Semua halaman dinamis (root memanggil `connection()`): pengecualian statis akan meninggalkan temuan ZAP 10055 di `/` dan berisiko nonce basi, dengan harga halaman pemasaran kehilangan cache CDN. `style-src 'unsafe-inline'` dipertahankan, `img-src` dan `media-src` mengizinkan `https:`, host vendor pixel iklan diizinkan.
 
 **Migration:** `20261203000100`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK106 sampai BK108 di `docs/ERROR-CODES.md`.
+
+## 48. Metode bayar pilihan pelanggan dan checkout aman saat ramai
+
+Spek: `docs/superpowers/specs/2026-12-02-metode-bayar-design.md`. Audit konkurensi: `docs/superpowers/security/2026-12-02-checkout-concurrency-audit.md`. Rencana dan laporan: `.superpowers/sdd/2026-12-02-metode-bayar/`.
+
+**Putusan:**
+
+1. **`booking_payments`: satu baris per kode bayar.** Referensi `bkp_` + id booking tanpa tanda hubung + `_` + nomor percobaan (maksimal 20 per booking). Pelunasan hanya lewat RPC `settle_booking_payment`; tabel tidak bisa ditulis `anon` maupun `authenticated`.
+2. **Masa tenggang 5 menit untuk semua booking `PENDING`** (menyimpang dari keputusan 4 spek, yang membatasinya pada booking yang punya baris pembayaran). Alasan: `booking_holds_slot(status, expires_at)` dipakai constraint dan RPC, jadi satu aturan untuk semua `PENDING` menjaga tanda tangannya. Harga bila salah: slot belum bayar tertahan 5 menit lebih lama. QR dan kode tetap berakhir di `expires_at`.
+3. **Peluncuran senyap.** Semua merchant `payment_methods = {qris}` dan `default_payment_method = null`; perilaku merchant `{qris}` tidak berubah.
+4. **`unavailable_methods`.** Kanal yang ditolak gateway karena belum aktif (`isChannelInactive`) disembunyikan, bukan dianggap koneksi rusak. QRIS tidak ikut aturan ini dan tetap memakai perilaku lama (`recordChargeRejection`).
+5. **Jaring pengaman QRIS identik di TS `availableMethods` dan SQL `start_booking_payment`** (migration `20261204000700`): bila tidak ada metode lain yang layak, `qris` diterima. Ubah keduanya bersama; `99_verify.sql` bagian 103 menguji.
+6. **Kunci idempoten** lewat header `Idempotency-Key`: ulang permintaan yang sama tidak membuat booking atau tagihan ganda; ulangan melewati `startBookingPayment` (pakai ulang atau BK113), tidak pernah jalan pintas `payment_url`.
+7. **`lock_timeout = '3s'`** pada setiap fungsi yang mengambil `pg_advisory_xact_lock`. SQLSTATE `55P03` dipetakan ke HTTP 503, kode `BUSY`. Pada rate limit, `55P03` berarti tolak (gagal tertutup).
+8. **Xendit memakai Payments API v3** (`data.reference_id` dan `data.payment_request_id` di webhook; invoice tetap `external_id` + `id`). Midtrans Snap 404 saat pembatalan dipetakan `UNSUPPORTED` untuk `card`, `alfamart`, `indomaret` karena halaman Snap masih bisa dibayar.
+9. **Pembayaran terlambat (`late_paid_at`)** hanya ditandai; booking tetap batal. Muncul di panel booking, kartu Hari ini, dan tab Perlu tindakan selama 30 hari (migration `20261204000800`: `bookings_in_tab('ACTION')` dan `dashboard_tab_counts()`).
+10. **Gerbang rilis:** sebelum diumumkan ke merchant, uji sandbox satu per satu untuk setiap metode di setiap gateway (Midtrans dan Xendit). Yang belum teruji sandbox: tipe VA `PAY` Xendit, `mobile_number` OVO.
+
+**Migration:** `20261204000100`, `000200`, `000300`, `000400`, `000600`, `000700`, `000800`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK109 sampai BK114 di `docs/ERROR-CODES.md`. Uji konkurensi: `npm run test:concurrency` (setelah `npm run docker:test`).

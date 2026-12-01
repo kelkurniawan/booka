@@ -170,6 +170,18 @@ kedaluwarsa QR sama dengan masa tahan booking, cek voucher dan username gagal
 tertutup, dan CSP ber-nonce di `src/proxy.ts`. Migration
 `20261203000100` wajib diterapkan ke produksi SEBELUM deploy.
 
+Metode bayar pilihan pelanggan (DECISIONS #48): merchant memilih metode dari katalog
+(`qris`, `va_*`, `gopay`, `shopeepay`, `dana`, `ovo`, `card`, `alfamart`, `indomaret`) di
+Pengaturan, pelanggan memilih di `/pesanan/[token]`; tiap kode bayar satu baris
+`booking_payments`, lunas hanya lewat `settle_booking_payment`, webhook tetap verifikasi
+ulang ke gateway. Peluncuran senyap (semua merchant `{qris}`), masa tenggang 5 menit untuk
+semua `PENDING`, `Idempotency-Key`, `lock_timeout` 3 detik dengan 503 `BUSY`, Xendit
+Payments API v3, `unavailable_methods`, pembayaran terlambat tampil di tab Perlu tindakan.
+Migration `20261204000100`, `0200`, `0300`, `0400`, `0600`, `0700`, `0800` wajib
+diterapkan ke produksi SEBELUM deploy. `npm run test:concurrency` (jalankan setelah
+`npm run docker:test`) harus lulus semua. Kode BK109 sampai BK114. Uji sandbox tiap metode
+per gateway sebelum diumumkan.
+
 ## Stack
 
 Next.js 16 (App Router) · Tailwind v4 · shadcn/ui (preset radix-nova) ·

@@ -9357,3 +9357,41 @@ select pg_temp.is79('t103.2 {va_bca} tersedia dalam rentang: qris BK109', pg_tem
 select pg_temp.is79('t103.3 {va_bca} di bawah minimum: qris diterima', pg_temp.st103(3), 'CREATING');
 rollback;
 delete from auth.users where id = 'b3b3b3b3-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 104. Pembayaran terlambat masuk tab ACTION (20261204000800)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'refund104-a@example.com'),
+  ('b4b4b4b4-0000-0000-0000-000000000002', 'refund104-b@example.com');
+insert into public.bookings (merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, cancelled_at, late_paid_at, amount_due_now, amount_due_on_site, payment_mode)
+values
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'Layanan 104', 100000, 30, now() + interval '3 days', now() + interval '3 days 30 minutes',
+   'Terlambat 104', '+628131040001', 'CANCELLED', now(), now(), 50000, 50000, 'DEPOSIT'),
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'Layanan 104', 100000, 30, now() + interval '4 days', now() + interval '4 days 30 minutes',
+   'Biasa 104', '+628131040002', 'CANCELLED', now(), null, 50000, 50000, 'DEPOSIT'),
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'Layanan 104', 100000, 30, now() - interval '60 days', now() - interval '60 days' + interval '30 minutes',
+   'Lama 104', '+628131040004', 'CANCELLED', now() - interval '60 days', now() - interval '45 days', 50000, 50000, 'DEPOSIT'),
+  ('b4b4b4b4-0000-0000-0000-000000000002', 'Layanan 104', 100000, 30, now() + interval '3 days', now() + interval '3 days 30 minutes',
+   'Lain 104', '+628131040003', 'CANCELLED', now(), now(), 50000, 50000, 'DEPOSIT');
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = 'b4b4b4b4-0000-0000-0000-000000000001';
+select case when exists (select 1 from public.bookings_in_tab('ACTION') where customer_name = 'Terlambat 104')
+            then 'OK   t104.1 terlambat bayar masuk ACTION'
+            else 'FAIL t104.1 terlambat bayar tidak masuk ACTION' end;
+select case when not exists (select 1 from public.bookings_in_tab('ACTION') where customer_name in ('Biasa 104', 'Lama 104'))
+            then 'OK   t104.2 tanpa late_paid_at atau lewat 30 hari tidak masuk ACTION'
+            else 'FAIL t104.2 baris biasa atau lama masuk ACTION' end;
+select case when not exists (select 1 from public.bookings_in_tab('ACTION') where customer_name = 'Lain 104')
+            then 'OK   t104.3 milik merchant lain tidak masuk'
+            else 'FAIL t104.3 bocor ke merchant lain' end;
+select case when (select action_count from public.dashboard_tab_counts()) = 1
+            then 'OK   t104.4 dashboard_tab_counts menghitung baris terlambat bayar'
+            else 'FAIL t104.4 hitungan ACTION ' || (select action_count from public.dashboard_tab_counts()) end;
+commit;
+reset role;
+delete from public.bookings where customer_name like '%104';
+delete from auth.users where id in ('b4b4b4b4-0000-0000-0000-000000000001', 'b4b4b4b4-0000-0000-0000-000000000002');

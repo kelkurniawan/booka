@@ -16,7 +16,7 @@ Dokumen ini menjelaskan perilaku fungsional Marky: siapa yang memakai, apa yang 
 
 ### 1.2 Ruang lingkup
 
-Marky adalah platform link-in-bio untuk usaha jasa kecil di Indonesia (salon, barbershop, klinik, fotografer, kelas, restoran, lapangan olahraga). Merchant berlangganan bulanan. Pelanggan memesan lewat halaman publik `/[username]`. DP atau pelunasan masuk langsung ke akun payment gateway merchant lewat QRIS; platform tidak pernah menahan dana.
+Marky adalah platform link-in-bio untuk usaha jasa kecil di Indonesia (salon, barbershop, klinik, fotografer, kelas, restoran, lapangan olahraga). Merchant berlangganan bulanan. Pelanggan memesan lewat halaman publik `/[username]`. DP atau pelunasan masuk langsung ke akun payment gateway merchant lewat QRIS atau metode lain yang diaktifkan merchant (VA, dompet digital, kartu, gerai; DECISIONS #48); platform tidak pernah menahan dana.
 
 Dalam lingkup: auth merchant, onboarding, dashboard merchant, halaman publik, alur booking dan pembayaran, kelola booking oleh pelanggan lewat token, notifikasi dan pengingat, kustomisasi halaman, promosi, funnel iklan, restoran, sewa lapangan, domain sendiri, landing page.
 

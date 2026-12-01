@@ -1,6 +1,6 @@
 # Pilih metode bayar seperti marketplace, dengan checkout yang aman saat ramai
 
-Tanggal: 2026-12-02. Status: menunggu persetujuan pemilik.
+Tanggal: 2026-12-02. Status: Disetujui pemilik 2026-12-01, diimplementasikan.
 
 Papan Claude Design: https://claude.ai/artifact/7JGHeh8wQ9ne85GyuPvFkZ (salinan lokal
 `docs/design/pembayaran/`: `Main` pelanggan, `Pengaturan` merchant, `Sistem` alur dan data).
@@ -148,3 +148,12 @@ menggantung, atau pembayaran yang hilang.
 8. **Gateway aktif:** metode dibatasi oleh `active_payment_provider`. Saat merchant ganti gateway, metode tersimpan yang tidak didukung tetap tersimpan tetapi tampil nonaktif; bila tidak tersisa satu pun, `qris` dipakai. Merchant lama mendapat `{qris}` sehingga tidak ada yang berubah sampai mereka menyalakan metode lain (peluncuran senyap).
 9. **Suite konkurensi wajib lulus** sebelum merge, termasuk S14, S16, S17 yang di audit masih gagal.
 10. **Gerbang rilis:** karena merchant lama tetap `{qris}`, fitur bisa dirilis sebelum uji sandbox, tetapi metode baru tidak diumumkan sebelum satu pembayaran sandbox per metode utama per gateway lulus di preview.
+
+## Penyimpangan saat implementasi
+
+- Masa tenggang 5 menit berlaku untuk semua booking `PENDING`, bukan hanya yang punya baris pembayaran (keputusan 4), agar tanda tangan `booking_holds_slot` tetap.
+- Xendit memakai Payments API v3, bukan API QR dan invoice terpisah.
+- Jaring pengaman QRIS juga ada di SQL `start_booking_payment` (migration `20261204000700`), sama dengan `availableMethods` di TS.
+- Pembayaran terlambat juga masuk tab Perlu tindakan lewat `bookings_in_tab` dan `dashboard_tab_counts` (migration `20261204000800`).
+
+Lihat DECISIONS #48.
