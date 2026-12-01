@@ -200,6 +200,13 @@ const ERROR_MAP: Record<string, BookingErrorMapping> = {
     status: 403,
     message: "Anda tidak punya akses untuk tindakan ini.",
   },
+  // start_booking_payment (src/lib/payments/booking-payment.ts). BK109 juga
+  // dipakai saat gateway menjawab kanal metode belum aktif.
+  BK109: { status: 409, message: "Metode pembayaran ini tidak tersedia. Pilih metode lain." },
+  BK110: { status: 409, message: "Nominal pesanan di luar batas metode ini. Pilih metode lain." },
+  BK111: { status: 409, message: "Pembayaran sedang disiapkan, coba lagi sebentar." },
+  BK112: { status: 429, message: "Terlalu banyak percobaan pembayaran. Hubungi merchant." },
+  BK113: { status: 409, message: "Booking ini tidak sedang menunggu pembayaran." },
   // lock_timeout (3 detik) habis menunggu kunci merchant saat ramai. Klien
   // publik menerima kode stabil BUSY, bukan SQLSTATE (mapPublicBookingError).
   "55P03": {

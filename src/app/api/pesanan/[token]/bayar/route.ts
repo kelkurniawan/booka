@@ -1,126 +1,98 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 
-import { paymentHoldUntil, payDecision } from "@/lib/booking/pay-request";
-import { chargeBooking, chargeFailureMessage, findChargeProvider } from "@/lib/payments/charge-booking";
+import { mapBookingError } from "@/lib/booking/errors";
+import { paymentHoldUntil } from "@/lib/booking/pay-request";
+import { readBodyText } from "@/lib/http/read-body";
+import { loadAvailableMethods, startBookingPayment } from "@/lib/payments/booking-payment";
+import { findChargeProvider } from "@/lib/payments/charge-booking";
+import { isPaymentMethod, type PaymentMethod } from "@/lib/payments/methods";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+const bodySchema = z.object({ method: z.custom<PaymentMethod>(isPaymentMethod) });
+
+const MAX_BODY_BYTES = 1024;
+
 /**
- * POST /api/pesanan/[token]/bayar
+ * POST /api/pesanan/[token]/bayar  body `{ method }`
  *
- * Pelanggan membayar permintaan (REQUESTED) yang sudah disetujui merchant.
- * Charge QRIS sengaja dibuat di sini, bukan saat merchant menyetujui: QR
- * punya masa berlaku pendek, sedangkan pelanggan baru membuka halaman
- * pesanan beberapa jam kemudian (Keputusan 3). Saat disetujui, booking
- * menjadi PENDING tanpa payment_url dengan tenggat lebih panjang; di sini
- * tenggat dipendekkan jadi 15 menit sejak pelanggan menekan bayar.
+ * Pelanggan memilih metode dan meminta kode bayar untuk booking PENDING,
+ * termasuk permintaan (REQUESTED) yang sudah disetujui merchant. Kode dibuat
+ * di sini, bukan saat disetujui: QR dan VA punya masa berlaku pendek
+ * (Keputusan 3). Tenggat booking dipendekkan jadi paling lama 15 menit.
  *
  * Tanpa sesi: token akses 48 hex adalah kuncinya. /api/* TIDAK dicakup
  * matcher proxy, jadi semua verifikasi dilakukan di sini, dan query admin
  * difilter access_token lalu merchant_id. Token tidak pernah dikembalikan.
+ * Ketukan ganda aman: start_booking_payment memakai ulang kode yang hidup
+ * atau menjawab BK111 selama kode lain sedang dibuat.
  */
-export async function POST(
-  _request: NextRequest,
-  { params }: { params: Promise<{ token: string }> },
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  if (!/^[0-9a-f]{48}$/.test(token)) {
-    return NextResponse.json({ error: "Pesanan tidak ditemukan" }, { status: 404 });
+  const text = await readBodyText(request, MAX_BODY_BYTES);
+  let body: unknown = null;
+  try {
+    body = text === null ? null : JSON.parse(text);
+  } catch {
+    // body tetap null -> ditolak schema
   }
+  return handlePay(token, body);
+}
 
-  const admin = createAdminClient();
+type PayDeps = {
+  createClient: () => ReturnType<typeof createAdminClient>;
+  findProvider: typeof findChargeProvider;
+  startPayment: typeof startBookingPayment;
+};
+const realDeps: PayDeps = { createClient: createAdminClient, findProvider: findChargeProvider, startPayment: startBookingPayment };
+
+const failed = (status: number, error: string, code: string) => NextResponse.json({ error, code }, { status });
+const mapped = (code: string) => failed(mapBookingError(code).status, mapBookingError(code).message, code);
+
+/** Isi POST; dependensi disuntikkan supaya bisa diuji tanpa DB dan gateway. */
+export async function handlePay(token: string, body: unknown, deps: PayDeps = realDeps) {
+  if (!/^[0-9a-f]{48}$/.test(token)) return failed(404, "Pesanan tidak ditemukan", "not_found");
+  const parsed = bodySchema.safeParse(body);
+  if (!parsed.success) return failed(400, "Metode pembayaran tidak valid", "invalid_body");
+  const { method } = parsed.data;
+
+  const admin = deps.createClient();
   const { data: row, error } = await admin
     .from("bookings")
-    .select("id, merchant_id, status, expires_at, payment_url, amount_due_now")
+    .select("id, merchant_id, status, expires_at, amount_due_now, customer_name, customer_whatsapp, service_name")
     .eq("access_token", token)
     .maybeSingle();
   if (error) {
     console.error("[api/pesanan/bayar] gagal memuat booking", { error });
-    return NextResponse.json({ error: "Gagal memuat pesanan" }, { status: 500 });
+    return failed(500, "Gagal memuat pesanan", "PAYMENT_FAILED");
   }
-  if (!row) return NextResponse.json({ error: "Pesanan tidak ditemukan" }, { status: 404 });
+  if (!row) return failed(404, "Pesanan tidak ditemukan", "not_found");
+  if (row.status !== "PENDING") return mapped("BK113");
 
-  const nowMs = Date.now();
-  const decision = payDecision(row, nowMs);
-  if (decision === "NOT_PAYABLE") {
-    return NextResponse.json(
-      { error: "Booking ini tidak sedang menunggu pembayaran." },
-      { status: 409 },
-    );
-  }
-  if (decision === "ALREADY_CHARGED") return NextResponse.json({ ok: true });
-
+  let available;
   let provider;
   try {
-    provider = await findChargeProvider(admin, row.merchant_id);
-  } catch (providerError) {
-    console.error("[api/pesanan/bayar] gagal memuat koneksi payment", { error: providerError });
-    return NextResponse.json({ error: "Gagal memuat data pembayaran merchant" }, { status: 500 });
+    provider = await deps.findProvider(admin, row.merchant_id);
+    if (!provider) return mapped("BK021");
+    ({ available } = await loadAvailableMethods(admin, row.merchant_id, provider, Math.round(Number(row.amount_due_now))));
+  } catch (loadError) {
+    console.error("[api/pesanan/bayar] gagal memuat pengaturan pembayaran", { merchantId: row.merchant_id, error: loadError });
+    return failed(500, "Gagal memuat data pembayaran merchant", "PAYMENT_FAILED");
   }
-  if (!provider) {
-    return NextResponse.json({ error: "Merchant belum mengaktifkan pembayaran" }, { status: 409 });
-  }
+  if (!available.includes(method)) return mapped("BK109");
 
-  // Klaim eksklusif: payment_provider IS NULL ikut difilter DAN ditulis, jadi
-  // hanya satu pemanggil yang lolos; yang lain melihat 0 baris. Hanya
-  // expires_at yang dipendekkan (tidak pernah diperpanjang).
-  const holdUntil = paymentHoldUntil(row.expires_at, nowMs);
-  const { data: claimed, error: claimError } = await admin
-    .from("bookings")
-    .update({ payment_provider: provider, expires_at: holdUntil })
-    .eq("id", row.id)
-    .eq("merchant_id", row.merchant_id)
-    .eq("status", "PENDING")
-    .gt("expires_at", new Date(nowMs).toISOString())
-    .is("payment_provider", null)
-    .is("payment_url", null)
-    .select("id");
-  if (claimError) {
-    console.error("[api/pesanan/bayar] gagal mengklaim booking", { bookingId: row.id, error: claimError });
-    return NextResponse.json({ error: "Gagal memproses pembayaran" }, { status: 500 });
-  }
-  if (!claimed?.length) {
-    // Kalah klaim: charge sudah ada (ok) atau masih disiapkan pemanggil lain.
-    const { data: now } = await admin
-      .from("bookings")
-      .select("payment_url")
-      .eq("id", row.id)
-      .eq("merchant_id", row.merchant_id)
-      .maybeSingle();
-    if (now?.payment_url) return NextResponse.json({ ok: true });
-    return NextResponse.json(
-      { error: "Pembayaran sedang disiapkan, coba lagi sebentar." },
-      { status: 409 },
-    );
-  }
-
-  try {
-    await chargeBooking(admin, {
-      bookingId: row.id,
-      merchantId: row.merchant_id,
-      amount: Math.round(Number(row.amount_due_now)),
-      provider,
-      expiresAt: holdUntil,
-      // Id baru per percobaan: percobaan sebelumnya mungkin sudah tercatat di gateway.
-      orderId: `${row.id}-${Date.now().toString(36)}`,
-    });
-  } catch (chargeError) {
-    // Booking TIDAK dibatalkan: tetap PENDING sampai tenggat, pelanggan boleh
-    // mencoba lagi. Klaim dilepas supaya percobaan berikutnya lolos.
-    await admin
-      .from("bookings")
-      .update({ payment_provider: null })
-      .eq("id", row.id)
-      .eq("merchant_id", row.merchant_id)
-      .is("payment_url", null);
-    console.error("[api/pesanan/bayar] gagal membuat charge QRIS", {
-      bookingId: row.id,
-      merchantId: row.merchant_id,
-      provider,
-      error: chargeError,
-    });
-    return NextResponse.json({ error: chargeFailureMessage(chargeError) }, { status: 502 });
-  }
-
-  return NextResponse.json({ ok: true });
+  const result = await deps.startPayment(admin, {
+    bookingId: row.id,
+    merchantId: row.merchant_id,
+    method,
+    provider,
+    holdUntil: paymentHoldUntil(row.expires_at, Date.now()),
+    customerName: row.customer_name,
+    customerPhone: row.customer_whatsapp,
+    accessToken: token,
+    serviceName: row.service_name,
+  });
+  if (!result.ok) return failed(result.status, result.message, result.code);
+  return NextResponse.json({ ok: true, payment: result.payment });
 }

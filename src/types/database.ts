@@ -1677,6 +1677,8 @@ export type Database = {
         Returns: boolean;
       };
       fail_booking_payment: { Args: { p_payment_id: string }; Returns: undefined };
+      /** Hanya service_role. Idempoten; dipanggil saat gateway menjawab kanal metode belum aktif. */
+      mark_method_unavailable: { Args: { p_merchant_id: string; p_method: string }; Returns: undefined };
       /** Hanya service_role, setelah verifikasi ulang ke gateway. BK102 bila nominal beda. */
       settle_booking_payment: {
         Args: { p_payment_id: string; p_amount: number; p_txn?: string | null };

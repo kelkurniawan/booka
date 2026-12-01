@@ -5,7 +5,10 @@ import { z } from "zod";
 import { mapPublicBookingError } from "@/lib/booking/errors";
 import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import { notifyBookingCreated } from "@/lib/notify/dispatch";
-import { chargeBooking, chargeFailureMessage, findChargeProvider } from "@/lib/payments/charge-booking";
+import { paymentHoldUntil } from "@/lib/booking/pay-request";
+import { loadAvailableMethods, startBookingPayment } from "@/lib/payments/booking-payment";
+import { findChargeProvider } from "@/lib/payments/charge-booking";
+import { initialMethod, METHOD_INFO, type PaymentMethod } from "@/lib/payments/methods";
 import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createBookingRequestSchema } from "@/lib/validations/booking";
@@ -30,16 +33,20 @@ import { createBookingRequestSchema } from "@/lib/validations/booking";
  *   4. Cari provider penagih (koneksi ACTIVE), lalu panggil RPC `create_booking` (SECURITY DEFINER) -- transaksi
  *      insert-nya sendiri yang membaca ulang harga dari `services` dan
  *      menjaga slot bentrok/kuota, lihat migration-nya.
- *   5. Hanya bila status PENDING: buat charge QRIS sebesar amount_due_now
- *      (chargeBooking). Kalau gagal, booking PENDING dibatalkan di sini juga.
- *      CONFIRMED/REQUESTED tidak ditagih; hanya notifikasi dikirim.
+ *   5. Hanya bila status PENDING: tagih lewat startBookingPayment dengan metode
+ *      utama merchant (atau satu-satunya metode). Tanpa metode pasti, pelanggan
+ *      memilih di /pesanan. Booking dibatalkan hanya bila charge request ini
+ *      gagal dan merchant cuma punya satu metode. CONFIRMED/REQUESTED tidak
+ *      ditagih; hanya notifikasi dikirim.
  *
  * Kode voucher (opsional) diteruskan ke create_booking, yang menilai ulang
  * kelayakannya di dalam transaksi; charge tetap sebesar amount_due_now.
  *
  * Header `Idempotency-Key` (UUID, selain itu diabaikan) diteruskan ke
  * create_booking: percobaan ulang dengan kunci sama dalam 24 jam mendapat
- * booking pertama apa adanya, bukan booking kedua (audit F8).
+ * booking pertama apa adanya, bukan booking kedua (audit F8). Replay tidak
+ * pernah menagih dua kali: start_booking_payment memakai ulang kode PENDING
+ * yang hidup atau menjawab BK111 selama charge pertama berjalan.
  */
 export const POST = (request: NextRequest) => handleBooking(request);
 
@@ -48,13 +55,18 @@ type BookingDeps = {
   findProvider: typeof findChargeProvider;
   schedule: (task: () => unknown) => void;
   ipHash: (headers: Headers) => string;
+  startPayment: typeof startBookingPayment;
 };
 const realDeps: BookingDeps = {
   createClient: createAdminClient,
   findProvider: findChargeProvider,
   schedule: (task) => after(task),
   ipHash: (h) => hashClientIp(extractClientIp(h)),
+  startPayment: startBookingPayment,
 };
+
+/** Galat bayar yang bukan kegagalan charge request ini: booking tidak boleh dibatalkan. */
+const NOT_OWN_FAILURE = new Set(["BK111", "BK113", "BUSY"]);
 
 /** Isi POST; dependensi disuntikkan supaya pemetaan error dan argumen RPC bisa diuji. */
 export async function handleBooking(request: Request, deps: BookingDeps = realDeps) {
@@ -239,36 +251,26 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
   }
 
   const value = Number(booking.amount_due_now) + Number(booking.amount_due_on_site);
+  const pendingBody = {
+    bookingId: booking.id,
+    status: booking.status,
+    expires_at: booking.expires_at,
+    // Token mentahnya TIDAK dikirim, hanya path yang menyematkannya.
+    bookingUrl,
+    pixelEventId: booking.pixel_event_id,
+    value,
+  };
 
-  // Replay kunci idempoten: create_booking mengembalikan baris lama apa adanya.
-  // PENDING yang sudah punya payment_url sudah ditagih, jadi QR lama dikirim
-  // ulang tanpa charge kedua. PENDING tanpa payment_url (charge pertama belum
-  // selesai atau belum mulai) tetap ditagih seperti booking baru.
-  if (booking.payment_url) {
-    return NextResponse.json(
-      {
-        bookingId: booking.id,
-        status: booking.status,
-        payment_url: booking.payment_url,
-        expires_at: booking.expires_at,
-        bookingUrl,
-        pixelEventId: booking.pixel_event_id,
-        value,
-      },
-      { status: 201 },
-    );
-  }
-
-  const cancelPending = async () => {
+  const cancelPending = async (reason: string) => {
+    // Hanya PENDING tanpa kode bayar: booking yang sudah punya kode (mis.
+    // replay) tidak pernah dibatalkan di sini (F10).
     const { error: cancelError } = await supabase
       .from("bookings")
-      .update({
-        status: "CANCELLED",
-        cancelled_at: new Date().toISOString(),
-        cancel_reason: "Gagal membuat kode pembayaran QRIS",
-      })
+      .update({ status: "CANCELLED", cancelled_at: new Date().toISOString(), cancel_reason: reason })
       .eq("id", booking.id)
-      .eq("merchant_id", merchant.id);
+      .eq("merchant_id", merchant.id)
+      .eq("status", "PENDING")
+      .is("payment_url", null);
 
     if (cancelError) {
       // Dua kegagalan beruntun (charge + rollback): dicatat, bukan dilempar,
@@ -280,52 +282,59 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
     }
   };
 
+  // PENDING hanya mungkin dengan provider (BK021 menolak sisanya), kecuali
+  // harga 0 tanpa koneksi: tidak bisa ditagih, jangan biarkan menahan slot.
   if (!provider) {
-    await cancelPending();
+    await cancelPending("Merchant belum mengaktifkan pembayaran");
     return NextResponse.json({ error: "Merchant belum mengaktifkan pembayaran" }, { status: 409 });
   }
 
-  // PENDING hanya mungkin dengan provider (BK021 menolak sisanya), kecuali
-  // harga 0 tanpa koneksi: tidak bisa ditagih, jangan biarkan menahan slot.
-  // Dari titik ini booking PENDING sudah tersimpan (expires_at = +15 menit).
-  // Kalau charge QRIS gagal dengan cara apa pun, booking ini WAJIB
-  // dibatalkan di blok catch -- booking yang tidak bisa dibayar tidak boleh
-  // dibiarkan menghabiskan kuota merchant atau mengunci slot kalendernya
-  // (bookings_no_overlap hanya membebaskan slot untuk status CANCELLED).
+  // numeric(12,2): Number() berjaga-jaga kalau postgrest-js mengembalikan string.
+  const amount = Math.round(Number(booking.amount_due_now));
+  let available: PaymentMethod[];
+  let method: PaymentMethod | null;
   try {
-    const charge = await chargeBooking(supabase, {
-      bookingId: booking.id,
-      merchantId: merchant.id,
-      // numeric(12,2): Number() berjaga-jaga kalau postgrest-js mengembalikan string.
-      amount: Math.round(Number(booking.amount_due_now)),
-      provider,
-      expiresAt: booking.expires_at,
-    });
+    const loaded = await loadAvailableMethods(supabase, merchant.id, provider, amount);
+    available = loaded.available;
+    method = initialMethod({ available, defaultMethod: loaded.defaultMethod });
+  } catch (loadError) {
+    // Booking tetap PENDING; pelanggan memilih metode di /pesanan.
+    console.error("[api/bookings] gagal memuat metode bayar", { merchantId: merchant.id, error: loadError });
+    return NextResponse.json(pendingBody, { status: 201 });
+  }
+  if (!method) return NextResponse.json(pendingBody, { status: 201 });
 
+  const result = await deps.startPayment(supabase, {
+    bookingId: booking.id,
+    merchantId: merchant.id,
+    method,
+    provider,
+    holdUntil: paymentHoldUntil(booking.expires_at, Date.now()),
+    customerName: booking.customer_name,
+    customerPhone: booking.customer_whatsapp,
+    accessToken: booking.access_token,
+    serviceName: booking.service_name,
+  });
+
+  if (result.ok) {
+    const { payment } = result;
     return NextResponse.json(
       {
-        bookingId: booking.id,
-        status: booking.status,
-        payment_url: charge.qrString,
-        expires_at: booking.expires_at,
-        // Token mentahnya TIDAK dikirim, hanya path yang menyematkannya.
-        bookingUrl,
-        pixelEventId: booking.pixel_event_id,
-        value,
+        ...pendingBody,
+        expires_at: payment.expiresAt,
+        // Klien lama membaca payment_url; hanya QRIS yang punya string QR di sini.
+        ...(payment.display.kind === "qr" && { payment_url: payment.display.qrString }),
+        payment,
       },
       { status: 201 },
     );
-  } catch (chargeError) {
-    console.error("[api/bookings] gagal membuat charge QRIS, membatalkan booking", {
-      bookingId: booking.id,
-      merchantId: merchant.id,
-      provider,
-      error: chargeError,
-    });
-
-    await cancelPending();
-
-    return NextResponse.json({ error: chargeFailureMessage(chargeError) }, { status: 502 });
   }
-}
 
+  // Lebih dari satu metode: booking tetap PENDING, pelanggan memilih metode lain di /pesanan.
+  if (available.length > 1) return NextResponse.json(pendingBody, { status: 201 });
+
+  // Satu-satunya metode gagal ditagih oleh request ini: booking yang tidak bisa
+  // dibayar tidak boleh menghabiskan kuota atau mengunci slot.
+  if (!NOT_OWN_FAILURE.has(result.code)) await cancelPending(`Gagal membuat kode pembayaran ${METHOD_INFO[method].label}`);
+  return NextResponse.json({ error: result.message, code: result.code }, { status: result.status });
+}

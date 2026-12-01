@@ -2,12 +2,10 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { ChargeRejectedError, getAdapter, recordChargeRejection, recordChargeSuccess } from "@/lib/payments";
-import { loadMerchantCredential } from "@/lib/payments/credentials";
-import { assertChargeAllowed, isSandboxBlocked, paymentsLiveOnly, SandboxBlockedError } from "@/lib/payments/environment";
+import { ChargeRejectedError } from "@/lib/payments/errors";
+import { isSandboxBlocked, paymentsLiveOnly, SandboxBlockedError } from "@/lib/payments/environment";
+import { METHOD_INFO, type PaymentMethod } from "@/lib/payments/methods";
 import { selectActiveConnection } from "@/lib/payments/select-connection";
-import { isDeliverableWebhookUrl, paymentWebhookUrl } from "@/lib/payments/webhook-url";
-import { serverEnv } from "@/lib/env/server";
 import type { Database, PaymentProvider } from "@/types/database";
 
 /**
@@ -45,74 +43,15 @@ export async function findChargeProvider(
 }
 
 /**
- * Membuat charge QRIS ke akun gateway merchant (uang tidak pernah lewat
- * platform) dan menyimpannya di baris booking. Tidak membatalkan booking:
- * pemanggil yang memutuskan. Melempar bila gagal; penolakan definitif gateway
- * (ChargeRejectedError) lebih dulu dicatat ke kesehatan koneksi.
+ * Pesan untuk pelanggan; pesan provider mentah tidak pernah diteruskan.
+ * Kata "QRIS" diganti nama metode yang dicoba; untuk QRIS teksnya tetap.
  */
-export async function chargeBooking(
-  admin: SupabaseClient<Database>,
-  input: {
-    bookingId: string;
-    merchantId: string;
-    amount: number;
-    provider: PaymentProvider;
-    /** `bookings.expires_at`: QR tidak boleh bisa dibayar setelah booking dibatalkan. */
-    expiresAt: string;
-    /** Default bookingId. Percobaan ulang butuh id baru: gateway menolak order id ganda. */
-    orderId?: string;
-  },
-): Promise<{ qrString: string }> {
-  const { bookingId, merchantId, amount, provider, expiresAt, orderId = bookingId } = input;
-  try {
-    const credential = await loadMerchantCredential(merchantId, provider);
-    if (!credential) {
-      // Race langka: koneksi dicabut tepat setelah findChargeProvider.
-      throw new Error("Kredensial payment gateway tidak ditemukan");
-    }
-    // Sebelum panggilan gateway apa pun (BK108).
-    assertChargeAllowed(provider, credential);
-
-    const notificationUrl = paymentWebhookUrl(serverEnv().appUrl, provider);
-    const charge = await getAdapter(provider).createQrisCharge({
-      orderId,
-      amount,
-      environment: credential.environment,
-      credential: credential.credential,
-      expiresAt,
-      notificationUrl: isDeliverableWebhookUrl(notificationUrl) ? notificationUrl : undefined,
-    });
-
-    const { error: updateError } = await admin
-      .from("bookings")
-      .update({
-        payment_provider: provider,
-        payment_url: charge.qrString,
-        payment_reference: charge.orderId,
-      })
-      .eq("id", bookingId)
-      .eq("merchant_id", merchantId);
-    if (updateError) throw updateError;
-
-    // Kegagalan menulis kesehatan tidak pernah menggagalkan charge yang sukses.
-    await recordChargeSuccess(admin, merchantId, provider);
-    return { qrString: charge.qrString };
-  } catch (error) {
-    // Hanya penolakan DEFINITIF gateway menandai koneksi bermasalah; gangguan
-    // jaringan/timeout bukan salah konfigurasi merchant.
-    if (error instanceof ChargeRejectedError) {
-      await recordChargeRejection(admin, merchantId, error);
-    }
-    throw error;
-  }
-}
-
-/** Pesan untuk pelanggan; pesan provider mentah tidak pernah diteruskan. */
-export function chargeFailureMessage(error: unknown): string {
+export function chargeFailureMessage(error: unknown, method: PaymentMethod = "qris"): string {
+  const label = METHOD_INFO[method].label;
   if (error instanceof SandboxBlockedError) {
-    return "Merchant belum bisa menerima pembayaran QRIS saat ini. Silakan hubungi merchant secara langsung.";
+    return `Merchant belum bisa menerima pembayaran ${label} saat ini. Silakan hubungi merchant secara langsung.`;
   }
   return error instanceof ChargeRejectedError
-    ? "Merchant belum bisa menerima pembayaran QRIS saat ini karena ada masalah pada koneksi payment gateway-nya. Ini bukan gangguan sementara. Silakan hubungi merchant secara langsung, bukan mencoba lagi."
+    ? `Merchant belum bisa menerima pembayaran ${label} saat ini karena ada masalah pada koneksi payment gateway-nya. Ini bukan gangguan sementara. Silakan hubungi merchant secara langsung, bukan mencoba lagi.`
     : "Gagal membuat kode pembayaran, silakan coba lagi.";
 }
