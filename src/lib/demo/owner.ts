@@ -29,6 +29,7 @@ export const DEMO_ERROR_MESSAGES = {
   BK116: "Akun ini bukan akun demo.",
   BK117: "Gagal menyiapkan akun demo. Coba lagi.",
   invalid_sector: "Sektor demo tidak dikenal.",
+  already_exists: "Akun sudah ada. Tekan Siapkan ulang bila datanya kosong.",
 } as const;
 
 export type DemoErrorCode = keyof typeof DEMO_ERROR_MESSAGES;
@@ -45,7 +46,7 @@ export const demoEmail = (sector: DemoSector) => `demo-${sector}@demo.marky.inva
 const fail = (error: DemoErrorCode): DemoActionResult => ({ ok: false, error, message: DEMO_ERROR_MESSAGES[error] });
 
 /** Pesan saja ke log: objek galat Supabase bisa memuat isi permintaan. */
-const describe = (error: unknown) =>
+export const describe = (error: unknown) =>
   error instanceof Error ? error.message : (error as { message?: string; code?: string } | null)?.message ?? String(error);
 
 function check<T extends { error: unknown }>(label: string, res: T): T {
@@ -136,7 +137,8 @@ export async function createDemoAccount(deps: DemoOwnerDeps, input: unknown): Pr
       "cek username",
       await admin.from("merchants").select("id").eq("username", username).maybeSingle(),
     );
-    if (existing) return { ok: true, sandboxCopied: null };
+    // Baris ada tapi penyemaian mungkin gagal: jangan lapor sukses, arahkan ke Siapkan ulang.
+    if (existing) return fail("already_exists");
 
     const merchantId = await createOrFindDemoUser(admin, sector);
     // Baris merchants dibuat trigger handle_new_user; isi kolom demo lewat service_role.

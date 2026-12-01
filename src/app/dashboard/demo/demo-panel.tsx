@@ -37,8 +37,15 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
     setRunning({ sector, action });
     startTransition(async () => {
       // Masuk yang berhasil berpindah halaman lewat redirect, jadi hasilnya tidak pernah kembali.
-      const result = await RUN[action](sector);
-      setRunning(null);
+      let result: DemoActionResult;
+      try {
+        result = await RUN[action](sector);
+      } catch {
+        toast.error("Gagal menjalankan aksi demo. Coba lagi.");
+        return;
+      } finally {
+        setRunning(null);
+      }
       if (!result.ok) {
         toast.error(result.message);
         return;

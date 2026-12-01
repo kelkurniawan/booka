@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { getSessionUser } from "@/lib/auth/session";
-import { requireDemoOwner } from "@/lib/demo/owner";
+import { describe, requireDemoOwner } from "@/lib/demo/owner";
 import { DEMO_SECTORS } from "@/lib/demo/sectors";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -20,7 +20,7 @@ export default async function DemoAccountsPage() {
   if (!owner) notFound();
 
   const { data, error } = await admin.from("merchants").select("demo_sector").eq("demo_role", "DEMO");
-  if (error) console.error("[demo] gagal memuat daftar akun demo", { error });
+  if (error) console.error("[demo] gagal memuat daftar akun demo", { error: describe(error) });
   const created = new Set((data ?? []).map((row) => row.demo_sector));
 
   return (

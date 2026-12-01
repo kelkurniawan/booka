@@ -16,7 +16,7 @@ async function deps(): Promise<owner.DemoOwnerDeps> {
     admin: createAdminClient(),
     sessionUserId: async () => (await supabase.auth.getUser()).data.user?.id ?? null,
     seed: seedDemoMerchant,
-    verifyOtp: (tokenHash) => supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash }),
+    verifyOtp: (tokenHash) => supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash }),
   };
 }
 

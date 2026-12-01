@@ -181,11 +181,13 @@ test("createDemoAccount: dua kali dibuat menghasilkan kata sandi berbeda", async
   assert.notEqual(passwords[0], passwords[1]);
 });
 
-test("createDemoAccount: username sudah ada, kembalikan status tanpa createUser", async () => {
+test("createDemoAccount: username sudah ada, kembalikan already_exists tanpa createUser", async () => {
   const f = fakeDeps({
     answer: (q) => (q.filters.username === "demo-kelas" ? { data: { id: DEMO } } : undefined),
   });
-  assert.deepEqual(await createDemoAccount(f.deps, "kelas"), { ok: true, sandboxCopied: null });
+  const res = await createDemoAccount(f.deps, "kelas");
+  assert.equal(res.ok, false);
+  assert.equal(!res.ok && res.error, "already_exists");
   assert.equal(f.authCalls.length, 0);
   assert.equal(f.seedCalls.length, 0);
 });
