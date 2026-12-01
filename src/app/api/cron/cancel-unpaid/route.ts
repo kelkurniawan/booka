@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { EXPIRY_CANCEL_REASON } from "@/app/dashboard/bookings/booking-state";
 import { isAuthorizedCron } from "@/lib/cron/auth";
 import { serverEnv } from "@/lib/env/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,7 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * GET /api/cron/cancel-unpaid
  *
- * Membatalkan semua booking PENDING yang sudah kedaluwarsa (expires_at < now).
+ * Membatalkan booking PENDING yang lewat masa tenggang 5 menit setelah
+ * expires_at, dan REQUESTED yang kedaluwarsa, lewat RPC reap_expired_bookings.
  * Vercel mengirim header `Authorization: Bearer $CRON_SECRET` secara otomatis
  * kalau CRON_SECRET di-set sebagai env var project.
  *
@@ -29,8 +29,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * Membatalkan booking (PENDING -> CANCELLED) otomatis membebaskan:
  *   - slot-nya  (bookings_no_overlap hanya mengunci PENDING/PAID/CONFIRMED/REQUESTED)
  *   - kuota bulanan (dihitung lewat booking_holds_slot, yang mengabaikan CANCELLED)
- * jadi tidak perlu kerja tambahan selain update status. REQUESTED kedaluwarsa
- * tidak diurus di sini: create_booking dan reap_expired_bookings membatalkannya.
+ * jadi tidak perlu kerja tambahan selain update status. Kode bayar booking yang
+ * masih terbuka ikut jadi EXPIRED di RPC yang sama.
  */
 export async function GET(request: NextRequest) {
   const env = serverEnv();
@@ -41,21 +41,10 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = createAdminClient();
-  const nowISO = new Date().toISOString();
 
-  // Satu UPDATE atomik, difilter status=PENDING + expires_at<now supaya
-  // memakai index parsial bookings_pending_expiry_idx. `select("id")` +
-  // count exact memberi jumlah baris yang benar-benar dibatalkan.
-  const { data, error } = await supabase
-    .from("bookings")
-    .update({
-      status: "CANCELLED",
-      cancelled_at: nowISO,
-      cancel_reason: EXPIRY_CANCEL_REASON,
-    })
-    .eq("status", "PENDING")
-    .lt("expires_at", nowISO)
-    .select("id");
+  // RPC yang sama dengan pembersih inline (masa tenggang 5 menit, kunci baris
+  // berurutan id dengan skip locked): tidak deadlock dengan create_booking (F9).
+  const { data, error } = await supabase.rpc("reap_expired_bookings");
 
   if (error) {
     console.error("[cron/cancel-unpaid] gagal membatalkan booking kedaluwarsa", {
@@ -64,7 +53,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Gagal membatalkan booking" }, { status: 500 });
   }
 
-  const cancelledCount = data?.length ?? 0;
+  const cancelledCount = data ?? 0;
   if (cancelledCount > 0) {
     console.info("[cron/cancel-unpaid] booking kedaluwarsa dibatalkan", { cancelledCount });
   }

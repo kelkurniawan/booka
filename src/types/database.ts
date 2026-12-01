@@ -411,6 +411,10 @@ export type Booking = {
   payment_provider: PaymentProvider | null;
   payment_url: string | null;
   payment_reference: string | null;
+  /** Metode katalog yang melunasi; diisi settle_booking_payment. */
+  payment_method: string | null;
+  /** Uang masuk setelah booking batal atau sudah lunas: dana wajib dikembalikan (F1). */
+  late_paid_at: string | null;
   paid_at: string | null;
   cancelled_at: string | null;
   cancel_reason: string | null;
@@ -831,6 +835,34 @@ export type OrderPayment = {
   expires_at: string | null;
   paid_at: string | null;
   created_at: string;
+};
+
+export type BookingPaymentStatus =
+  | "CREATING"
+  | "PENDING"
+  | "SUPERSEDED"
+  | "PAID"
+  | "DUPLICATE"
+  | "EXPIRED"
+  | "FAILED";
+
+/** Satu kode bayar booking. gateway_txn hanya terbaca service_role. */
+export type BookingPayment = {
+  id: string;
+  merchant_id: string;
+  booking_id: string;
+  provider: PaymentProvider;
+  method: string;
+  reference: string;
+  gateway_txn: string | null;
+  amount: number;
+  status: BookingPaymentStatus;
+  /** Isi tampilan (qrString, nomor VA, url); tanpa rahasia. */
+  display: Record<string, unknown> | null;
+  expires_at: string;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 /** Salinan identitas merchant saat invoice terbit. */
@@ -1374,6 +1406,13 @@ export type Database = {
         Update: Partial<Pick<OrderPayment, "checkout_url" | "gateway_transaction_id" | "status">>;
         Relationships: [Relationship<"order_id", "orders">];
       };
+      booking_payments: {
+        Row: BookingPayment;
+        /** Tulis hanya lewat RPC *_booking_payment. */
+        Insert: never;
+        Update: never;
+        Relationships: [Relationship<"booking_id", "bookings">];
+      };
       invoices: {
         Row: Invoice;
         Insert: never;
@@ -1604,6 +1643,45 @@ export type Database = {
       settle_order_payment: {
         Args: { p_payment_id: string; p_amount: number; p_channel: string | null; p_txn: string | null };
         Returns: "PAID" | "ALREADY" | "DUPLICATE";
+      };
+      /**
+       * Hanya service_role. Mengembalikan kode PENDING metode yang sama atau baris CREATING baru.
+       * BK109 metode tidak tersedia, BK110 nominal di luar batas, BK111 sedang disiapkan,
+       * BK112 percobaan ke-21, BK113 booking tidak bisa dibayar, 55P03 kunci sibuk.
+       */
+      start_booking_payment: {
+        Args: { p_booking_id: string; p_method: string; p_provider: PaymentProvider; p_hold_until?: string | null };
+        Returns: {
+          payment_id: string;
+          reference: string;
+          status: "CREATING" | "PENDING";
+          amount: number;
+          display: Record<string, unknown> | null;
+          expires_at: string;
+          superseded: {
+            payment_id: string;
+            reference: string;
+            method: string;
+            provider: PaymentProvider;
+            gateway_txn: string | null;
+          }[];
+        }[];
+      };
+      /** Hanya service_role. false bila baris bukan CREATING lagi atau booking bukan PENDING. */
+      complete_booking_payment: {
+        Args: { p_payment_id: string; p_display: Record<string, unknown>; p_txn?: string | null };
+        Returns: boolean;
+      };
+      fail_booking_payment: { Args: { p_payment_id: string }; Returns: undefined };
+      /** Hanya service_role, setelah verifikasi ulang ke gateway. BK102 bila nominal beda. */
+      settle_booking_payment: {
+        Args: { p_payment_id: string; p_amount: number; p_txn?: string | null };
+        Returns: "PAID" | "ALREADY" | "DUPLICATE" | "LATE";
+      };
+      /** Batalkan PENDING lewat tenggang 5 menit dan REQUESTED kedaluwarsa; mengembalikan jumlahnya. Hanya service_role. */
+      reap_expired_bookings: {
+        Args: Record<string, never>;
+        Returns: number;
       };
       mark_order_paid_cashier: { Args: { p_order_id: string; p_channel: CashierChannel }; Returns: undefined };
       /**

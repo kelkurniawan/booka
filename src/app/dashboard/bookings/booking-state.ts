@@ -35,6 +35,9 @@ export type BookingListItem = Omit<
   | "utm_campaign"
   | "referrer_host"
   | "pixel_event_id"
+  // Kolom metode bayar belum di-SELECT daftar booking.
+  | "payment_method"
+  | "late_paid_at"
 >;
 
 /**
