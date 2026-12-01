@@ -8836,3 +8836,57 @@ select case when not has_function_privilege('anon', 'public.rls_auto_enable()', 
                              where p.oid = 'public.rls_auto_enable()'::regprocedure and a.grantee = 0)
   then 'OK   t97.3 migration mencabut EXECUTE dari public, anon, dan authenticated' else 'FAIL t97.3' end;
 drop function public.rls_auto_enable();
+
+-- 98. Katalog metode bayar, batas per provider, pengaturan merchant
+reset role;
+select case when public.payment_method_catalog() = array['qris','va_bca','va_bni','va_bri','va_mandiri','va_permata',
+    'gopay','shopeepay','dana','ovo','card','alfamart','indomaret']::text[]
+  then 'OK   t98.1 katalog 13 metode berurutan' else 'FAIL t98.1 katalog tidak sama' end;
+select case when (select count(*) from public.payment_method_limits where provider = 'MIDTRANS') = 11
+             and (select count(*) from public.payment_method_limits where provider = 'XENDIT') = 12
+             and not exists (select 1 from public.payment_method_limits
+                             where (provider = 'MIDTRANS' and method in ('dana','ovo'))
+                                or (provider = 'XENDIT' and method = 'gopay'))
+             and (select min_amount || '-' || max_amount from public.payment_method_limits
+                  where provider = 'XENDIT' and method = 'qris') = '1500-10000000'
+  then 'OK   t98.2 limits sama dengan matriks (Midtrans 11, Xendit 12)' else 'FAIL t98.2 matriks limits' end;
+
+insert into auth.users (id, email) values ('98989898-0000-0000-0000-000000000001', 'metode98@example.com');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set payment_methods = '{}' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.3 payment_methods kosong ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set payment_methods = '{bitcoin}' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.4 metode di luar katalog ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set default_payment_method = 'va_bca' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.5 default di luar payment_methods ditolak');
+select pg_temp.expect_ok(
+  $q$update public.merchant_settings set payment_methods = '{qris,va_bca}', default_payment_method = 'va_bca' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  't98.6 pengaturan valid diterima');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set unavailable_methods = '{bitcoin}' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.7 unavailable di luar katalog ditolak');
+
+begin;
+set local role anon;
+select pg_temp.expect_fail_code('select * from public.payment_method_limits', '42501', 't98.8 anon tidak bisa SELECT limits');
+reset role;
+set local role authenticated;
+select pg_temp.expect_fail_code('select * from public.payment_method_limits', '42501', 't98.9 authenticated tidak bisa SELECT limits');
+select pg_temp.expect_fail_code(
+  $q$select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'va_bca')$q$,
+  '42501', 't98.10 authenticated tidak bisa EXECUTE mark_method_unavailable');
+rollback;
+reset role;
+
+select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'va_bca');
+select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'va_bca');
+select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'bitcoin');
+select case when (select unavailable_methods from public.merchant_settings
+                  where merchant_id = '98989898-0000-0000-0000-000000000001') = array['va_bca']
+  then 'OK   t98.11 mark_method_unavailable tanpa duplikat dan menolak non-katalog'
+  else 'FAIL t98.11 unavailable_methods salah' end;
+select case when (select payment_methods from public.merchant_settings m
+                  join public.merchants x on x.id = m.merchant_id where x.id = '96969696-0000-0000-0000-000000000001') = array['qris']
+  then 'OK   t98.12 merchant lain tetap {qris}' else 'FAIL t98.12 default payment_methods' end;

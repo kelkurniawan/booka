@@ -585,6 +585,14 @@ export type MerchantLink = {
   created_at: string;
 };
 
+/** Hanya terbaca service_role. */
+export type PaymentMethodLimit = {
+  provider: PaymentProvider;
+  method: string;
+  min_amount: number;
+  max_amount: number;
+};
+
 export type MerchantSettings = {
   merchant_id: string;
   ordering_enabled: boolean;
@@ -594,6 +602,12 @@ export type MerchantSettings = {
   order_tax_name: string;
   order_tax_rate: number | null;
   order_tax_inclusive: boolean;
+  /** Metode bayar aktif, subset katalog (payment_method_catalog), minimal satu. */
+  payment_methods: string[];
+  /** Harus ada di payment_methods; null = pelanggan memilih. */
+  default_payment_method: string | null;
+  /** Ditulis server (mark_method_unavailable) saat gateway menolak metode. */
+  unavailable_methods: string[];
   allow_pay_on_site: boolean;
   auto_confirm_on_site: boolean;
   /** null = tanpa batas. */
@@ -1370,6 +1384,12 @@ export type Database = {
           Relationship<"payment_id", "order_payments">,
         ];
       };
+      payment_method_limits: {
+        Row: PaymentMethodLimit;
+        Insert: PaymentMethodLimit;
+        Update: Partial<PaymentMethodLimit>;
+        Relationships: [];
+      };
       merchant_settings: {
         Row: MerchantSettings;
         Insert: Pick<MerchantSettings, "merchant_id">;
@@ -1407,6 +1427,9 @@ export type Database = {
             | "order_tax_name"
             | "order_tax_rate"
             | "order_tax_inclusive"
+            | "payment_methods"
+            | "default_payment_method"
+            | "unavailable_methods"
             | "table_mode"
             | "seats_per_slot"
             | "table_hold_minutes"
