@@ -57,11 +57,13 @@ export async function chargeBooking(
     merchantId: string;
     amount: number;
     provider: PaymentProvider;
+    /** `bookings.expires_at`: QR tidak boleh bisa dibayar setelah booking dibatalkan. */
+    expiresAt: string;
     /** Default bookingId. Percobaan ulang butuh id baru: gateway menolak order id ganda. */
     orderId?: string;
   },
 ): Promise<{ qrString: string }> {
-  const { bookingId, merchantId, amount, provider, orderId = bookingId } = input;
+  const { bookingId, merchantId, amount, provider, expiresAt, orderId = bookingId } = input;
   try {
     const credential = await loadMerchantCredential(merchantId, provider);
     if (!credential) {
@@ -77,6 +79,7 @@ export async function chargeBooking(
       amount,
       environment: credential.environment,
       credential: credential.credential,
+      expiresAt,
       notificationUrl: isDeliverableWebhookUrl(notificationUrl) ? notificationUrl : undefined,
     });
 

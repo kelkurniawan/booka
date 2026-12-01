@@ -38,6 +38,12 @@ const serverEnvSchema = z.object({
     )
     .optional(),
 
+  /**
+   * Garam hash IP untuk batas laju (rate-limit.ts). Opsional: bila kosong,
+   * `TOKEN_ENCRYPTION_KEY` dipakai supaya riwayat batas laju lama tetap cocok.
+   */
+  ipHashSalt: z.string().min(16, "IP_HASH_SALT minimal 16 karakter (openssl rand -base64 32)").optional(),
+
   midtransClientId: z.string().optional(),
   midtransClientSecret: z.string().optional(),
   midtransEnv: z.enum(["sandbox", "production"]).default("sandbox"),
@@ -112,6 +118,7 @@ export function serverEnv(): ServerEnv {
     supabaseSecretKey:
       process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY,
     tokenEncryptionKey: process.env.TOKEN_ENCRYPTION_KEY,
+    ipHashSalt: emptyToUndefined(process.env.IP_HASH_SALT),
     midtransClientId: process.env.MIDTRANS_CLIENT_ID,
     midtransClientSecret: process.env.MIDTRANS_CLIENT_SECRET,
     midtransEnv: process.env.MIDTRANS_ENV,

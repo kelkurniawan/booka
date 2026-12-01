@@ -32,6 +32,7 @@ Isi nilainya:
 | `NEXT_PUBLIC_APP_URL` | default `http://localhost:3000` | opsional |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys | Phase 4 |
 | `TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32` | Phase 3 |
+| `IP_HASH_SALT` | `openssl rand -base64 32` (minimal 16 karakter); kosong = pakai `TOKEN_ENCRYPTION_KEY` | opsional |
 | `MIDTRANS_*` / `XENDIT_*` | akun platform/partner gateway | Phase 3 |
 | `CRON_SECRET` | `openssl rand -hex 32` | Phase 6 |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_*` | lihat [NOTIFIKASI.md](NOTIFIKASI.md) | opsional |

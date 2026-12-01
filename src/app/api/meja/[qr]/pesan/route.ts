@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { extractClientIp, hashClientIp } from "@/lib/booking/rate-limit";
+import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import { readBodyText } from "@/lib/http/read-body";
 import { mapOrderError } from "@/lib/orders/errors";
 import { QR_TOKEN } from "@/lib/orders/guest";
@@ -29,16 +29,12 @@ const defaultDeps = (): PlaceOrderDeps => {
       return data?.merchant_id ?? null;
     },
     async allowed(ipHash, merchantId) {
-      const { data, error } = await admin.rpc("check_table_order_rate_limit", {
+      const result = await admin.rpc("check_table_order_rate_limit", {
         p_ip_hash: ipHash,
         p_merchant_id: merchantId,
       });
       // Fail-open: batas 5 pesanan belum lunas per meja tetap ditegakkan database.
-      if (error) {
-        console.error("[api/meja] rate limit gagal, melanjutkan", { error });
-        return true;
-      }
-      return !!data;
+      return rateLimitAllows(result, "allow", { route: "api/meja" });
     },
     async create(args) {
       const { data, error } = await admin.rpc("create_table_order", args);

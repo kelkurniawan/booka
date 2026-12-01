@@ -69,6 +69,8 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
       currency: "IDR",
       amount: params.amount,
       channel_code: "QRIS",
+      // ISO 8601 UTC; tanpa ini QR dinamis berlaku 48 jam (api-version 2022-07-31).
+      expires_at: new Date(params.expiresAt).toISOString(),
     }),
   });
 

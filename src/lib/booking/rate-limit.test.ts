@@ -13,12 +13,15 @@ import { before, test } from "node:test";
 process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://example.supabase.co";
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= "test-anon-key-unit-test";
 process.env.TOKEN_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString("base64");
+// Jalur cadangan diuji di sini; IP_HASH_SALT di rate-limit-salt.test.ts.
+delete process.env.IP_HASH_SALT;
 
 let extractClientIp: (headers: Pick<Headers, "get">) => string;
 let hashClientIp: (ip: string) => string;
+let rateLimitAllows: typeof import("./rate-limit").rateLimitAllows;
 
 before(async () => {
-  ({ extractClientIp, hashClientIp } = await import("./rate-limit"));
+  ({ extractClientIp, hashClientIp, rateLimitAllows } = await import("./rate-limit"));
 });
 
 function headersFrom(values: Record<string, string>): Pick<Headers, "get"> {
@@ -96,4 +99,34 @@ test("hashClientIp: string kosong (header proxy hilang) tetap menghasilkan hash 
     assert.match(hash, /^[0-9a-f]{64}$/);
     assert.equal(hash, hashClientIp(""));
   });
+});
+
+test("hashClientIp: tanpa IP_HASH_SALT jatuh ke TOKEN_ENCRYPTION_KEY (riwayat lama tetap cocok)", () => {
+  const legacy = createHash("sha256").update(`203.0.113.5:${process.env.TOKEN_ENCRYPTION_KEY}`).digest("hex");
+  assert.equal(hashClientIp("203.0.113.5"), legacy);
+});
+
+// --- rateLimitAllows -----------------------------------------------------
+
+test("rateLimitAllows: hasil RPC tanpa error diikuti apa adanya, apa pun onError", () => {
+  for (const onError of ["allow", "deny"] as const) {
+    assert.equal(rateLimitAllows({ data: true, error: null }, onError, { route: "uji" }), true);
+    assert.equal(rateLimitAllows({ data: false, error: null }, onError, { route: "uji" }), false);
+  }
+});
+
+test("rateLimitAllows: RPC error -> allow melanjutkan (fail-open), deny menolak (fail-closed)", () => {
+  const original = console.error;
+  const logged: unknown[][] = [];
+  console.error = (...args: unknown[]) => void logged.push(args);
+  try {
+    const error = { code: "57014" };
+    assert.equal(rateLimitAllows({ data: null, error }, "allow", { route: "api/bookings" }), true);
+    assert.equal(rateLimitAllows({ data: null, error }, "deny", { route: "api/vouchers/check", merchantId: "m1" }), false);
+  } finally {
+    console.error = original;
+  }
+  assert.match(String(logged[0][0]), /\[api\/bookings\].*fail-open/);
+  assert.match(String(logged[1][0]), /\[api\/vouchers\/check\].*fail-closed/);
+  assert.deepEqual(logged[1][1], { merchantId: "m1", error: { code: "57014" } });
 });

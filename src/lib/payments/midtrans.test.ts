@@ -12,11 +12,12 @@ import type { ChargeRejectedError as ChargeRejectedErrorType } from "./errors";
 import type { PaymentProviderAdapter } from "./types";
 
 let getMidtransBaseUrl: (environment: "SANDBOX" | "PRODUCTION") => string;
+let midtransCustomExpiry: typeof import("./midtrans").midtransCustomExpiry;
 let midtransAdapter: PaymentProviderAdapter;
 let ChargeRejectedError: typeof ChargeRejectedErrorType;
 
 before(async () => {
-  ({ getMidtransBaseUrl, midtransAdapter } = await import("./midtrans"));
+  ({ getMidtransBaseUrl, midtransAdapter, midtransCustomExpiry } = await import("./midtrans"));
   ({ ChargeRejectedError } = await import("./errors"));
 });
 
@@ -126,6 +127,9 @@ after(() => {
   global.fetch = originalFetch;
 });
 
+// Batas bayar booking (bookings.expires_at) dalam format PostgREST.
+const HOLD_UNTIL = new Date(Date.now() + 15 * 60_000).toISOString().replace("Z", "+00:00");
+
 function mockFetchOnce(status: number, jsonBody: unknown) {
   global.fetch = (async (url: string | URL, init?: RequestInit) => {
     lastCall = { url: String(url), init: init ?? {} };
@@ -150,6 +154,7 @@ test("createQrisCharge: memanggil base URL sandbox, Basic auth dari server key, 
     amount: 150000,
     environment: "SANDBOX",
     credential: "server-key-abc",
+    expiresAt: HOLD_UNTIL,
   });
 
   assert.equal(lastCall?.url, "https://api.sandbox.midtrans.com/v2/charge");
@@ -188,6 +193,7 @@ test("createQrisCharge: notificationUrl dikirim sebagai header X-Override-Notifi
     amount: 50000,
     environment: "PRODUCTION",
     credential: "server-key-abc",
+    expiresAt: HOLD_UNTIL,
     notificationUrl: "https://marky.id/api/webhooks/midtrans",
   });
 
@@ -205,6 +211,7 @@ test("createQrisCharge: response non-2xx melempar error yang menyertakan status_
         amount: 10000,
         environment: "PRODUCTION",
         credential: "server-key-salah",
+        expiresAt: HOLD_UNTIL,
       }),
     /Server Key tidak valid/,
   );
@@ -226,6 +233,7 @@ test("createQrisCharge: HTTP 200 dengan status_code error tetap melempar", async
     () =>
       midtransAdapter.createQrisCharge({
         credential: "Mid-server-uji",
+        expiresAt: HOLD_UNTIL,
         environment: "SANDBOX",
         orderId: "order-402",
         amount: 15000,
@@ -246,6 +254,7 @@ test("createQrisCharge: sukses tanpa QR sama sekali tetap melempar", async () =>
     () =>
       midtransAdapter.createQrisCharge({
         credential: "Mid-server-uji",
+        expiresAt: HOLD_UNTIL,
         environment: "SANDBOX",
         orderId: "order-tanpa-qr",
         amount: 15000,
@@ -270,6 +279,7 @@ test("createQrisCharge: memakai action generate-qr-code kalau qr_string tidak ad
 
   const charge = await midtransAdapter.createQrisCharge({
     credential: "Mid-server-uji",
+    expiresAt: HOLD_UNTIL,
     environment: "SANDBOX",
     orderId: "order-action",
     amount: 15000,
@@ -294,6 +304,7 @@ test("createQrisCharge: HTTP non-2xx melempar ChargeRejectedError dengan provide
         amount: 10000,
         environment: "PRODUCTION",
         credential: "server-key-salah",
+        expiresAt: HOLD_UNTIL,
       }),
     (error: unknown) => {
       assert.ok(error instanceof ChargeRejectedError, "seharusnya ChargeRejectedError");
@@ -315,6 +326,7 @@ test("createQrisCharge: HTTP 200 dengan status_code error melempar ChargeRejecte
     () =>
       midtransAdapter.createQrisCharge({
         credential: "Mid-server-uji",
+        expiresAt: HOLD_UNTIL,
         environment: "SANDBOX",
         orderId: "order-402",
         amount: 15000,
@@ -340,6 +352,7 @@ test("createQrisCharge: sukses tanpa QR melempar ChargeRejectedError", async () 
     () =>
       midtransAdapter.createQrisCharge({
         credential: "Mid-server-uji",
+        expiresAt: HOLD_UNTIL,
         environment: "SANDBOX",
         orderId: "order-tanpa-qr",
         amount: 15000,
@@ -362,6 +375,7 @@ test("createQrisCharge: kegagalan jaringan (fetch melempar) tetap Error biasa, B
     () =>
       midtransAdapter.createQrisCharge({
         credential: "Mid-server-uji",
+        expiresAt: HOLD_UNTIL,
         environment: "SANDBOX",
         orderId: "order-network-fail",
         amount: 15000,
@@ -375,4 +389,36 @@ test("createQrisCharge: kegagalan jaringan (fetch melempar) tetap Error biasa, B
       return true;
     },
   );
+});
+
+// --- Kedaluwarsa QR = batas bayar booking (temuan L3) ------------------------
+// https://docs.midtrans.com/docs/coreapi-advanced-features (Custom Transaction Expiry):
+// order_time "YYYY-MM-DD HH:MM:SS +0700" (WIB), unit second/minute/hour/day.
+
+test("midtransCustomExpiry: order_time WIB dan durasi detik berakhir tepat sebelum expires_at", () => {
+  const expiry = midtransCustomExpiry("2026-12-01T03:15:00+00:00", Date.parse("2026-12-01T03:00:00.400Z"));
+  assert.deepEqual(expiry, { order_time: "2026-12-01 10:00:00 +0700", expiry_duration: 899, unit: "second" });
+});
+
+test("midtransCustomExpiry: tenggat sudah lewat tetap durasi positif (gateway yang menolak)", () => {
+  assert.equal(midtransCustomExpiry("2026-12-01T03:00:00Z", Date.parse("2026-12-01T03:05:00Z")).expiry_duration, 1);
+});
+
+test("createQrisCharge: custom_expiry dikirim dan tidak melewati expires_at booking", async () => {
+  mockFetchOnce(201, { status_code: "201", transaction_id: "trx-e", order_id: "booking-e", qr_string: "qr" });
+  await midtransAdapter.createQrisCharge({
+    orderId: "booking-e",
+    amount: 10000,
+    environment: "SANDBOX",
+    credential: "server-key-abc",
+    expiresAt: HOLD_UNTIL,
+  });
+  const sent = JSON.parse(String(lastCall?.init.body)) as {
+    custom_expiry: { order_time: string; expiry_duration: number; unit: string };
+  };
+  assert.equal(sent.custom_expiry.unit, "second");
+  const [date, time] = sent.custom_expiry.order_time.split(" ");
+  const endMs = Date.parse(`${date}T${time}+07:00`) + sent.custom_expiry.expiry_duration * 1000;
+  assert.ok(endMs <= Date.parse(HOLD_UNTIL), "QR berakhir setelah booking dibatalkan");
+  assert.ok(endMs > Date.parse(HOLD_UNTIL) - 5_000, "QR berakhir jauh sebelum batas bayar");
 });

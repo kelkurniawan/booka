@@ -99,6 +99,9 @@ after(() => {
   global.fetch = originalFetch;
 });
 
+// Batas bayar booking (bookings.expires_at) dalam format PostgREST.
+const HOLD_UNTIL = "2026-12-01T03:15:00.123456+00:00";
+
 function mockFetchOnce(status: number, jsonBody: unknown) {
   global.fetch = (async (url: string | URL, init?: RequestInit) => {
     lastCall = { url: String(url), init: init ?? {} };
@@ -122,6 +125,7 @@ test("createQrisCharge: memanggil /qr_codes dengan channel_code QRIS dan Basic a
     amount: 200000,
     environment: "SANDBOX",
     credential: "xnd_development_secret",
+    expiresAt: HOLD_UNTIL,
   });
 
   assert.equal(lastCall?.url, "https://api.xendit.co/qr_codes");
@@ -138,11 +142,15 @@ test("createQrisCharge: memanggil /qr_codes dengan channel_code QRIS dan Basic a
     reference_id: string;
     amount: number;
     currency: string;
+    expires_at: string;
   };
   assert.equal(sentBody.channel_code, "QRIS");
   assert.equal(sentBody.reference_id, "booking-456");
   assert.equal(sentBody.amount, 200000);
   assert.equal(sentBody.currency, "IDR");
+  // Kedaluwarsa QR = batas bayar booking, ISO 8601 UTC (temuan L3):
+  // https://archive.developers.xendit.co/api-reference/#create-qr-code (api-version 2022-07-31).
+  assert.equal(sentBody.expires_at, "2026-12-01T03:15:00.123Z");
 
   assert.deepEqual(charge, {
     provider: "XENDIT",
@@ -163,6 +171,7 @@ test("createQrisCharge: response non-2xx melempar error yang menyertakan pesan d
         amount: 10000,
         environment: "PRODUCTION",
         credential: "secret-key-salah",
+        expiresAt: HOLD_UNTIL,
       }),
     /Secret Key tidak valid/,
   );
@@ -184,6 +193,7 @@ test("createQrisCharge: HTTP non-2xx melempar ChargeRejectedError dengan provide
         amount: 10000,
         environment: "PRODUCTION",
         credential: "secret-key-salah",
+        expiresAt: HOLD_UNTIL,
       }),
     (error: unknown) => {
       assert.ok(error instanceof ChargeRejectedError, "seharusnya ChargeRejectedError");
@@ -207,6 +217,7 @@ test("createQrisCharge: kegagalan jaringan (fetch melempar) tetap Error biasa, B
         amount: 10000,
         environment: "PRODUCTION",
         credential: "xnd_development_secret",
+        expiresAt: HOLD_UNTIL,
       }),
     (error: unknown) => {
       assert.ok(error instanceof Error);

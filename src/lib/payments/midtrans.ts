@@ -42,6 +42,20 @@ type MidtransChargeResponse = {
   actions?: { name: string; method: string; url: string }[];
 };
 
+/**
+ * `custom_expiry` Core API (https://docs.midtrans.com/docs/coreapi-advanced-features):
+ * order_time WIB "YYYY-MM-DD HH:MM:SS +0700" dibulatkan ke bawah, durasi detik
+ * dibulatkan ke bawah, jadi QR berakhir paling lambat pada `expiresAt`.
+ */
+export function midtransCustomExpiry(expiresAt: string, nowMs = Date.now()) {
+  const wib = new Date(nowMs + 7 * 3_600_000).toISOString().replace("T", " ").slice(0, 19);
+  return {
+    order_time: `${wib} +0700`,
+    expiry_duration: Math.max(1, Math.floor((Date.parse(expiresAt) - nowMs) / 1000)),
+    unit: "second",
+  };
+}
+
 async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
   const baseUrl = getMidtransBaseUrl(params.environment);
 
@@ -62,6 +76,7 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
         order_id: params.orderId,
         gross_amount: params.amount,
       },
+      custom_expiry: midtransCustomExpiry(params.expiresAt),
     }),
   });
 
