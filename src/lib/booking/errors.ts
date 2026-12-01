@@ -200,6 +200,12 @@ const ERROR_MAP: Record<string, BookingErrorMapping> = {
     status: 403,
     message: "Anda tidak punya akses untuk tindakan ini.",
   },
+  // lock_timeout (3 detik) habis menunggu kunci merchant saat ramai. Klien
+  // publik menerima kode stabil BUSY, bukan SQLSTATE (mapPublicBookingError).
+  "55P03": {
+    status: 503,
+    message: "Sedang ramai, coba lagi sebentar.",
+  },
 };
 
 const DEFAULT_MAPPING: BookingErrorMapping = {
@@ -239,5 +245,6 @@ export function mapPublicBookingError(code: string | null | undefined): {
   code: string | undefined;
 } {
   if (code === "BK053" || code === "BK056") return { mapped: VOUCHER_PRIVACY_MAPPING, code: undefined };
+  if (code === "55P03") return { mapped: mapBookingError(code), code: "BUSY" };
   return { mapped: mapBookingError(code), code: isKnownBookingError(code) ? code : undefined };
 }

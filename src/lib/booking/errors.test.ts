@@ -152,3 +152,13 @@ test("error PostgREST/jaringan (PGRST202, 23505, null) -> 500 generik tanpa code
     assert.equal(code, undefined);
   }
 });
+
+test("55P03 (lock_timeout) -> 503 dengan code BUSY", () => {
+  assert.deepEqual(mapBookingError("55P03"), { status: 503, message: "Sedang ramai, coba lagi sebentar." });
+  const { mapped, code } = mapPublicBookingError("55P03");
+  assert.equal(mapped.status, 503);
+  assert.equal(mapped.message, "Sedang ramai, coba lagi sebentar.");
+  assert.equal(code, "BUSY");
+  // Kode lain tetap jatuh ke 500 generik, bukan BUSY.
+  assert.equal(mapPublicBookingError("57014").code, undefined);
+});

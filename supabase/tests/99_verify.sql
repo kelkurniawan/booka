@@ -6459,13 +6459,13 @@ select case when (select count(*) from public.funnel_events where session_id = '
             then 'OK   t75e jenis lain tidak terkena batas VIEW'
             else 'FAIL t75e' end as t75e;
 
--- t75f: baris event_attempts lama milik IP lain ikut dibuang
+-- t75f: sejak 20261204000400 batas laju tidak memangkas; baris lama dibuang cron (t101.6).
 insert into public.event_attempts (ip_hash, merchant_id, created_at)
   values ('hash75-lama', '74747474-0000-0000-0000-000000000001', now() - interval '2 hours');
 select public.check_event_rate_limit('hash75f', '74747474-0000-0000-0000-000000000001') as t75f_call;
-select case when not exists (select 1 from public.event_attempts where ip_hash = 'hash75-lama')
-            then 'OK   t75f baris lama IP lain dibuang global'
-            else 'FAIL t75f baris lama IP lain tersisa' end as t75f;
+select case when exists (select 1 from public.event_attempts where ip_hash = 'hash75-lama')
+            then 'OK   t75f batas laju tidak memangkas baris lama IP lain'
+            else 'FAIL t75f batas laju masih memangkas' end as t75f;
 
 -- ===========================================================================
 -- 76. Kunci panduan Tautan dan Iklan (20261125000500)
@@ -9198,3 +9198,96 @@ select case when not has_column_privilege('anon', 'public.bookings', 'idempotenc
              and not has_column_privilege('authenticated', 'public.bookings', 'idempotency_key', 'UPDATE')
   then 'OK   t100.6 idempotency_key tidak terbaca anon dan tidak bisa diubah authenticated'
   else 'FAIL t100.6 hak kolom idempotency_key' end;
+
+-- ===========================================================================
+-- 101. Batas tunggu kunci, batas laju berurutan, penjaga checkout pesanan meja (20261204000400)
+-- ===========================================================================
+reset role;
+-- 101.1 struktural: fungsi baru yang mengambil advisory lock wajib ikut lock_timeout 3s.
+select pg_temp.is79('t101.1 setiap fungsi public dengan pg_advisory_xact_lock punya lock_timeout=3s',
+  (select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text), '')
+     from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.prosrc like '%pg_advisory_xact_lock%'
+      and not ('lock_timeout=3s' = any (coalesce(p.proconfig, '{}')))), '');
+select pg_temp.is79('t101.1b keempat batas laju termasuk fungsi berkunci',
+  (select count(*)::text from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.prosrc like '%pg_advisory_xact_lock%'
+      and p.proname in ('check_booking_rate_limit', 'check_voucher_rate_limit',
+                        'check_event_rate_limit', 'check_table_order_rate_limit')), '4');
+
+insert into auth.users (id, email) values ('b1b1b1b1-0000-0000-0000-000000000001', 'konkuren101@example.com');
+update public.merchants set subscription_tier = 'PRO' where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+
+-- 101.2 kunci batas laju = hashtext('<nama fungsi>:' || ip_hash), dipegang sampai akhir transaksi.
+begin;
+select public.check_booking_rate_limit('hash101', 'b1b1b1b1-0000-0000-0000-000000000001'),
+       public.check_voucher_rate_limit('hash101', 'b1b1b1b1-0000-0000-0000-000000000001'),
+       public.check_event_rate_limit('hash101', 'b1b1b1b1-0000-0000-0000-000000000001');
+select pg_temp.is79('t101.2 batas laju booking, voucher, kejadian memegang kunci per ip',
+  (select string_agg(k || '=' || exists (
+            select 1 from pg_locks l
+             where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.objsubid = 1
+               and l.objid::bigint = (hashtext(k || ':hash101')::bigint & 4294967295)
+               and l.classid::bigint = ((hashtext(k || ':hash101')::bigint >> 32) & 4294967295))::text, ',' order by k)
+     from unnest(array['check_booking_rate_limit', 'check_event_rate_limit', 'check_voucher_rate_limit']) k),
+  'check_booking_rate_limit=true,check_event_rate_limit=true,check_voucher_rate_limit=true');
+rollback;
+
+-- 101.3 batas laju booking tetap menolak percobaan keempat.
+select pg_temp.is79('t101.3 percobaan booking keempat ditolak',
+  (select string_agg(public.check_booking_rate_limit('hash101b', 'b1b1b1b1-0000-0000-0000-000000000001')::text, ',' order by g)
+     from generate_series(1, 4) g), 'true,true,true,false');
+
+-- 101.4 sampai 101.6 pemangkasan pindah ke reap_expired_bookings (cron harian).
+begin;
+insert into public.event_attempts (ip_hash, merchant_id, created_at)
+  values ('lama101', 'b1b1b1b1-0000-0000-0000-000000000001', now() - interval '2 hours');
+insert into public.order_attempts (ip_hash, merchant_id, created_at)
+  values ('lama101', 'b1b1b1b1-0000-0000-0000-000000000001', now() - interval '2 hours');
+select public.check_event_rate_limit('hash101c', 'b1b1b1b1-0000-0000-0000-000000000001'),
+       public.check_table_order_rate_limit('hash101c', 'b1b1b1b1-0000-0000-0000-000000000001');
+select pg_temp.is79('t101.4 batas laju kejadian dan pesanan meja tidak memangkas',
+  (select count(*) from public.event_attempts where ip_hash = 'lama101') || ':'
+    || (select count(*) from public.order_attempts where ip_hash = 'lama101'), '1:1');
+select public.reap_expired_bookings() >= 0 as t101_reap;
+select pg_temp.is79('t101.5 reap_expired_bookings memangkas jejak lama, jejak baru tetap',
+  (select count(*) from public.event_attempts where ip_hash = 'lama101') || ':'
+    || (select count(*) from public.order_attempts where ip_hash = 'lama101') || ':'
+    || (select count(*) from public.event_attempts where ip_hash = 'hash101c') || ':'
+    || (select count(*) from public.order_attempts where ip_hash = 'hash101c'), '0:0:1:1');
+rollback;
+select pg_temp.is79('t101.6 indeks order_attempts (created_at)',
+  (select count(*)::text from pg_index i
+    where i.indrelid = 'public.order_attempts'::regclass and i.indnatts = 1
+      and i.indkey[0] = (select a.attnum from pg_attribute a
+                          where a.attrelid = 'public.order_attempts'::regclass and a.attname = 'created_at')), '1');
+
+-- 101.7 sampai 101.10 start_order_payment: sisa waktu minimal 2 menit (F3), ketukan ganda (F4).
+begin;
+insert into public.payment_connections (merchant_id, provider, status)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', 'MIDTRANS', 'ACTIVE');
+insert into public.merchant_settings (merchant_id, order_pay_online)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', true)
+  on conflict (merchant_id) do update set order_pay_online = true;
+insert into public.orders (merchant_id, table_label, code, access_token, idempotency_key, customer_name,
+  payment_method, subtotal, total, expires_at) values
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 101', 'A101', 'tok101-mepet', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '1 minute'),
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 101', 'A102', 'tok101-longgar', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '20 minutes');
+select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok101-mepet', 'MIDTRANS')$q$,
+  'BK096', 't101.7 sisa 1 menit tidak membuat link gateway baru');
+select pg_temp.expect_ok($q$select * from public.start_order_payment('tok101-longgar', 'MIDTRANS')$q$,
+  't101.8 sisa 20 menit membuat baris pembayaran');
+select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok101-longgar', 'MIDTRANS')$q$,
+  'BK111', 't101.9 ketukan kedua saat link belum jadi = BK111');
+-- Baris tanpa link yang lebih tua dari 30 detik dianggap gagal: percobaan baru boleh.
+update public.order_payments set created_at = now() - interval '31 seconds'
+ where order_id = (select id from public.orders where access_token = 'tok101-longgar');
+select pg_temp.expect_ok($q$select * from public.start_order_payment('tok101-longgar', 'MIDTRANS')$q$,
+  't101.10a baris tanpa link berumur 31 detik tidak menahan percobaan baru');
+select pg_temp.is79('t101.10b percobaan baru bernomor 2',
+  (select string_agg(right(reference, 2), ',' order by reference) from public.order_payments
+    where order_id = (select id from public.orders where access_token = 'tok101-longgar')), '_1,_2');
+rollback;
+delete from auth.users where id = 'b1b1b1b1-0000-0000-0000-000000000001';
