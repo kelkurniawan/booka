@@ -15,7 +15,7 @@ export type CheckoutResult =
   | { ok: true; url: string }
   | { ok: false; status: number; code: string; message: string };
 
-const failed = (code: string): CheckoutResult => ({ ok: false, code, ...mapOrderError(code) });
+const failed = (code: string): CheckoutResult => ({ ok: false, ...mapOrderError(code) });
 
 /**
  * Halaman bayar di gateway milik merchant; uang tidak pernah lewat Marky.

@@ -4,7 +4,12 @@ import { NextResponse } from "next/server";
 
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
-import { verifyMidtransPayment, verifyXenditPayment } from "@/lib/payments/verify-payment";
+import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
+import {
+  PaymentUnverifiableError,
+  verifyMidtransPayment,
+  verifyXenditPayment,
+} from "@/lib/payments/verify-payment";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { PaymentProvider } from "@/types/database";
 
@@ -90,6 +95,15 @@ export async function handleOrderWebhook(
     return NextResponse.json({ error: "Signature tidak valid" }, { status: 401 });
   }
 
+  // Koneksi uji di produksi live-only: tanpa verifikasi dan tanpa pelunasan, 200 supaya tidak diulang.
+  if (isSandboxBlocked(credential.environment)) {
+    console.warn(`[webhooks/meja] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
+      provider,
+      paymentId: payment.id,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
   if (!event.paid) return NextResponse.json({ ok: true });
 
   // Status dan nominal dari API gateway, bukan dari notifikasi (M1, M2).
@@ -100,6 +114,8 @@ export async function handleOrderWebhook(
       provider === "MIDTRANS"
         ? await verifyMidtransPayment(event.reference, credential.credential, deps.fetch, credential.environment)
         : await verifyXenditPayment({ kind: "invoice", id: event.transactionId ?? "" }, credential.credential, deps.fetch);
+    // API status bisa tertinggal dari notifikasi: PENDING diulang (503), bukan dibuang.
+    if (verified.status === "PENDING") throw new PaymentUnverifiableError("API gateway masih mencatat PENDING");
   } catch (cause) {
     console.error("[webhooks/meja] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
       provider,

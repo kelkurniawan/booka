@@ -44,8 +44,8 @@ const defaultDeps = (): PlaceOrderDeps => {
 };
 
 const reply = (code: string) => {
-  const { status, message } = mapOrderError(code);
-  return NextResponse.json({ error: code, message }, { status });
+  const { code: error, status, message } = mapOrderError(code);
+  return NextResponse.json({ error, message }, { status });
 };
 
 export async function handlePlaceOrder(

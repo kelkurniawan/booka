@@ -12,3 +12,8 @@ test("kode tak dikenal jatuh ke pesan umum", () => {
   assert.equal(mapOrderError("23505"), GENERIC_ORDER_ERROR);
   assert.equal(mapOrderError(undefined), GENERIC_ORDER_ERROR);
 });
+
+test("kode Postgres mentah tidak pernah jadi kode balasan", () => {
+  assert.equal(mapOrderError("22P05").code, "ORDER_FAILED");
+  assert.equal(mapOrderError("BK091").code, "BK091");
+});

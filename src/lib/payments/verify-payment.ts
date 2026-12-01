@@ -43,6 +43,13 @@ function requireSafeId(id: string) {
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
+/** Nominal pembayaran lunas. Kosong atau bukan angka: jawaban tak terbaca, bukan bukti tidak cocok (BK107, diulang). */
+function paidAmount(value: unknown): number {
+  const amount = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  if (!Number.isFinite(amount)) throw new PaymentUnverifiableError("Nominal pembayaran lunas dari API gateway tidak terbaca");
+  return Math.round(amount);
+}
+
 /** GET ber-Basic auth (kunci sebagai username). null bila 404: transaksi memang tidak ada. */
 async function getJson(url: string, secretKey: string, fetchImpl: typeof fetch, extraHeaders: Record<string, string> = {}) {
   let response: Response;
@@ -93,7 +100,7 @@ export async function verifyMidtransPayment(
   const paid = code === "200" && (status === "settlement" || (status === "capture" && fraud === "accept"));
   return {
     status: paid ? "PAID" : status === "pending" || fraud === "challenge" ? "PENDING" : "FAILED",
-    amount: Math.round(Number(text(body.gross_amount))),
+    amount: paid ? paidAmount(body.gross_amount) : Math.round(Number(text(body.gross_amount))),
     reference: text(body.order_id),
     transactionId: text(body.transaction_id) || null,
   };
@@ -123,7 +130,7 @@ export async function verifyXenditPayment(
     if (!paid) return { status: "PENDING", amount: 0, reference: text(payments[0]?.reference_id), transactionId: null };
     return {
       status: "PAID",
-      amount: Math.round(Number(paid.amount)),
+      amount: paidAmount(paid.amount),
       reference: text(paid.reference_id),
       transactionId: text(paid.id) || null,
     };
@@ -132,9 +139,10 @@ export async function verifyXenditPayment(
   const invoice = await getJson(`${baseUrl}/v2/invoices/${ref.id}`, secretKey, fetchImpl);
   if (!invoice) return FAILED;
   const status = text(invoice.status);
+  const paid = status === "PAID" || status === "SETTLED";
   return {
-    status: status === "PAID" || status === "SETTLED" ? "PAID" : status === "PENDING" ? "PENDING" : "FAILED",
-    amount: Math.round(Number(invoice.amount)),
+    status: paid ? "PAID" : status === "PENDING" ? "PENDING" : "FAILED",
+    amount: paid ? paidAmount(invoice.amount) : Math.round(Number(invoice.amount)),
     reference: text(invoice.external_id),
     transactionId: text(invoice.id) || null,
   };

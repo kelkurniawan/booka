@@ -152,3 +152,19 @@ test("Xendit HTTP 503 atau jaringan gagal -> PaymentUnverifiableError", async ()
   }) as typeof fetch;
   await assert.rejects(verify.verifyXenditPayment({ kind: "qr", id: "qr_1" }, "k", offline), verify.PaymentUnverifiableError);
 });
+
+test("lunas tanpa nominal atau nominal bukan angka -> PaymentUnverifiableError (BK107), bukan BK106", async () => {
+  for (const gross_amount of [undefined, "", "abc", null]) {
+    const f = fakeFetch(200, midtransStatus({ gross_amount }));
+    await assert.rejects(verify.verifyMidtransPayment("booking-1", "k", f.impl), verify.PaymentUnverifiableError, String(gross_amount));
+  }
+  for (const amount of [undefined, "", "abc", null]) {
+    const qr = fakeFetch(200, { data: [{ id: "qrpy_1", amount, status: "SUCCEEDED", reference_id: "booking-1" }] });
+    await assert.rejects(verify.verifyXenditPayment({ kind: "qr", id: "qr_1" }, "k", qr.impl), verify.PaymentUnverifiableError);
+    const invoice = fakeFetch(200, { id: "inv-1", external_id: "ord_x_1", status: "PAID", amount });
+    await assert.rejects(verify.verifyXenditPayment({ kind: "invoice", id: "inv-1" }, "k", invoice.impl), verify.PaymentUnverifiableError);
+  }
+  // Belum lunas tanpa nominal tetap jawaban biasa, bukan galat.
+  const pending = fakeFetch(200, midtransStatus({ transaction_status: "pending", status_code: "201", gross_amount: undefined }));
+  assert.equal((await verify.verifyMidtransPayment("booking-1", "k", pending.impl)).status, "PENDING");
+});

@@ -43,7 +43,7 @@ type BookingLookupRow = { id: string; merchant_id: string; status: BookingStatus
  * bisa menegaskan "nol panggilan UPDATE" atau "UPDATE ini harus memuat
  * .eq('status','PENDING')" tanpa menyentuh Supabase sungguhan.
  */
-function createFakeAdmin(booking: BookingLookupRow | null) {
+function createFakeAdmin(booking: BookingLookupRow | null, cancelDuringVerify = false) {
   const updateCalls: { values: Record<string, unknown>; eqCalls: [string, string][] }[] = [];
 
   const admin = {
@@ -71,13 +71,20 @@ function createFakeAdmin(booking: BookingLookupRow | null) {
             eq(c1: string, v1: string) {
               call.eqCalls.push([c1, v1]);
               return {
-                async eq(c2: string, v2: string) {
+                eq(c2: string, v2: string) {
                   call.eqCalls.push([c2, v2]);
-                  // Meniru UPDATE bersyarat: hanya baris PENDING yang berubah.
-                  if (booking && c2 === "status" && booking.status === v2) {
-                    booking.status = values.status as BookingStatus;
-                  }
-                  return { error: null as unknown };
+                  return {
+                    async select(_columns: "id") {
+                      // Cron membatalkan booking selagi gateway diverifikasi.
+                      if (booking && cancelDuringVerify) booking.status = "CANCELLED";
+                      // Meniru UPDATE bersyarat: hanya baris PENDING yang berubah.
+                      if (booking && c2 === "status" && booking.status === v2) {
+                        booking.status = values.status as BookingStatus;
+                        return { data: [{ id: booking.id }], error: null as unknown };
+                      }
+                      return { data: [] as { id: string }[], error: null as unknown };
+                    },
+                  };
                 },
               };
             },
@@ -120,8 +127,9 @@ function makeDeps(params: {
   paidEventError?: unknown;
   /** Jawaban API status gateway; bawaan: Midtrans settlement Rp100.000 untuk booking-1. */
   gateway?: { status: number; body: unknown } | "offline";
+  cancelDuringVerify?: boolean;
 }) {
-  const { admin, updateCalls } = createFakeAdmin(params.booking);
+  const { admin, updateCalls } = createFakeAdmin(params.booking, params.cancelDuringVerify);
   const gatewayCalls: string[] = [];
   const gateway = params.gateway ?? { status: 200, body: midtransGatewayStatus() };
   const paidNotifications: string[] = [];
@@ -278,7 +286,7 @@ const pendingBooking = (id = "booking-1"): BookingLookupRow => ({
   amount_due_now: 100000,
 });
 
-test("verifikasi: notifikasi pending diputar ulang sebagai settlement, API bilang pending -> tetap PENDING, 200, log BK106", async (t) => {
+test("verifikasi: notifikasi lunas tetapi API masih pending (tertinggal) -> 503 BK107 supaya diulang, tanpa UPDATE", async (t) => {
   const logs = captureLogs(t);
   const { deps, updateCalls, paidNotifications, gatewayCalls } = makeDeps({
     booking: pendingBooking(),
@@ -286,14 +294,46 @@ test("verifikasi: notifikasi pending diputar ulang sebagai settlement, API bilan
     gateway: { status: 200, body: midtransGatewayStatus({ status_code: "201", transaction_status: "pending" }) },
   });
 
-  const res = await handleWebhook("MIDTRANS", { ...midtransSettlementBody, status_code: "201" }, {}, deps);
+  const res = await handleWebhook("MIDTRANS", midtransSettlementBody, {}, deps);
 
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "BK107");
   assert.equal(updateCalls.length, 0);
   assert.deepEqual(paidNotifications, []);
   // Koneksi SANDBOX (kunci tanpa SB-): host mengikuti environment koneksi.
   assert.deepEqual(gatewayCalls, ["https://api.sandbox.midtrans.com/v2/booking-1/status"]);
+  assert.ok(logs.some((l) => l.includes("BK107")), logs.join("\n"));
+  assert.ok(!logs.some((l) => l.includes("BK106")));
+});
+
+test("verifikasi: API bilang gagal (expire) -> tetap PENDING, 200, log BK106", async (t) => {
+  const logs = captureLogs(t);
+  const { deps, updateCalls } = makeDeps({
+    booking: pendingBooking(),
+    credential: VALID_CREDENTIAL,
+    gateway: { status: 200, body: midtransGatewayStatus({ status_code: "407", transaction_status: "expire" }) },
+  });
+
+  const res = await handleWebhook("MIDTRANS", midtransSettlementBody, {}, deps);
+
+  assert.equal(res.status, 200);
+  assert.equal(updateCalls.length, 0);
   assert.ok(logs.some((l) => l.includes("BK106")), logs.join("\n"));
+});
+
+test("verifikasi: API bilang lunas tanpa nominal -> 503 BK107, bukan BK106", async (t) => {
+  const logs = captureLogs(t);
+  const { deps, updateCalls } = makeDeps({
+    booking: pendingBooking(),
+    credential: VALID_CREDENTIAL,
+    gateway: { status: 200, body: midtransGatewayStatus({ gross_amount: undefined }) },
+  });
+
+  const res = await handleWebhook("MIDTRANS", midtransSettlementBody, {}, deps);
+
+  assert.equal(res.status, 503);
+  assert.equal(updateCalls.length, 0);
+  assert.ok(logs.some((l) => l.includes("BK107")));
 });
 
 test("verifikasi: jumlah dari API lebih kecil dari amount_due_now -> tetap PENDING, log BK106", async (t) => {
@@ -361,7 +401,7 @@ const xenditBody = (over: Record<string, unknown> = {}) => ({
   data: { id: "qrpy_1", qr_id: "qr_1", reference_id: "booking-1", status: "SUCCEEDED", amount: 100000, ...over },
 });
 
-test("verifikasi Xendit: token benar tetapi API bilang belum bayar -> tetap PENDING, log BK106", async (t) => {
+test("verifikasi Xendit: token benar tetapi API belum mencatat pembayaran (PENDING) -> 503 BK107, tanpa UPDATE", async (t) => {
   const logs = captureLogs(t);
   const { deps, updateCalls, gatewayCalls } = makeDeps({
     booking: pendingBooking(),
@@ -371,9 +411,25 @@ test("verifikasi Xendit: token benar tetapi API bilang belum bayar -> tetap PEND
 
   const res = await handleWebhook("XENDIT", xenditBody(), { "x-callback-token": "t" }, deps);
 
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "BK107");
   assert.equal(updateCalls.length, 0);
   assert.deepEqual(gatewayCalls, ["https://api.xendit.co/qr_codes/qr_1/payments"]);
+  assert.ok(logs.some((l) => l.includes("BK107")));
+});
+
+test("verifikasi Xendit: QR tidak ada di API (FAILED) -> 200, log BK106", async (t) => {
+  const logs = captureLogs(t);
+  const { deps, updateCalls } = makeDeps({
+    booking: pendingBooking(),
+    credential: VALID_CREDENTIAL,
+    gateway: { status: 404, body: { error_code: "DATA_NOT_FOUND" } },
+  });
+
+  const res = await handleWebhook("XENDIT", xenditBody(), {}, deps);
+
+  assert.equal(res.status, 200);
+  assert.equal(updateCalls.length, 0);
   assert.ok(logs.some((l) => l.includes("BK106")));
 });
 
@@ -429,4 +485,50 @@ test("verifikasi Midtrans: koneksi PRODUCTION memakai host produksi", async () =
   });
   assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, deps)).status, 200);
   assert.deepEqual(gatewayCalls, ["https://api.midtrans.com/v2/booking-1/status"]);
+});
+
+test("sandbox diblokir (produksi live-only): 200 tanpa verifikasi, tanpa UPDATE, log BK108", async (t) => {
+  const logs = captureLogs(t);
+  const saved = { VERCEL_ENV: process.env.VERCEL_ENV, ALLOW: process.env.ALLOW_SANDBOX_PAYMENTS };
+  t.after(() => {
+    process.env.VERCEL_ENV = saved.VERCEL_ENV;
+    process.env.ALLOW_SANDBOX_PAYMENTS = saved.ALLOW;
+    if (saved.VERCEL_ENV === undefined) delete process.env.VERCEL_ENV;
+    if (saved.ALLOW === undefined) delete process.env.ALLOW_SANDBOX_PAYMENTS;
+  });
+  process.env.VERCEL_ENV = "production";
+  delete process.env.ALLOW_SANDBOX_PAYMENTS;
+
+  const sandbox = makeDeps({ booking: pendingBooking(), credential: VALID_CREDENTIAL });
+  const res = await handleWebhook("MIDTRANS", midtransSettlementBody, {}, sandbox.deps);
+  assert.equal(res.status, 200);
+  assert.equal(sandbox.updateCalls.length, 0);
+  assert.equal(sandbox.gatewayCalls.length, 0);
+  assert.deepEqual(sandbox.paidNotifications, []);
+  assert.ok(logs.some((l) => l.includes("BK108")));
+
+  // Koneksi PRODUCTION di lingkungan yang sama tetap diproses.
+  const live = makeDeps({ booking: pendingBooking(), credential: { ...VALID_CREDENTIAL, environment: "PRODUCTION" } });
+  assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, live.deps)).status, 200);
+  assert.equal(live.updateCalls.length, 1);
+});
+
+test("booking dibatalkan cron selama verifikasi: UPDATE nol baris -> 200, peringatan dengan bookingId dan orderId, tanpa notifikasi", async (t) => {
+  const logs = captureLogs(t);
+  const { deps, updateCalls, paidNotifications, paidEvents } = makeDeps({
+    booking: pendingBooking(),
+    credential: VALID_CREDENTIAL,
+    cancelDuringVerify: true,
+  });
+
+  const res = await handleWebhook("MIDTRANS", midtransSettlementBody, {}, deps);
+
+  assert.equal(res.status, 200);
+  assert.equal(updateCalls.length, 1);
+  assert.deepEqual(paidNotifications, []);
+  assert.deepEqual(paidEvents, []);
+  const warning = logs.find((l) => l.includes("tidak lagi PENDING"));
+  assert.ok(warning, logs.join("\n"));
+  assert.ok(warning.includes("booking-1") && warning.includes("orderId"));
+  assert.ok(!warning.includes("server-key-123"), "kunci tidak boleh masuk log");
 });

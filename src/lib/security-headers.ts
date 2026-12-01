@@ -24,6 +24,10 @@ const PIXEL_CONNECT = [
   "https://*.google-analytics.com",
   "https://*.analytics.google.com",
   "https://*.googletagmanager.com",
+  // GA4 Google Signals dan tautan Google Ads mengirim beacon ke host ini.
+  "https://*.g.doubleclick.net",
+  "https://*.google.com",
+  "https://*.google.co.id",
 ];
 
 /** Direktif yang juga berlaku untuk respons di luar proxy (API, berkas statis). */

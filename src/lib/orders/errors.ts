@@ -1,7 +1,7 @@
 /** Errcode pesanan meja -> status HTTP dan pesan Indonesia. Lihat docs/ERROR-CODES.md. */
-export type OrderError = { status: number; message: string };
+export type OrderError = { code: string; status: number; message: string };
 
-const ERRORS: Record<string, OrderError> = {
+const ERRORS: Record<string, Omit<OrderError, "code">> = {
   BK090: { status: 409, message: "Restoran sedang tidak menerima pesanan dari meja ini. Silakan pesan lewat staf." },
   BK091: { status: 409, message: "Ada menu yang baru saja habis. Muat ulang menu, lalu pesan lagi." },
   BK092: { status: 422, message: "Pesanan tidak valid. Periksa isian lalu coba lagi." },
@@ -17,9 +17,13 @@ const ERRORS: Record<string, OrderError> = {
   BK102: { status: 422, message: "Nominal pembayaran tidak cocok." },
 };
 
-export const GENERIC_ORDER_ERROR: OrderError = { status: 500, message: "Terjadi gangguan. Coba lagi sebentar lagi." };
+export const GENERIC_ORDER_ERROR: OrderError = {
+  code: "ORDER_FAILED",
+  status: 500,
+  message: "Terjadi gangguan. Coba lagi sebentar lagi.",
+};
 
-/** Kode tak dikenal jatuh ke pesan umum; teks Postgres tidak pernah diteruskan. */
+/** Kode tak dikenal jatuh ke kode dan pesan umum; kode dan teks Postgres tidak pernah diteruskan. */
 export function mapOrderError(code: string | null | undefined): OrderError {
-  return (code && ERRORS[code]) || GENERIC_ORDER_ERROR;
+  return code && ERRORS[code] ? { code, ...ERRORS[code] } : GENERIC_ORDER_ERROR;
 }

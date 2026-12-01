@@ -5,8 +5,13 @@ import { notifyBookingPaid } from "@/lib/notify/dispatch";
 import { handleOrderWebhook, parseOrderWebhook } from "@/lib/orders/webhook";
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
 import { parseProviderParam } from "@/lib/payments/oauth-config";
-import { verifyMidtransPayment, verifyXenditPayment } from "@/lib/payments/verify-payment";
+import {
+  PaymentUnverifiableError,
+  verifyMidtransPayment,
+  verifyXenditPayment,
+} from "@/lib/payments/verify-payment";
 import {
   extractProviderOrderId,
   mapProviderStatus,
@@ -39,7 +44,15 @@ type WebhookAdminClient = {
       };
     };
     update(values: Record<string, unknown>): {
-      eq(column: string, value: string): { eq(column: string, value: string): Promise<{ error: unknown }> };
+      eq(
+        column: string,
+        value: string,
+      ): {
+        eq(
+          column: string,
+          value: string,
+        ): { select(columns: "id"): Promise<{ data: { id: string }[] | null; error: unknown }> };
+      };
     };
   };
 };
@@ -162,6 +175,16 @@ export async function handleWebhook(
     return NextResponse.json({ error: "Signature tidak valid" }, { status: 401 });
   }
 
+  // Koneksi uji di produksi live-only tidak pernah boleh menandai lunas:
+  // tanpa verifikasi dan tanpa UPDATE, 200 supaya gateway berhenti mengulang.
+  if (isSandboxBlocked(credential.environment)) {
+    console.warn(`[webhooks] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
+      provider,
+      bookingId: booking.id,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
   // Idempotensi: lihat komentar shouldMarkPaid di webhook-status.ts. Booking
   // yang sudah PAID (event duplikat) atau CANCELLED (pembayaran telat)
   // tidak diproses lagi -- keduanya dibalas 200 supaya gateway berhenti
@@ -202,8 +225,11 @@ export async function handleWebhook(
       provider === "MIDTRANS"
         ? await verifyMidtransPayment(orderId, credential.credential, deps.fetch, credential.environment)
         : await verifyXenditPayment({ kind: "qr", id: xenditQrId(body) }, credential.credential, deps.fetch);
+    // Notifikasi lunas bisa tiba sebelum API status gateway ikut mencatatnya:
+    // PENDING belum bukti tidak lunas, jadi diulang (503) alih-alih dibuang.
+    if (verified.status === "PENDING") throw new PaymentUnverifiableError("API gateway masih mencatat PENDING");
   } catch (error) {
-    // Gangguan sementara atau payload tak terbaca (mis. tanpa qr_id): 503
+    // Gangguan sementara, status masih PENDING, atau payload tak terbaca (mis. tanpa qr_id): 503
     // supaya gateway mengirim ulang dan kegagalannya terlihat di dashboard.
     console.error("[webhooks] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
       provider,
@@ -218,7 +244,7 @@ export async function handleWebhook(
 
   const expectedAmount = Math.round(Number(booking.amount_due_now));
   if (verified.status !== "PAID" || verified.reference !== orderId || verified.amount !== expectedAmount) {
-    // Pasti tidak cocok: tidak ada perubahan, 200 supaya gateway berhenti mengulang.
+    // FAILED, referensi atau jumlah beda. Pasti tidak cocok: tidak ada perubahan, 200 supaya gateway berhenti mengulang.
     console.warn("[webhooks] BK106 notifikasi lunas tidak cocok dengan API gateway", {
       provider,
       bookingId: booking.id,
@@ -235,11 +261,12 @@ export async function handleWebhook(
   // bersamaan -- salah satu menang UPDATE-nya, yang lain affected rows = 0.
   // Ditegaskan lagi lewat route.test.ts kasus (c): update HARUS memuat
   // `.eq("status", "PENDING")`, bukan blind overwrite.
-  const { error: updateError } = await admin
+  const { data: updated, error: updateError } = await admin
     .from("bookings")
     .update({ status: "PAID", paid_at: new Date().toISOString() })
     .eq("id", booking.id)
-    .eq("status", "PENDING");
+    .eq("status", "PENDING")
+    .select("id");
 
   if (updateError) {
     console.error("[webhooks] gagal update status booking ke PAID", {
@@ -247,6 +274,17 @@ export async function handleWebhook(
       error: updateError,
     });
     return NextResponse.json({ error: "Gagal update booking" }, { status: 500 });
+  }
+
+  if (!updated?.length) {
+    // Uang sudah masuk tetapi baris tidak lagi PENDING (cron membatalkannya
+    // selama verifikasi, atau webhook lain menang). Jejak untuk pengembalian dana.
+    console.warn("[webhooks] pembayaran terverifikasi tetapi booking tidak lagi PENDING, tidak diubah", {
+      provider,
+      bookingId: booking.id,
+      orderId,
+    });
+    return NextResponse.json({ ok: true });
   }
 
   // PRD bagian 5B meminta message queue supaya respons 200 tetap cepat.

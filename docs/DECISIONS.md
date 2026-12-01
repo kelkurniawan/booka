@@ -749,6 +749,8 @@ Temuan: `docs/superpowers/security/2026-12-01-code-review.md`. Rencana dan lapor
 6. **INSERT `merchants` untuk `authenticated` dibatasi per kolom** (migration `20261203000100`).
 7. **Kedaluwarsa QR sama dengan masa tahan booking.** Bayar ditolak bila sisa waktu kurang dari 60 detik; minimum gateway 20 detik.
 8. **Cek voucher dan username gagal tertutup.** `rateLimitAllows` membuat pilihan itu eksplisit di tiap pemanggil. IP di-hash dengan `IP_HASH_SALT` (minimal 16 karakter, gagal start bila lebih pendek).
-9. **CSP ber-nonce** dengan `script-src 'self' 'nonce-...' 'strict-dynamic'`. Semua halaman dinamis (root memanggil `connection()`): pengecualian statis akan meninggalkan temuan ZAP 10055 di `/` dan berisiko nonce basi, dengan harga halaman pemasaran kehilangan cache CDN. `style-src 'unsafe-inline'` dipertahankan, `img-src` dan `media-src` mengizinkan `https:`, host vendor pixel iklan diizinkan.
+9. **Notifikasi lunas yang oleh API gateway masih dicatat PENDING dibalas 503 BK107, bukan 200 BK106.** API status bisa tertinggal beberapa detik dari notifikasi; 200 akan menghentikan pengiriman ulang dan pembayaran sungguhan hilang. Hanya FAILED, referensi beda, dan nominal beda yang dibalas 200 BK106.
+10. **Webhook dari koneksi sandbox diabaikan saat `paymentsLiveOnly()`**: tanpa verifikasi dan tanpa menandai lunas, dicatat BK108, balas 200. Koneksi uji di produksi tidak pernah boleh menghasilkan `PAID`.
+11. **CSP ber-nonce** dengan `script-src 'self' 'nonce-...' 'strict-dynamic'`. Semua halaman dinamis (root memanggil `connection()`): pengecualian statis akan meninggalkan temuan ZAP 10055 di `/` dan berisiko nonce basi, dengan harga halaman pemasaran kehilangan cache CDN. `style-src 'unsafe-inline'` dipertahankan, `img-src` dan `media-src` mengizinkan `https:`, host vendor pixel iklan diizinkan.
 
 **Migration:** `20261203000100`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK106 sampai BK108 di `docs/ERROR-CODES.md`.

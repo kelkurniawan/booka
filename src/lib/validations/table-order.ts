@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CONTROL_CHAR_MESSAGE, isMultiLineText, isSingleLineText } from "./text";
+
 /** Cermin CHECK di 20261130000100 dan aturan BK092 create_table_order. */
 
 const optionalText = (max: number, label: string) =>
@@ -7,6 +9,7 @@ const optionalText = (max: number, label: string) =>
     .string()
     .trim()
     .max(max, `${label} maksimal ${max} karakter`)
+    .refine(isMultiLineText, CONTROL_CHAR_MESSAGE)
     .nullish()
     .transform((v) => v || null);
 
@@ -17,12 +20,22 @@ export const placeOrderSchema = z.object({
       z.object({
         id: z.guid(),
         qty: z.number().int().min(1).max(50),
-        note: z.string().trim().max(120, "Catatan item maksimal 120 karakter").optional(),
+        note: z
+          .string()
+          .trim()
+          .max(120, "Catatan item maksimal 120 karakter")
+          .refine(isMultiLineText, CONTROL_CHAR_MESSAGE)
+          .optional(),
       }),
     )
     .min(1, "Keranjang masih kosong")
     .max(30, "Maksimal 30 baris pesanan"),
-  customerName: z.string().trim().min(1, "Nama wajib diisi").max(60, "Nama maksimal 60 karakter"),
+  customerName: z
+    .string()
+    .trim()
+    .min(1, "Nama wajib diisi")
+    .max(60, "Nama maksimal 60 karakter")
+    .refine(isSingleLineText, CONTROL_CHAR_MESSAGE),
   note: optionalText(300, "Catatan"),
   method: z.enum(["CASHIER", "ONLINE"]),
   expectedTotal: z.number().int().positive(),

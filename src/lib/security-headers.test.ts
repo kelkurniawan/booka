@@ -79,6 +79,15 @@ test("buildCsp: connect-src memuat Supabase (https + wss) dan Sentry dari env", 
   }
 });
 
+test("buildCsp: connect-src mengizinkan beacon GA4 Signals/Ads; img-src sudah mencakup https:", () => {
+  const csp = buildCsp("n", { dev: false });
+  const connect = directive(csp, "connect-src")!.split(" ");
+  for (const host of ["https://*.g.doubleclick.net", "https://*.google.com", "https://*.google.co.id"]) {
+    assert.ok(connect.includes(host), host);
+  }
+  assert.ok(directive(csp, "img-src")!.split(" ").includes("https:"));
+});
+
 /** Jalankan fn dengan env sementara; undefined = hapus. Dikembalikan sesudahnya. */
 async function withEnv(vars: Record<string, string | undefined>, fn: () => Promise<void>) {
   const prev = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
