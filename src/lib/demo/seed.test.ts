@@ -42,6 +42,7 @@ function recorder(opts: { ownerConnections?: unknown[]; ownerActive?: string | n
         return { data: null, error: opts.fail === `${op}:${table}` ? { message: "gagal palsu" } : null };
       };
       for (const m of ["select", "order", "in", "limit"]) chain[m] = () => chain;
+      chain.not = (col: string, o: string, v: unknown) => (filters.push([`not.${col}.${o}`, v]), chain);
       chain.eq = (col: string, v: unknown) => (filters.push([col, v]), chain);
       chain.is = (col: string, v: unknown) => (filters.push([col, v]), chain);
       for (const m of ["insert", "upsert", "update"]) chain[m] = (v: unknown) => ((op = m), (values = v), chain);
@@ -119,7 +120,7 @@ describe("seedDemoMerchant", () => {
       { merchantId: DEMO, provider: "MIDTRANS", accessToken: "kunci-MIDTRANS", webhookToken: null },
       { merchantId: DEMO, provider: "XENDIT", accessToken: "kunci-XENDIT", webhookToken: "tok" },
     ]);
-    const conns = r.writes.filter((w) => w.table === "payment_connections");
+    const conns = r.writes.filter((w) => w.table === "payment_connections" && w.op === "upsert");
     assert.deepEqual(conns.flatMap(rowsOf).map((x) => [x.provider, x.status, x.environment]), [
       ["MIDTRANS", "ACTIVE", "SANDBOX"],
       ["XENDIT", "ACTIVE", "SANDBOX"],
@@ -154,7 +155,7 @@ describe("seedDemoMerchant", () => {
   });
 
   it("galat tulis melempar", async () => {
-    for (const fail of ["insert:services", "insert:bookings", "update:merchants", "rpc:issue_booking_invoice", "insert:funnel_events", "update:invoices"]) {
+    for (const fail of ["insert:services", "insert:bookings", "insert:booking_reminder_prefs", "delete:payment_connections", "update:merchants", "rpc:issue_booking_invoice", "insert:funnel_events", "update:invoices"]) {
       const r = recorder({ fail });
       await assert.rejects(seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector: "salon" }, credDeps().deps), fail);
     }
@@ -269,5 +270,45 @@ describe("seedDemoMerchant", () => {
     for (const b of issued) assert.ok(b.status === "PAID" || b.paid_on_site_at);
     const starts = issued.map((b) => String(b.start_datetime));
     assert.deepEqual(starts, [...starts].sort());
+  });
+
+  it("setiap booking contoh punya booking_reminder_prefs dengan semua kanal mati", async () => {
+    for (const sector of DEMO_SECTORS) {
+      const r = recorder();
+      await seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector }, credDeps().deps);
+      const prefs = r.writes.filter((w) => w.table === "booking_reminder_prefs").flatMap(rowsOf);
+      assert.deepEqual(
+        prefs.map((x) => x.booking_id).sort(),
+        bookingsOf(r.writes).map((b) => b.id).sort(),
+        sector,
+      );
+      for (const x of prefs) {
+        assert.deepEqual(
+          { whatsapp: x.whatsapp, email: x.email, day_before: x.day_before, same_day: x.same_day },
+          { whatsapp: false, email: null, day_before: false, same_day: false },
+        );
+      }
+      assert.ok(r.log.indexOf("insert:bookings") < r.log.indexOf("insert:booking_reminder_prefs"));
+    }
+  });
+
+  it("koneksi sandbox demo yang tidak disalin dihapus; yang disalin dipertahankan", async () => {
+    const r = recorder({ ownerConnections: [{ provider: "XENDIT", connection_mode: "MANUAL_KEY", provider_account_id: null, scope: null }] });
+    await seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector: "salon" }, credDeps().deps);
+    const del = r.writes.filter((w) => w.table === "payment_connections" && w.op === "delete");
+    assert.equal(del.length, 1);
+    assert.deepEqual(del[0].filters, [
+      ["merchant_id", DEMO],
+      ["environment", "SANDBOX"],
+      ["not.provider.in", "(XENDIT)"],
+    ]);
+    assert.ok(r.log.indexOf("upsert:payment_connections") < r.log.indexOf("delete:payment_connections"));
+  });
+
+  it("tanpa koneksi sandbox pemilik: semua koneksi sandbox demo dihapus", async () => {
+    const r = recorder();
+    await seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector: "salon" }, credDeps().deps);
+    const del = r.writes.filter((w) => w.table === "payment_connections" && w.op === "delete");
+    assert.deepEqual(del.map((w) => w.filters), [[["merchant_id", DEMO], ["environment", "SANDBOX"]]]);
   });
 });

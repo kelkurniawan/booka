@@ -265,6 +265,15 @@ export async function seedDemoMerchant(
   // created_at tidak ada di tipe Insert; ditulis supaya analitik (lead time, pelanggan baru) masuk akal.
   must("bookings", await raw.from("bookings").insert(bookings));
 
+  // Pelanggan contoh bukan orang sungguhan: semua kanal pengingat dimatikan per booking
+  // (lapis kedua: dispatch melewati nomor DEMO_CUSTOMER_PHONE_PREFIX, lihat placeholder.ts).
+  must(
+    "booking_reminder_prefs",
+    await admin.from("booking_reminder_prefs").insert(
+      bookings.map((b) => ({ booking_id: b.id, merchant_id: merchantId, whatsapp: false, email: null, day_before: false, same_day: false })),
+    ),
+  );
+
   // Funnel seperti create_booking (BOOKED) dan record_paid_event (PAID), plus satu kunjungan
   // per sesi supaya Booking dibuat tidak melebihi Kunjungan.
   must(
@@ -353,6 +362,16 @@ async function copySandboxConnections(
     await store({ merchantId, provider: conn.provider, accessToken: cred.credential, webhookToken: cred.webhookToken });
     copied.push(conn.provider);
   }
+
+  // Koneksi sandbox demo yang tidak disalin kali ini (pemilik sudah melepasnya) ikut dihapus,
+  // supaya peringatan "kunci sandbox" di panel sesuai kenyataan. Kredensial ikut cascade.
+  let stale = admin
+    .from("payment_connections")
+    .delete()
+    .eq("merchant_id", merchantId)
+    .eq("environment", "SANDBOX");
+  if (copied.length > 0) stale = stale.not("provider", "in", `(${copied.join(",")})`);
+  must("hapus koneksi demo lama", await stale);
   return copied;
 }
 

@@ -27,6 +27,7 @@ import type {
   ThemePreset,
 } from "@/types/database";
 
+import { demoCustomerPhone } from "./placeholder";
 import type { DemoSector } from "./sectors";
 
 export type DemoService = {
@@ -190,7 +191,7 @@ function bookings(services: DemoService[], rows: Row[]): DemoSampleBooking[] {
     status,
     paymentMode: services[serviceIndex].payment_mode,
     customerName: NAMES[i % NAMES.length],
-    customerPhone: `0812000${String(i + 1).padStart(4, "0")}`,
+    customerPhone: demoCustomerPhone(i + 1),
     ...at,
   }));
 }
