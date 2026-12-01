@@ -292,6 +292,8 @@ export async function generateMetadata({
       type: "profile",
       url: ROUTES.merchantPage(merchant.username),
     },
+    // Akun demo bukan usaha sungguhan: jangan sampai muncul di hasil pencarian.
+    ...(merchant.is_demo ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

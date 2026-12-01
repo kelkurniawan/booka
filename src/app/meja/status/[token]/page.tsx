@@ -20,7 +20,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ to
   if (!data) notFound();
 
   return (
-    <BookingPageShell theme={data.theme} innerClassName="gap-6">
+    <BookingPageShell theme={data.theme} demo={data.isDemo} innerClassName="gap-6">
       <header className="text-center">
         <h1 className="font-[family-name:var(--font-heading)] text-2xl font-semibold">{data.merchantName}</h1>
         <p className="text-muted-foreground text-sm">

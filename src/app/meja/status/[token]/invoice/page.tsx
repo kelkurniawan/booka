@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { DemoRibbon } from "@/components/booking-page/demo-ribbon";
 import { PrintToolbar } from "@/components/invoice/print-toolbar";
 import { Receipt } from "@/components/invoice/receipt";
 import { InvoiceView } from "@/components/orders/invoice-view";
@@ -31,6 +32,10 @@ export default async function GuestInvoicePage({
 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-[480px] flex-col gap-4 bg-white p-4 text-neutral-900 print:p-0">
+      {/* Pita demo hanya di layar, tidak ikut tercetak. */}
+      <div className="print:hidden">
+        <DemoRibbon isDemo={data.isDemo} />
+      </div>
       <PrintToolbar
         format={format}
         basePath={ROUTES.tableOrderInvoice(token)}

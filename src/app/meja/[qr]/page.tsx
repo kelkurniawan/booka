@@ -18,10 +18,10 @@ export default async function TableMenuPage({ params }: { params: Promise<{ qr: 
   const { qr } = await params;
   const menu = await loadTableMenu(qr);
   if (!menu) notFound();
-  const { theme, ...rest } = menu;
+  const { theme, isDemo, ...rest } = menu;
 
   return (
-    <BookingPageShell theme={theme} innerClassName="gap-6 pb-32">
+    <BookingPageShell theme={theme} demo={isDemo} innerClassName="gap-6 pb-32">
       <header className="text-center">
         <h1 className="font-[family-name:var(--font-heading)] text-2xl font-semibold">{menu.merchantName}</h1>
         <p className="text-muted-foreground text-sm">{menu.tableName}</p>

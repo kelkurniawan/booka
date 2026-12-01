@@ -28,7 +28,7 @@ export default async function ThankYouPage({
   const supabase = createPublicClient();
   const { data: merchant } = await supabase
     .from("merchants")
-    .select("id, full_name, subscription_tier, merchant_themes(*)")
+    .select("id, full_name, subscription_tier, is_demo, merchant_themes(*)")
     .eq("username", username)
     .maybeSingle();
   const themeRaw = (merchant as { merchant_themes?: MerchantTheme | MerchantTheme[] | null } | null)?.merchant_themes;
@@ -47,7 +47,7 @@ export default async function ThankYouPage({
   }
 
   return (
-    <BookingPageShell theme={theme}>
+    <BookingPageShell theme={theme} demo={merchant?.is_demo ?? false}>
       <div className="flex flex-col gap-4 py-10">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">
           {valid ? "Terima kasih, pembayaran diterima" : "Pembayaran sudah tercatat"}

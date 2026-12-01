@@ -22,6 +22,7 @@ type MerchantRow = {
   username: string | null;
   full_name: string | null;
   subscription_tier: SubscriptionTier;
+  is_demo: boolean;
   merchant_themes?: MerchantTheme | MerchantTheme[] | null;
 };
 
@@ -34,7 +35,7 @@ async function loadMerchant(merchantId: string) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("merchants")
-    .select("username, full_name, subscription_tier, merchant_themes(*)")
+    .select("username, full_name, subscription_tier, is_demo, merchant_themes(*)")
     .eq("id", merchantId)
     .maybeSingle<MerchantRow>();
   if (error || !data) fail("merchant", error);
@@ -43,6 +44,7 @@ async function loadMerchant(merchantId: string) {
     name: data.full_name ?? data.username ?? "Restoran",
     tier: data.subscription_tier,
     theme: resolveTheme(data.subscription_tier, themes ?? null),
+    isDemo: data.is_demo,
   };
 }
 
@@ -104,6 +106,7 @@ export const loadTableMenu = cache(async (qrToken: string) => {
     tableName: table.name,
     merchantName: merchant.name,
     theme: merchant.theme,
+    isDemo: merchant.isDemo,
     open:
       methods.settings.ordering_enabled &&
       table.ordering_active &&
@@ -164,6 +167,7 @@ export const loadGuestOrder = cache(async (token: string) => {
     payment: payments.data.find((p) => p.id === invoice.data?.payment_id) ?? null,
     merchantName: merchant.name,
     theme: merchant.theme,
+    isDemo: merchant.isDemo,
     canPayCashier: methods.cashier,
     canPayOnline: methods.online,
     menuQr: table?.data?.qr_token ?? null,
