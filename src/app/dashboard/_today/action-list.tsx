@@ -4,7 +4,12 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import type { BookingListItem } from "@/app/dashboard/bookings/booking-state";
+import {
+  buildBookingsHref,
+  DEFAULT_PAGE_SIZE,
+  refundNotice,
+  type BookingListItem,
+} from "@/app/dashboard/bookings/booking-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -18,16 +23,19 @@ const ACTION_HREF = `${ROUTES.bookings}?tab=${tabParam("ACTION")}`;
 
 export function ActionList({
   items,
+  refunds = [],
   total,
   pastUnmarked,
   onDecide,
 }: {
   items: BookingListItem[];
+  /** Pembayaran terlambat atau ganda yang harus dikembalikan merchant. */
+  refunds?: BookingListItem[];
   total: number;
   pastUnmarked: number;
   onDecide: (id: string, approve: boolean) => Promise<ActionResult>;
 }) {
-  const empty = items.length === 0 && pastUnmarked === 0;
+  const empty = items.length === 0 && refunds.length === 0 && pastUnmarked === 0;
   return (
     <section aria-labelledby="today-action" className="rounded-xl border">
       <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
@@ -42,6 +50,9 @@ export function ActionList({
         <p className="text-muted-foreground px-4 py-6 text-sm">Tidak ada yang perlu ditindaklanjuti.</p>
       ) : (
         <ul className="divide-y">
+          {refunds.map((b) => (
+            <RefundRow key={b.id} booking={b} />
+          ))}
           {items.map((b) => (
             <ActionRow key={b.id} booking={b} onDecide={onDecide} />
           ))}
@@ -61,6 +72,28 @@ export function ActionList({
         </ul>
       )}
     </section>
+  );
+}
+
+function RefundRow({ booking: b }: { booking: BookingListItem }) {
+  const notice = refundNotice(b);
+  if (!notice) return null;
+  const href = buildBookingsHref({ tab: b.status === "CANCELLED" ? "CANCELLED" : "UPCOMING", q: "", page: 1, size: DEFAULT_PAGE_SIZE, b: b.id });
+  return (
+    <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-1">
+        <div className="flex items-center gap-2">
+          <Badge variant="destructive">{notice.label}</Badge>
+          <p className="truncate font-medium">
+            {b.service_name}, {b.customer_name}
+          </p>
+        </div>
+        <p className="text-muted-foreground text-sm">{notice.text}</p>
+      </div>
+      <Button asChild variant="outline" className="h-11 w-full sm:w-auto">
+        <Link href={href}>Lihat booking</Link>
+      </Button>
+    </li>
   );
 }
 

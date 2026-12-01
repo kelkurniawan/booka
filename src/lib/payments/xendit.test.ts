@@ -248,3 +248,84 @@ test("xenditExpiresAt: tenggat lewat atau di bawah 20 detik melempar Error biasa
     );
   }
 });
+
+// ---- createCharge / cancelCharge (Task 6) ----
+type FetchCall = { url: string; init: RequestInit };
+function stubFetch(status: number, body: unknown) {
+  const calls: FetchCall[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init ?? {} });
+    return new Response(JSON.stringify(body), { status });
+  }) as typeof fetch;
+  return { calls, restore: () => { globalThis.fetch = original; } };
+}
+const chargeParams = (method: import("./methods").PaymentMethod) => ({
+  reference: "bkp_abc_1", method, amount: 44000, environment: "SANDBOX" as const, credential: "xnd_development_k",
+  expiresAt: new Date(Date.now() + 600_000).toISOString(), returnUrl: "https://marky.id/p", customerName: "Budi",
+  customerPhone: "0812345678", description: "Potong",
+});
+
+test("createCharge VA: POST v3 payment_requests dengan timeout, display + transactionId", async () => {
+  const f = stubFetch(200, { payment_request_id: "pr-1", actions: [{ descriptor: "VIRTUAL_ACCOUNT_NUMBER", value: "8881" }] });
+  try {
+    const c = await xenditAdapter.createCharge(chargeParams("va_bca"));
+    assert.deepEqual(c, { provider: "XENDIT", reference: "bkp_abc_1", transactionId: "pr-1", display: { kind: "va", bank: "bca", number: "8881" } });
+    assert.equal(f.calls[0].url, "https://api.xendit.co/v3/payment_requests");
+    assert.ok(f.calls[0].init.signal);
+    assert.equal((f.calls[0].init.headers as Record<string, string>)["api-version"], "2024-11-11");
+  } finally { f.restore(); }
+});
+
+test("createCharge qris memakai jalur QR yang ada", async () => {
+  const f = stubFetch(200, { id: "qr_1", reference_id: "bkp_abc_1", qr_string: "000201" });
+  try {
+    const c = await xenditAdapter.createCharge(chargeParams("qris"));
+    assert.equal(c.transactionId, "qr_1");
+    assert.deepEqual(c.display, { kind: "qr", qrString: "000201" });
+    assert.ok(f.calls[0].url.endsWith("/qr_codes"));
+  } finally { f.restore(); }
+});
+
+test("createCharge: penolakan -> ChargeRejectedError berkode; kanal belum aktif dikenali", async () => {
+  const f = stubFetch(403, { error_code: "INVALID_MERCHANT_SETTINGS", message: "x" });
+  try {
+    const { isChannelInactive } = await import("./errors");
+    await assert.rejects(xenditAdapter.createCharge(chargeParams("dana")), (e) => {
+      assert.ok(e instanceof ChargeRejectedError);
+      assert.equal(e.providerStatusCode, "INVALID_MERCHANT_SETTINGS");
+      assert.equal(isChannelInactive(e), true);
+      return true;
+    });
+  } finally { f.restore(); }
+});
+
+test("createCharge kartu: invoice redirect", async () => {
+  const f = stubFetch(200, { id: "inv1", invoice_url: "https://checkout.xendit.co/x" });
+  try {
+    const c = await xenditAdapter.createCharge(chargeParams("card"));
+    assert.deepEqual(c.display, { kind: "redirect", url: "https://checkout.xendit.co/x" });
+    assert.equal(c.transactionId, "inv1");
+  } finally { f.restore(); }
+});
+
+test("cancelCharge: invoice expire!, permintaan bayar cancel, QR UNSUPPORTED, 5xx melempar", async () => {
+  const base = { reference: "r", environment: "SANDBOX" as const, credential: "k" };
+  let f = stubFetch(200, {});
+  try {
+    assert.equal(await xenditAdapter.cancelCharge({ ...base, method: "card", transactionId: "inv1" }), "CANCELLED");
+    assert.equal(f.calls[0].url, "https://api.xendit.co/invoices/inv1/expire!");
+    assert.equal(f.calls[0].init.method, "POST");
+    assert.ok(f.calls[0].init.signal);
+    await xenditAdapter.cancelCharge({ ...base, method: "va_bca", transactionId: "pr-1" });
+    assert.equal(f.calls[1].url, "https://api.xendit.co/v3/payment_requests/pr-1/cancel");
+    assert.equal(await xenditAdapter.cancelCharge({ ...base, method: "qris", transactionId: "qr_1" }), "UNSUPPORTED");
+    assert.equal(f.calls.length, 2);
+  } finally { f.restore(); }
+  f = stubFetch(400, { error_code: "X" });
+  try { assert.equal(await xenditAdapter.cancelCharge({ ...base, method: "dana", transactionId: "pr-1" }), "UNSUPPORTED"); } finally { f.restore(); }
+  f = stubFetch(404, {});
+  try { assert.equal(await xenditAdapter.cancelCharge({ ...base, method: "dana", transactionId: "pr-1" }), "CANCELLED"); } finally { f.restore(); }
+  f = stubFetch(503, {});
+  try { await assert.rejects(xenditAdapter.cancelCharge({ ...base, method: "dana", transactionId: "pr-1" })); } finally { f.restore(); }
+});

@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { readBodyText } from "@/lib/http/read-body";
 import { startOrderCheckout } from "@/lib/orders/checkout";
 import { mapOrderError } from "@/lib/orders/errors";
+import { expireOrderCheckouts } from "@/lib/orders/expire-checkouts";
 import { ORDER_TOKEN } from "@/lib/orders/guest";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { orderActionSchema } from "@/lib/validations/table-order";
@@ -35,10 +36,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const admin = createAdminClient();
-  const { error } =
+  const { data: order } = await admin.from("orders").select("id, merchant_id").eq("access_token", token).maybeSingle();
+  if (!order) return reply("BK099");
+  const error = await expireOrderCheckouts(admin, order.merchant_id, order.id, () =>
     parsed.data.action === "cancel"
-      ? await admin.rpc("cancel_order_by_guest", { p_token: token })
-      : await admin.rpc("switch_order_payment", { p_token: token, p_method: "CASHIER" });
+      ? admin.rpc("cancel_order_by_guest", { p_token: token })
+      : admin.rpc("switch_order_payment", { p_token: token, p_method: "CASHIER" }),
+  );
   if (error) {
     if (!error.code?.startsWith("BK")) console.error("[api/meja/status] RPC gagal", { code: error.code });
     return reply(error.code ?? "");

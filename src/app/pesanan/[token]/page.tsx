@@ -12,12 +12,16 @@ import {
 } from "@/lib/booking/customer-manage";
 import { clientEnv } from "@/lib/env/client";
 import { DEFAULT_REMINDER_SETTINGS, reachableOffsets, REMINDER_TIERS } from "@/lib/notify/reminder-plan";
+import { loadAvailableMethods } from "@/lib/payments/booking-payment";
+import { findChargeProvider } from "@/lib/payments/charge-booking";
+import { initialMethod, type PaymentMethod } from "@/lib/payments/methods";
+import { activePayment, inPaymentGrace, type PaymentRow } from "@/lib/payments/payment-view";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveTheme } from "@/lib/theme/resolve";
 import type { BookingReminderPrefs, MerchantSettings, MerchantTheme, SubscriptionTier } from "@/types/database";
 
 import { PushPrompt } from "./push-prompt";
-import { BookingStatusView, type BookingPageRow, type ReminderView } from "./booking-status-view";
+import { BookingStatusView, type BookingPageRow, type PayInfo, type ReminderView } from "./booking-status-view";
 
 /**
  * I3 -- halaman ini TIDAK PERNAH boleh disajikan dari full route cache
@@ -121,8 +125,37 @@ const getBookingPageData = cache(async (token: string) => {
   // pelanggan yang membuka tautan ini setelah waktunya habis tidak boleh
   // terus melihat "menunggu pembayaran".
   const nowMs = Date.now();
+
+  // Cara bayar hanya untuk booking PENDING. Gagal memuat tidak menjatuhkan halaman: pelanggan melihat
+  // "metode belum tersedia" dan bisa memuat ulang. Baris booking_payments difilter booking_id DAN merchant_id.
+  let paymentRows: PaymentRow[] = [];
+  let methods: PaymentMethod[] = [];
+  let defaultMethod: PaymentMethod | null = null;
+  if (booking.status === "PENDING") {
+    const rowsRes = await admin
+      .from("booking_payments")
+      .select("id, method, status, display, expires_at, amount, created_at")
+      .eq("booking_id", booking.id)
+      .eq("merchant_id", booking.merchant_id);
+    if (rowsRes.error) console.error("[pesanan-page] gagal memuat booking_payments", { merchantId: booking.merchant_id, error: rowsRes.error });
+    paymentRows = rowsRes.data ?? [];
+    try {
+      const provider = await findChargeProvider(admin, booking.merchant_id);
+      if (provider) {
+        const loaded = await loadAvailableMethods(admin, booking.merchant_id, provider, Math.round(Number(booking.amount_due_now)));
+        methods = loaded.available;
+        defaultMethod = initialMethod({ available: methods, defaultMethod: loaded.defaultMethod });
+      }
+    } catch (error) {
+      console.error("[pesanan-page] gagal memuat metode bayar", { merchantId: booking.merchant_id, error });
+    }
+  }
+  const pay: PayInfo | null =
+    booking.status === "PENDING" ? { methods, defaultMethod, active: activePayment(paymentRows, booking.status, nowMs) } : null;
+  // Masa tenggang: kode yang baru kedaluwarsa masih bisa terlanjur dibayar, jadi bukan "waktu habis" dulu.
+  const grace = inPaymentGrace(paymentRows, booking.status, booking.expires_at, nowMs);
   const isExpiredPending =
-    (booking.status === "PENDING" || booking.status === "REQUESTED") && nowMs >= new Date(booking.expires_at).getTime();
+    (booking.status === "PENDING" || booking.status === "REQUESTED") && nowMs >= new Date(booking.expires_at).getTime() && !grace;
 
   // Query tambahan gagal -> default, halaman booking tetap tampil. Semua difilter merchant_id.
   const [settingsRes, prefsRes, pushRes] = await Promise.all([
@@ -181,7 +214,7 @@ const getBookingPageData = cache(async (token: string) => {
   const themeRow = Array.isArray(themeRaw) ? (themeRaw[0] ?? null) : (themeRaw ?? null);
   const theme = resolveTheme(merchant.subscription_tier, themeRow);
 
-  return { booking, merchant, merchantName, theme, isExpiredPending, code, manage, policy, contact, reminders };
+  return { booking, merchant, merchantName, theme, isExpiredPending, code, manage, policy, contact, reminders, pay, grace };
 });
 
 export async function generateMetadata({
@@ -217,7 +250,7 @@ export default async function BookingStatusPage({
     notFound();
   }
 
-  const { booking, merchant, merchantName, theme, isExpiredPending, code, manage, policy, contact, reminders } = data;
+  const { booking, merchant, merchantName, theme, isExpiredPending, code, manage, policy, contact, reminders, pay, grace } = data;
   const vapidPublicKey = clientEnv().vapidPublicKey;
 
   return (
@@ -233,6 +266,8 @@ export default async function BookingStatusPage({
       policy={policy}
       contact={contact}
       reminders={reminders}
+      pay={pay}
+      grace={grace}
       pushPrompt={
         reminders?.channelsOffered.push && !reminders.push && (reminders.offsets.dayBefore || reminders.offsets.sameDay) && vapidPublicKey ? (
           <PushPrompt token={token} bookingId={booking.id} vapidPublicKey={vapidPublicKey} offsets={reminders.offsets} />

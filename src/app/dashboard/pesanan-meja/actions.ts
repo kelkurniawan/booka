@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { requireMerchant } from "@/lib/auth/session";
 import { isScopedMediaPath } from "@/lib/media/path";
 import { mapOrderError } from "@/lib/orders/errors";
+import { expireOrderCheckouts } from "@/lib/orders/expire-checkouts";
 import { ROUTES } from "@/lib/routes";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   invoiceSettingsSchema,
@@ -27,7 +29,7 @@ function done(error: DbError, merchantId: string, context: string): ActionResult
     revalidatePath(ROUTES.tableOrders);
     return { ok: true };
   }
-  if (error.code?.startsWith("BK")) return { ok: false, error: mapOrderError(error.code).message };
+  if (error.code?.startsWith("BK") || error.code === "55P03") return { ok: false, error: mapOrderError(error.code).message };
   if (error.code === "23514" || error.code === "22P02" || error.code === "23503") {
     return { ok: false, error: "Data tidak valid. Periksa isian lalu coba lagi." };
   }
@@ -176,12 +178,17 @@ export async function regenerateQr(tableId: string): Promise<ActionResult> {
 
 export async function setOrderStatus(orderId: string, status: OrderStatus): Promise<ActionResult> {
   const { merchantId, supabase } = await session();
-  const { error } = await supabase.rpc("set_order_status", { p_order_id: orderId, p_status: status });
+  const rpc = () => supabase.rpc("set_order_status", { p_order_id: orderId, p_status: status });
+  // Hanya batal yang mematikan tautan gateway; status lain tidak menyentuhnya.
+  const error =
+    status === "CANCELLED" ? await expireOrderCheckouts(createAdminClient(), merchantId, orderId, rpc) : (await rpc()).error;
   return done(error, merchantId, "ubah status");
 }
 
 export async function markOrderPaid(orderId: string, channel: CashierChannel): Promise<ActionResult> {
   const { merchantId, supabase } = await session();
-  const { error } = await supabase.rpc("mark_order_paid_cashier", { p_order_id: orderId, p_channel: channel });
+  const error = await expireOrderCheckouts(createAdminClient(), merchantId, orderId, () =>
+    supabase.rpc("mark_order_paid_cashier", { p_order_id: orderId, p_channel: channel }),
+  );
   return done(error, merchantId, "tandai lunas");
 }

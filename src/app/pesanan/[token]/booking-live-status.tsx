@@ -261,7 +261,7 @@ export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiv
           </p>
         ) : (
           <p className="text-sm text-pretty">
-            Selesaikan pembayaran QRIS sebelum{" "}
+            Selesaikan pembayaran sebelum{" "}
             <span className="font-medium">{formatTime(currentExpiresAt)} WIB</span> agar slot ini
             tidak hangus.
             {countdownLabel ? (

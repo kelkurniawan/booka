@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mapBookingError, mapPublicBookingError } from "./errors";
+import { keepsIdempotencyKey, mapBookingError, mapPublicBookingError } from "./errors";
 
 test("23P01 (bookings_no_overlap) -> 409, pesan slot direbut", () => {
   const result = mapBookingError("23P01");
@@ -151,4 +151,20 @@ test("error PostgREST/jaringan (PGRST202, 23505, null) -> 500 generik tanpa code
     assert.equal(mapped.message, "Gagal membuat booking, silakan coba lagi.");
     assert.equal(code, undefined);
   }
+});
+
+test("55P03 (lock_timeout) -> 503 dengan code BUSY", () => {
+  assert.deepEqual(mapBookingError("55P03"), { status: 503, message: "Sedang ramai, coba lagi sebentar." });
+  const { mapped, code } = mapPublicBookingError("55P03");
+  assert.equal(mapped.status, 503);
+  assert.equal(mapped.message, "Sedang ramai, coba lagi sebentar.");
+  assert.equal(code, "BUSY");
+  // Kode lain tetap jatuh ke 500 generik, bukan BUSY.
+  assert.equal(mapPublicBookingError("57014").code, undefined);
+});
+
+test("keepsIdempotencyKey: hanya BUSY dan BK111 mempertahankan kunci", () => {
+  assert.equal(keepsIdempotencyKey("BUSY"), true);
+  assert.equal(keepsIdempotencyKey("BK111"), true);
+  for (const code of [undefined, "BK109", "GATEWAY", "23P01", "55P03"]) assert.equal(keepsIdempotencyKey(code), false, code);
 });

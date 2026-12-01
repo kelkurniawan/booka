@@ -14,9 +14,8 @@ function asString(value: unknown): string {
 
 /**
  * Ambil order id / reference id provider dari body webhook, dipakai
- * mencocokkan ke `bookings.payment_reference` (lihat POST /api/bookings —
- * `payment_reference` diisi dari `charge.orderId`, yang untuk kedua
- * provider sama dengan `bookings.id`).
+ * mencocokkan ke `booking_payments.reference` (kode `bkp_…`), lalu ke
+ * `bookings.payment_reference` untuk kode dari aplikasi lama.
  *
  * Midtrans: `order_id` di top-level body.
  * Xendit: webhook QR Code API v2 membungkus payload asli di field `data`
@@ -33,7 +32,9 @@ export function extractProviderOrderId(
     return orderId || null;
   }
 
-  const referenceId = asString(body.reference_id) || asString(asRecord(body.data)?.reference_id);
+  // Callback Invoice Xendit (kartu, gerai) membawa referensi di `external_id`.
+  const referenceId =
+    asString(body.reference_id) || asString(asRecord(body.data)?.reference_id) || asString(body.external_id);
   return referenceId || null;
 }
 
@@ -59,7 +60,8 @@ export function mapProviderStatus(
 
   const data = asRecord(body.data);
   const status = asString(data?.status) || asString(body.status);
-  return status === "SUCCEEDED" || status === "COMPLETED" ? "PAID" : "IGNORE";
+  // SUCCEEDED: QR dan `payment.capture` permintaan bayar v3; PAID/SETTLED: callback Invoice.
+  return ["SUCCEEDED", "COMPLETED", "PAID", "SETTLED"].includes(status) ? "PAID" : "IGNORE";
 }
 
 /**

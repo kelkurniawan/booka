@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Atur metode pembayaran</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0a0a0a}
+button,a{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #0a0a0a;outline-offset:2px}
+.nav a{display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;color:#3f3f46;text-decoration:none;font-size:14px}
+.nav a[aria-current=page]{background:#f4f4f5;color:#0a0a0a;font-weight:600}
+.nav h3{margin:16px 10px 6px;font-size:12px;font-weight:500;color:#71717a}
+.card{border:1px solid #e4e4e7;border-radius:12px;background:#ffffff;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:15px;font-weight:600}
+.sub{margin:0;font-size:13px;color:#71717a}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:52px;padding:6px 0;border-top:1px solid #f4f4f5}
+.tag{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;border:1px solid #e4e4e7;font-size:12px;color:#52525b}
+</style>
+</helmet>
+<div style="min-height: 1180px; display: flex; flex-wrap: wrap; background: #ffffff; color: #0a0a0a; font-family: 'Geist', system-ui, sans-serif; font-size: 14px">
+  <nav class="nav" aria-label="Menu utama" style="flex: 1 1 220px; max-width: 232px; box-sizing: border-box; padding: 16px 12px; background: #fafafa; border-right: 1px solid #e4e4e7; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px 12px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 8px; background: #0a0a0a; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700">RS</span><span style="font-weight: 600">Rias by Sekar</span></div>
+    <a href="#">Hari ini</a><a href="#">Booking</a><a href="#">Jadwal</a><a href="#">Analitik</a>
+    <h3>Atur usaha</h3>
+    <a href="#">Layanan</a><a href="#">Jam buka</a><a href="Pengaturan.dc.html" aria-current="page">Pembayaran</a>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 24px 28px 48px; display: flex; flex-direction: column; gap: 16px; max-width: 980px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 600">Pembayaran</h1>
+      <p class="sub" style="font-size: 14px">Uang dari pelanggan masuk langsung ke akun gateway Anda. Marky tidak menahan dana.</p>
+    </header>
+
+    <section class="card" aria-labelledby="gw-h">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <div style="flex: 1 1 260px"><h2 id="gw-h">Gateway terhubung</h2><p class="sub">Metode yang tersedia bergantung pada gateway.</p></div>
+        <div role="radiogroup" aria-label="Gateway" style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #f4f4f5">
+          <sc-for list="{{gws}}" as="g" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="{{g.style}}">{{g.label}}</button></sc-for>
+        </div>
+      </div>
+      <span style="display: inline-flex; align-items: center; gap: 8px"><span class="tag" style="border-color: #0a0a0a; color: #0a0a0a">Aktif</span>{{gwName}}, mode produksi</span>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <section class="card" aria-labelledby="m-h" style="flex: 2 1 420px">
+        <div><h2 id="m-h">Metode yang bisa dipilih pelanggan</h2><p class="sub">Matikan metode yang tidak ingin Anda terima. Biaya tiap transaksi dipotong gateway sesuai kontrak Anda.</p></div>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column">
+            <h3 style="margin: 8px 0 2px; font-size: 13px; font-weight: 600; color: #52525b">{{g.title}}</h3>
+            <sc-for list="{{g.items}}" as="m" hint-placeholder-count="3">
+              <div class="row">
+                <span style="display: flex; flex-direction: column; gap: 4px">
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><strong style="font-weight: 500">{{m.name}}</strong><span class="tag">{{m.where}}</span></span>
+                  <span class="sub">{{m.note}}</span>
+                </span>
+                <button type="button" role="switch" aria-checked="{{m.on}}" aria-label="{{m.aria}}" onClick="{{m.toggle}}" disabled="{{m.disabled}}" style="{{m.sw}}"><span aria-hidden="true" style="{{m.knob}}"></span></button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px">
+        <section class="card" aria-labelledby="d-h">
+          <div><h2 id="d-h">Metode utama</h2><p class="sub">Bila diisi, pelanggan langsung melihat metode ini dan tetap bisa memilih yang lain.</p></div>
+          <div role="radiogroup" aria-labelledby="d-h" style="display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{defaults}}" as="d" hint-placeholder-count="5">
+              <button type="button" role="radio" aria-checked="{{d.on}}" onClick="{{d.pick}}" style="{{d.style}}"><span aria-hidden="true" style="{{d.dot}}"></span><span style="text-align: left">{{d.label}}</span></button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="p-h" style="background: #fafafa">
+          <h2 id="p-h">Yang dilihat pelanggan</h2>
+          <p style="margin: 0; line-height: 1.5">{{preview}}</p>
+          <span class="sub">{{countText}}</span>
+        </section>
+
+        <sc-if value="{{hasError}}" hint-placeholder-val="{{false}}">
+          <p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b">Nyalakan minimal satu metode supaya pelanggan bisa membayar.</p>
+        </sc-if>
+        <button type="button" disabled="{{hasError}}" style="height: 44px; border-radius: 8px; border: 0; background: #0a0a0a; color: #ffffff; font-weight: 600">Simpan</button>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { gw: 'MIDTRANS', off: {}, def: null }; }
+  renderVals() {
+    var self = this, st = this.state;
+    var M = [
+      { id: 'qris', g: 'QRIS', name: 'QRIS', where: 'Di halaman Marky', note: 'Rp1.500 sampai Rp10 juta. Semua e-wallet dan m-banking.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'va-bca', g: 'Virtual Account', name: 'BCA', where: 'Nomor VA di halaman Marky', note: 'Cocok untuk nominal besar. Dicek otomatis.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'va-bni', g: 'Virtual Account', name: 'BNI', where: 'Nomor VA di halaman Marky', note: 'Dicek otomatis.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'va-bri', g: 'Virtual Account', name: 'BRI', where: 'Nomor VA di halaman Marky', note: 'Dicek otomatis.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'va-mandiri', g: 'Virtual Account', name: 'Mandiri', where: 'Nomor VA di halaman Marky', note: 'Dicek otomatis.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'va-permata', g: 'Virtual Account', name: 'Permata', where: 'Nomor VA di halaman Marky', note: 'Dicek otomatis.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'gopay', g: 'Dompet digital', name: 'GoPay', where: 'Buka aplikasi', note: 'Hanya lewat Midtrans.', gw: ['MIDTRANS'] },
+      { id: 'shopeepay', g: 'Dompet digital', name: 'ShopeePay', where: 'Buka aplikasi', note: 'Pelanggan menyetujui di aplikasi Shopee.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'dana', g: 'Dompet digital', name: 'DANA', where: 'Buka aplikasi', note: 'Hanya lewat Xendit.', gw: ['XENDIT'] },
+      { id: 'ovo', g: 'Dompet digital', name: 'OVO', where: 'Buka aplikasi', note: 'Hanya lewat Xendit.', gw: ['XENDIT'] },
+      { id: 'card', g: 'Kartu dan gerai', name: 'Kartu kredit atau debit', where: 'Halaman gateway', note: 'Data kartu diisi di halaman gateway, tidak lewat Marky.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'alfamart', g: 'Kartu dan gerai', name: 'Alfamart', where: 'Halaman gateway', note: 'Bayar tunai di kasir dengan kode bayar.', gw: ['MIDTRANS', 'XENDIT'] },
+      { id: 'indomaret', g: 'Kartu dan gerai', name: 'Indomaret', where: 'Halaman gateway', note: 'Bayar tunai di kasir dengan kode bayar.', gw: ['MIDTRANS', 'XENDIT'] }
+    ];
+    var gwName = st.gw === 'MIDTRANS' ? 'Midtrans' : 'Xendit';
+    var avail = function (m) { return m.gw.indexOf(st.gw) >= 0; };
+    var enabled = M.filter(function (m) { return avail(m) && !st.off[m.id]; });
+    var def = st.def && enabled.some(function (m) { return m.id === st.def; }) ? st.def : null;
+    var gws = [['MIDTRANS', 'Midtrans'], ['XENDIT', 'Xendit']].map(function (x) { var on = st.gw === x[0]; return { label: x[1], on: on, pick: function () { self.setState({ gw: x[0] }); }, style: 'min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; font-size: 13px; ' + (on ? 'background: #ffffff; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08)' : 'background: transparent; color: #52525b') }; });
+    var titles = ['QRIS', 'Virtual Account', 'Dompet digital', 'Kartu dan gerai'];
+    var groups = titles.map(function (t) {
+      return { title: t, items: M.filter(function (m) { return m.g === t; }).map(function (m) {
+        var ok = avail(m), on = ok && !st.off[m.id];
+        return { name: m.name, where: m.where, note: ok ? m.note : 'Tidak tersedia di ' + gwName + '. ' + m.note, on: on, disabled: !ok, aria: (on ? 'Matikan ' : 'Nyalakan ') + m.name,
+          toggle: function () { var o = Object.assign({}, st.off); o[m.id] = !o[m.id]; self.setState({ off: o }); },
+          sw: 'width: 44px; height: 26px; border-radius: 999px; border: 0; padding: 3px; display: flex; justify-content: ' + (on ? 'flex-end' : 'flex-start') + '; background: ' + (!ok ? '#e4e4e7' : on ? '#0a0a0a' : '#d4d4d8') + '; cursor: ' + (ok ? 'pointer' : 'not-allowed'),
+          knob: 'width: 20px; height: 20px; border-radius: 999px; background: #ffffff; display: block' };
+      }) };
+    });
+    var opts = [{ id: null, label: 'Tanpa metode utama: pelanggan memilih dari daftar' }].concat(enabled.map(function (m) { return { id: m.id, label: (m.g === 'Virtual Account' ? 'VA ' : '') + m.name }; }));
+    var defaults = opts.map(function (o) { var on = def === o.id; return { label: o.label, on: on, pick: function () { self.setState({ def: o.id }); },
+      style: 'display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid ' + (on ? '#0a0a0a' : '#e4e4e7') + '; background: #ffffff; font-size: 14px; color: #0a0a0a',
+      dot: 'width: 16px; height: 16px; flex: none; border-radius: 999px; box-sizing: border-box; border: ' + (on ? '5px solid #0a0a0a' : '2px solid #a1a1aa') }; });
+    var defM = M.filter(function (m) { return m.id === def; })[0];
+    var preview = defM ? 'Halaman bayar langsung memilih ' + (defM.g === 'Virtual Account' ? 'VA ' : '') + defM.name + '. Di bawahnya ada tombol "Pilih metode lain" untuk ' + (enabled.length - 1) + ' metode lainnya.' : 'Pelanggan melihat daftar ' + enabled.length + ' metode yang dikelompokkan, lalu memilih sendiri.';
+    return { gws: gws, gwName: gwName, groups: groups, defaults: defaults, preview: preview, countText: enabled.length + ' metode aktif', hasError: enabled.length === 0 };
+  }
+}
+</script>
+</body>
+</html>

@@ -15,7 +15,11 @@ const ERRORS: Record<string, Omit<OrderError, "code">> = {
   BK100: { status: 422, message: "Jumlah meja harus 1 sampai 100, dengan total paling banyak 100 meja." },
   BK101: { status: 409, message: "Hubungkan payment gateway di menu Pembayaran sebelum menyalakan bayar online." },
   BK102: { status: 422, message: "Nominal pembayaran tidak cocok." },
+  BK111: { status: 409, message: "Pembayaran sedang disiapkan, coba lagi sebentar." },
 };
+
+// lock_timeout (55P03): kunci merchant tertahan lebih dari 3 detik. Kode stabil BUSY, bukan SQLSTATE.
+const BUSY_ORDER_ERROR: OrderError = { code: "BUSY", status: 503, message: "Sedang ramai, coba lagi sebentar." };
 
 export const GENERIC_ORDER_ERROR: OrderError = {
   code: "ORDER_FAILED",
@@ -25,5 +29,6 @@ export const GENERIC_ORDER_ERROR: OrderError = {
 
 /** Kode tak dikenal jatuh ke kode dan pesan umum; kode dan teks Postgres tidak pernah diteruskan. */
 export function mapOrderError(code: string | null | undefined): OrderError {
+  if (code === "55P03") return BUSY_ORDER_ERROR;
   return code && ERRORS[code] ? { code, ...ERRORS[code] } : GENERIC_ORDER_ERROR;
 }

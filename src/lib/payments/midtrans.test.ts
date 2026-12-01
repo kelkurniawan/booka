@@ -445,3 +445,112 @@ test("createQrisCharge: custom_expiry dikirim dan tidak melewati expires_at book
   assert.ok(endMs <= Date.parse(HOLD_UNTIL), "QR berakhir setelah booking dibatalkan");
   assert.ok(endMs > Date.parse(HOLD_UNTIL) - 5_000, "QR berakhir jauh sebelum batas bayar");
 });
+
+// --- createCharge / cancelCharge / timeout ---
+
+const CHARGE_BASE = {
+  reference: "bkp_abc_1",
+  amount: 44000,
+  environment: "SANDBOX" as const,
+  credential: "server-key-abc",
+  expiresAt: HOLD_UNTIL,
+  returnUrl: "https://marky.id/pesanan/t",
+  customerName: "Budi",
+  customerPhone: "0812",
+  description: "Potong rambut",
+};
+
+test("createCharge va_bca: /v2/charge, signal timeout, display VA", async () => {
+  mockFetchOnce(201, {
+    status_code: "201",
+    transaction_id: "trx-va",
+    order_id: "bkp_abc_1",
+    va_numbers: [{ bank: "bca", va_number: "812785002530231" }],
+  });
+  const charge = await midtransAdapter.createCharge({ ...CHARGE_BASE, method: "va_bca" });
+  assert.equal(lastCall?.url, "https://api.sandbox.midtrans.com/v2/charge");
+  assert.ok(lastCall?.init.signal);
+  assert.deepEqual(charge, {
+    provider: "MIDTRANS",
+    reference: "bkp_abc_1",
+    transactionId: "trx-va",
+    display: { kind: "va", bank: "bca", number: "812785002530231" },
+  });
+});
+
+test("createCharge va_bca: status_code 402 di HTTP 200 -> ChargeRejectedError dan isChannelInactive", async () => {
+  mockFetchOnce(200, { status_code: "402", status_message: "Payment channel is not activated." });
+  const { isChannelInactive } = await import("./errors");
+  await assert.rejects(
+    () => midtransAdapter.createCharge({ ...CHARGE_BASE, method: "va_bca" }),
+    (e) => e instanceof ChargeRejectedError && isChannelInactive(e),
+  );
+  assert.equal(isChannelInactive(new Error("not activated")), false);
+  assert.equal(isChannelInactive(new ChargeRejectedError("MIDTRANS", "m", "lain", "500")), false);
+});
+
+test("createCharge card: Snap, 90 detik -> duration 1, display redirect, tanpa transactionId", async () => {
+  mockFetchOnce(201, { token: "t", redirect_url: "https://app.sandbox.midtrans.com/snap/v4/redirection/t" });
+  const charge = await midtransAdapter.createCharge({
+    ...CHARGE_BASE,
+    method: "card",
+    expiresAt: new Date(Date.now() + 90_000).toISOString(),
+  });
+  assert.equal(lastCall?.url, "https://app.sandbox.midtrans.com/snap/v1/transactions");
+  const sent = JSON.parse(String(lastCall?.init.body));
+  assert.equal(sent.expiry.duration, 1);
+  assert.deepEqual(sent.enabled_payments, ["credit_card"]);
+  assert.equal(charge.transactionId, null);
+  assert.equal(charge.display.kind, "redirect");
+});
+
+test("createCharge qris: lewat jalur createQrisCharge", async () => {
+  mockFetchOnce(201, { status_code: "201", transaction_id: "trx-q", order_id: "bkp_abc_1", qr_string: "0002" });
+  const charge = await midtransAdapter.createCharge({ ...CHARGE_BASE, method: "qris" });
+  assert.equal(JSON.parse(String(lastCall?.init.body)).payment_type, "qris");
+  assert.ok(lastCall?.init.signal);
+  assert.deepEqual(charge.display, { kind: "qr", qrString: "0002" });
+  assert.equal(charge.reference, "bkp_abc_1");
+});
+
+test("createCheckout: fetch menerima signal", async () => {
+  mockFetchOnce(201, { token: "t", redirect_url: "https://x" });
+  await midtransAdapter.createCheckout({
+    reference: "r", amount: 1, environment: "SANDBOX", credential: "k", description: "d",
+    returnUrl: "https://x", expiresInSeconds: 90,
+  });
+  assert.ok(lastCall?.init.signal);
+  assert.equal(JSON.parse(String(lastCall?.init.body)).expiry.duration, 1);
+});
+
+const CANCEL = { reference: "bkp_abc_1", transactionId: null, method: "va_bca" as const, environment: "SANDBOX" as const, credential: "server-key-abc" };
+
+test("cancelCharge: POST /v2/<ref>/expire dengan Basic auth dan signal", async () => {
+  mockFetchOnce(200, { status_code: "407", status_message: "Success, transaction has expired" });
+  assert.equal(await midtransAdapter.cancelCharge(CANCEL), "CANCELLED");
+  assert.equal(lastCall?.url, "https://api.sandbox.midtrans.com/v2/bkp_abc_1/expire");
+  assert.equal(lastCall?.init.method, "POST");
+  const headers = lastCall?.init.headers as Record<string, string>;
+  assert.equal(headers.Authorization, `Basic ${Buffer.from("server-key-abc:").toString("base64")}`);
+  assert.ok(lastCall?.init.signal);
+});
+
+test("cancelCharge: 404 (HTTP atau body) -> CANCELLED; 412 -> UNSUPPORTED; 5xx melempar", async () => {
+  mockFetchOnce(404, { status_code: "404", status_message: "Transaction doesn't exist." });
+  assert.equal(await midtransAdapter.cancelCharge(CANCEL), "CANCELLED");
+  mockFetchOnce(200, { status_code: "404" });
+  assert.equal(await midtransAdapter.cancelCharge(CANCEL), "CANCELLED");
+  mockFetchOnce(200, { status_code: "412", status_message: "Merchant cannot modify the status of the transaction" });
+  assert.equal(await midtransAdapter.cancelCharge(CANCEL), "UNSUPPORTED");
+  mockFetchOnce(503, {});
+  await assert.rejects(() => midtransAdapter.cancelCharge(CANCEL));
+});
+
+test("cancelCharge: Snap 404 -> UNSUPPORTED (halaman bayar masih hidup), Core API 404 -> CANCELLED", async () => {
+  for (const method of ["card", "alfamart", "indomaret"] as const) {
+    mockFetchOnce(404, { status_code: "404", status_message: "Transaction doesn't exist." });
+    assert.equal(await midtransAdapter.cancelCharge({ ...CANCEL, method }), "UNSUPPORTED", method);
+  }
+  mockFetchOnce(404, { status_code: "404" });
+  assert.equal(await midtransAdapter.cancelCharge({ ...CANCEL, method: "va_bni" }), "CANCELLED");
+});

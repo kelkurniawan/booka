@@ -4,7 +4,6 @@ import { CalendarClock, CheckCircle2, Clock, FileText, XCircle } from "lucide-re
 import { AddToCalendarButton } from "@/components/booking-page/add-to-calendar-button";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { CopyCodeButton } from "@/components/booking/copy-code-button";
-import { QrisCode } from "@/components/qris-code";
 import { Button } from "@/components/ui/button";
 import { buildBookingIcs } from "@/lib/booking/calendar";
 import { contactWhatsappText } from "@/lib/booking/contact";
@@ -13,13 +12,15 @@ import { paymentState } from "@/lib/booking/payment-state";
 import { REQUEST_EXPIRY_REASON, REQUEST_REJECT_REASON } from "@/lib/booking/payment-mode";
 import { formatDateTime, formatDayBlock, formatRupiah, formatSchedule, formatTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
+import type { PaymentView } from "@/lib/payments/booking-payment";
+import type { PaymentMethod } from "@/lib/payments/methods";
 import type { ResolvedTheme } from "@/lib/theme/types";
 import type { BookingStatus, PaymentMode, TableMode } from "@/types/database";
 
 import { BookingLiveStatus } from "./booking-live-status";
 import { CancelBookingButton } from "./cancel-booking-button";
 import { ContactButton, type ContactData } from "./contact-sheet";
-import { PayNowButton } from "./pay-now-button";
+import { PaymentPanel } from "./payment-panel";
 import { FinishButton } from "./finish-button";
 import { ReminderSummary } from "./reminder-summary";
 
@@ -70,6 +71,13 @@ export type ReminderView = {
   offsets: { dayBefore: boolean; sameDay: boolean };
 };
 
+/** Cara bayar booking PENDING: metode yang tersedia, metode awal, dan kode aktif bila ada. */
+export type PayInfo = {
+  methods: PaymentMethod[];
+  defaultMethod: PaymentMethod | null;
+  active: PaymentView | null;
+};
+
 type ViewProps = {
   /** Token akses dari URL; dipakai tombol bayar untuk permintaan yang disetujui. */
   token: string;
@@ -86,6 +94,10 @@ type ViewProps = {
   reminders: ReminderView | null;
   /** Diisi Task 9; Task 6 merender null. */
   pushPrompt?: React.ReactNode;
+  /** null bila booking bukan PENDING. */
+  pay?: PayInfo | null;
+  /** PENDING lewat expires_at tetapi masih masa tenggang: pembayaran bisa masih masuk. */
+  grace?: boolean;
 };
 
 const hasContact = (c: ContactData) => c.whatsapp !== null || c.others.length > 0;
@@ -105,6 +117,8 @@ export function BookingStatusView({
   contact,
   reminders,
   pushPrompt,
+  pay = null,
+  grace = false,
 }: ViewProps) {
   const whatsappText = contactWhatsappText({
     merchantName,
@@ -148,12 +162,17 @@ export function BookingStatusView({
         <Requested booking={booking} merchantName={merchantName} contactButton={contactButton}>
           {manage.cancel.allowed ? <CancelBookingButton token={token} policy={policy} /> : null}
         </Requested>
-      ) : booking.payment_mode === "REQUEST" && !booking.payment_url ? (
-        // Hanya permintaan yang disetujui yang menunggu pelanggan menekan Bayar;
-        // PENDING lain tanpa QR tetap memakai cadangan "muat ulang" di Pending.
-        <Approved token={token} booking={booking} contactButton={contactButton} />
       ) : (
-        <Pending booking={booking} contactButton={contactButton} />
+        <Pending
+          token={token}
+          booking={booking}
+          merchantName={merchantName}
+          pay={pay}
+          grace={grace}
+          // Permintaan yang disetujui dan belum punya kode: pelanggan memilih cara bayar.
+          approved={booking.payment_mode === "REQUEST" && !booking.payment_url && !pay?.active}
+          contactButton={contactButton}
+        />
       )}
       {booking.status !== "PAID" && booking.status !== "CONFIRMED" && booking.status !== "CANCELLED" && !isExpiredPending ? (
         // Sebelum dibayar isinya Tagihan; yang batal atau kedaluwarsa tidak punya invoice (404).
@@ -437,53 +456,64 @@ function ExpiredOrCancelled({
   );
 }
 
-function Pending({ booking, contactButton }: { booking: BookingPageRow; contactButton: React.ReactNode }) {
+function Pending({
+  token,
+  booking,
+  merchantName,
+  pay,
+  grace,
+  approved,
+  contactButton,
+}: {
+  token: string;
+  booking: BookingPageRow;
+  merchantName: string;
+  pay: PayInfo | null;
+  grace: boolean;
+  approved: boolean;
+  contactButton: React.ReactNode;
+}) {
+  const amountNow = Number(booking.amount_due_now);
   return (
     <div className="flex flex-col gap-6">
-      {/* Blok QR + nominal diteruskan sebagai children ke BookingLiveStatus
-          (BUKAN dirender langsung) -- I4: begitu polling mengonfirmasi status
-          terminal, BookingLiveStatus berhenti menampilkan children ini supaya
-          kode QR yang sudah lunas tidak terlihat mengundang dipindai lagi. */}
-      <BookingLiveStatus bookingId={booking.id} expiresAt={booking.expires_at}>
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-sm font-medium">Menunggu pembayaran</p>
-          {booking.payment_url ? (
-            <QrisCode payload={booking.payment_url} />
-          ) : (
-            <div className="border-border flex w-full max-w-[320px] flex-col gap-2 rounded-[var(--radius)] border border-dashed p-6 text-center">
-              <p className="text-sm text-pretty">
-                Kode pembayaran belum tersedia. Coba muat ulang halaman ini.
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-col items-center">
-            <span className="text-muted-foreground text-sm">
-              {booking.amount_due_on_site > 0 ? "DP dibayar sekarang" : "Yang perlu dibayar"}
-            </span>
-            <span className="text-2xl font-semibold">
-              {formatRupiah(Number(booking.amount_due_now))}
-            </span>
-          </div>
-          {booking.amount_due_on_site > 0 ? (
-            <p className="text-muted-foreground text-center text-sm">
-              Sisa {formatRupiah(Number(booking.amount_due_on_site))} dibayar di tempat.
+      {approved ? (
+        <div className="border-border bg-card flex flex-col items-center gap-3 rounded-[var(--radius)] border p-6 text-center">
+          <CheckCircle2 className="size-10" aria-hidden />
+          <div className="flex flex-col gap-1">
+            <h2 className="font-medium">Permintaan disetujui</h2>
+            <p className="text-muted-foreground text-sm text-pretty">
+              Bayar {formatRupiah(amountNow)} sebelum {formatTime(booking.expires_at)} WIB untuk mengunci jadwal.
             </p>
-          ) : null}
-          <p className="text-muted-foreground text-center text-sm">
-            Bayar sebelum {formatTime(booking.expires_at)} WIB
-          </p>
+          </div>
         </div>
+      ) : null}
+      {/* Panel bayar diteruskan sebagai children ke BookingLiveStatus (BUKAN
+          dirender langsung) -- I4: begitu polling mengonfirmasi status
+          terminal, BookingLiveStatus berhenti menampilkan children ini supaya
+          kode bayar yang sudah lunas tidak terlihat mengundang dibayar lagi. */}
+      <BookingLiveStatus bookingId={booking.id} expiresAt={booking.expires_at}>
+        {grace ? (
+          <div className="border-border bg-card flex flex-col items-center gap-2 rounded-[var(--radius)] border p-6 text-center">
+            <Clock className="size-10" aria-hidden />
+            <h2 className="font-medium">Menunggu konfirmasi pembayaran</h2>
+            <p className="text-muted-foreground text-sm text-pretty">
+              Waktu bayar sudah lewat, tetapi pembayaran yang baru Anda kirim masih bisa masuk. Halaman ini berubah otomatis setelah
+              pembayaran terkonfirmasi.
+            </p>
+          </div>
+        ) : (
+          <PaymentPanel
+            token={token}
+            merchantName={merchantName}
+            amount={amountNow}
+            amountOnSite={Number(booking.amount_due_on_site)}
+            methods={pay?.methods ?? []}
+            defaultMethod={pay?.defaultMethod ?? null}
+            initial={pay?.active ?? null}
+            paymentMode={booking.payment_mode}
+          />
+        )}
       </BookingLiveStatus>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Cara bayar</h2>
-        <ol className="text-muted-foreground flex list-decimal flex-col gap-1 pl-5 text-sm text-pretty">
-          <li>Buka aplikasi e-wallet atau m-banking, lalu pilih Scan QRIS.</li>
-          <li>Pindai kode di atas dan pastikan nominalnya sesuai.</li>
-          <li>Halaman ini berubah otomatis setelah pembayaran diterima.</li>
-        </ol>
-      </section>
 
       <dl className="border-border flex flex-col gap-3 border-t pt-4 text-sm">
         <Row label="Layanan">{booking.service_name}</Row>
@@ -541,34 +571,6 @@ function Requested({
       <Summary booking={booking} />
       {contactButton}
       {children}
-    </div>
-  );
-}
-
-function Approved({
-  token,
-  booking,
-  contactButton,
-}: {
-  token: string;
-  booking: BookingPageRow;
-  contactButton: React.ReactNode;
-}) {
-  const amount = formatRupiah(Number(booking.amount_due_now));
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="border-border bg-card flex flex-col items-center gap-3 rounded-[var(--radius)] border p-6 text-center">
-        <CheckCircle2 className="size-10" aria-hidden />
-        <div className="flex flex-col gap-1">
-          <h2 className="font-medium">Permintaan disetujui</h2>
-          <p className="text-muted-foreground text-sm text-pretty">
-            Bayar {amount} sebelum {formatTime(booking.expires_at)} WIB untuk mengunci jadwal.
-          </p>
-        </div>
-        <PayNowButton token={token} label={`Bayar ${amount}`} />
-      </div>
-      <Summary booking={booking} />
-      {contactButton}
     </div>
   );
 }

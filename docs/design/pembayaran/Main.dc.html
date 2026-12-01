@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pilih metode dan bayar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=DM+Mono:wght@500&amp;family=Fraunces:opsz,wght@9..144,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#a8532e}a:hover{color:#7d3c20}
+button,a{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #a8532e;outline-offset:2px}
+.card{background:#ffffff;border:1px solid #e8dcc9;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.grp{margin:0;font-size:13px;font-weight:600;color:#75624d}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;padding:8px 12px;border-radius:14px;border:1px solid #e8dcc9;background:#ffffff;color:#453425;text-align:left;font-size:15px}
+.logo{width:44px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.02em;flex:none}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d9c9b3;background:#ffffff;color:#453425;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.step{display:flex;gap:12px}
+.num{width:24px;height:24px;flex:none;border-radius:999px;background:#f3e3d6;color:#7d3c20;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1180px; box-sizing: border-box; background: #faf4ea; color: #453425; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+
+  <sc-if value="{{isPick}}" hint-placeholder-val="{{true}}">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 120px">
+      <header style="display: flex; flex-direction: column; gap: 4px; text-align: center">
+        <span style="font-size: 13px; color: #75624d">Rias by Sekar</span>
+        <h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 24px">Pilih cara bayar</h1>
+      </header>
+
+      <section class="card" aria-label="Ringkasan booking" style="gap: 8px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="color: #75624d">Makeup Wisuda</span><span>Rp350.000</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="color: #75624d">Sabtu, 21 Nov, 10.00 WIB</span><span style="color: #75624d">Sekar</span></div>
+        <div style="border-top: 1px dashed #e8dcc9; padding-top: 8px; display: flex; justify-content: space-between; gap: 12px"><strong style="font-size: 15px">DP dibayar sekarang</strong><strong style="font-size: 17px">Rp100.000</strong></div>
+        <span style="font-size: 13px; color: #75624d">Sisa Rp250.000 dibayar di tempat</span>
+      </section>
+
+      <sc-if value="{{showDefaultOnly}}" hint-placeholder-val="{{false}}">
+        <section style="display: flex; flex-direction: column; gap: 10px" aria-labelledby="def-h">
+          <h2 id="def-h" class="grp">Metode pembayaran</h2>
+          <button type="button" class="opt" aria-pressed="true" style="border: 2px solid #a8532e; background: #fff8f1">
+            <span class="logo" style="{{def.logoStyle}}">{{def.short}}</span>
+            <span style="flex: 1; display: flex; flex-direction: column"><strong>{{def.name}}</strong><span style="font-size: 13px; color: #75624d">{{def.sub}}</span></span>
+            <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 999px; border: 6px solid #a8532e; box-sizing: border-box"></span>
+          </button>
+          <button type="button" class="ghost" onClick="{{openAll}}" style="align-self: flex-start">Pilih metode lain ({{otherCount}})</button>
+          <p style="margin: 0; font-size: 13px; color: #75624d">Metode ini dipilih oleh Rias by Sekar. Anda tetap bisa memakai metode lain.</p>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{showAll}}" hint-placeholder-val="{{true}}">
+        <div role="radiogroup" aria-label="Metode pembayaran" style="display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h2 class="grp">{{g.title}}</h2>
+              <sc-for list="{{g.items}}" as="m" hint-placeholder-count="3">
+                <button type="button" role="radio" aria-checked="{{m.on}}" class="opt" onClick="{{m.pick}}" style="{{m.style}}">
+                  <span class="logo" style="{{m.logoStyle}}">{{m.short}}</span>
+                  <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600">{{m.name}}</span><span style="font-size: 13px; color: #75624d">{{m.sub}}</span></span>
+                  <sc-if value="{{m.isDefault}}" hint-placeholder-val="{{false}}"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f3e3d6; color: #7d3c20">Utama</span></sc-if>
+                  <span aria-hidden="true" style="{{m.dot}}"></span>
+                </button>
+              </sc-for>
+            </section>
+          </sc-for>
+        </div>
+      </sc-if>
+      <p style="margin: 0; font-size: 12px; color: #75624d; text-align: center">Pembayaran langsung masuk ke akun Rias by Sekar. Tanpa biaya tambahan untuk Anda.</p>
+    </div>
+
+    <div style="position: sticky; bottom: 0; padding: 12px 16px 20px; background: #faf4ea; border-top: 1px solid #e8dcc9; display: flex; flex-direction: column; gap: 6px">
+      <button type="button" onClick="{{pay}}" style="height: 52px; border-radius: 14px; border: 0; background: #a8532e; color: #ffffff; font-size: 16px; font-weight: 600">{{payLabel}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isPay}}" hint-placeholder-val="{{false}}">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px 16px 32px">
+      <header style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+        <span style="font-size: 13px; color: #75624d">Rias by Sekar</span>
+        <h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 24px">Selesaikan pembayaran</h1>
+        <p role="status" style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #fdf0d5; color: #6b4a00; font-size: 13px; font-weight: 600"><span class="pulse" aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: #b77900; animation: pulse 1.6s infinite"></span>Menunggu pembayaran</p>
+      </header>
+
+      <section class="card" style="align-items: center; text-align: center">
+        <span style="display: flex; align-items: center; gap: 8px"><span class="logo" style="{{sel.logoStyle}}">{{sel.short}}</span><strong>{{sel.name}}</strong></span>
+        <span style="font-size: 13px; color: #75624d">Total dibayar</span>
+        <strong style="margin-top: -8px; font-size: 30px">Rp100.000</strong>
+
+        <sc-if value="{{isQris}}" hint-placeholder-val="{{false}}">
+          <div role="img" aria-label="Kode QRIS untuk membayar Rp100.000" style="padding: 12px; border: 1px solid #e8dcc9; border-radius: 16px">
+            <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); width: 210px; height: 210px">
+              <sc-for list="{{qr}}" as="c" hint-placeholder-count="441"><span style="{{c}}"></span></sc-for>
+            </div>
+          </div>
+          <button type="button" class="ghost">Simpan QR</button>
+        </sc-if>
+
+        <sc-if value="{{isVa}}" hint-placeholder-val="{{true}}">
+          <div style="width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #fff8f1">
+            <span style="font-size: 13px; color: #75624d">Nomor Virtual Account {{sel.bank}}</span>
+            <strong style="font-family: 'DM Mono', monospace; font-size: 24px; letter-spacing: .04em">{{vaNumber}}</strong>
+            <button type="button" class="ghost" onClick="{{copy}}" aria-live="polite" style="align-self: center">{{copyLabel}}</button>
+          </div>
+          <span style="font-size: 13px; color: #75624d">Transfer tepat Rp100.000 agar langsung terverifikasi</span>
+        </sc-if>
+
+        <sc-if value="{{isWallet}}" hint-placeholder-val="{{false}}">
+          <a href="#" style="width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: #a8532e; color: #ffffff; font-weight: 600; text-decoration: none">Buka aplikasi {{sel.name}}</a>
+          <span style="font-size: 13px; color: #75624d">Setujui pembayaran di aplikasi, lalu kembali ke halaman ini.</span>
+          <details style="width: 100%; text-align: left; font-size: 14px"><summary style="min-height: 44px; display: flex; align-items: center; cursor: pointer">Bayar dari komputer?</summary><p style="margin: 0; color: #75624d">Pindai kode QR yang muncul di sini dengan aplikasi {{sel.name}} di HP Anda.</p></details>
+        </sc-if>
+
+        <sc-if value="{{isHosted}}" hint-placeholder-val="{{false}}">
+          <p style="margin: 0; font-size: 14px; line-height: 1.5">{{hostedText}}</p>
+          <a href="#" style="width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: #a8532e; color: #ffffff; font-weight: 600; text-decoration: none">Lanjut ke halaman pembayaran aman</a>
+          <span style="font-size: 12px; color: #75624d">Data kartu diisi di halaman gateway pembayaran Rias by Sekar, tidak pernah lewat Marky.</span>
+        </sc-if>
+
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M9 2h6"></path></svg>Bayar sebelum <strong>10.45 WIB</strong>, sisa <strong style="font-variant-numeric: tabular-nums">{{left}}</strong></span>
+      </section>
+
+      <sc-if value="{{isVa}}" hint-placeholder-val="{{true}}">
+        <section style="display: flex; flex-direction: column; gap: 10px" aria-labelledby="cara-h">
+          <h2 id="cara-h" style="margin: 0; font-size: 15px; font-weight: 600">Cara bayar</h2>
+          <div role="tablist" aria-label="Cara bayar" style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{howTabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+          </div>
+          <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+            <sc-for list="{{howSteps}}" as="s" hint-placeholder-count="4"><li class="step"><span class="num" aria-hidden="true">{{s.n}}</span><span>{{s.t}}</span></li></sc-for>
+          </ol>
+        </section>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; align-items: center">
+        <button type="button" class="ghost" onClick="{{markPaid}}" style="width: 100%">Sudah bayar? Cek status</button>
+        <button type="button" onClick="{{change}}" style="min-height: 44px; border: 0; background: transparent; color: #a8532e; font-size: 14px; font-weight: 600">Ganti metode pembayaran</button>
+        <span style="font-size: 12px; color: #75624d; text-align: center">Mengganti metode membatalkan kode pembayaran ini dan membuat yang baru.</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isPaid}}" hint-placeholder-val="{{false}}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 16px; text-align: center">
+      <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 999px; background: #e3f1e6; color: #1f6b3a; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+      <h1 style="margin: 0; font-family: 'Fraunces', serif; font-size: 24px">Pembayaran diterima</h1>
+      <p style="margin: 0; color: #75624d">DP Rp100.000 lewat {{sel.name}}. Sisa Rp250.000 dibayar di tempat.</p>
+      <a href="#" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 600">Lihat pesanan</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isExpired}}" hint-placeholder-val="{{false}}">
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 16px; text-align: center">
+      <h1 style="margin: 0; font-family: 'Fraunces', serif; font-size: 24px">Waktu pembayaran habis</h1>
+      <p style="margin: 0; color: #75624d">Kode pembayaran {{sel.name}} sudah tidak berlaku. Bila jadwal masih tersedia, Anda bisa membayar lagi.</p>
+      <button type="button" onClick="{{change}}" style="height: 52px; padding: 0 20px; border-radius: 14px; border: 0; background: #a8532e; color: #ffffff; font-size: 16px; font-weight: 600">Bayar lagi</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"defaultMethod":{"editor":"enum","options":["Tanpa default","QRIS","VA BCA","GoPay"],"default":"Tanpa default","section":"Pengaturan merchant"},"layar":{"editor":"enum","options":["Alur","Kedaluwarsa"],"default":"Alur","section":"Pengaturan merchant"},"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { screen: 'pick', picked: null, all: false, copied: false, how: 0 }; }
+  renderVals() {
+    var self = this, st = this.state;
+    var B = function (bg, fg) { return 'background: ' + bg + '; color: ' + fg; };
+    var M = [
+      { id: 'qris', g: 'QRIS', name: 'QRIS', short: 'QRIS', sub: 'Semua e-wallet dan m-banking', kind: 'qris', logo: B('#1f2937', '#ffffff') },
+      { id: 'va-bca', g: 'Transfer Virtual Account', name: 'BCA Virtual Account', bank: 'BCA', short: 'BCA', sub: 'Dicek otomatis', kind: 'va', logo: B('#e5edfb', '#1e3a8a') },
+      { id: 'va-bni', g: 'Transfer Virtual Account', name: 'BNI Virtual Account', bank: 'BNI', short: 'BNI', sub: 'Dicek otomatis', kind: 'va', logo: B('#fdecdf', '#9a3412') },
+      { id: 'va-bri', g: 'Transfer Virtual Account', name: 'BRI Virtual Account', bank: 'BRI', short: 'BRI', sub: 'Dicek otomatis', kind: 'va', logo: B('#e5edfb', '#1e3a8a') },
+      { id: 'va-mandiri', g: 'Transfer Virtual Account', name: 'Mandiri Virtual Account', bank: 'Mandiri', short: 'MDR', sub: 'Dicek otomatis', kind: 'va', logo: B('#fef6d8', '#854d0e') },
+      { id: 'va-permata', g: 'Transfer Virtual Account', name: 'Permata Virtual Account', bank: 'Permata', short: 'PMT', sub: 'Dicek otomatis', kind: 'va', logo: B('#eaf6ec', '#166534') },
+      { id: 'gopay', g: 'Dompet digital', name: 'GoPay', short: 'GoPay', sub: 'Buka aplikasi GoPay', kind: 'wallet', logo: B('#e0f4f7', '#155e75') },
+      { id: 'shopeepay', g: 'Dompet digital', name: 'ShopeePay', short: 'SPay', sub: 'Buka aplikasi Shopee', kind: 'wallet', logo: B('#fdeae4', '#9a3412') },
+      { id: 'dana', g: 'Dompet digital', name: 'DANA', short: 'DANA', sub: 'Buka aplikasi DANA', kind: 'wallet', logo: B('#e5edfb', '#1e40af') },
+      { id: 'ovo', g: 'Dompet digital', name: 'OVO', short: 'OVO', sub: 'Buka aplikasi OVO', kind: 'wallet', logo: B('#efe7fb', '#5b21b6') },
+      { id: 'card', g: 'Kartu dan gerai', name: 'Kartu kredit atau debit', short: 'KARTU', sub: 'Visa, Mastercard, JCB', kind: 'hosted', logo: B('#f1ede6', '#453425') },
+      { id: 'alfamart', g: 'Kartu dan gerai', name: 'Alfamart', short: 'ALFA', sub: 'Bayar tunai di kasir', kind: 'hosted', logo: B('#fdecec', '#991b1b') },
+      { id: 'indomaret', g: 'Kartu dan gerai', name: 'Indomaret', short: 'INDO', sub: 'Bayar tunai di kasir', kind: 'hosted', logo: B('#e5edfb', '#1e3a8a') }
+    ];
+    var map = { 'QRIS': 'qris', 'VA BCA': 'va-bca', 'GoPay': 'gopay' };
+    var defId = map[this.props.defaultMethod ?? 'Tanpa default'] || null;
+    var pickedId = st.picked || defId;
+    var sel = M.filter(function (m) { return m.id === pickedId; })[0] || null;
+    var showAll = !defId || st.all;
+    var titles = ['QRIS', 'Transfer Virtual Account', 'Dompet digital', 'Kartu dan gerai'];
+    var groups = titles.map(function (t) {
+      return { title: t, items: M.filter(function (m) { return m.g === t; }).map(function (m) {
+        var on = m.id === pickedId;
+        return { name: m.name, sub: m.sub, short: m.short, logoStyle: m.logo, on: on, isDefault: m.id === defId,
+          pick: function () { self.setState({ picked: m.id }); },
+          style: on ? 'border: 2px solid #a8532e; background: #fff8f1' : '',
+          dot: 'width: 20px; height: 20px; border-radius: 999px; box-sizing: border-box; flex: none; border: ' + (on ? '6px solid #a8532e' : '2px solid #cdbba3') };
+      }) };
+    });
+    var def = M.filter(function (m) { return m.id === defId; })[0] || M[0];
+    var expired = (this.props.layar ?? 'Alur') === 'Kedaluwarsa';
+    var screen = expired ? 'expired' : st.screen;
+    var how = [
+      { label: 'm-banking', steps: ['Buka aplikasi m-banking ' + (sel && sel.bank ? sel.bank : '') + '.', 'Pilih Transfer, lalu Virtual Account.', 'Masukkan nomor di atas dan periksa nama Rias by Sekar.', 'Bayar tepat Rp100.000. Halaman ini berubah otomatis.'] },
+      { label: 'ATM', steps: ['Masukkan kartu dan PIN.', 'Pilih Transfer, lalu Virtual Account.', 'Masukkan nomor di atas, lalu konfirmasi.', 'Simpan struk sampai halaman ini berubah.'] },
+      { label: 'Internet banking', steps: ['Masuk ke internet banking.', 'Pilih Transfer ke Virtual Account.', 'Masukkan nomor di atas, lalu konfirmasi.', 'Halaman ini berubah otomatis setelah dana masuk.'] }
+    ];
+    var howTabs = how.map(function (h, i) { var on = st.how === i; return { label: h.label, on: on, pick: function () { self.setState({ how: i }); }, style: 'min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid ' + (on ? '#a8532e' : '#d9c9b3') + '; background: ' + (on ? '#a8532e' : '#ffffff') + '; color: ' + (on ? '#ffffff' : '#453425') }; });
+    var howSteps = how[st.how].steps.map(function (t, i) { return { n: i + 1, t: t }; });
+    var qr = [];
+    for (var r = 0; r < 21; r++) for (var c = 0; c < 21; c++) {
+      var corner = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7);
+      var on = corner ? !((r % 7 === 1 || r % 7 === 5) && c % 7 > 0 && c % 7 < 6) && !((c % 7 === 1 || c % 7 === 5) && r % 7 > 0 && r % 7 < 6) : ((r * 7 + c * 13 + r * c) % 5 < 2);
+      qr.push('display: block; background: ' + (on ? '#2b2118' : 'transparent'));
+    }
+    return {
+      isPick: screen === 'pick', isPay: screen === 'pay', isPaid: screen === 'paid', isExpired: screen === 'expired',
+      showDefaultOnly: !showAll, showAll: showAll, groups: groups, otherCount: M.length - 1,
+      def: { name: def.name, sub: def.sub, short: def.short, logoStyle: def.logo },
+      openAll: function () { self.setState({ all: true }); },
+      payLabel: sel ? 'Bayar Rp100.000 dengan ' + sel.name : 'Pilih metode pembayaran',
+      pay: function () { if (sel) self.setState({ screen: 'pay', copied: false, how: 0 }); },
+      sel: sel ? { name: sel.name, short: sel.short, logoStyle: sel.logo, bank: sel.bank || '' } : { name: '', short: '', logoStyle: '', bank: '' },
+      isQris: !!sel && sel.kind === 'qris', isVa: !!sel && sel.kind === 'va', isWallet: !!sel && sel.kind === 'wallet', isHosted: !!sel && sel.kind === 'hosted',
+      hostedText: sel && sel.id === 'card' ? 'Isi data kartu di halaman aman gateway. Setelah selesai, Anda kembali ke Marky otomatis.' : 'Anda akan mendapat kode bayar untuk ditunjukkan ke kasir. Simpan kodenya sebelum ke gerai.',
+      vaNumber: '8277 0812 3456 7890', copyLabel: st.copied ? 'Tersalin' : 'Salin nomor',
+      copy: function () { self.setState({ copied: true }); },
+      left: '14:32', qr: qr, howTabs: howTabs, howSteps: howSteps,
+      markPaid: function () { self.setState({ screen: 'paid' }); },
+      change: function () { self.setState({ screen: 'pick', all: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

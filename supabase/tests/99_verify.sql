@@ -450,13 +450,13 @@ where id = '11111111-1111-1111-1111-111111111111';
 -- anon/authenticated TIDAK PERNAH -- pembuatan booking cuma lewat
 -- POST /api/bookings (service role), lihat docs/DECISIONS.md bagian 1.
 select
-  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
        then 'FAIL anon bisa memanggil create_booking'
        else 'OK   anon TIDAK bisa memanggil create_booking' end as t11f_anon,
-  case when has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
        then 'FAIL authenticated bisa memanggil create_booking'
        else 'OK   authenticated TIDAK bisa memanggil create_booking' end as t11f_auth,
-  case when has_function_privilege('service_role', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('service_role', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
        then 'OK   service_role bisa memanggil create_booking'
        else 'FAIL service_role TIDAK bisa memanggil create_booking' end as t11f_service;
 
@@ -521,7 +521,7 @@ insert into public.availability (merchant_id, day_of_week, start_time, end_time)
   select '22222222-2222-2222-2222-222222222222', d, '09:00', '17:00'
   from generate_series(1, 7) d;
 
--- Satu booking PENDING yang batas bayarnya SUDAH lewat.
+-- Satu booking PENDING yang batas bayarnya SUDAH lewat, termasuk masa tenggang 5 menit (20261204000200).
 insert into public.bookings (
   merchant_id, service_id, service_name, service_price, duration_minutes,
   start_datetime, end_datetime, customer_name, customer_whatsapp,
@@ -531,7 +531,7 @@ insert into public.bookings (
   '33333333-3333-3333-3333-333333333333', 'Makeup', 100000, 60,
   now() + interval '3 days', now() + interval '3 days 1 hour',
   'Pelanggan Kabur', '+6281200000001',
-  'PENDING', now() - interval '1 minute'
+  'PENDING', now() - interval '6 minutes'
 );
 
 select case when public.count_bookings_this_month('22222222-2222-2222-2222-222222222222') = 0
@@ -608,7 +608,7 @@ insert into public.bookings (
   '33333333-3333-3333-3333-333333333333', 'Makeup', 100000, 60,
   now() + interval '5 days', now() + interval '5 days 1 hour',
   'Pelanggan Basi', '+6281200000009',
-  'PENDING', now() - interval '1 minute'
+  'PENDING', now() - interval '6 minutes'
 );
 select case when public.reap_expired_bookings() >= 1
             then 'OK   reap_expired_bookings membatalkan booking kedaluwarsa'
@@ -1098,7 +1098,7 @@ insert into public.bookings (
 ) values (
   '44444444-4444-4444-4444-444444444444', 'Paket E', 200000, 60,
   now() + interval '14 days', now() + interval '14 days 1 hour',
-  'Pelanggan E', '+6281300000005', 'PENDING', now() - interval '1 minute'
+  'Pelanggan E', '+6281300000005', 'PENDING', now() - interval '6 minutes'
 );
 
 -- 18a/18b. Hak EXECUTE: hanya authenticated yang boleh memanggil
@@ -2757,12 +2757,12 @@ from public.bookings where customer_whatsapp = '+6281333000061';
 -- 33m. Hak EXECUTE signature baru; signature enam argumen sudah hilang.
 -- Sejak 20261125000300 signature terbarunya sembilan belas argumen (atribusi funnel).
 select
-  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)') is null
        then 'FAIL t33m signature sembilan belas argumen (20261125000300) tidak ada'
-       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
-         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
+         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t33m anon/authenticated bisa EXECUTE create_booking'
-       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t33m service_role tidak bisa EXECUTE create_booking'
        else 'OK   t33m create_booking hanya untuk service_role' end as t33m,
   case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid)') is null
@@ -3323,8 +3323,8 @@ select
          and has_function_privilege('authenticated', 'public.reschedule_booking_by_merchant(uuid, timestamptz, uuid)', 'EXECUTE'))
        then 'FAIL t36l authenticated tidak bisa EXECUTE RPC merchant'
        else 'OK   t36l RPC merchant hanya untuk authenticated' end as t36l1,
-  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
-         or has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+         or has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
          or has_function_privilege('anon', 'public.reap_expired_bookings_for(uuid)', 'EXECUTE')
          or has_function_privilege('authenticated', 'public.reap_expired_bookings_for(uuid)', 'EXECUTE')
        then 'FAIL t36l anon/authenticated bisa EXECUTE create_booking/reap_expired_bookings_for'
@@ -4194,7 +4194,7 @@ update public.bookings set status = 'CANCELLED', cancelled_at = now(), cancel_re
   where customer_whatsapp = '+6281445450201';
 select case when pg_temp.ev46('KUOTA2') like 'OK:%' then 'OK   t46f CANCELLED membebaskan kuota'
             else 'FAIL t46f setelah batal: ' || pg_temp.ev46('KUOTA2') end as t46f2;
-select pg_temp.b45('KUOTA2', '+6281445450203', 'PENDING', 10000, null, now() - interval '1 minute');
+select pg_temp.b45('KUOTA2', '+6281445450203', 'PENDING', 10000, null, now() - interval '6 minutes');
 select case when pg_temp.ev46('KUOTA2') like 'OK:%' then 'OK   t46f PENDING kedaluwarsa tidak dihitung'
             else 'FAIL t46f PENDING kedaluwarsa dihitung: ' || pg_temp.ev46('KUOTA2') end as t46f3;
 select pg_temp.b45('KUOTA2', '+6281445450204', 'PAID', 10000, now() - interval '7 days', now() - interval '7 days',
@@ -4474,12 +4474,12 @@ from public.bookings where customer_whatsapp = '+6281347000071';
 
 -- 47k. Hak akses: signature terbaru (sejak 20261125000300 sembilan belas argumen) hanya untuk service_role.
 select
-  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)') is null
        then 'FAIL t47k signature terbaru tidak ada'
-       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
-         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
+         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t47k anon/authenticated bisa EXECUTE create_booking'
-       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t47k service_role tidak bisa EXECUTE create_booking'
        else 'OK   t47k create_booking terbaru hanya untuk service_role' end as t47k1,
   case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source)') is null
@@ -5293,10 +5293,10 @@ select case when (select count(*) from public.get_booked_ranges('resto-61', pg_t
 
 -- t61h hak akses.
 select
-  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)') is null
        then 'FAIL t61h signature sembilan belas argumen tidak ada'
-       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
-         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
+         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t61h anon/authenticated bisa EXECUTE create_booking'
        when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text)') is not null
        then 'FAIL t61h signature sembilan argumen masih ada'
@@ -6459,13 +6459,13 @@ select case when (select count(*) from public.funnel_events where session_id = '
             then 'OK   t75e jenis lain tidak terkena batas VIEW'
             else 'FAIL t75e' end as t75e;
 
--- t75f: baris event_attempts lama milik IP lain ikut dibuang
+-- t75f: sejak 20261204000400 batas laju tidak memangkas; baris lama dibuang cron (t101.6).
 insert into public.event_attempts (ip_hash, merchant_id, created_at)
   values ('hash75-lama', '74747474-0000-0000-0000-000000000001', now() - interval '2 hours');
 select public.check_event_rate_limit('hash75f', '74747474-0000-0000-0000-000000000001') as t75f_call;
-select case when not exists (select 1 from public.event_attempts where ip_hash = 'hash75-lama')
-            then 'OK   t75f baris lama IP lain dibuang global'
-            else 'FAIL t75f baris lama IP lain tersisa' end as t75f;
+select case when exists (select 1 from public.event_attempts where ip_hash = 'hash75-lama')
+            then 'OK   t75f batas laju tidak memangkas baris lama IP lain'
+            else 'FAIL t75f batas laju masih memangkas' end as t75f;
 
 -- ===========================================================================
 -- 76. Kunci panduan Tautan dan Iklan (20261125000500)
@@ -7018,7 +7018,7 @@ drop schema t79 cascade;
 
 -- 79.12 get_court_availability: anon, tanpa kolom pelanggan, hanya booking aktif
 update public.bookings set status = 'CANCELLED', cancelled_at = now() where customer_whatsapp = '+6281790000002';
-update public.bookings set expires_at = now() - interval '1 minute' where customer_whatsapp = '+6281790000009';
+update public.bookings set expires_at = now() - interval '6 minutes' where customer_whatsapp = '+6281790000009';
 begin;
 set local role anon;
 select case when (select array_agg(distinct k order by k) from (
@@ -8836,3 +8836,615 @@ select case when not has_function_privilege('anon', 'public.rls_auto_enable()', 
                              where p.oid = 'public.rls_auto_enable()'::regprocedure and a.grantee = 0)
   then 'OK   t97.3 migration mencabut EXECUTE dari public, anon, dan authenticated' else 'FAIL t97.3' end;
 drop function public.rls_auto_enable();
+
+-- 98. Katalog metode bayar, batas per provider, pengaturan merchant
+reset role;
+select case when public.payment_method_catalog() = array['qris','va_bca','va_bni','va_bri','va_mandiri','va_permata',
+    'gopay','shopeepay','dana','ovo','card','alfamart','indomaret']::text[]
+  then 'OK   t98.1 katalog 13 metode berurutan' else 'FAIL t98.1 katalog tidak sama' end;
+select case when (select count(*) from public.payment_method_limits where provider = 'MIDTRANS') = 11
+             and (select count(*) from public.payment_method_limits where provider = 'XENDIT') = 12
+             and not exists (select 1 from public.payment_method_limits
+                             where (provider = 'MIDTRANS' and method in ('dana','ovo'))
+                                or (provider = 'XENDIT' and method = 'gopay'))
+             and (select min_amount || '-' || max_amount from public.payment_method_limits
+                  where provider = 'XENDIT' and method = 'qris') = '1500-10000000'
+  then 'OK   t98.2 limits sama dengan matriks (Midtrans 11, Xendit 12)' else 'FAIL t98.2 matriks limits' end;
+
+insert into auth.users (id, email) values ('98989898-0000-0000-0000-000000000001', 'metode98@example.com');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set payment_methods = '{}' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.3 payment_methods kosong ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set payment_methods = '{bitcoin}' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.4 metode di luar katalog ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set default_payment_method = 'va_bca' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.5 default di luar payment_methods ditolak');
+select pg_temp.expect_ok(
+  $q$update public.merchant_settings set payment_methods = '{qris,va_bca}', default_payment_method = 'va_bca' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  't98.6 pengaturan valid diterima');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_settings set unavailable_methods = '{bitcoin}' where merchant_id = '98989898-0000-0000-0000-000000000001'$q$,
+  '23514', 't98.7 unavailable di luar katalog ditolak');
+
+begin;
+set local role anon;
+select pg_temp.expect_fail_code('select * from public.payment_method_limits', '42501', 't98.8 anon tidak bisa SELECT limits');
+reset role;
+set local role authenticated;
+select pg_temp.expect_fail_code('select * from public.payment_method_limits', '42501', 't98.9 authenticated tidak bisa SELECT limits');
+select pg_temp.expect_fail_code(
+  $q$select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'va_bca')$q$,
+  '42501', 't98.10 authenticated tidak bisa EXECUTE mark_method_unavailable');
+rollback;
+reset role;
+
+select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'va_bca');
+select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'va_bca');
+select public.mark_method_unavailable('98989898-0000-0000-0000-000000000001', 'bitcoin');
+select case when (select unavailable_methods from public.merchant_settings
+                  where merchant_id = '98989898-0000-0000-0000-000000000001') = array['va_bca']
+  then 'OK   t98.11 mark_method_unavailable tanpa duplikat dan menolak non-katalog'
+  else 'FAIL t98.11 unavailable_methods salah' end;
+select case when (select payment_methods from public.merchant_settings m
+                  join public.merchants x on x.id = m.merchant_id where x.id = '96969696-0000-0000-0000-000000000001') = array['qris']
+  then 'OK   t98.12 merchant lain tetap {qris}' else 'FAIL t98.12 default payment_methods' end;
+
+-- 99. booking_payments, RPC bayar, masa tenggang 5 menit, reaper (20261204000200)
+-- Merchant A: metode {qris, va_bca, va_bni, dana}, va_bni ditandai tidak tersedia.
+-- Satu booking per skenario, jam berbeda supaya tidak bentrok.
+reset role;
+insert into auth.users (id, email) values
+  ('99999999-0000-0000-0000-000000000001', 'bayar99a@example.com'),
+  ('99999999-0000-0000-0000-000000000002', 'bayar99b@example.com');
+update public.merchant_settings
+   set payment_methods = '{qris,va_bca,va_bni,dana}', unavailable_methods = '{va_bni}'
+ where merchant_id = '99999999-0000-0000-0000-000000000001';
+
+create or replace function pg_temp.b99(p_n integer) returns uuid language sql immutable as $$
+  select ('99999999-b000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+$$;
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode)
+select pg_temp.b99(n), m::uuid, 'Layanan 99', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 99', '+62813990000' || lpad(n::text, 2, '0'), s::public.booking_status,
+  now() + exp, due_now, 100000 - due_now, 'DEPOSIT'
+from (values
+  (1, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '15 minutes', 50000),   -- alur utama
+  (2, '99999999-0000-0000-0000-000000000001', 'CONFIRMED', interval '15 minutes', 50000), -- BK113 status
+  (3, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '30 seconds', 50000),   -- BK113 waktu
+  (4, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '15 minutes', 50000),   -- BK109
+  (5, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '15 minutes', 5000),    -- BK110
+  (6, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '15 minutes', 50000),   -- BK111
+  (7, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '15 minutes', 50000),   -- BK112
+  (8, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '15 minutes', 50000),   -- complete setelah batal, LATE
+  (9, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '-4 minutes', 50000),   -- masih dalam tenggang
+  (10, '99999999-0000-0000-0000-000000000001', 'PENDING', interval '-6 minutes', 50000),  -- lewat tenggang
+  (11, '99999999-0000-0000-0000-000000000002', 'PENDING', interval '-6 minutes', 50000)   -- merchant B, reaper global
+) v(n, m, s, exp, due_now);
+
+create or replace function pg_temp.st99(p_n integer, p_method text, p_provider text default 'MIDTRANS',
+  p_hold interval default interval '10 minutes')
+returns text language plpgsql as $$
+declare r record;
+begin
+  select * into r from public.start_booking_payment(pg_temp.b99(p_n), p_method,
+    p_provider::public.payment_provider, now() + p_hold);
+  return r.status;
+exception when others then
+  return sqlstate;
+end $$;
+-- Baris pembayaran terbaru untuk booking dan metode.
+create or replace function pg_temp.p99(p_n integer, p_method text default null) returns public.booking_payments
+language sql as $$
+  select * from public.booking_payments
+   where booking_id = pg_temp.b99(p_n) and (p_method is null or method = p_method)
+   order by created_at desc limit 1;
+$$;
+create or replace function pg_temp.settle99(p_id uuid, p_amount bigint, p_txn text default null)
+returns text language plpgsql as $$
+begin
+  return public.settle_booking_payment(p_id, p_amount, p_txn);
+exception when others then
+  return sqlstate;
+end $$;
+
+-- 99.1 hak akses
+select case when not has_function_privilege('anon', 'public.start_booking_payment(uuid, text, public.payment_provider, timestamptz)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.start_booking_payment(uuid, text, public.payment_provider, timestamptz)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.complete_booking_payment(uuid, jsonb, text)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.complete_booking_payment(uuid, jsonb, text)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.fail_booking_payment(uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.fail_booking_payment(uuid)', 'EXECUTE')
+             and not has_function_privilege('anon', 'public.settle_booking_payment(uuid, bigint, text)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.settle_booking_payment(uuid, bigint, text)', 'EXECUTE')
+             and has_function_privilege('service_role', 'public.start_booking_payment(uuid, text, public.payment_provider, timestamptz)', 'EXECUTE')
+             and has_function_privilege('service_role', 'public.settle_booking_payment(uuid, bigint, text)', 'EXECUTE')
+  then 'OK   t99.1 anon dan authenticated tidak bisa EXECUTE keempat RPC bayar; service_role bisa'
+  else 'FAIL t99.1 hak EXECUTE RPC bayar' end;
+select case when not has_any_column_privilege('anon', 'public.booking_payments', 'SELECT')
+             and not has_column_privilege('authenticated', 'public.booking_payments', 'gateway_txn', 'SELECT')
+             and has_column_privilege('authenticated', 'public.booking_payments', 'display', 'SELECT')
+             and not has_any_column_privilege('authenticated', 'public.booking_payments', 'INSERT')
+             and not has_any_column_privilege('authenticated', 'public.booking_payments', 'UPDATE')
+             and not has_column_privilege('authenticated', 'public.bookings', 'late_paid_at', 'UPDATE')
+             and not has_column_privilege('authenticated', 'public.bookings', 'payment_method', 'UPDATE')
+             and has_column_privilege('authenticated', 'public.bookings', 'late_paid_at', 'SELECT')
+  then 'OK   t99.2 anon tanpa hak; authenticated baca tanpa gateway_txn; kolom booking baru tanpa UPDATE'
+  else 'FAIL t99.2 hak kolom booking_payments atau bookings' end;
+
+-- 99.3 BK113
+select pg_temp.is79('t99.3a booking CONFIRMED = BK113', pg_temp.st99(2, 'qris'), 'BK113');
+select pg_temp.is79('t99.3b sisa waktu 30 detik = BK113', pg_temp.st99(3, 'qris'), 'BK113');
+-- 99.4 BK109: masing-masing hanya melanggar satu aturan
+select pg_temp.is79('t99.4a metode tidak aktif (gopay) = BK109', pg_temp.st99(4, 'gopay'), 'BK109');
+select pg_temp.is79('t99.4b metode di unavailable_methods (va_bni) = BK109', pg_temp.st99(4, 'va_bni'), 'BK109');
+select pg_temp.is79('t99.4c pasangan MIDTRANS-dana tidak ada di limits = BK109', pg_temp.st99(4, 'dana'), 'BK109');
+select pg_temp.is79('t99.4d tidak ada baris dibuat oleh penolakan',
+  (select count(*)::text from public.booking_payments where booking_id in (pg_temp.b99(2), pg_temp.b99(3), pg_temp.b99(4))), '0');
+-- 99.5 BK110: Rp5.000 di bawah minimum va_bca Rp10.000 (qris tetap bisa)
+select pg_temp.is79('t99.5a va_bca Rp5.000 = BK110', pg_temp.st99(5, 'va_bca'), 'BK110');
+select pg_temp.is79('t99.5b qris Rp5.000 diterima', pg_temp.st99(5, 'qris'), 'CREATING');
+
+-- 99.6 alur utama: CREATING -> PENDING, ketukan ganda, ganti metode
+select pg_temp.is79('t99.6a start qris = CREATING', pg_temp.st99(1, 'qris'), 'CREATING');
+select pg_temp.is79('t99.6b referensi bkp_<hex>_1, nominal, expires_at booking diperpendek',
+  (select (p.reference = 'bkp_' || replace(pg_temp.b99(1)::text, '-', '') || '_1')
+       || ':' || p.amount || ':' || (b.expires_at = p.expires_at and b.expires_at < now() + interval '11 minutes')
+     from pg_temp.p99(1, 'qris') p, public.bookings b where b.id = pg_temp.b99(1)),
+  'true:50000:true');
+select pg_temp.is79('t99.6c complete qris = true',
+  public.complete_booking_payment((pg_temp.p99(1, 'qris')).id, '{"qrString":"QR99"}', 'txn-99')::text, 'true');
+select pg_temp.is79('t99.6d booking menunjuk kode aktif',
+  (select payment_url || ':' || (payment_reference = (pg_temp.p99(1, 'qris')).reference) || ':' || payment_provider
+     from public.bookings where id = pg_temp.b99(1)), 'QR99:true:MIDTRANS');
+select pg_temp.is79('t99.6e start qris lagi mengembalikan baris yang sama',
+  (select r.status || ':' || (r.payment_id = (pg_temp.p99(1, 'qris')).id) || ':' || (r.display ->> 'qrString') || ':' || r.superseded::text
+     from public.start_booking_payment(pg_temp.b99(1), 'qris', 'MIDTRANS', now() + interval '10 minutes') r),
+  'PENDING:true:QR99:[]');
+select pg_temp.is79('t99.6f start va_bca menandai qris SUPERSEDED dan mengembalikannya',
+  (select r.status || ':' || (r.superseded -> 0 ->> 'payment_id' = (pg_temp.p99(1, 'qris')).id::text)
+       || ':' || (r.superseded -> 0 ->> 'method') || ':' || jsonb_array_length(r.superseded)
+     from public.start_booking_payment(pg_temp.b99(1), 'va_bca', 'MIDTRANS', now() + interval '10 minutes') r),
+  'CREATING:true:qris:1');
+select pg_temp.is79('t99.6g status qris lama SUPERSEDED', (pg_temp.p99(1, 'qris')).status, 'SUPERSEDED');
+select pg_temp.is79('t99.6h complete va_bca = true',
+  public.complete_booking_payment((pg_temp.p99(1, 'va_bca')).id, '{"vaNumber":"8800123"}', null)::text, 'true');
+-- Pernyataan terpisah: subquery dalam pernyataan yang sama memakai snapshot sebelum RPC.
+select pg_temp.is79('t99.6i tanpa qrString/url, payment_url memakai penanda metode',
+  (select payment_url from public.bookings where id = pg_temp.b99(1)), 'method:va_bca');
+
+-- 99.7 settle: kode lama yang digantikan tetap melunasi
+select pg_temp.is79('t99.7a settle kode qris yang digantikan = PAID', pg_temp.settle99((pg_temp.p99(1, 'qris')).id, 50000, 'txn-99b'), 'PAID');
+select pg_temp.is79('t99.7b booking PAID dengan metode dan referensi yang melunasi',
+  (select status || ':' || payment_method || ':' || (payment_reference = (pg_temp.p99(1, 'qris')).reference)
+       || ':' || (paid_at is not null) || ':' || (late_paid_at is null)
+     from public.bookings where id = pg_temp.b99(1)), 'PAID:qris:true:true:true');
+select pg_temp.is79('t99.7c kode baru jadi EXPIRED, kode lunas mencatat txn',
+  (pg_temp.p99(1, 'va_bca')).status || ':' || (pg_temp.p99(1, 'qris')).status || ':' || (pg_temp.p99(1, 'qris')).gateway_txn,
+  'EXPIRED:PAID:txn-99b');
+select pg_temp.is79('t99.7d settle kedua = ALREADY', pg_temp.settle99((pg_temp.p99(1, 'qris')).id, 50000), 'ALREADY');
+select pg_temp.is79('t99.7e settle kode lain setelah booking PAID = DUPLICATE',
+  pg_temp.settle99((pg_temp.p99(1, 'va_bca')).id, 50000), 'DUPLICATE');
+select pg_temp.is79('t99.7f DUPLICATE mengisi late_paid_at, status baris DUPLICATE',
+  (select (late_paid_at is not null)::text from public.bookings where id = pg_temp.b99(1)) || ':' || (pg_temp.p99(1, 'va_bca')).status,
+  'true:DUPLICATE');
+select pg_temp.is79('t99.7g settle baris DUPLICATE lagi = DUPLICATE', pg_temp.settle99((pg_temp.p99(1, 'va_bca')).id, 50000), 'DUPLICATE');
+select pg_temp.is79('t99.7h invoice terbit sekali untuk booking yang dilunasi',
+  (select count(*)::text from public.invoices where booking_id = pg_temp.b99(1)), '1');
+
+-- 99.8 BK111: CREATING muda menolak, CREATING tua jadi FAILED
+select pg_temp.is79('t99.8a start pertama = CREATING', pg_temp.st99(6, 'qris'), 'CREATING');
+select pg_temp.is79('t99.8b start kedua selagi CREATING muda = BK111', pg_temp.st99(6, 'va_bca'), 'BK111');
+update public.booking_payments set created_at = now() - interval '31 seconds' where booking_id = pg_temp.b99(6);
+select pg_temp.is79('t99.8c CREATING lebih tua dari 30 detik: start baru jalan', pg_temp.st99(6, 'va_bca'), 'CREATING');
+select pg_temp.is79('t99.8d CREATING lama jadi FAILED; referensi percobaan ke-2',
+  (pg_temp.p99(6, 'qris')).status || ':' || right((pg_temp.p99(6, 'va_bca')).reference, 2), 'FAILED:_2');
+select public.fail_booking_payment((pg_temp.p99(6, 'va_bca')).id);
+select pg_temp.is79('t99.8e fail_booking_payment: CREATING jadi FAILED', (pg_temp.p99(6, 'va_bca')).status, 'FAILED');
+
+-- 99.9 BK112: 20 percobaan sudah ada
+insert into public.booking_payments (merchant_id, booking_id, provider, method, reference, amount, status, expires_at)
+select '99999999-0000-0000-0000-000000000001', pg_temp.b99(7), 'MIDTRANS', 'qris',
+  'bkp_' || replace(pg_temp.b99(7)::text, '-', '') || '_' || g, 50000, 'FAILED', now()
+from generate_series(1, 20) g;
+select pg_temp.is79('t99.9 percobaan ke-21 = BK112', pg_temp.st99(7, 'qris'), 'BK112');
+
+-- 99.10 complete setelah booking batal (F10), lalu settle telat
+select pg_temp.is79('t99.10a start = CREATING', pg_temp.st99(8, 'qris'), 'CREATING');
+update public.bookings set status = 'CANCELLED', cancelled_at = now() where id = pg_temp.b99(8);
+select pg_temp.is79('t99.10b complete setelah batal = false',
+  public.complete_booking_payment((pg_temp.p99(8)).id, '{"qrString":"QRX"}', null)::text, 'false');
+select pg_temp.is79('t99.10c baris FAILED, payment_url booking tetap null',
+  (pg_temp.p99(8)).status || ':' || coalesce((select payment_url from public.bookings where id = pg_temp.b99(8)), 'null'),
+  'FAILED:null');
+select pg_temp.is79('t99.10d nominal beda = BK102', pg_temp.settle99((pg_temp.p99(8)).id, 49999), 'BK102');
+select pg_temp.is79('t99.10e settle pada booking CANCELLED = LATE', pg_temp.settle99((pg_temp.p99(8)).id, 50000), 'LATE');
+select pg_temp.is79('t99.10f booking tetap CANCELLED dengan late_paid_at; baris DUPLICATE',
+  (select status || ':' || (late_paid_at is not null) from public.bookings where id = pg_temp.b99(8)) || ':' || (pg_temp.p99(8)).status,
+  'CANCELLED:true:DUPLICATE');
+
+-- 99.11 masa tenggang
+select pg_temp.is79('t99.11a PENDING lewat 4 menit masih menahan slot',
+  public.booking_holds_slot('PENDING', now() - interval '4 minutes')::text, 'true');
+select pg_temp.is79('t99.11b PENDING lewat 6 menit tidak menahan slot',
+  public.booking_holds_slot('PENDING', now() - interval '6 minutes')::text, 'false');
+select pg_temp.is79('t99.11c REQUESTED tanpa tenggang',
+  public.booking_holds_slot('REQUESTED', now() - interval '1 minute')::text, 'false');
+
+-- 99.12 reaper
+insert into public.booking_payments (merchant_id, booking_id, provider, method, reference, amount, status, expires_at)
+values
+  ('99999999-0000-0000-0000-000000000001', pg_temp.b99(9), 'MIDTRANS', 'qris', 'ref99-9', 50000, 'PENDING', now() - interval '4 minutes'),
+  ('99999999-0000-0000-0000-000000000001', pg_temp.b99(10), 'MIDTRANS', 'qris', 'ref99-10a', 50000, 'SUPERSEDED', now() - interval '6 minutes'),
+  ('99999999-0000-0000-0000-000000000001', pg_temp.b99(10), 'MIDTRANS', 'va_bca', 'ref99-10b', 50000, 'PENDING', now() - interval '6 minutes'),
+  ('99999999-0000-0000-0000-000000000002', pg_temp.b99(11), 'XENDIT', 'qris', 'ref99-11', 50000, 'PENDING', now() - interval '6 minutes');
+select public.reap_expired_bookings_for('99999999-0000-0000-0000-000000000001');
+select pg_temp.is79('t99.12a reaper tidak membatalkan PENDING lewat 4 menit',
+  (select status::text from public.bookings where id = pg_temp.b99(9)) || ':' || (pg_temp.p99(9)).status, 'PENDING:PENDING');
+select pg_temp.is79('t99.12b reaper membatalkan PENDING lewat 6 menit dan mengedaluwarsakan kodenya',
+  (select status || ':' || cancel_reason from public.bookings where id = pg_temp.b99(10)) || ':'
+    || (select string_agg(status, ',' order by reference) from public.booking_payments where booking_id = pg_temp.b99(10)),
+  'CANCELLED:DP tidak dibayar dalam batas waktu:EXPIRED,EXPIRED');
+select pg_temp.is79('t99.12c reaper per merchant tidak menyentuh merchant B',
+  (select status::text from public.bookings where id = pg_temp.b99(11)), 'PENDING');
+select pg_temp.is79('t99.12d reaper global mengembalikan jumlah yang dibatalkan', (public.reap_expired_bookings() >= 1)::text, 'true');
+select pg_temp.is79('t99.12e reaper global membatalkan booking merchant B, tenggang tetap dihormati',
+  (select status from public.bookings where id = pg_temp.b99(11)) || ':' || (pg_temp.p99(11)).status
+    || ':' || (select status from public.bookings where id = pg_temp.b99(9)),
+  'CANCELLED:EXPIRED:PENDING');
+
+-- 99.13 RLS: merchant A tidak membaca baris merchant B
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '99999999-0000-0000-0000-000000000001';
+select pg_temp.is79('t99.13 merchant A hanya melihat barisnya sendiri',
+  (select count(*) filter (where merchant_id = '99999999-0000-0000-0000-000000000002') || ':' || (count(*) > 0)
+     from public.booking_payments), '0:true');
+rollback;
+reset role;
+
+-- 99.14 backfill: booking PENDING lama dengan payment_reference mendapat satu baris qris.
+-- Objek migration dibuang lalu migration dijalankan ulang di dalam transaksi.
+begin;
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode,
+  payment_provider, payment_reference, payment_url)
+values (pg_temp.b99(12), '99999999-0000-0000-0000-000000000001', 'Layanan 99', 100000, 30,
+  now() + interval '20 days', now() + interval '20 days 30 minutes', 'Pelanggan 99', '+6281399000012', 'PENDING',
+  now() + interval '15 minutes', 50000, 50000, 'DEPOSIT', 'XENDIT', 'legacy-99', 'QRLEGACY');
+drop table public.booking_payments cascade;
+alter table public.bookings drop column payment_method, drop column late_paid_at;
+drop function public.start_booking_payment(uuid, text, public.payment_provider, timestamptz);
+drop function public.complete_booking_payment(uuid, jsonb, text);
+drop function public.fail_booking_payment(uuid);
+drop function public.settle_booking_payment(uuid, bigint, text);
+\i /supabase/migrations/20261204000200_booking_payments.sql
+select pg_temp.is79('t99.14 backfill membuat baris PENDING qris untuk booking lama',
+  (select string_agg(status || ':' || method || ':' || provider || ':' || amount || ':' || (display ->> 'qrString')
+     || ':' || (expires_at = (select expires_at from public.bookings where id = pg_temp.b99(12))), ',')
+     from public.booking_payments where reference = 'legacy-99'),
+  'PENDING:qris:XENDIT:50000:QRLEGACY:true');
+-- Migration yang gagal membatalkan transaksi: is79 di atas tidak mencetak OK, jadi tandai FAIL.
+\if :ERROR
+\echo 'FAIL t99.14 migration gagal dijalankan ulang (transaksi batal)'
+\endif
+rollback;
+
+-- 100. Kunci idempoten create_booking (20261204000300)
+-- Merchant A: STUDIO dengan dua staf aktif tanpa jadwal sendiri (jam buka),
+-- jadi booking "siapa saja" kedua di jam yang sama mendapat staf lain dan
+-- tidak ada constraint yang menolak duplikat. Merchant B: layanan sendiri.
+reset role;
+insert into auth.users (id, email) values
+  ('a0a0a0a0-0000-0000-0000-000000000001', 'idem100a@example.com'),
+  ('a0a0a0a0-0000-0000-0000-000000000002', 'idem100b@example.com');
+update public.merchants set subscription_tier = 'STUDIO'
+ where id in ('a0a0a0a0-0000-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000002');
+insert into public.availability (merchant_id, day_of_week, start_time, end_time)
+select m::uuid, d, '08:00', '20:00'
+  from unnest(array['a0a0a0a0-0000-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000002']) m,
+       generate_series(1, 7) d;
+insert into public.staff (id, merchant_id, name, is_active, sort_order) values
+  ('a0a0a0a0-57af-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000001', 'Ani 100', true, 0),
+  ('a0a0a0a0-57af-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-000000000001', 'Budi 100', true, 1);
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode) values
+  ('a0a0a0a0-5e00-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000001', 'Layanan 100A', 100000, 60, 'ON_SITE'),
+  ('a0a0a0a0-5e00-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-000000000002', 'Layanan 100B', 100000, 60, 'ON_SITE');
+
+-- id booking yang dikembalikan, atau SQLSTATE bila gagal. p_m: 1 = A, 2 = B.
+create or replace function pg_temp.cb100(p_m integer, p_phone text, p_key uuid) returns text language plpgsql as $$
+declare b public.bookings;
+begin
+  select * into b from public.create_booking(
+    ('a0a0a0a0-0000-0000-0000-00000000000' || p_m)::uuid, ('a0a0a0a0-5e00-0000-0000-00000000000' || p_m)::uuid,
+    pg_temp.jakarta_future(3, 2, '10:00'), 'Pelanggan 100', p_phone, p_idempotency_key => p_key);
+  return b.id::text;
+exception when others then
+  return sqlstate;
+end $$;
+
+select pg_temp.cb100(1, '+6281310000001', 'a0a0a0a0-1de0-0000-0000-000000000001') as id100_1 \gset
+-- Replay dengan nomor berbeda: baris lama dikembalikan tanpa perubahan.
+select pg_temp.is79('t100.1a kunci sama mengembalikan id yang sama',
+  pg_temp.cb100(1, '+6281310000009', 'a0a0a0a0-1de0-0000-0000-000000000001'), :'id100_1');
+select pg_temp.is79('t100.1b kunci sama hanya membuat satu baris, tanpa perubahan',
+  (select count(*) || ':' || min(customer_whatsapp) || ':' || min(staff_name) from public.bookings
+    where idempotency_key = 'a0a0a0a0-1de0-0000-0000-000000000001'
+      and merchant_id = 'a0a0a0a0-0000-0000-0000-000000000001'), '1:+6281310000001:Ani 100');
+select pg_temp.cb100(2, '+6281310000002', 'a0a0a0a0-1de0-0000-0000-000000000001') as id100_2 \gset
+select pg_temp.is79('t100.2 kunci sama di merchant lain membuat baris baru',
+  (select count(*) || ':' || bool_or(id = :'id100_2'::uuid) || ':' || bool_or(id = :'id100_1'::uuid) from public.bookings
+    where idempotency_key = 'a0a0a0a0-1de0-0000-0000-000000000001'), '2:true:true');
+select pg_temp.cb100(1, '+6281310000003', null) as id100_3 \gset
+select pg_temp.is79('t100.3 tanpa kunci membuat baris baru (staf kedua di jam yang sama)',
+  (select staff_name || ':' || (idempotency_key is null) from public.bookings where id::text = :'id100_3'), 'Budi 100:true');
+-- 100.4 kunci lebih tua dari 24 jam tidak dikembalikan (slot sudah penuh, jadi galat, bukan id lama).
+update public.bookings set created_at = now() - interval '25 hours' where id = :'id100_1'::uuid;
+select pg_temp.is79('t100.4 replay setelah 24 jam tidak mengembalikan baris lama',
+  (pg_temp.cb100(1, '+6281310000001', 'a0a0a0a0-1de0-0000-0000-000000000001') <> :'id100_1')::text, 'true');
+select case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+             and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'create_booking') = 1
+             and (select 'lock_timeout=3s' = any(proconfig) from pg_proc
+                   where pronamespace = 'public'::regnamespace and proname = 'create_booking')
+             and not has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+             and has_function_privilege('service_role', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+  then 'OK   t100.5 satu create_booking, lock_timeout 3s, hanya service_role'
+  else 'FAIL t100.5 signature, lock_timeout, atau hak create_booking' end;
+select case when not has_column_privilege('anon', 'public.bookings', 'idempotency_key', 'SELECT')
+             and not has_column_privilege('authenticated', 'public.bookings', 'idempotency_key', 'UPDATE')
+  then 'OK   t100.6 idempotency_key tidak terbaca anon dan tidak bisa diubah authenticated'
+  else 'FAIL t100.6 hak kolom idempotency_key' end;
+
+-- ===========================================================================
+-- 101. Batas tunggu kunci, batas laju berurutan, penjaga checkout pesanan meja (20261204000400)
+-- ===========================================================================
+reset role;
+-- 101.1 struktural: fungsi baru yang mengambil advisory lock wajib ikut lock_timeout 3s.
+select pg_temp.is79('t101.1 setiap fungsi public dengan pg_advisory_xact_lock punya lock_timeout=3s',
+  (select coalesce(string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text), '')
+     from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.prosrc like '%pg_advisory_xact_lock%'
+      and not ('lock_timeout=3s' = any (coalesce(p.proconfig, '{}')))), '');
+select pg_temp.is79('t101.1b keempat batas laju termasuk fungsi berkunci',
+  (select count(*)::text from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and p.prosrc like '%pg_advisory_xact_lock%'
+      and p.proname in ('check_booking_rate_limit', 'check_voucher_rate_limit',
+                        'check_event_rate_limit', 'check_table_order_rate_limit')), '4');
+
+insert into auth.users (id, email) values ('b1b1b1b1-0000-0000-0000-000000000001', 'konkuren101@example.com');
+update public.merchants set subscription_tier = 'PRO' where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+
+-- 101.2 kunci batas laju = hashtext('<nama fungsi>:' || ip_hash), dipegang sampai akhir transaksi.
+begin;
+select public.check_booking_rate_limit('hash101', 'b1b1b1b1-0000-0000-0000-000000000001'),
+       public.check_voucher_rate_limit('hash101', 'b1b1b1b1-0000-0000-0000-000000000001'),
+       public.check_event_rate_limit('hash101', 'b1b1b1b1-0000-0000-0000-000000000001');
+select pg_temp.is79('t101.2 batas laju booking, voucher, kejadian memegang kunci per ip',
+  (select string_agg(k || '=' || exists (
+            select 1 from pg_locks l
+             where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.objsubid = 1
+               and l.objid::bigint = (hashtext(k || ':hash101')::bigint & 4294967295)
+               and l.classid::bigint = ((hashtext(k || ':hash101')::bigint >> 32) & 4294967295))::text, ',' order by k)
+     from unnest(array['check_booking_rate_limit', 'check_event_rate_limit', 'check_voucher_rate_limit']) k),
+  'check_booking_rate_limit=true,check_event_rate_limit=true,check_voucher_rate_limit=true');
+rollback;
+
+-- 101.3 batas laju booking tetap menolak percobaan keempat.
+select pg_temp.is79('t101.3 percobaan booking keempat ditolak',
+  (select string_agg(public.check_booking_rate_limit('hash101b', 'b1b1b1b1-0000-0000-0000-000000000001')::text, ',' order by g)
+     from generate_series(1, 4) g), 'true,true,true,false');
+
+-- 101.4 sampai 101.6 pemangkasan pindah ke reap_expired_bookings (cron harian).
+begin;
+insert into public.event_attempts (ip_hash, merchant_id, created_at)
+  values ('lama101', 'b1b1b1b1-0000-0000-0000-000000000001', now() - interval '2 hours');
+insert into public.order_attempts (ip_hash, merchant_id, created_at)
+  values ('lama101', 'b1b1b1b1-0000-0000-0000-000000000001', now() - interval '2 hours');
+select public.check_event_rate_limit('hash101c', 'b1b1b1b1-0000-0000-0000-000000000001'),
+       public.check_table_order_rate_limit('hash101c', 'b1b1b1b1-0000-0000-0000-000000000001');
+select pg_temp.is79('t101.4 batas laju kejadian dan pesanan meja tidak memangkas',
+  (select count(*) from public.event_attempts where ip_hash = 'lama101') || ':'
+    || (select count(*) from public.order_attempts where ip_hash = 'lama101'), '1:1');
+select public.reap_expired_bookings() >= 0 as t101_reap;
+select pg_temp.is79('t101.5 reap_expired_bookings memangkas jejak lama, jejak baru tetap',
+  (select count(*) from public.event_attempts where ip_hash = 'lama101') || ':'
+    || (select count(*) from public.order_attempts where ip_hash = 'lama101') || ':'
+    || (select count(*) from public.event_attempts where ip_hash = 'hash101c') || ':'
+    || (select count(*) from public.order_attempts where ip_hash = 'hash101c'), '0:0:1:1');
+rollback;
+select pg_temp.is79('t101.6 indeks order_attempts (created_at)',
+  (select count(*)::text from pg_index i
+    where i.indrelid = 'public.order_attempts'::regclass and i.indnatts = 1
+      and i.indkey[0] = (select a.attnum from pg_attribute a
+                          where a.attrelid = 'public.order_attempts'::regclass and a.attname = 'created_at')), '1');
+
+-- 101.7 sampai 101.10 start_order_payment: sisa waktu minimal 2 menit (F3), ketukan ganda (F4).
+begin;
+insert into public.payment_connections (merchant_id, provider, status)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', 'MIDTRANS', 'ACTIVE');
+insert into public.merchant_settings (merchant_id, order_pay_online)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', true)
+  on conflict (merchant_id) do update set order_pay_online = true;
+insert into public.orders (merchant_id, table_label, code, access_token, idempotency_key, customer_name,
+  payment_method, subtotal, total, expires_at) values
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 101', 'A101', 'tok101-mepet', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '1 minute'),
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 101', 'A102', 'tok101-longgar', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '20 minutes');
+select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok101-mepet', 'MIDTRANS')$q$,
+  'BK096', 't101.7 sisa 1 menit tidak membuat link gateway baru');
+select pg_temp.expect_ok($q$select * from public.start_order_payment('tok101-longgar', 'MIDTRANS')$q$,
+  't101.8 sisa 20 menit membuat baris pembayaran');
+select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok101-longgar', 'MIDTRANS')$q$,
+  'BK111', 't101.9 ketukan kedua saat link belum jadi = BK111');
+-- Baris tanpa link yang lebih tua dari 30 detik dianggap gagal: percobaan baru boleh.
+update public.order_payments set created_at = now() - interval '31 seconds'
+ where order_id = (select id from public.orders where access_token = 'tok101-longgar');
+select pg_temp.expect_ok($q$select * from public.start_order_payment('tok101-longgar', 'MIDTRANS')$q$,
+  't101.10a baris tanpa link berumur 31 detik tidak menahan percobaan baru');
+select pg_temp.is79('t101.10b percobaan baru bernomor 2',
+  (select string_agg(right(reference, 2), ',' order by reference) from public.order_payments
+    where order_id = (select id from public.orders where access_token = 'tok101-longgar')), '_1,_2');
+rollback;
+delete from auth.users where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 102. start_order_payment: pakai ulang link hidup meski sisa < 2 menit (20261204000600)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values ('b1b1b1b1-0000-0000-0000-000000000001', 'reuse102@example.com');
+update public.merchants set subscription_tier = 'PRO' where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+begin;
+insert into public.payment_connections (merchant_id, provider, status)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', 'MIDTRANS', 'ACTIVE');
+insert into public.merchant_settings (merchant_id, order_pay_online)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', true)
+  on conflict (merchant_id) do update set order_pay_online = true;
+insert into public.orders (merchant_id, table_label, code, access_token, idempotency_key, customer_name,
+  payment_method, subtotal, total, expires_at) values
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 102', 'A201', 'tok102-pakai-ulang', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '90 seconds'),
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 102', 'A202', 'tok102-baru', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '90 seconds');
+insert into public.order_payments (merchant_id, order_id, source, provider, reference, amount, expires_at, checkout_url)
+  select o.merchant_id, o.id, 'GATEWAY', 'MIDTRANS', 'ord_t102_1', 50000, o.expires_at, 'https://pay.example/t102'
+    from public.orders o where o.access_token = 'tok102-pakai-ulang';
+select pg_temp.expect_ok($q$select * from public.start_order_payment('tok102-pakai-ulang', 'MIDTRANS')$q$,
+  't102.1 link hidup dipakai ulang dengan sisa 90 detik');
+select pg_temp.is79('t102.2 yang dikembalikan link lama',
+  (select checkout_url from public.start_order_payment('tok102-pakai-ulang', 'MIDTRANS')), 'https://pay.example/t102');
+select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok102-baru', 'MIDTRANS')$q$,
+  'BK096', 't102.3 link baru dengan sisa 90 detik ditolak BK096');
+rollback;
+delete from auth.users where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 103. start_booking_payment: jaring pengaman qris sama dengan availableMethods (20261204000700)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values ('b3b3b3b3-0000-0000-0000-000000000001', 'qris103@example.com');
+begin;
+create or replace function pg_temp.b103(p_n integer) returns uuid language sql immutable as $$
+  select ('b3b3b3b3-b000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+$$;
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode)
+select pg_temp.b103(n), 'b3b3b3b3-0000-0000-0000-000000000001', 'Layanan 103', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 103', '+62813103000' || lpad(n::text, 2, '0'), 'PENDING', now() + interval '15 minutes', due_now, 100000 - due_now, 'DEPOSIT'
+from (values (1, 50000), (2, 50000), (3, 5000)) v(n, due_now);
+create or replace function pg_temp.st103(p_n integer) returns text language plpgsql as $$
+declare r record;
+begin
+  select * into r from public.start_booking_payment(pg_temp.b103(p_n), 'qris', 'MIDTRANS', now() + interval '10 minutes');
+  return r.status;
+exception when others then
+  return sqlstate;
+end $$;
+-- 103.1 {va_bca} dengan va_bca ditandai tidak tersedia: qris diterima.
+update public.merchant_settings set payment_methods = '{va_bca}', unavailable_methods = '{va_bca}'
+ where merchant_id = 'b3b3b3b3-0000-0000-0000-000000000001';
+select pg_temp.is79('t103.1 {va_bca} tidak tersedia: qris diterima', pg_temp.st103(1), 'CREATING');
+-- 103.2 {va_bca} tersedia dan Rp50.000 dalam rentangnya: qris ditolak.
+update public.merchant_settings set unavailable_methods = '{}'
+ where merchant_id = 'b3b3b3b3-0000-0000-0000-000000000001';
+select pg_temp.is79('t103.2 {va_bca} tersedia dalam rentang: qris BK109', pg_temp.st103(2), 'BK109');
+-- 103.3 {va_bca} tersedia tetapi Rp5.000 di bawah minimum va_bca Rp10.000: qris diterima.
+select pg_temp.is79('t103.3 {va_bca} di bawah minimum: qris diterima', pg_temp.st103(3), 'CREATING');
+rollback;
+delete from auth.users where id = 'b3b3b3b3-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 104. Pembayaran terlambat masuk tab ACTION (20261204000800)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'refund104-a@example.com'),
+  ('b4b4b4b4-0000-0000-0000-000000000002', 'refund104-b@example.com');
+insert into public.bookings (merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, cancelled_at, late_paid_at, amount_due_now, amount_due_on_site, payment_mode)
+values
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'Layanan 104', 100000, 30, now() + interval '3 days', now() + interval '3 days 30 minutes',
+   'Terlambat 104', '+628131040001', 'CANCELLED', now(), now(), 50000, 50000, 'DEPOSIT'),
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'Layanan 104', 100000, 30, now() + interval '4 days', now() + interval '4 days 30 minutes',
+   'Biasa 104', '+628131040002', 'CANCELLED', now(), null, 50000, 50000, 'DEPOSIT'),
+  ('b4b4b4b4-0000-0000-0000-000000000001', 'Layanan 104', 100000, 30, now() - interval '60 days', now() - interval '60 days' + interval '30 minutes',
+   'Lama 104', '+628131040004', 'CANCELLED', now() - interval '60 days', now() - interval '45 days', 50000, 50000, 'DEPOSIT'),
+  ('b4b4b4b4-0000-0000-0000-000000000002', 'Layanan 104', 100000, 30, now() + interval '3 days', now() + interval '3 days 30 minutes',
+   'Lain 104', '+628131040003', 'CANCELLED', now(), now(), 50000, 50000, 'DEPOSIT');
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = 'b4b4b4b4-0000-0000-0000-000000000001';
+select case when exists (select 1 from public.bookings_in_tab('ACTION') where customer_name = 'Terlambat 104')
+            then 'OK   t104.1 terlambat bayar masuk ACTION'
+            else 'FAIL t104.1 terlambat bayar tidak masuk ACTION' end;
+select case when not exists (select 1 from public.bookings_in_tab('ACTION') where customer_name in ('Biasa 104', 'Lama 104'))
+            then 'OK   t104.2 tanpa late_paid_at atau lewat 30 hari tidak masuk ACTION'
+            else 'FAIL t104.2 baris biasa atau lama masuk ACTION' end;
+select case when not exists (select 1 from public.bookings_in_tab('ACTION') where customer_name = 'Lain 104')
+            then 'OK   t104.3 milik merchant lain tidak masuk'
+            else 'FAIL t104.3 bocor ke merchant lain' end;
+select case when (select action_count from public.dashboard_tab_counts()) = 1
+            then 'OK   t104.4 dashboard_tab_counts menghitung baris terlambat bayar'
+            else 'FAIL t104.4 hitungan ACTION ' || (select action_count from public.dashboard_tab_counts()) end;
+commit;
+reset role;
+delete from public.bookings where customer_name like '%104';
+delete from auth.users where id in ('b4b4b4b4-0000-0000-0000-000000000001', 'b4b4b4b4-0000-0000-0000-000000000002');
+
+-- ===========================================================================
+-- 105. Penjaga jendela deploy: kode lama tanpa baris, lunas lewat webhook lama (20261204000900)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values ('b5b5b5b5-0000-0000-0000-000000000001', 'deploy105@example.com');
+begin;
+create or replace function pg_temp.b105(p_n integer) returns uuid language sql immutable as $$
+  select ('b5b5b5b5-b000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+$$;
+update public.merchant_settings set payment_methods = '{qris,va_bca}'
+ where merchant_id = 'b5b5b5b5-0000-0000-0000-000000000001';
+-- 1: PENDING dengan kode lama (aplikasi lama). 2: PAID oleh webhook lama, baris masih PENDING.
+-- 3: PAID lewat kode lain, baris ini masih PENDING.
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, paid_at, amount_due_now, amount_due_on_site, payment_mode,
+  payment_provider, payment_reference, payment_url)
+select pg_temp.b105(n), 'b5b5b5b5-0000-0000-0000-000000000001', 'Layanan 105', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 105', '+62813105000' || lpad(n::text, 2, '0'), st::public.booking_status, now() + interval '15 minutes',
+  case when st = 'PAID' then now() - interval '1 minute' end, 50000, 50000, 'DEPOSIT', 'MIDTRANS', ref, 'QR105'
+from (values (1, 'PENDING', 'legacy-105-1'), (2, 'PAID', 'legacy-105-2'), (3, 'PAID', 'lain-105-3')) v(n, st, ref);
+insert into public.booking_payments (merchant_id, booking_id, provider, method, reference, amount, status, expires_at)
+values ('b5b5b5b5-0000-0000-0000-000000000001', pg_temp.b105(2), 'MIDTRANS', 'qris', 'legacy-105-2', 50000, 'PENDING',
+        now() + interval '15 minutes'),
+       ('b5b5b5b5-0000-0000-0000-000000000001', pg_temp.b105(3), 'MIDTRANS', 'qris', 'kode-105-3', 50000, 'PENDING',
+        now() + interval '15 minutes');
+select pg_temp.is79('t105.0 ganti ke va_bca membuat kode baru',
+  (select status from public.start_booking_payment(pg_temp.b105(1), 'va_bca', 'MIDTRANS', now() + interval '10 minutes')),
+  'CREATING');
+-- 105.1 kode lama dicatat lalu digantikan: SUPERSEDED, bukan hilang.
+select pg_temp.is79('t105.1 kode lama tanpa baris tercatat SUPERSEDED saat ganti metode',
+  (select string_agg(status || ':' || method || ':' || amount || ':' || (display ->> 'qrString'), ',')
+     from public.booking_payments where reference = 'legacy-105-1'),
+  'SUPERSEDED:qris:50000:QR105');
+-- 105.2 kode lama yang digantikan tetap bisa dilunasi.
+select pg_temp.is79('t105.2 kode lama SUPERSEDED dilunasi PAID',
+  public.settle_booking_payment((select id from public.booking_payments where reference = 'legacy-105-1'), 50000), 'PAID');
+-- 105.3 booking sudah lunas lewat referensi yang sama: ALREADY, tanpa late_paid_at.
+select pg_temp.is79('t105.3 lunas lewat webhook lama dengan referensi sama: ALREADY',
+  public.settle_booking_payment((select id from public.booking_payments where reference = 'legacy-105-2'), 50000), 'ALREADY');
+select pg_temp.is79('t105.4 referensi sama: baris PAID, late_paid_at kosong, paid_at dari booking',
+  (select p.status || ':' || (b.late_paid_at is null) || ':' || (p.paid_at = b.paid_at)
+     from public.booking_payments p join public.bookings b on b.id = p.booking_id where p.reference = 'legacy-105-2'),
+  'PAID:true:true');
+-- 105.5 booking lunas lewat referensi lain: tetap DUPLICATE dengan late_paid_at.
+-- Dua pernyataan: subkueri dalam pernyataan yang sama tidak melihat tulisan fungsi.
+select pg_temp.is79('t105.5 referensi lain: DUPLICATE',
+  public.settle_booking_payment((select id from public.booking_payments where reference = 'kode-105-3'), 50000), 'DUPLICATE');
+select pg_temp.is79('t105.6 referensi lain: late_paid_at terisi',
+  (select (late_paid_at is not null)::text from public.bookings where id = pg_temp.b105(3)), 'true');
+rollback;
+delete from auth.users where id = 'b5b5b5b5-0000-0000-0000-000000000001';

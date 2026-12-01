@@ -89,7 +89,7 @@ export type TourTarget =
   | "page-link" | "nav-today" | "nav-bookings" | "new-booking" | "page-guide" | "getting-started"
   | "booking-tabs" | "booking-search" | "analytics-summary" | "analytics-controls" | "analytics-revenue"
   | "analytics-services" | "service-add" | "service-list"
-  | "hours-days" | "dining-capacity" | "dining-editor" | "staff-list" | "payment-providers"
+  | "hours-days" | "dining-capacity" | "dining-editor" | "staff-list" | "payment-providers" | "payment-methods"
   | "table-orders-tabs"
   | "appearance-editor" | "appearance-preview" | "promo-tabs" | "domain-form" | "billing-plans"
   | "settings-profile" | "settings-booking" | "settings-customer" | "settings-reminders" | "settings-account"

@@ -18,7 +18,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     points: [
       {
         term: "Perlu tindakan",
-        text: "Permintaan yang menunggu persetujuan (otomatis ditolak bila lewat batasnya), booking yang belum dibayar dengan tombol Ingatkan lewat WhatsApp, dan booking yang sudah lewat tetapi belum ditandai hadir atau tidak datang.",
+        text: "Permintaan yang menunggu persetujuan (otomatis ditolak bila lewat batasnya), booking yang belum dibayar dengan tombol Ingatkan lewat WhatsApp, dan booking yang sudah lewat tetapi belum ditandai hadir atau tidak datang. Pembayaran yang masuk setelah booking dibatalkan, atau dua kali, muncul dengan lencana Kembalikan dana selama 30 hari.",
       },
       {
         term: "Agenda hari ini",
@@ -103,7 +103,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Yang bisa Anda lakukan",
-        text: "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, Unduh invoice (A4, atau struk kasir 80 mm dan 58 mm untuk printer kasir), dan Batalkan.",
+        text: "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, Unduh invoice (A4, atau struk kasir 80 mm dan 58 mm untuk printer kasir), dan Batalkan. Bila pelanggan sudah punya kode bayar, Batalkan juga membatalkan kodenya di gateway; kalau gagal Anda diberi peringatan dan pembayaran yang terlanjur masuk ditandai Kembalikan dana di panel booking.",
       },
       {
         term: "Tidak datang",
@@ -507,6 +507,10 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         text: "Melepas akun dari Marky. Peringatan merah muncul bila pembayaran sedang gagal.",
       },
       {
+        term: "Metode yang bisa dipilih pelanggan",
+        text: "Nyalakan atau matikan QRIS, virtual account, dompet digital, kartu, dan gerai. Metode yang tidak didukung gateway Anda tidak bisa dinyalakan. Metode utama tampil lebih dulu di halaman bayar. Nyalakan minimal satu metode.",
+      },
+      {
         term: "Bayar di tempat",
         text: "Layanan yang dibayar di tempat atau gratis tidak membutuhkan koneksi.",
       },
@@ -519,6 +523,11 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         target: "payment-providers",
         title: "Penyedia pembayaran",
         body: "Hubungkan Midtrans atau Xendit. Pakai Sandbox dulu untuk uji coba.",
+      },
+      {
+        target: "payment-methods",
+        title: "Metode pembayaran",
+        body: "Pilih metode yang boleh dipakai pelanggan dan tentukan metode utamanya.",
       },
     ],
   },

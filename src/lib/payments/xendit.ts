@@ -4,8 +4,13 @@ import { timingSafeEqual } from "node:crypto";
 
 import type { PaymentEnvironment } from "@/types/database";
 
-import { ChargeRejectedError, qrWindowSeconds } from "./errors";
+import { ChargeRejectedError } from "./errors";
+import type { PaymentMethod } from "./methods";
+import { isInvoiceMethod, xenditChargeRequest, xenditDisplay, xenditExpiresAt, xenditTransactionId, XENDIT_PAYMENT_API_VERSION } from "./xendit-methods";
 import type {
+  CancelParams,
+  Charge,
+  ChargeParams,
   Checkout,
   CheckoutParams,
   PaymentProviderAdapter,
@@ -15,6 +20,7 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.xendit.co";
+const FETCH_TIMEOUT_MS = 15_000;
 
 /**
  * Versi QR Codes API yang dipakai membuat QR dan memverifikasi ulang
@@ -53,15 +59,7 @@ type XenditQrCodeResponse = {
   message?: string;
 };
 
-/**
- * `expires_at` QR Codes API 2022-07-31: ISO 8601 UTC "YYYY-MM-DDTHH:mm:ssZ"
- * (https://archive.developers.xendit.co/api-reference/, bagian QR Codes).
- * Dibulatkan ke bawah ke detik penuh supaya tidak melewati `expiresAt`.
- */
-export function xenditExpiresAt(expiresAt: string, nowMs = Date.now()): string {
-  qrWindowSeconds(expiresAt, nowMs);
-  return new Date(Math.floor(Date.parse(expiresAt) / 1000) * 1000).toISOString().replace(".000Z", "Z");
-}
+export { xenditExpiresAt };
 
 async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
   const baseUrl = getXenditBaseUrl(params.environment);
@@ -82,6 +80,7 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
       // Tanpa ini QR dinamis berlaku 48 jam.
       expires_at: xenditExpiresAt(params.expiresAt),
     }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   const body = (await response.json()) as XenditQrCodeResponse;
@@ -123,6 +122,7 @@ async function createCheckout(params: CheckoutParams): Promise<Checkout> {
       success_redirect_url: params.returnUrl,
       failure_redirect_url: params.returnUrl,
     }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   const body = (await response.json()) as {
@@ -178,9 +178,68 @@ function verifyWebhookSignature({
   return timingSafeEqual(expectedBuf, actualBuf);
 }
 
+async function createCharge(params: ChargeParams): Promise<Charge> {
+  if (params.method === "qris") {
+    const qr = await createQrisCharge({ ...params, orderId: params.reference });
+    return { provider: "XENDIT", reference: params.reference, transactionId: qr.transactionId, display: { kind: "qr", qrString: qr.qrString } };
+  }
+  const request = xenditChargeRequest(params);
+  const response = await fetch(`${getXenditBaseUrl(params.environment)}${request.path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: basicAuthHeader(params.credential), ...request.headers },
+    body: JSON.stringify(request.body),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok) {
+    const providerMessage = String(body.message ?? body.error_code ?? "tidak diketahui");
+    throw new ChargeRejectedError(
+      "XENDIT",
+      `Xendit charge ${params.method} gagal (HTTP ${response.status}): ${providerMessage}`,
+      providerMessage,
+      typeof body.error_code === "string" ? body.error_code : String(response.status),
+    );
+  }
+  return {
+    provider: "XENDIT",
+    reference: params.reference,
+    transactionId: xenditTransactionId(params.method, body) || null,
+    display: xenditDisplay(params.method, body),
+  };
+}
+
+/**
+ * Invoice: POST /invoices/{id}/expire! (https://developers.xendit.co/api-reference/#expire-invoice).
+ * Permintaan bayar: POST /v3/payment_requests/{id}/cancel. QR dinamis tidak bisa dibatalkan.
+ * 404 dianggap sudah tidak ada; 4xx lain (sudah lunas/berakhir) UNSUPPORTED; 5xx melempar.
+ */
+async function cancelCharge(params: CancelParams): Promise<"CANCELLED" | "UNSUPPORTED"> {
+  const method: PaymentMethod = params.method;
+  if (method === "qris" || !params.transactionId) return "UNSUPPORTED";
+  const id = encodeURIComponent(params.transactionId);
+  const invoice = isInvoiceMethod(method);
+  const response = await fetch(
+    `${getXenditBaseUrl(params.environment)}${invoice ? `/invoices/${id}/expire!` : `/v3/payment_requests/${id}/cancel`}`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: basicAuthHeader(params.credential),
+        ...(invoice ? {} : { "api-version": XENDIT_PAYMENT_API_VERSION }),
+      },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    },
+  );
+  if (response.ok || response.status === 404) return "CANCELLED";
+  if (response.status >= 500 || response.status === 401 || response.status === 429) throw new Error(`Xendit batal gagal (HTTP ${response.status})`);
+  return "UNSUPPORTED";
+}
+
 export const xenditAdapter: PaymentProviderAdapter = {
   provider: "XENDIT",
   createQrisCharge,
   createCheckout,
   verifyWebhookSignature,
+  createCharge,
+  cancelCharge,
 };

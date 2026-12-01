@@ -67,6 +67,7 @@ import {
   type TablePickerData,
 } from "@/lib/booking/reservation";
 import { courtPrice, durationOptions, formatDuration } from "@/lib/booking/court";
+import { keepsIdempotencyKey } from "@/lib/booking/errors";
 import {
   courtRangeLabel,
   courtRateSummary,
@@ -205,11 +206,15 @@ type CheckoutSubmitPayload = {
   customerNote: string | null;
 };
 
-/** Galat dari server; `code` dipakai alur reservasi untuk memilih langkah yang dibuka lagi. */
+/**
+ * Galat dari server; `code` dipakai alur reservasi untuk memilih langkah yang dibuka lagi.
+ * `answered`: route menjawab dengan pesan galat, jadi tidak ada booking aktif di balik kunci idempotennya.
+ */
 class CheckoutError extends Error {
   constructor(
     message: string,
     readonly code: string | undefined,
+    readonly answered: boolean,
   ) {
     super(message);
   }
@@ -234,10 +239,11 @@ type CheckoutErrorBody = { error?: string; code?: string; issues?: unknown };
  */
 async function submitCheckout(
   payload: CheckoutSubmitPayload,
+  idempotencyKey: string,
 ): Promise<CheckoutResult> {
   const response = await fetch("/api/bookings", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
     body: JSON.stringify(payload),
   });
 
@@ -260,6 +266,7 @@ async function submitCheckout(
     throw new CheckoutError(
       message ?? "Gagal membuat booking, silakan coba lagi.",
       code,
+      message !== null,
     );
   }
 
@@ -361,6 +368,9 @@ export function BookingFlow({
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  // Satu kunci idempoten per isi formulir: slot, layanan, atau data pelanggan
+  // berubah = isi berubah = kunci baru. Respons yang hilang dicoba ulang dengan kunci sama.
+  const idempotencyRef = useRef<{ body: string; key: string } | null>(null);
   const [appliedVoucher, setAppliedVoucher] = useState<AppliedVoucher | null>(
     null,
   );
@@ -852,7 +862,7 @@ export function BookingFlow({
     setFormErrors({});
     setSubmitting(true);
     try {
-      const checkout = await submitCheckout({
+      const payload: CheckoutSubmitPayload = {
         username,
         serviceId: result.data.serviceId,
         staffId: seat || isCourt ? null : result.data.staffId,
@@ -867,7 +877,12 @@ export function BookingFlow({
         courtId: result.data.courtId,
         durationMinutes: result.data.durationMinutes,
         customerNote: result.data.customerNote,
-      });
+      };
+      const body = JSON.stringify(payload);
+      if (idempotencyRef.current?.body !== body) {
+        idempotencyRef.current = { body, key: crypto.randomUUID() };
+      }
+      const checkout = await submitCheckout(payload, idempotencyRef.current.key);
       // Booking sudah permanen: arahkan ke /pesanan/[token], tempat QRIS atau
       // hasil akhir ditampilkan. Selalu ikuti bookingUrl: server yang
       // menentukan status (mis. ON_SITE bisa jadi FULL karena no-show). `submitting` sengaja tidak direset karena halaman segera
@@ -883,6 +898,11 @@ export function BookingFlow({
       window.location.assign(checkout.bookingUrl);
     } catch (error) {
       setSubmitting(false);
+      // Galat yang dijawab route: tidak ada booking aktif, percobaan berikutnya pakai kunci baru.
+      // Kecuali BUSY/BK111: booking mungkin sudah tersimpan, kunci lama memutarnya ulang.
+      if (error instanceof CheckoutError && error.answered && !keepsIdempotencyKey(error.code)) {
+        idempotencyRef.current = null;
+      }
       const code = error instanceof CheckoutError ? error.code : undefined;
       const courtAction = courtSubmitErrorAction(code, isCourt);
       if (courtAction === "conflict" && selectedDate && courtDuration !== null) {
