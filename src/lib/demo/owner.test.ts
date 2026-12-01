@@ -21,14 +21,17 @@ function fakeDeps(opts: {
   sessionUserId?: string | null;
   ownerRole?: string | null;
   answer?: (q: Query) => Res | undefined;
-  auth?: Partial<Record<"createUser" | "listUsers" | "getUserById" | "generateLink", (arg: unknown) => Res>>;
+  auth?: Partial<Record<"createUser" | "listUsers" | "getUserById" | "generateLink" | "updateUserById", (arg: unknown) => Res>>;
   seed?: DemoOwnerDeps["seed"];
   verifyOtp?: DemoOwnerDeps["verifyOtp"];
+  signOutOthers?: DemoOwnerDeps["signOutOthers"];
 }) {
   const queries: Query[] = [];
   const authCalls: { name: string; arg: unknown }[] = [];
   const seedCalls: unknown[] = [];
   const otpCalls: string[] = [];
+  /** Urutan panggilan auth, penyemai, verifyOtp, dan signOutOthers. */
+  const order: string[] = [];
 
   const respond = (q: Query): Res => {
     if (q.table === "merchants" && q.op === "select" && q.filters.id === OWNER) {
@@ -62,7 +65,9 @@ function fakeDeps(opts: {
 
   const authFn = (name: keyof NonNullable<typeof opts.auth>) => (arg: unknown) => {
     authCalls.push({ name, arg });
-    const r = opts.auth?.[name]?.(arg) ?? { data: null, error: { message: `${name} tidak disiapkan` } };
+    order.push(name);
+    const fallback = name === "updateUserById" ? { data: { user: {} } } : { data: null, error: { message: `${name} tidak disiapkan` } };
+    const r = opts.auth?.[name]?.(arg) ?? fallback;
     return Promise.resolve({ data: r.data ?? null, error: r.error ?? null });
   };
 
@@ -74,6 +79,7 @@ function fakeDeps(opts: {
         listUsers: authFn("listUsers"),
         getUserById: (id: string) => authFn("getUserById")(id),
         generateLink: authFn("generateLink"),
+        updateUserById: (id: string, attrs: object) => authFn("updateUserById")({ id, ...attrs }),
       },
     },
   } as unknown as SupabaseClient<Database>;
@@ -85,16 +91,24 @@ function fakeDeps(opts: {
       opts.seed ??
       (async (_admin, input) => {
         seedCalls.push(input);
+        order.push("seed");
         return { sandboxCopied: true };
       }),
     verifyOtp:
       opts.verifyOtp ??
       (async (tokenHash) => {
         otpCalls.push(tokenHash);
+        order.push("verifyOtp");
+        return { error: null };
+      }),
+    signOutOthers:
+      opts.signOutOthers ??
+      (async () => {
+        order.push("signOutOthers");
         return { error: null };
       }),
   };
-  return { deps, queries, authCalls, seedCalls, otpCalls };
+  return { deps, queries, authCalls, seedCalls, otpCalls, order };
 }
 
 const quiet = (t: { mock: { method: (o: object, k: string, f: () => void) => unknown } }) =>
@@ -262,7 +276,7 @@ test("resetDemoAccount: target dicari berfilter sektor dan DEMO, lalu disemai ul
   const f = fakeDeps({ answer: demoTarget("restoran") });
   assert.deepEqual(await resetDemoAccount(f.deps, "restoran"), { ok: true, sandboxCopied: true });
   assert.deepEqual(f.seedCalls, [{ merchantId: DEMO, ownerId: OWNER, sector: "restoran" }]);
-  assert.equal(f.authCalls.length, 0);
+  assert.deepEqual(f.authCalls.map((c) => c.name), ["updateUserById"]);
 });
 
 test("resetDemoAccount: belum dibuat → BK116; penyemai gagal → BK117", async (t) => {
@@ -335,4 +349,66 @@ test("enterDemoAccount: email tak terduga, tautan untuk pengguna lain, atau veri
   });
   const r = await enterDemoAccount(otpFails.deps, "salon");
   assert.deepEqual(r, { ok: false, error: "BK117", message: "Gagal menyiapkan akun demo. Coba lagi." });
+});
+
+test("createDemoAccount dan resetDemoAccount: setelah disemai, kata sandi acak baru, email dan username dikembalikan", async () => {
+  const create = fakeDeps({
+    answer: (q) => (q.op === "update" && q.filters.id === DEMO ? { data: { id: DEMO } } : undefined),
+    auth: { createUser: () => ({ data: { user: { id: DEMO } } }) },
+  });
+  const reset = fakeDeps({ answer: demoTarget("salon") });
+  assert.equal((await createDemoAccount(create.deps, "salon")).ok, true);
+  assert.equal((await resetDemoAccount(reset.deps, "salon")).ok, true);
+  const passwords: string[] = [];
+  for (const f of [create, reset]) {
+    assert.ok(f.order.indexOf("seed") < f.order.indexOf("updateUserById"), "identitas dipulihkan setelah penyemaian");
+    const call = f.authCalls.find((c) => c.name === "updateUserById")!.arg as Record<string, unknown>;
+    assert.equal(call.id, DEMO);
+    assert.equal(call.email, "demo-salon@demo.marky.invalid");
+    assert.equal(call.email_confirm, true);
+    assert.match(String(call.password), /^[A-Za-z0-9_-]{43}$/);
+    passwords.push(String(call.password));
+    const username = f.queries.filter((q) => q.op === "update" && q.filters.id === DEMO).at(-1);
+    assert.deepEqual(username?.values, { username: "demo-salon" });
+  }
+  assert.notEqual(passwords[0], passwords[1]);
+});
+
+test("resetDemoAccount: updateUserById gagal → BK117", async (t) => {
+  quiet(t);
+  const f = fakeDeps({
+    answer: demoTarget("salon"),
+    auth: { updateUserById: () => ({ data: null, error: { message: "User not found" } }) },
+  });
+  const r = await resetDemoAccount(f.deps, "salon");
+  assert.deepEqual(r, { ok: false, error: "BK117", message: "Gagal menyiapkan akun demo. Coba lagi." });
+});
+
+const enterAuth = {
+  getUserById: () => ({ data: { user: { id: DEMO, email: "demo-salon@demo.marky.invalid" } } }),
+  generateLink: () => ({ data: { user: { id: DEMO }, properties: { hashed_token: "hash-abc" } } }),
+};
+
+test("enterDemoAccount: sesi demo lain dicabut setelah verifyOtp", async () => {
+  const f = fakeDeps({ answer: demoTarget("salon"), auth: enterAuth });
+  assert.deepEqual(await enterDemoAccount(f.deps, "salon"), { ok: true, sandboxCopied: null });
+  assert.deepEqual(f.order.slice(-2), ["verifyOtp", "signOutOthers"]);
+});
+
+test("enterDemoAccount: verifyOtp gagal → tanpa signOutOthers; signOutOthers gagal tetap masuk", async (t) => {
+  quiet(t);
+  const otpFails = fakeDeps({
+    answer: demoTarget("salon"),
+    auth: enterAuth,
+    verifyOtp: async () => ({ error: { message: "invalid" } }),
+  });
+  assert.equal((await enterDemoAccount(otpFails.deps, "salon")).ok, false);
+  assert.ok(!otpFails.order.includes("signOutOthers"));
+
+  const signOutFails = fakeDeps({
+    answer: demoTarget("salon"),
+    auth: enterAuth,
+    signOutOthers: async () => ({ error: { message: "network" } }),
+  });
+  assert.deepEqual(await enterDemoAccount(signOutFails.deps, "salon"), { ok: true, sandboxCopied: null });
 });

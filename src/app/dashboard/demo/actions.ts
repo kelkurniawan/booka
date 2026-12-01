@@ -17,6 +17,7 @@ async function deps(): Promise<owner.DemoOwnerDeps> {
     sessionUserId: async () => (await supabase.auth.getUser()).data.user?.id ?? null,
     seed: seedDemoMerchant,
     verifyOtp: (tokenHash) => supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash }),
+    signOutOthers: () => supabase.auth.signOut({ scope: "others" }),
   };
 }
 

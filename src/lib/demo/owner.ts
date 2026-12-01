@@ -22,6 +22,8 @@ export type DemoOwnerDeps = {
   seed: typeof seedDemoMerchant;
   /** `verifyOtp` di klien SSR supaya cookie sesi berganti ke akun demo. */
   verifyOtp: (tokenHash: string) => Promise<{ error: unknown }>;
+  /** `signOut({ scope: "others" })` di klien SSR yang sama: sesi lama akun demo dicabut. */
+  signOutOthers: () => Promise<{ error: unknown }>;
 };
 
 export const DEMO_ERROR_MESSAGES = {
@@ -94,6 +96,25 @@ async function lockOwnerStudio(admin: SupabaseClient<Database>, ownerId: string)
 }
 
 /**
+ * Setelah disemai: kata sandi acak baru (kata sandi yang mungkin disetel dari sesi demo
+ * tidak berlaku lagi), email dan username kembali ke bawaan sektor.
+ */
+async function restoreDemoIdentity(admin: SupabaseClient<Database>, merchantId: string, sector: DemoSector) {
+  check(
+    "updateUserById",
+    await admin.auth.admin.updateUserById(merchantId, {
+      password: randomBytes(32).toString("base64url"),
+      email: demoEmail(sector),
+      email_confirm: true,
+    }),
+  );
+  check(
+    "username demo",
+    await admin.from("merchants").update({ username: DEMO_SECTOR_INFO[sector].username }).eq("id", merchantId),
+  );
+}
+
+/**
  * Buat pengguna Auth akun demo. Bila email sudah terdaftar (ulang setelah gagal
  * sebagian), pakai pengguna itu hanya bila `app_metadata.demo_sector` cocok: kolom itu
  * hanya bisa ditulis service_role, jadi akun yang didaftarkan orang lain dengan email
@@ -154,6 +175,7 @@ export async function createDemoAccount(deps: DemoOwnerDeps, input: unknown): Pr
     if (!row) throw new Error("baris merchants akun demo tidak ada");
     await lockOwnerStudio(admin, ownerId);
     const { sandboxCopied } = await deps.seed(admin, { merchantId, ownerId, sector });
+    await restoreDemoIdentity(admin, merchantId, sector);
     return { ok: true, sandboxCopied };
   } catch (error) {
     console.error("[demo] gagal membuat akun demo", { sector, error: describe(error) });
@@ -170,6 +192,7 @@ export async function resetDemoAccount(deps: DemoOwnerDeps, input: unknown): Pro
     if (!merchantId) return fail("BK116");
     await lockOwnerStudio(deps.admin, ownerId);
     const { sandboxCopied } = await deps.seed(deps.admin, { merchantId, ownerId, sector });
+    await restoreDemoIdentity(deps.admin, merchantId, sector);
     return { ok: true, sandboxCopied };
   } catch (error) {
     console.error("[demo] gagal menyiapkan ulang akun demo", { sector, error: describe(error) });
@@ -199,6 +222,10 @@ export async function enterDemoAccount(deps: DemoOwnerDeps, input: unknown): Pro
     if (link.user?.id !== merchantId || !link.properties?.hashed_token) throw new Error("tautan masuk bukan untuk akun demo");
 
     check("verifyOtp", await deps.verifyOtp(link.properties.hashed_token));
+    // Sesi demo yang lebih lama (perangkat lain, tab lama) dicabut; hanya sesi baru ini yang hidup.
+    // Gagal tidak membatalkan Masuk: sesi baru sudah terpasang, dan Masuk berikutnya mencoba lagi.
+    const { error: signOutError } = await deps.signOutOthers();
+    if (signOutError) console.error("[demo] gagal mencabut sesi demo lain", { sector, error: describe(signOutError) });
     return { ok: true, sandboxCopied: null };
   } catch (error) {
     console.error("[demo] gagal masuk ke akun demo", { sector, error: describe(error) });
