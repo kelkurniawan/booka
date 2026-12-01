@@ -510,6 +510,7 @@ function Pending({
             methods={pay?.methods ?? []}
             defaultMethod={pay?.defaultMethod ?? null}
             initial={pay?.active ?? null}
+            paymentMode={booking.payment_mode}
           />
         )}
       </BookingLiveStatus>

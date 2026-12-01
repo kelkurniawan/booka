@@ -11,7 +11,7 @@ import type { PaymentView } from "@/lib/payments/booking-payment";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-import { GROUP_TITLES, METHOD_SHORT, METHOD_SUB } from "./method-ui";
+import { GROUP_TITLES, METHOD_SHORT, METHOD_SUB, shouldAutoStartQris } from "./method-ui";
 import { PaymentDisplayView } from "./payment-display";
 
 const FALLBACK_ERROR = "Gagal menyiapkan pembayaran, silakan coba lagi.";
@@ -29,6 +29,8 @@ type Props = {
   defaultMethod: PaymentMethod | null;
   /** Kode bayar PENDING yang sudah ada. */
   initial: PaymentView | null;
+  /** Cara bayar booking; REQUEST tidak membuat QRIS otomatis. */
+  paymentMode: string;
 };
 
 function Chip({ method }: { method: PaymentMethod }) {
@@ -68,15 +70,16 @@ function MethodRow({ method, selected, isDefault, onPick }: { method: PaymentMet
  * panel hanya menampilkannya. Status lunas atau kedaluwarsa tetap ditangani
  * polling BookingLiveStatus di atasnya.
  */
-export function PaymentPanel({ token, merchantName, amount, amountOnSite, methods, defaultMethod, initial }: Props) {
+export function PaymentPanel({ token, merchantName, amount, amountOnSite, methods, defaultMethod, initial, paymentMode }: Props) {
   const router = useRouter();
   const onlyQris = methods.length === 1 && methods[0] === "qris";
+  const autoStart = shouldAutoStartQris(methods, initial !== null, paymentMode);
   const [view, setView] = useState<PaymentView | null>(initial);
   const [selected, setSelected] = useState<PaymentMethod | null>(defaultMethod);
   const [showAll, setShowAll] = useState(defaultMethod === null);
   const [changing, setChanging] = useState(false);
   // Merchant hanya QRIS: kode dibuat otomatis, sama seperti alur lama.
-  const [busy, setBusy] = useState(onlyQris && !initial);
+  const [busy, setBusy] = useState(autoStart);
   const [error, setError] = useState<string | null>(null);
   const autoStarted = useRef(false);
 
@@ -109,7 +112,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
   }
 
   useEffect(() => {
-    if (!onlyQris || initial || autoStarted.current) return;
+    if (!autoStart || autoStarted.current) return;
     autoStarted.current = true;
     void request("qris");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya sekali saat dipasang
@@ -158,6 +161,23 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
             </Button>
           ) : null}
         </div>
+      </div>
+    );
+  }
+
+  // Permintaan yang disetujui, merchant hanya QRIS: kode dibuat setelah pelanggan mengetuk Bayar.
+  if (onlyQris && !autoStart) {
+    return (
+      <div className="flex w-full flex-col items-center gap-2">
+        <Button type="button" className="min-h-11 w-full" disabled={busy} onClick={() => start("qris")}>
+          {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          Bayar {formatRupiah(amount)}
+        </Button>
+        {error ? (
+          <p role="alert" className="text-destructive text-sm text-pretty">
+            {error}
+          </p>
+        ) : null}
       </div>
     );
   }

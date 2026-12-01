@@ -47,3 +47,12 @@ export function isSafeLink(url: string | null | undefined, opts: { webOnly?: boo
   if (opts.webOnly) return /^https?:\/\//i.test(url);
   return /^[a-z][a-z0-9+.-]*:/i.test(url) && !/^(javascript|data|vbscript|file):/i.test(url);
 }
+
+/**
+ * QRIS dibuat otomatis saat panel dipasang hanya untuk booking biasa yang
+ * belum punya kode. Permintaan yang disetujui (REQUEST) menunggu ketukan
+ * "Bayar": membuat kode memendekkan masa tahan booking.
+ */
+export function shouldAutoStartQris(methods: PaymentMethod[], hasCode: boolean, paymentMode: string): boolean {
+  return methods.length === 1 && methods[0] === "qris" && !hasCode && paymentMode !== "REQUEST";
+}
