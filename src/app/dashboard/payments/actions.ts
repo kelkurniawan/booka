@@ -178,12 +178,13 @@ export async function disconnectProvider(
 /**
  * Simpan metode bayar yang ditawarkan ke pelanggan. Klien sesi: RLS
  * `merchant_settings` yang menjaga kepemilikan, `merchant_id` dari getUser().
- * Metode yang dinyalakan ulang dihapus dari `unavailable_methods` supaya
- * ditandai gagal lagi hanya kalau gateway menolaknya lagi.
+ * Hanya metode di `reenabled` (dinyalakan ulang eksplisit oleh merchant)
+ * yang dihapus dari `unavailable_methods`; simpan biasa tidak menghapus peringatan.
  */
 export async function savePaymentMethods(input: {
   methods: string[];
   defaultMethod: string | null;
+  reenabled?: string[];
 }): Promise<ActionResult> {
   const parsed = paymentMethodsSchema.safeParse(input);
   // BK114
@@ -202,13 +203,13 @@ export async function savePaymentMethods(input: {
     .maybeSingle();
   if (readError || !row) return { ok: false, message: "Gagal menyimpan. Coba lagi." };
 
-  const { methods, defaultMethod } = parsed.data;
+  const { methods, defaultMethod, reenabled } = parsed.data;
   const { error } = await supabase
     .from("merchant_settings")
     .update({
       payment_methods: methods,
       default_payment_method: defaultMethod,
-      unavailable_methods: row.unavailable_methods.filter((m) => !methods.includes(m as never)),
+      unavailable_methods: row.unavailable_methods.filter((m) => !reenabled.includes(m as never)),
     })
     .eq("merchant_id", user.id);
   if (error) return { ok: false, message: "Gagal menyimpan. Coba lagi." };

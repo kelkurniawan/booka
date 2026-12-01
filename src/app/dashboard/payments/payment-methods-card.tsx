@@ -45,7 +45,11 @@ export function PaymentMethodsCard({
   /** Batas nominal provider aktif, dari payment_method_limits (dimuat server). */
   limits: MethodLimitRow[];
 }) {
-  const [enabled, setEnabled] = useState<Set<string>>(new Set(initialMethods));
+  const [enabled, setEnabled] = useState<Set<string>>(
+    // Metode bertanda gateway mulai mati; menyalakannya = nyalakan ulang eksplisit.
+    new Set(initialMethods.filter((m) => !unavailable.includes(m))),
+  );
+  const [reenabled, setReenabled] = useState<Set<string>>(new Set());
   const [defaultMethod, setDefaultMethod] = useState<string | null>(initialDefault);
   const [pending, startTransition] = useTransition();
 
@@ -58,6 +62,9 @@ export function PaymentMethodsCard({
             Hubungkan Midtrans atau Xendit di atas dulu. Setelah itu Anda bisa memilih metode yang
             bisa dipakai pelanggan.
           </CardDescription>
+          <Button asChild variant="outline" className="mt-2 w-fit">
+            <a href="#payment-providers">Hubungkan gateway</a>
+          </Button>
         </CardHeader>
       </Card>
     );
@@ -75,6 +82,14 @@ export function PaymentMethodsCard({
   const preview = ordered.map((m) => METHOD_INFO[m].label).join(", ");
 
   function toggle(method: string, on: boolean) {
+    if (unavailable.includes(method)) {
+      setReenabled((prev) => {
+        const next = new Set(prev);
+        if (on) next.add(method);
+        else next.delete(method);
+        return next;
+      });
+    }
     setEnabled((prev) => {
       const next = new Set(prev);
       if (on) next.add(method);
@@ -85,7 +100,9 @@ export function PaymentMethodsCard({
 
   function save() {
     startTransition(async () => {
-      const result = await savePaymentMethods({ methods: active, defaultMethod: effectiveDefault });
+      const result = await savePaymentMethods({ methods: active, defaultMethod: effectiveDefault,
+        reenabled: active.filter((m) => reenabled.has(m)),
+      });
       if (result.ok) toast.success("Metode pembayaran disimpan.");
       else toast.error(result.message ?? "Gagal menyimpan. Coba lagi.");
     });

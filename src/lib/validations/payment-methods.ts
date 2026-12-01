@@ -15,6 +15,12 @@ export const paymentMethodsSchema = z
       .min(1, PAYMENT_METHODS_ERROR)
       .refine((list) => new Set(list).size === list.length, PAYMENT_METHODS_ERROR),
     defaultMethod: method.nullable(),
+    // Metode bertanda "belum aktif di gateway" yang sengaja dinyalakan ulang pada sesi ini.
+    reenabled: z.array(method, PAYMENT_METHODS_ERROR).default([]),
+  })
+  .refine((v) => v.reenabled.every((m) => v.methods.includes(m)), {
+    message: PAYMENT_METHODS_ERROR,
+    path: ["reenabled"],
   })
   .refine((v) => v.defaultMethod === null || v.methods.includes(v.defaultMethod), {
     message: PAYMENT_METHODS_ERROR,

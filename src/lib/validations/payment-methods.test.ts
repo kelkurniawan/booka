@@ -17,3 +17,9 @@ test("default di luar daftar ditolak", () => {
   assert.ok(!r.success);
   assert.match(r.error.issues[0].message, /metode utama/);
 });
+
+test("reenabled harus bagian dari methods", () => {
+  assert.ok(ok({ methods: ["qris", "gopay"], defaultMethod: null, reenabled: ["gopay"] }));
+  assert.ok(!ok({ methods: ["qris"], defaultMethod: null, reenabled: ["gopay"] }));
+  assert.ok(!ok({ methods: ["qris"], defaultMethod: null, reenabled: ["bitcoin"] }));
+});
