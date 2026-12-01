@@ -545,3 +545,12 @@ test("cancelCharge: 404 (HTTP atau body) -> CANCELLED; 412 -> UNSUPPORTED; 5xx m
   mockFetchOnce(503, {});
   await assert.rejects(() => midtransAdapter.cancelCharge(CANCEL));
 });
+
+test("cancelCharge: Snap 404 -> UNSUPPORTED (halaman bayar masih hidup), Core API 404 -> CANCELLED", async () => {
+  for (const method of ["card", "alfamart", "indomaret"] as const) {
+    mockFetchOnce(404, { status_code: "404", status_message: "Transaction doesn't exist." });
+    assert.equal(await midtransAdapter.cancelCharge({ ...CANCEL, method }), "UNSUPPORTED", method);
+  }
+  mockFetchOnce(404, { status_code: "404" });
+  assert.equal(await midtransAdapter.cancelCharge({ ...CANCEL, method: "va_bni" }), "CANCELLED");
+});

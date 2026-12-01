@@ -241,6 +241,7 @@ async function createCharge(params: ChargeParams): Promise<Charge> {
         String(response.status),
       );
     }
+    // Snap tidak punya status_code di jawaban sukses; redirect_url wajib ada (dicek midtransDisplay).
     // transaction_id baru ada di notifikasi, setelah tamu memilih kanal bayar.
     return { provider: "MIDTRANS", reference, transactionId: null, display: midtransDisplay(method, body) };
   }
@@ -269,7 +270,9 @@ async function cancelCharge(params: CancelParams): Promise<"CANCELLED" | "UNSUPP
   if (response.status >= 500) throw new Error(`Midtrans expire gagal (HTTP ${response.status})`);
   const body = (await response.json().catch(() => ({}))) as { status_code?: string };
   const code = body.status_code ?? String(response.status);
-  if (code === "404" || code === "200" || code === "407") return "CANCELLED";
+  // Snap: 404 hanya berarti tamu belum memilih kanal; redirect_url tetap bisa dibayar sampai page_expiry.
+  if (code === "404") return isSnapMethod(params.method) ? "UNSUPPORTED" : "CANCELLED";
+  if (code === "200" || code === "407") return "CANCELLED";
   // 412: status transaksi tidak bisa diubah (mis. sudah lunas).
   if (code === "412") return "UNSUPPORTED";
   throw new Error(`Midtrans expire gagal (status_code ${code})`);
