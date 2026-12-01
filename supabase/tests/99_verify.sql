@@ -8811,3 +8811,28 @@ select pg_temp.expect_ok(
      values ('96969696-0000-0000-0000-000000000002', 'Usaha 96', 'usaha-96', '+6281296969696', now())$q$,
   't96.7 insert kolom onboarding untuk baris sendiri tetap jalan');
 rollback;
+
+-- 97. rls_auto_enable(): EXECUTE dicabut hanya bila fungsinya ada
+-- Fungsi ini hanya ada di produksi (dibuat dashboard Supabase). Di harness fungsi
+-- itu tidak ada, jadi migration-nya sudah jalan sebagai no-op (ON_ERROR_STOP di
+-- langkah 2). Lalu dibuat fungsi pengganti bertanda tangan sama dengan grant ala
+-- produksi, dan migration yang sama dijalankan ulang.
+reset role;
+select case when to_regprocedure('public.rls_auto_enable()') is null
+  then 'OK   t97.1 migration jalan bersih tanpa fungsi rls_auto_enable' else 'FAIL t97.1' end;
+
+create function public.rls_auto_enable() returns event_trigger
+language plpgsql security definer set search_path = '' as $$ begin end; $$;
+grant execute on function public.rls_auto_enable() to public, anon, authenticated;
+select case when has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
+             and has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE')
+  then 'OK   t97.2 pengganti dimulai dengan EXECUTE untuk anon dan authenticated' else 'FAIL t97.2' end;
+
+\i /supabase/migrations/20261203000200_lock_rls_auto_enable.sql
+
+select case when not has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE')
+             and not exists (select 1 from pg_proc p, aclexplode(p.proacl) a
+                             where p.oid = 'public.rls_auto_enable()'::regprocedure and a.grantee = 0)
+  then 'OK   t97.3 migration mencabut EXECUTE dari public, anon, dan authenticated' else 'FAIL t97.3' end;
+drop function public.rls_auto_enable();
