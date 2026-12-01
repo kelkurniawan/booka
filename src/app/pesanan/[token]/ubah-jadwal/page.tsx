@@ -35,6 +35,7 @@ const BOOKING_COLUMNS =
 type MerchantRow = {
   username: string | null;
   subscription_tier: SubscriptionTier;
+  is_demo: boolean;
   merchant_themes?: MerchantTheme | MerchantTheme[] | null;
 };
 
@@ -62,7 +63,7 @@ export default async function RescheduleBookingPage({ params }: { params: Promis
   const [merchantRes, settingsRes, availabilityRes] = await Promise.all([
     admin
       .from("merchants")
-      .select("username, subscription_tier, merchant_themes(*)")
+      .select("username, subscription_tier, is_demo, merchant_themes(*)")
       .eq("id", booking.merchant_id)
       .maybeSingle<MerchantRow>(),
     admin
@@ -93,7 +94,7 @@ export default async function RescheduleBookingPage({ params }: { params: Promis
   if (!manage.reschedule.allowed || !booking.service_id || !merchant.username) {
     const reason = manage.reschedule.allowed ? "STATUS" : manage.reschedule.reason;
     return (
-      <BookingPageShell theme={theme}>
+      <BookingPageShell theme={theme} demo={merchant.is_demo}>
         <div className="flex flex-col gap-4">
           <h1 className="text-2xl font-semibold tracking-tight text-balance">
             Jadwal booking ini tidak bisa diubah lewat halaman ini.
@@ -113,7 +114,7 @@ export default async function RescheduleBookingPage({ params }: { params: Promis
   const strip = buildDateStrip(openDays, jakartaDateISO(new Date()));
 
   return (
-    <BookingPageShell theme={theme}>
+    <BookingPageShell theme={theme} demo={merchant.is_demo}>
       <RescheduleForm
         token={token}
         username={merchant.username}
