@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Palet Sunkist untuk grafik</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+.mono{font-family:'Geist Mono',monospace;font-size:12px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; padding: 32px; background: #ffffff; color: #0a0a0a; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-size: 24px; font-weight: 600">Palet grafik "Sunkist"</h1>
+    <p style="margin: 0; color: #52525b; max-width: 760px">Hanya grafik yang berwarna. Kerangka dashboard (menu, tombol, teks) tetap monokrom. Urutan seri selalu sama di semua grafik supaya warna yang sama berarti hal yang sama.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="height: 72px; border-radius: 12px; background: #F26A1B"></span><strong>1. Jeruk</strong><span class="mono">#F26A1B, gelap #FF8A47</span><span style="font-size: 12px; color: #52525b">Seri utama: QRIS online, uang masuk</span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="height: 72px; border-radius: 12px; background: #FFB020"></span><strong>2. Kuning madu</strong><span class="mono">#FFB020, gelap #FFC24D</span><span style="font-size: 12px; color: #52525b">Seri kedua: DP, pelanggan baru</span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="height: 72px; border-radius: 12px; background: #D6336C"></span><strong>3. Delima</strong><span class="mono">#D6336C, gelap #F06A95</span><span style="font-size: 12px; color: #52525b">Kehilangan: batal, tidak datang</span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="height: 72px; border-radius: 12px; background: #5B2A55"></span><strong>4. Plum</strong><span class="mono">#5B2A55, gelap #B678AD</span><span style="font-size: 12px; color: #52525b">Seri keempat: bayar di tempat, kembali</span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="height: 72px; border-radius: 12px; background: #FCD9A0"></span><strong>5. Pasir</strong><span class="mono">#FCD9A0, gelap #6B4A1D</span><span style="font-size: 12px; color: #52525b">Isi tipis: skala panas, latar sorotan</span></div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 14px">
+    <div style="flex: 1 1 340px; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <strong>Skala jam ramai</strong>
+      <div style="display: flex; gap: 4px" aria-hidden="true"><span style="flex: 1; height: 26px; border-radius: 5px; background: #fdf3e7"></span><span style="flex: 1; height: 26px; border-radius: 5px; background: #FCD9A0"></span><span style="flex: 1; height: 26px; border-radius: 5px; background: #FFB020"></span><span style="flex: 1; height: 26px; border-radius: 5px; background: #F26A1B"></span><span style="flex: 1; height: 26px; border-radius: 5px; background: #5B2A55"></span></div>
+      <span style="font-size: 12px; color: #52525b">Kecerahan turun terus dari sepi ke ramai, jadi tetap terbaca tanpa membedakan warna.</span>
+    </div>
+    <div style="flex: 1 1 340px; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <strong>Naik dan turun</strong>
+      <span style="color: #0f6b78; font-weight: 500"><span aria-hidden="true">▲</span> naik 12% (kabar baik) <span class="mono" style="color: #52525b">#0f6b78</span></span>
+      <span style="color: #b42350; font-weight: 500"><span aria-hidden="true">▲</span> naik 2 poin (kabar buruk) <span class="mono" style="color: #52525b">#b42350</span></span>
+      <span style="font-size: 12px; color: #52525b">Warna mengikuti baik atau buruk, bukan arah. Selalu ditulis "naik" atau "turun", tidak hanya panah.</span>
+    </div>
+    <div style="flex: 1 1 340px; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <strong>Periode sebelumnya</strong>
+      <span aria-hidden="true" style="width: 120px; border-top: 2px dashed #52525b"></span>
+      <span style="font-size: 12px; color: #52525b">Garis putus-putus abu tua di atas batang. Tidak memakai warna palet supaya tidak dikira seri.</span>
+    </div>
+  </div>
+
+  <div style="border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; font-size: 13px; color: #3f3f46">
+    <span>Angka dan label selalu warna teks biasa, tidak pernah warna seri.</span>
+    <span>Setiap grafik punya teks ringkasan untuk pembaca layar dan tabel "Lihat sebagai tabel".</span>
+    <span>Klik batang, kotak, atau layanan untuk detail atau saringan. Semua bisa lewat keyboard.</span>
+    <span>Persentase disembunyikan di bawah 10 booking supaya tidak menyesatkan.</span>
+    <span>Tidak ada gradasi, bayangan tebal, atau grafik 3D. Pojok membulat 3 sampai 6 px.</span>
+    <span>Mode gelap memakai versi terang di kolom "gelap" di atas latar #0a0a0a.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

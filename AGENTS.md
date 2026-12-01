@@ -148,6 +148,12 @@ daftar booking, dan invoice booking di `/dashboard/bookings/[id]/invoice` dan
 invoice pesanan meja lewat `invoice_counters`. Terbit lewat trigger
 `bookings_issue_invoice`. Kode BK103 dan BK104 (DECISIONS #45).
 
+Analitik Sunkist: `/dashboard/analitik` ditulis ulang. Agregasi di SQL lewat satu
+RPC `analytics_*` per bagian (`security definer`, `auth.uid()`), tiap bagian
+punya error boundary sendiri (`unstable_catchError`), palet Sunkist hanya untuk
+grafik, unduh CSV di `/dashboard/analitik/csv` (Studio, ekspor parsial). Kode
+BK105 dan `ANALYTICS_*` (DECISIONS #46).
+
 Logo Marky "Cap m" (DESIGN.md bagian Logo): bentuk satu sumber di
 `src/lib/brand/mark.ts`, komponen di `src/components/brand/marky-mark.tsx`,
 favicon dan ikon dibuat ulang dengan `npm run brand:icons`.

@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 import { BarChart3 } from "lucide-react";
 
+import { CopyLinkButton } from "@/app/dashboard/_today/copy-link-button";
+import { CardSkeleton } from "@/components/analytics/card-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -19,43 +15,63 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { aggregateBookings, WEEKDAYS, type Bucket } from "@/lib/analytics/aggregate";
+import { analyticsHref, parseAnalyticsParams } from "@/lib/analytics/params";
 import { requireMerchant } from "@/lib/auth/session";
-import { jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
-import { formatRupiah } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-import { CHANNEL_LABELS, type FunnelRow } from "@/lib/analytics/funnel";
-
-import { ColumnChart } from "./column-chart";
-import { FUNNEL_RANGES, FunnelSection } from "./funnel-section";
+import { FilterLine, HeaderControls } from "./controls";
+import { PartBoundary } from "./part-boundary";
+import {
+  CancelSection,
+  ChannelSection,
+  CustomersSection,
+  FunnelSection,
+  HeatmapSection,
+  KpiSection,
+  KpiSkeleton,
+  LeadSection,
+  LinksSection,
+  NoShowSection,
+  NotifSection,
+  OrdersSection,
+  PaymentSection,
+  RevenueSection,
+  ServicesSection,
+  UtilizationSection,
+  VoucherSection,
+} from "./sections";
 
 export const metadata: Metadata = { title: "Analitik" };
 
-const PERIODS = {
-  "30": { label: "30 hari", days: 30, bucket: "day" },
-  "90": { label: "90 hari", days: 90, bucket: "week" },
-  "365": { label: "12 bulan", days: 365, bucket: "month" },
-} as const satisfies Record<string, { label: string; days: number; bucket: Bucket }>;
-type PeriodKey = keyof typeof PERIODS;
+const DESCRIPTION = "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti.";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+type PartProps = { className: string; title: string; retry: string; tall?: boolean; tour?: string; children: ReactNode };
 
-function percent(value: number | null): string {
-  return value === null ? "-" : `${Math.round(value * 100)}%`;
+/**
+ * Satu kartu dalam baris flex-wrap; kosong (bagian mengembalikan null) = disembunyikan.
+ * Batas error per kartu dikunci URL supaya reset saat periode atau saringan berubah.
+ */
+function Part({ className, title, retry, tall, tour, children }: PartProps) {
+  return (
+    <div className={cn("grid min-w-0 empty:hidden", className)} data-tour={tour}>
+      <PartBoundary key={retry} id={`analitik-gagal-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`} title={title} retryHref={retry}>
+        <Suspense fallback={<CardSkeleton tall={tall} />}>{children}</Suspense>
+      </PartBoundary>
+    </div>
+  );
 }
+
+const Row = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap gap-3">{children}</div>;
+const Group = ({ children }: { children: ReactNode }) => <h2 className="mt-2 text-base font-semibold">{children}</h2>;
 
 export default async function AnalyticsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ periode?: string; fr?: string; kanal?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { user, merchant } = await requireMerchant();
-  const { periode, fr, kanal } = await searchParams;
-  const periodKey: PeriodKey = periode && periode in PERIODS ? (periode as PeriodKey) : "30";
-  const period = PERIODS[periodKey];
 
   if (merchant.subscription_tier !== "STUDIO") {
     return (
@@ -82,194 +98,118 @@ export default async function AnalyticsPage({
     );
   }
 
-  // Rentang berakhir di ujung hari ini (WIB) supaya batang terakhir adalah
-  // hari ini, bukan "24 jam terakhir" yang memotong dua tanggal.
-  const now = new Date();
-  const tomorrowISO = jakartaDateISO(new Date(now.getTime() + DAY_MS));
-  const to = jakartaWallClockToUtc(tomorrowISO, "00:00");
-  const from = new Date(to.getTime() - period.days * DAY_MS);
-
+  const params = parseAnalyticsParams(await searchParams, new Date());
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("bookings")
-    .select(
-      "status, service_name, service_price, created_at, paid_at, amount_due_now, amount_due_on_site, paid_on_site_at, start_datetime, customer_whatsapp, staff_name",
-    )
-    .eq("merchant_id", user.id)
-    .or(`created_at.gte.${from.toISOString()},paid_at.gte.${from.toISOString()},paid_on_site_at.gte.${from.toISOString()}`)
-    .limit(20000);
-
-  if (error) {
-    console.error("[analitik] gagal memuat booking", { userId: user.id, error });
-    throw new Error("Gagal memuat data analitik.");
+  const retry = analyticsHref({}, params);
+  const [firstBooking, firstOrder, service] = await Promise.all([
+    // Usaha baru = belum pernah ada booking maupun pesanan meja (bukan hanya di periode ini).
+    supabase.from("bookings").select("id").eq("merchant_id", user.id).limit(1),
+    supabase.from("orders").select("id").eq("merchant_id", user.id).limit(1),
+    params.serviceId
+      ? supabase.from("services").select("name").eq("id", params.serviceId).eq("merchant_id", user.id).maybeSingle()
+      : null,
+  ]);
+  for (const [what, r] of [["booking", firstBooking], ["pesanan meja", firstOrder]] as const) {
+    if (r.error) console.error(`[analitik] gagal memeriksa ${what} pertama`, { userId: user.id, error: r.error });
   }
+  if (service?.error) console.error("[analitik] gagal memuat nama layanan", { userId: user.id, error: service.error });
+  // Gagal memeriksa = anggap bukan usaha baru; bagian-bagian di bawah menangani gagalnya sendiri.
+  const isNew = !firstBooking.error && !firstOrder.error && firstBooking.data.length === 0 && firstOrder.data.length === 0;
+  const serviceName = params.serviceId ? (service?.data?.name ?? "tidak ditemukan") : null;
 
-  const funnelDays = FUNNEL_RANGES.find((d) => String(d) === fr) ?? 30;
-  const funnelChannel = (CHANNEL_LABELS as readonly string[]).includes(kanal ?? "") ? kanal! : "ALL";
-  const { data: funnelData, error: funnelError } = await supabase.rpc("funnel_summary", {
-    p_from: new Date(to.getTime() - funnelDays * DAY_MS).toISOString(),
-    p_to: to.toISOString(),
-  });
-  if (funnelError) {
-    console.error("[analitik] gagal memuat funnel", { userId: user.id, error: funnelError });
+  const header = (
+    <>
+      <PageHeader title="Analitik" description={DESCRIPTION} action={<HeaderControls params={params} />} />
+      <FilterLine params={params} serviceName={serviceName} />
+    </>
+  );
+
+  if (isNew) {
+    return (
+      <>
+        {header}
+        <section aria-labelledby="analitik-baru" className="bg-card flex flex-wrap items-center gap-5 rounded-xl border p-5">
+          <svg viewBox="0 0 120 72" aria-hidden="true" className="h-24 w-40 flex-none">
+            <rect x="8" y="40" width="14" height="24" rx="3" className="fill-chart-5" />
+            <rect x="30" y="28" width="14" height="36" rx="3" className="fill-chart-2" />
+            <rect x="52" y="18" width="14" height="46" rx="3" className="fill-chart-1" />
+            <rect x="74" y="34" width="14" height="30" rx="3" className="fill-chart-3" />
+            <rect x="96" y="10" width="14" height="54" rx="3" className="fill-chart-4" />
+          </svg>
+          <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
+            <h2 id="analitik-baru" className="text-lg font-semibold">Grafik muncul setelah booking pertama</h2>
+            <p className="text-muted-foreground">
+              Setiap booking, pembayaran, dan kunjungan ke halaman Anda tercatat di sini. Bagikan tautan halaman
+              booking supaya pelanggan mulai memesan.
+            </p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <CopyLinkButton path={ROUTES.merchantPage(merchant.username)} label="Salin tautan halaman" />
+              <Button asChild variant="outline" className="h-11">
+                <Link href={ROUTES.newBooking}>Buat booking manual</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+        <Row>
+          <Part className="flex-[1_1_300px]" title="Cara pelanggan membayar" retry={retry}><PaymentSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" title="Dari kunjungan sampai bayar" retry={retry}><FunnelSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" title="Tidak datang per hari" retry={retry}><NoShowSection params={params} /></Part>
+        </Row>
+      </>
+    );
   }
-
-  const summary = aggregateBookings(data ?? [], { from, to }, period.bucket);
-  const bucketWord = period.bucket === "day" ? "hari" : period.bucket === "week" ? "minggu" : "bulan";
 
   return (
     <>
-      <PageHeader
-        title="Analitik"
-        description="Dihitung dari booking yang terkonfirmasi atau sudah dibayar, dalam waktu Indonesia Barat."
-      />
+      {header}
 
-      <nav className="flex gap-1" aria-label="Periode">
-        {(Object.keys(PERIODS) as PeriodKey[]).map((key) => (
-          <Link
-            key={key}
-            href={`${ROUTES.analytics}?periode=${key}`}
-            aria-current={key === periodKey ? "page" : undefined}
-            className={cn(
-              "rounded-md border px-3 py-1.5 text-sm",
-              key === periodKey ? "bg-foreground text-background border-foreground" : "hover:bg-muted",
-            )}
-          >
-            {PERIODS[key].label}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-tour="analytics-summary">
-        <Stat
-          label="Uang diterima"
-          value={formatRupiah(summary.revenue)}
-          hint="DP atau pelunasan online ditambah pelunasan di tempat, menurut tanggal uang diterima."
-        />
-        <Stat label="Booking terkonfirmasi" value={`${summary.paidCount}`} hint={`dari ${summary.createdCount} pesanan dibuat`} />
-        <Stat label="Tingkat konfirmasi" value={percent(summary.payRate)} hint="Pesanan yang terkonfirmasi atau sudah dibayar" />
-        <Stat label="Pelanggan kembali" value={percent(summary.repeatCustomerRate)} hint="Membayar lebih dari sekali" />
+      <div data-tour="analytics-summary">
+        <PartBoundary key={retry} id="analitik-gagal-ringkasan" title="Ringkasan" retryHref={retry}>
+          <Suspense fallback={<KpiSkeleton />}>
+            <KpiSection params={params} />
+          </Suspense>
+        </PartBoundary>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pendapatan per {bucketWord}</CardTitle>
-          <CardDescription>Menurut tanggal uang diterima.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ColumnChart
-            caption={`Pendapatan per ${bucketWord}, ${period.label} terakhir`}
-            unit="rupiah"
-            data={summary.series.map((point) => ({
-              key: point.key,
-              label: point.label,
-              value: point.revenue,
-              display: `${formatRupiah(point.revenue)} · ${point.count} booking`,
-            }))}
-          />
-        </CardContent>
-      </Card>
+      <h2 className="sr-only">Uang masuk dan cara bayar</h2>
+      <Row>
+        <Part className="flex-[2_1_560px]" tall tour="analytics-revenue" title="Uang masuk" retry={retry}><RevenueSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" tall title="Cara pelanggan membayar" retry={retry}><PaymentSection params={params} /></Part>
+      </Row>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Layanan terlaris</CardTitle>
-            <CardDescription>Lima teratas menurut pendapatan.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BreakdownTable rows={summary.topServices} empty="Belum ada uang diterima dari layanan." />
-          </CardContent>
-        </Card>
+      <Group>Di mana pelanggan berhenti</Group>
+      <Row>
+        <Part className="flex-[2_1_460px]" title="Dari kunjungan sampai bayar" retry={retry}><FunnelSection params={params} /></Part>
+        <Part className="flex-[1_1_280px]" title="Kenapa booking batal" retry={retry}><CancelSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" title="Tidak datang per hari" retry={retry}><NoShowSection params={params} /></Part>
+      </Row>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Hari tersibuk</CardTitle>
-            <CardDescription>Jumlah booking terkonfirmasi menurut hari jadwalnya.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ColumnChart
-              caption="Jumlah booking terkonfirmasi per hari dalam seminggu"
-              height={120}
-              unit="count"
-              data={summary.byWeekday.map((count, index) => ({
-                key: WEEKDAYS[index],
-                label: WEEKDAYS[index],
-                value: count,
-                display: `${count} booking`,
-              }))}
-            />
-          </CardContent>
-        </Card>
-      </div>
+      <Group>Kapan dan apa yang laku</Group>
+      <Row>
+        <Part className="flex-[2_1_520px]" tall title="Jam ramai" retry={retry}><HeatmapSection params={params} /></Part>
+        <Part className="flex-[1_1_380px]" tour="analytics-services" title="Layanan teratas" retry={retry}><ServicesSection params={params} /></Part>
+      </Row>
+      <Row>
+        <Part className="flex-[1_1_340px]" title="Terisi" retry={retry}><UtilizationSection params={params} /></Part>
+        <Part className="flex-[1_1_340px]" title="Pelanggan baru dan kembali" retry={retry}><CustomersSection params={params} /></Part>
+        <Part className="flex-[1_1_280px]" title="Seberapa jauh hari mereka memesan" retry={retry}><LeadSection params={params} /></Part>
+      </Row>
 
-      {summary.byStaff.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Per staf</CardTitle>
-            <CardDescription>Booking terkonfirmasi yang ditangani tiap staf.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BreakdownTable rows={summary.byStaff} empty="" />
-          </CardContent>
-        </Card>
-      ) : null}
+      <Group>Dari mana pelanggan datang</Group>
+      <Row>
+        <Part className="flex-[2_1_520px]" title="Kanal" retry={retry}><ChannelSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" title="Klik tautan di halaman bio" retry={retry}><LinksSection params={params} /></Part>
+      </Row>
+      <Row>
+        <Part className="flex-[1_1_300px]" title="Voucher" retry={retry}><VoucherSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" title="Pesan dari meja" retry={retry}><OrdersSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" title="Pesan otomatis terkirim" retry={retry}><NotifSection params={params} /></Part>
+      </Row>
 
-      {funnelError ? (
-        <p role="alert" className="text-muted-foreground text-sm" data-testid="funnel-error">
-          Funnel belum bisa dimuat. Muat ulang sebentar lagi.
-        </p>
-      ) : (
-        <FunnelSection
-          rows={(funnelData ?? []) as FunnelRow[]}
-          days={funnelDays}
-          channel={funnelChannel}
-          periode={periodKey}
-        />
-      )}
+      <p className="text-muted-foreground text-xs">
+        Uang masuk menghitung pembayaran yang sudah lunas: QRIS online, DP, dan bayar di tempat yang sudah ditandai.
+        Kunjungan dihitung per sesi browser tanpa cookie pelacak.
+      </p>
     </>
-  );
-}
-
-function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl">{value}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-muted-foreground text-xs">{hint}</p>
-      </CardContent>
-    </Card>
-  );
-}
-
-function BreakdownTable({
-  rows,
-  empty,
-}: {
-  rows: { name: string; count: number; revenue: number }[];
-  empty: string;
-}) {
-  if (rows.length === 0) return <p className="text-muted-foreground text-sm">{empty}</p>;
-  return (
-    <table className="w-full text-sm">
-      <thead className="text-muted-foreground text-left text-xs">
-        <tr>
-          <th className="pb-2 font-normal">Nama</th>
-          <th className="pb-2 text-right font-normal">Booking</th>
-          <th className="pb-2 text-right font-normal">Pendapatan</th>
-        </tr>
-      </thead>
-      <tbody className="tabular-nums">
-        {rows.map((row) => (
-          <tr key={row.name} className="border-t">
-            <td className="py-2">{row.name}</td>
-            <td className="py-2 text-right">{row.count}</td>
-            <td className="py-2 text-right">{formatRupiah(row.revenue)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

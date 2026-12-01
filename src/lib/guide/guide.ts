@@ -87,7 +87,8 @@ export type TourViewport = "desktop" | "mobile";
 
 export type TourTarget =
   | "page-link" | "nav-today" | "nav-bookings" | "new-booking" | "page-guide" | "getting-started"
-  | "booking-tabs" | "booking-search" | "analytics-summary" | "service-add" | "service-list"
+  | "booking-tabs" | "booking-search" | "analytics-summary" | "analytics-controls" | "analytics-revenue"
+  | "analytics-services" | "service-add" | "service-list"
   | "hours-days" | "dining-capacity" | "dining-editor" | "staff-list" | "payment-providers"
   | "table-orders-tabs"
   | "appearance-editor" | "appearance-preview" | "promo-tabs" | "domain-form" | "billing-plans"

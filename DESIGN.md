@@ -9,7 +9,7 @@ Arah visual yang mengikat semua UI Marky. Disusun untuk dibaca agen (antislop R-
 
 ### 1. Dashboard merchant: monokrom, tetap
 
-- Palet shadcn netral yang sudah ada di `src/app/globals.css`. Jangan diwarnai ulang.
+- Palet shadcn netral yang sudah ada di `src/app/globals.css`. Jangan diwarnai ulang. Pengecualian: grafik dan penanda seri boleh memakai palet Sunkist (`--chart-1..6`, `--trend-good`, `--trend-bad`); kerangka dashboard (menu, tombol, teks) tetap monokrom.
 - Hitam `#0a0a0a` untuk aksi utama, abu `#71717a` untuk teks sekunder, garis `#e4e4e7`.
 - Merah hanya untuk tindakan yang merusak (Batalkan, Hapus).
 - Status dibedakan dengan isi (latar hitam vs garis tepi) dan teks, bukan warna saja.

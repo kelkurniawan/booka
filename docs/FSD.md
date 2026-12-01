@@ -115,7 +115,7 @@ Di luar lingkup: pembayaran langganan otomatis (perubahan paket masih manual lew
 | Kelola booking pelanggan | `/pesanan/[token]`, `/pesanan/[token]/ubah-jadwal`, `/pesanan/[token]/pengingat`, `/api/pesanan/[token]/*` | F4 | live |
 | Notifikasi dan pengingat | `/api/cron/reminders`, `public/sw.js` | Kesiapan rilis, F4 | live |
 | Mesin booking | `/api/bookings`, `/api/bookings/[id]/status`, `/api/slots`, `/api/slots/nearest`, `/api/webhooks/[provider]`, `/api/cron/cancel-unpaid` | Phase 4 sampai 6 | live |
-| Analitik | `/dashboard/analitik` | Studio | live (bagian funnel belum rilis) |
+| Analitik | `/dashboard/analitik`, `/dashboard/analitik/csv` | Studio | live (bagian funnel belum rilis) |
 | Domain sendiri | `/dashboard/domain`, `src/proxy.ts` | Studio | live |
 | Pengaturan | `/dashboard/settings`, `/dashboard/settings/ekspor` | Phase 3, F3, F4 | live |
 | Langganan | `/dashboard/billing` | Phase 3 | live |
@@ -518,9 +518,11 @@ Konvensi: kode galat dan pesan diambil dari `docs/ERROR-CODES.md`. Pesan "(galat
 #### UC-33 Analitik dan funnel (Studio)
 - Aktor: merchant Studio.
 - Pemicu: `/dashboard/analitik`.
-- Alur utama: ringkasan dan grafik kolom dari data booking; bagian funnel (belum rilis) menampilkan Kunjungan, Memilih layanan, Lanjut ke data diri, Booking dibuat, Dibayar, per kanal dan per rentang 7, 30, atau 90 hari lewat RPC `funnel_summary`, plus kalimat langkah dengan penurunan terbesar.
+- Alur utama: halaman dibangun dari bagian-bagian yang dimuat terpisah: Ringkasan (enam kartu dengan perubahan dibanding periode sebelumnya), tren Uang masuk (garis putus-putus untuk periode pembanding), cara bayar dan DP ditahan, booking per hari dan jam ramai, layanan teratas, utilisasi meja, serta funnel per kanal. Rentang 7 hari, 30 hari, 90 hari, atau 1 tahun, dengan filter layanan. Setiap bagian dihitung di SQL lewat satu RPC `analytics_*` (`security definer`, dibatasi `auth.uid()`); satu bagian yang gagal tampil sebagai kartu galat sendiri lewat error boundary, bagian lain tetap hidup. Kartu Belum tertagih membuka Booking tab "Perlu tindakan".
+- Unduh CSV: `GET /dashboard/analitik/csv` memverifikasi sesi sendiri (`getUser()`), hanya Studio, dan mengekspor bagian yang berhasil dimuat (ekspor parsial). Sel yang diawali `=`, `+`, `-`, `@` dinetralkan agar tidak dibaca sebagai rumus.
+- Galat: `UNAUTHENTICATED` (401), `ANALYTICS_TIER_REQUIRED` (403), `ANALYTICS_RANGE_INVALID` (400, dari BK105), `ANALYTICS_LOAD_FAILED` (500); lihat `docs/ERROR-CODES.md`.
 - Hasil akhir: konversi sama dengan Dibayar dibagi Kunjungan; kejadian disimpan 13 bulan.
-- Aturan terkait: halaman ini hanya untuk tier `STUDIO` (selain itu ditolak di halaman); kejadian tanpa IP, tanpa user agent, tanpa data pelanggan; `PAID` dan `BOOKED` ditulis server sehingga angka Dibayar tidak mungkin melebihi Booking dibuat.
+- Aturan terkait: DECISIONS #46; sampel kurang dari 10 atau pembanding 0 tampil "Data belum cukup"; halaman ini hanya untuk tier `STUDIO` (selain itu ditolak di halaman); kejadian tanpa IP, tanpa user agent, tanpa data pelanggan; `PAID` dan `BOOKED` ditulis server sehingga angka Dibayar tidak mungkin melebihi Booking dibuat.
 
 #### UC-34 Domain sendiri (Studio)
 - Aktor: merchant Studio.
@@ -1077,7 +1079,7 @@ Keduanya sekali sehari karena batas cron paket Vercel Hobby.
 
 ## Lampiran C. Garis waktu migration menurut fase
 
-Total 77 berkas di `supabase/migrations/`.
+Total 87 berkas di `supabase/migrations/`.
 
 | Fase | Berkas (prefiks tanggal) | Isi |
 | --- | --- | --- |
@@ -1099,6 +1101,7 @@ Total 77 berkas di `supabase/migrations/`.
 | Indeks FK dan QRIS maksimum | `20261124000100`, `20261124000200` | Indeks penutup, trigger BK037 |
 | F11 (belum rilis) | `20261125000100` sampai `20261125000600` | Enum funnel, tautan iklan dan link, kejadian dan atribusi, rate limit kejadian, kunci panduan, perbaikan review |
 | F12 (belum rilis) | `20261126000100` sampai `20261126001500` (tanpa `001100`) | Enum, skema lapangan, pembacaan dan simpan, pengerasan, mesin booking, voucher total sewa, aturan harga publik, penjaga jadwal ulang, `save_court_service` (plus `p_activate`), onboarding, path foto, pindah ke lapangan, kunci panduan, reload PostgREST |
+| Analitik Sunkist | `20261202000100` sampai `20261202000300` | RPC ringkasan dan uang masuk, bagian analitik lain, `paid_orders` |
 
 ## Lampiran D. Catatan selisih dokumen
 
