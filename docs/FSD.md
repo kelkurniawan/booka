@@ -843,7 +843,7 @@ Nilai env tidak ditulis di dokumen ini. Daftar bersumber dari `docs/SETUP.md`, `
 | Integrasi | Fungsi | Variabel env |
 | --- | --- | --- |
 | Supabase Auth, Postgres, Storage | Identitas, data, RLS, bucket `merchant-media` dan `staff-clip-uploads` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (atau `NEXT_PUBLIC_SUPABASE_ANON_KEY`), `SUPABASE_SECRET_KEY` (atau `SUPABASE_SERVICE_ROLE_KEY`) |
-| Enkripsi kredensial | AES-256-GCM untuk token gateway dan langganan push; juga garam hash IP | `TOKEN_ENCRYPTION_KEY` |
+| Enkripsi kredensial | AES-256-GCM untuk token gateway dan langganan push; garam hash IP batas laju (`IP_HASH_SALT`, jatuh ke `TOKEN_ENCRYPTION_KEY` bila kosong) | `TOKEN_ENCRYPTION_KEY`, `IP_HASH_SALT` |
 | Midtrans | QRIS merchant, OAuth Connect (program platform) atau Server Key manual; webhook `/api/webhooks/MIDTRANS` | `MIDTRANS_CLIENT_ID`, `MIDTRANS_CLIENT_SECRET`, `MIDTRANS_ENV` |
 | Xendit | QRIS merchant (xenPlatform atau Server Key manual plus Callback Token); webhook `/api/webhooks/XENDIT` | `XENDIT_CLIENT_ID`, `XENDIT_CLIENT_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_ENV` |
 | Vercel Cron | `cancel-unpaid` (20:00 UTC) dan `reminders` (01:00 UTC), diautentikasi bearer | `CRON_SECRET` |

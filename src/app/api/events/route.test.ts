@@ -95,3 +95,16 @@ test("23514 -> ulangi sekali dengan atribusi null", async () => {
   assert.equal(inserts[1].referrer_host, null);
   assert.equal(inserts[1].kind, "VIEW");
 });
+
+test("atribusi berisi NUL atau karakter kontrol -> 400 di POST, tanpa menyentuh database", async () => {
+  const { POST } = await import("./route");
+  const send = (attribution: Record<string, unknown>) =>
+    POST(new Request("http://localhost/api/events", { method: "POST", body: JSON.stringify({ ...body, attribution }) }) as never);
+  for (const bad of ["ig\u0000bio", "a\u001fb", "a\nb"]) {
+    const res = await send({ ...body.attribution, utmSource: bad });
+    assert.equal(res.status, 400, JSON.stringify(bad));
+    assert.deepEqual(await res.json(), { error: "Data kejadian tidak valid" });
+  }
+  const { eventBodySchema } = await import("@/lib/validations/funnel");
+  assert.equal(eventBodySchema.safeParse({ ...body, attribution: { ...body.attribution, utmSource: "ig" } }).success, true);
+});

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { ROUTES } from "@/lib/routes";
@@ -347,6 +348,7 @@ export default async function MerchantPublicPage({
       vouchers={vouchers}
       links={links}
       contacts={contacts}
+      nonce={(await headers()).get("x-nonce") ?? undefined}
     />
     </>
   );

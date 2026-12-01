@@ -9,8 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { orderActionSchema } from "@/lib/validations/table-order";
 
 const reply = (code: string) => {
-  const { status, message } = mapOrderError(code);
-  return NextResponse.json({ error: code, message }, { status });
+  const { code: error, status, message } = mapOrderError(code);
+  return NextResponse.json({ error, message }, { status });
 };
 
 /** POST /api/meja/status/[token]: batal, pindah ke kasir, atau bayar online. Token adalah kuncinya. */

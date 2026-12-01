@@ -96,3 +96,24 @@ test("body rusak -> 400; layanan tidak aktif -> 404; durasi di luar batas -> 400
   const r = await handleBooking(post(body), { createClient: () => f.client as never, findProvider: async () => null, schedule: () => {}, ipHash: () => "h" });
   assert.equal(r.status, 404);
 });
+
+test("NUL atau karakter kontrol di nama/catatan -> 400 validasi, create_booking tidak dipanggil", async () => {
+  for (const over of [
+    { customer_name: "Bu\u0000di" },
+    { customer_name: "Bu\tdi" },
+    { customerNote: "catatan\u0000" },
+    { customerNote: "a\u0007b" },
+  ]) {
+    const { f, res } = run({ ...body, ...over });
+    const r = await res;
+    assert.equal(r.status, 400, JSON.stringify(over));
+    assert.equal((await r.json()).error, "Data booking tidak valid");
+    assert.equal(f.rpcCalls.some((c) => c.name === "create_booking"), false);
+  }
+});
+
+test("catatan multi-baris dengan tab tetap diterima", async () => {
+  const { f, res } = run({ ...body, customerNote: "baris 1\n\tbaris 2" }, { code: "BK070" });
+  await res;
+  assert.equal(f.rpcCalls.find((c) => c.name === "create_booking")!.args.p_customer_note, "baris 1\n\tbaris 2");
+});

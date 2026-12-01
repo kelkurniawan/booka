@@ -5,6 +5,8 @@ import type { AdChannel } from "@/types/database";
 import { LINK_PLACEMENTS } from "@/lib/funnel/link-placement";
 import { isSafeLinkUrl, isValidGa4Id, isValidMetaPixelId, isValidTiktokPixelId } from "@/lib/funnel/pixel-ids";
 
+import { CONTROL_CHAR_MESSAGE, isSingleLineText } from "./text";
+
 export const AD_CHANNELS = ["IG_BIO", "META_ADS", "TIKTOK_ADS", "WA_STATUS", "OTHER"] as const satisfies readonly AdChannel[];
 
 export const adLinkSchema = z.object({
@@ -63,7 +65,7 @@ export const trackingSchema = z
     }
   });
 
-const attr = (max: number) => z.string().max(max).nullable();
+const attr = (max: number) => z.string().max(max).refine(isSingleLineText, CONTROL_CHAR_MESSAGE).nullable();
 
 export const eventBodySchema = z.object({
   merchantId: z.guid(),

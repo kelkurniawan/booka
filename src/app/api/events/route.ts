@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { extractClientIp, hashClientIp } from "@/lib/booking/rate-limit";
+import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import { readBodyText } from "@/lib/http/read-body";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { eventBodySchema } from "@/lib/validations/funnel";
@@ -28,13 +28,9 @@ const defaultDeps = (): EventDeps => {
       return !!data;
     },
     async allowed(ipHash, merchantId) {
-      const { data, error } = await admin.rpc("check_event_rate_limit", { p_ip_hash: ipHash, p_merchant_id: merchantId });
+      const result = await admin.rpc("check_event_rate_limit", { p_ip_hash: ipHash, p_merchant_id: merchantId });
       // Fail-open: analitik tidak boleh memblokir apa pun.
-      if (error) {
-        console.error("[api/events] rate limit gagal, melanjutkan", { error });
-        return true;
-      }
-      return !!data;
+      return rateLimitAllows(result, "allow", { route: "api/events" });
     },
     async insert(row) {
       const { error } = await admin.from("funnel_events").insert(row as never);

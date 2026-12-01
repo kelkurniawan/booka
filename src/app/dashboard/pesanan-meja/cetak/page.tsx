@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- QR berupa data URL. */
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -9,11 +10,14 @@ import { createClient } from "@/lib/supabase/server";
 
 import { PrintButton } from "@/components/orders/print-button";
 
+import { parsePrintTableParam } from "./table-param";
+
 export const metadata: Metadata = { title: "Cetak QR meja" };
 
-export default async function PrintQrPage({ searchParams }: { searchParams: Promise<{ meja?: string }> }) {
-  const { meja } = await searchParams;
+export default async function PrintQrPage({ searchParams }: { searchParams: Promise<{ meja?: string | string[] }> }) {
   const { user, merchant } = await requireMerchant();
+  const meja = parsePrintTableParam((await searchParams).meja);
+  if (meja === null) notFound();
   const supabase = await createClient();
 
   let query = supabase.from("dining_tables").select("id, name, qr_token").eq("merchant_id", user.id);

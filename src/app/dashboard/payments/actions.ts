@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 
+import { validateKeyEnvironment } from "@/lib/payments/environment";
 import { storeMerchantCredential } from "@/lib/payments/credentials";
 import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -60,6 +61,20 @@ export async function saveManualKey(
     webhookToken: formData.get("webhookToken") || undefined,
   });
   if (!parsed.success) return toFieldErrors(parsed.error);
+
+  // BK108: kunci uji ditolak di produksi; kunci sandbox berlabel Production juga ditolak.
+  const environmentError = validateKeyEnvironment(
+    parsed.data.provider,
+    parsed.data.serverKey,
+    parsed.data.environment,
+  );
+  if (environmentError) {
+    return {
+      status: "error",
+      message: environmentError,
+      fieldErrors: { environment: environmentError },
+    };
+  }
 
   const supabase = await createClient();
   const {

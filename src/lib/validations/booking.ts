@@ -3,6 +3,7 @@ import { z } from "zod";
 import { normalizeVoucherCode, VOUCHER_CODE_PATTERN } from "@/lib/booking/voucher";
 import { eventBodySchema } from "./funnel";
 import { usernameSchema, whatsappSchema } from "./merchant";
+import { CONTROL_CHAR_MESSAGE, isMultiLineText, isSingleLineText } from "./text";
 
 /**
  * Sama persis dengan constraint `bookings_customer_name_length` di
@@ -16,7 +17,18 @@ export const customerNameSchema = z
   .string()
   .trim()
   .min(2, "Nama minimal 2 karakter")
-  .max(80, "Nama maksimal 80 karakter");
+  .max(80, "Nama maksimal 80 karakter")
+  .refine(isSingleLineText, CONTROL_CHAR_MESSAGE);
+
+/** Catatan pelanggan untuk merchant, opsional. */
+const customerNoteSchema = z
+  .string()
+  .trim()
+  .max(300, "Catatan maksimal 300 karakter")
+  .refine(isMultiLineText, CONTROL_CHAR_MESSAGE)
+  .transform((v) => v || null)
+  .nullable()
+  .default(null);
 
 /**
  * `bookings_customer_whatsapp_format` memakai pola E.164 yang persis sama
@@ -65,13 +77,7 @@ export const checkoutSchema = z.object({
   // Sewa lapangan: null courtId = "Mana saja"; keduanya null untuk layanan lain.
   courtId: z.uuid("Lapangan tidak valid").nullable().default(null),
   durationMinutes: z.number().int("Lama main tidak valid").min(30, "Lama main tidak valid").max(480, "Lama main tidak valid").nullable().default(null),
-  customerNote: z
-    .string()
-    .trim()
-    .max(300, "Catatan maksimal 300 karakter")
-    .transform((v) => v || null)
-    .nullable()
-    .default(null),
+  customerNote: customerNoteSchema,
 });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
@@ -102,13 +108,7 @@ export const createBookingRequestSchema = z.object({
   // Sewa lapangan: null courtId = "Mana saja"; durasi dalam menit (DB yang memvalidasi kelipatan).
   courtId: z.uuid().nullable().default(null),
   durationMinutes: z.number().int().min(30).max(480).nullable().default(null),
-  customerNote: z
-    .string()
-    .trim()
-    .max(300, "Catatan maksimal 300 karakter")
-    .transform((v) => v || null)
-    .nullable()
-    .default(null),
+  customerNote: customerNoteSchema,
   // Atribusi funnel, opsional: klien lama tanpa dua field ini tetap valid.
   // .catch(null): analitik tidak boleh membuat booking ditolak (400) bila bentuknya salah.
   sessionId: z.uuid().nullable().default(null).catch(null),

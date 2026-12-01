@@ -8,18 +8,31 @@
  * Tanpa advanced matching: tidak ada nama, nomor WA, atau email yang dikirim.
  */
 import Script from "next/script";
+import { useSyncExternalStore } from "react";
 
 import { PIXEL_EVENTS, type FunnelStep } from "@/lib/funnel/events";
 
 import { pixelSnippets, type PixelIds } from "./pixel-snippets";
 
+const noSubscribe = () => () => {};
+
+/**
+ * Nonce CSP dokumen yang sedang tampil, dibaca dari skrip Next yang sudah ada.
+ * Bukan dari props server: setelah navigasi sisi klien CSP yang berlaku tetap
+ * milik dokumen awal, sedangkan x-nonce request RSC sudah berbeda.
+ */
+const documentNonce = () => document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce ?? "";
+
 export function PixelScripts({ ids }: { ids: PixelIds }) {
   const s = pixelSnippets(ids);
+  // null di server; skrip afterInteractive baru disisipkan di browser.
+  const nonce = useSyncExternalStore(noSubscribe, documentNonce, () => null);
+  if (nonce === null) return null;
   return (
     <>
-      {s.meta ? <Script id="pixel-meta" strategy="afterInteractive">{s.meta}</Script> : null}
-      {s.tiktok ? <Script id="pixel-tiktok" strategy="afterInteractive">{s.tiktok}</Script> : null}
-      {s.ga4 ? <Script id="pixel-ga4" strategy="afterInteractive">{s.ga4}</Script> : null}
+      {s.meta ? <Script id="pixel-meta" strategy="afterInteractive" nonce={nonce}>{s.meta}</Script> : null}
+      {s.tiktok ? <Script id="pixel-tiktok" strategy="afterInteractive" nonce={nonce}>{s.tiktok}</Script> : null}
+      {s.ga4 ? <Script id="pixel-ga4" strategy="afterInteractive" nonce={nonce}>{s.ga4}</Script> : null}
     </>
   );
 }

@@ -4,6 +4,12 @@ import { NextResponse } from "next/server";
 
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
+import {
+  PaymentUnverifiableError,
+  verifyMidtransPayment,
+  verifyXenditPayment,
+} from "@/lib/payments/verify-payment";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { PaymentProvider } from "@/types/database";
 
@@ -24,6 +30,8 @@ export type OrderWebhookDeps = {
     channel: string | null,
     transactionId: string | null,
   ) => Promise<{ result: string | null; error: { code?: string; message: string } | null }>;
+  /** fetch ke API status gateway (verifikasi ulang). */
+  fetch: typeof fetch;
 };
 
 const defaultDeps: OrderWebhookDeps = {
@@ -46,6 +54,7 @@ const defaultDeps: OrderWebhookDeps = {
     });
     return { result: data, error };
   },
+  fetch: (...args) => fetch(...args),
 };
 
 /**
@@ -86,17 +95,55 @@ export async function handleOrderWebhook(
     return NextResponse.json({ error: "Signature tidak valid" }, { status: 401 });
   }
 
-  if (!event.paid) return NextResponse.json({ ok: true });
-  if (!Number.isInteger(event.amount)) {
-    console.error("[webhooks/meja] nominal tidak terbaca", { provider, paymentId: payment.id });
+  // Koneksi uji di produksi live-only: tanpa verifikasi dan tanpa pelunasan, 200 supaya tidak diulang.
+  if (isSandboxBlocked(credential.environment)) {
+    console.warn(`[webhooks/meja] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
+      provider,
+      paymentId: payment.id,
+    });
     return NextResponse.json({ ok: true });
   }
 
-  const settled = await deps.settle(payment.id, event.amount, event.channel, event.transactionId);
+  if (!event.paid) return NextResponse.json({ ok: true });
+
+  // Status dan nominal dari API gateway, bukan dari notifikasi (M1, M2).
+  // Xendit: transactionId notifikasi invoice adalah id invoice.
+  let verified;
+  try {
+    verified =
+      provider === "MIDTRANS"
+        ? await verifyMidtransPayment(event.reference, credential.credential, deps.fetch, credential.environment)
+        : await verifyXenditPayment({ kind: "invoice", id: event.transactionId ?? "" }, credential.credential, deps.fetch);
+    // API status bisa tertinggal dari notifikasi: PENDING diulang (503), bukan dibuang.
+    if (verified.status === "PENDING") throw new PaymentUnverifiableError("API gateway masih mencatat PENDING");
+  } catch (cause) {
+    console.error("[webhooks/meja] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
+      provider,
+      paymentId: payment.id,
+      error: cause instanceof Error ? cause.message : String(cause),
+    });
+    return NextResponse.json(
+      { error: "BK107", message: "Pembayaran belum bisa diverifikasi ke gateway. Coba lagi nanti." },
+      { status: 503 },
+    );
+  }
+  if (verified.status !== "PAID" || verified.reference !== event.reference || !Number.isInteger(verified.amount)) {
+    console.warn("[webhooks/meja] BK106 notifikasi lunas tidak cocok dengan API gateway", {
+      provider,
+      paymentId: payment.id,
+      status: verified.status,
+      amount: verified.amount,
+      referenceMatches: verified.reference === event.reference,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  // Nominal diperiksa settle_order_payment terhadap baris pembayaran (BK102).
+  const settled = await deps.settle(payment.id, verified.amount, event.channel, verified.transactionId);
   if (settled.error) {
     // BK102: mengulang tidak akan mengubah nominal; butuh pemeriksaan manual.
     if (settled.error.code === "BK102") {
-      console.error("[webhooks/meja] nominal tidak cocok", { provider, paymentId: payment.id, amount: event.amount });
+      console.error("[webhooks/meja] nominal tidak cocok", { provider, paymentId: payment.id, amount: verified.amount });
       return NextResponse.json({ ok: true });
     }
     console.error("[webhooks/meja] gagal melunasi", { paymentId: payment.id, code: settled.error.code });

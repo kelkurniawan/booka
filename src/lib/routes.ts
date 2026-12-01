@@ -99,12 +99,27 @@ export function isGuestOnlyPath(pathname: string): boolean {
 
 /**
  * Membersihkan parameter `?next=` agar hanya menerima path internal.
- * Menolak URL absolut dan `//host` yang bisa dipakai untuk open redirect.
+ * Browser membuang tab/newline dari URL, jadi `/%09/evil.com` bisa jadi
+ * `//evil.com`; karena itu nilai didekode sekali lalu diperiksa, dan hasil
+ * parse harus tetap di origin internal.
  */
 export function sanitizeRedirect(value: string | null, fallback: string = ROUTES.dashboard) {
-  if (!value) return fallback;
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+  if (!value || !value.startsWith("/")) return fallback;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
     return fallback;
   }
-  return value;
+  if (/[\x00-\x20\x7f\\]/.test(decoded) || decoded.startsWith("//")) return fallback;
+  const base = "https://marky.invalid";
+  let url: URL;
+  try {
+    url = new URL(value, base);
+  } catch {
+    return fallback;
+  }
+  // new URL meruntuhkan dot-segment: `/.//evil.com` jadi pathname `//evil.com`.
+  if (url.origin !== base || /^[/\\]{2}/.test(url.pathname)) return fallback;
+  return url.pathname + url.search + url.hash;
 }

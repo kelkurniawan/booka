@@ -62,4 +62,23 @@ test("errcode dipetakan, teks Postgres tidak bocor", async () => {
   const b = await run(broken.value);
   assert.equal(b.status, 500);
   assert.doesNotMatch(JSON.stringify(b.json), /duplicate|orders_x/);
+  // SQLSTATE mentah tidak pernah jadi kode balasan (ZAP R1).
+  assert.equal(b.json.error, "ORDER_FAILED");
+});
+
+test("NUL atau karakter kontrol di isian teks: 422 BK092 tanpa menyentuh database", async () => {
+  const d = deps();
+  for (const bad of [
+    { ...body, customerName: "Ta\u0000mu" },
+    { ...body, customerName: "Ta\nmu" },
+    { ...body, note: "pedas\u0000" },
+    { ...body, items: [{ id: ID, qty: 1, note: "tanpa\u0001es" }] },
+  ]) {
+    const { status, json } = await run(d.value, bad);
+    assert.equal(status, 422, JSON.stringify(bad));
+    assert.equal(json.error, "BK092");
+  }
+  assert.equal(d.created(), 0);
+  // Catatan multi-baris tetap sah.
+  assert.equal((await run(d.value, { ...body, note: "pedas\n\tkuah pisah" })).status, 201);
 });

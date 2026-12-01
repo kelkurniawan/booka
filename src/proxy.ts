@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 
 import { handleCustomDomain } from "@/lib/domains/proxy";
 import { isAppHost } from "@/lib/domains/routing";
+import { buildCsp } from "@/lib/security-headers";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /**
@@ -13,6 +14,20 @@ import { updateSession } from "@/lib/supabase/proxy";
  * hidup, jadi tidak ada sesi yang perlu disegarkan.
  */
 export async function proxy(request: NextRequest) {
+  // Nonce baru per request. Next membaca nonce dari header CSP request saat
+  // render dan memasangnya di skripnya sendiri; header request ini diteruskan
+  // oleh setiap NextResponse.next/rewrite({ request }) di bawah.
+  const nonce = btoa(crypto.randomUUID());
+  const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development" });
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
+
+  const response = await route(request);
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+async function route(request: NextRequest) {
   // x-forwarded-host bisa berupa daftar "a, b" bila melewati beberapa proxy;
   // yang pertama adalah host yang diminta pengunjung.
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")

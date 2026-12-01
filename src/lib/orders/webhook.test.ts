@@ -58,6 +58,27 @@ test("parse: status yang belum lunas", () => {
   });
 });
 
+/** Jawaban API status gateway palsu; bawaan: Midtrans settlement Rp93.500 untuk REF. */
+function gatewayFetch(response: { status: number; body: unknown } | "offline", calls: string[] = []) {
+  return (async (url: string | URL | Request) => {
+    calls.push(String(url));
+    if (response === "offline") throw new TypeError("fetch failed");
+    return new Response(JSON.stringify(response.body), { status: response.status });
+  }) as typeof fetch;
+}
+
+const midtransStatus = (over: Record<string, unknown> = {}) => ({
+  status: 200,
+  body: {
+    status_code: "200",
+    transaction_status: "settlement",
+    order_id: REF,
+    gross_amount: "93500.00",
+    transaction_id: "trx-api",
+    ...over,
+  },
+});
+
 function deps(over: Partial<OrderWebhookDeps> = {}) {
   const settled: unknown[][] = [];
   const value: OrderWebhookDeps = {
@@ -68,6 +89,7 @@ function deps(over: Partial<OrderWebhookDeps> = {}) {
       settled.push(args);
       return { result: "PAID", error: null };
     },
+    fetch: gatewayFetch(midtransStatus()),
     ...over,
   };
   return { value, settled };
@@ -76,10 +98,13 @@ function deps(over: Partial<OrderWebhookDeps> = {}) {
 const run = (d: OrderWebhookDeps, body = midtrans()) =>
   handleOrderWebhook("MIDTRANS", parseOrderWebhook("MIDTRANS", body)!, body, {}, d);
 
-test("lunas dengan signature sah memanggil pelunasan sekali", async () => {
-  const d = deps();
+test("lunas dengan signature sah memanggil pelunasan sekali, id transaksi dari API", async () => {
+  const calls: string[] = [];
+  const d = deps({ fetch: gatewayFetch(midtransStatus(), calls) });
   assert.equal((await run(d.value)).status, 200);
-  assert.deepEqual(d.settled, [["p1", 93500, "bank_transfer", "trx-1"]]);
+  assert.deepEqual(d.settled, [["p1", 93500, "bank_transfer", "trx-api"]]);
+  // Kredensial SANDBOX: host sandbox walau kunci tanpa SB-.
+  assert.deepEqual(calls, [`https://api.sandbox.midtrans.com/v2/${REF}/status`]);
 });
 
 test("signature palsu: 401 tanpa pelunasan", async () => {
@@ -90,7 +115,8 @@ test("signature palsu: 401 tanpa pelunasan", async () => {
 
 test("callback token Xendit salah: 401", async () => {
   const d = deps();
-  const body = { external_id: REF, amount: 93500, status: "PAID" };
+  d.value.fetch = gatewayFetch({ status: 200, body: { id: "inv-1", external_id: REF, status: "PAID", amount: 93500 } });
+  const body = { id: "inv-1", external_id: REF, amount: 93500, status: "PAID" };
   const event = parseOrderWebhook("XENDIT", body)!;
   assert.equal((await handleOrderWebhook("XENDIT", event, body, { "x-callback-token": "salah" }, d.value)).status, 401);
   assert.equal((await handleOrderWebhook("XENDIT", event, body, { "x-callback-token": "cb-token" }, d.value)).status, 200);
@@ -112,4 +138,76 @@ test("nominal beda dibalas 200, gangguan database dibalas 500", async () => {
   assert.equal((await run(broken.value)).status, 500);
   const lookup = deps({ findPayment: async () => ({ data: null, error: new Error("db") }) });
   assert.equal((await run(lookup.value)).status, 500);
+});
+
+test("verifikasi: notifikasi settlement tetapi API masih pending (tertinggal) -> 503 BK107 tanpa pelunasan", async () => {
+  const d = deps({ fetch: gatewayFetch(midtransStatus({ status_code: "201", transaction_status: "pending" })) });
+  const res = await run(d.value);
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "BK107");
+  assert.equal(d.settled.length, 0);
+});
+
+test("verifikasi: API bilang gagal (expire) atau lunas tanpa nominal", async () => {
+  const failed = deps({ fetch: gatewayFetch(midtransStatus({ status_code: "407", transaction_status: "expire" })) });
+  assert.equal((await run(failed.value)).status, 200);
+  const noAmount = deps({ fetch: gatewayFetch(midtransStatus({ gross_amount: undefined })) });
+  assert.equal((await run(noAmount.value)).status, 503);
+  assert.equal(failed.settled.length + noAmount.settled.length, 0);
+});
+
+test("sandbox diblokir (produksi live-only): 200 tanpa verifikasi dan tanpa pelunasan", async (t) => {
+  const saved = { VERCEL_ENV: process.env.VERCEL_ENV, ALLOW: process.env.ALLOW_SANDBOX_PAYMENTS };
+  t.after(() => {
+    process.env.VERCEL_ENV = saved.VERCEL_ENV;
+    process.env.ALLOW_SANDBOX_PAYMENTS = saved.ALLOW;
+    if (saved.VERCEL_ENV === undefined) delete process.env.VERCEL_ENV;
+    if (saved.ALLOW === undefined) delete process.env.ALLOW_SANDBOX_PAYMENTS;
+  });
+  process.env.VERCEL_ENV = "production";
+  delete process.env.ALLOW_SANDBOX_PAYMENTS;
+  const warnings: string[] = [];
+  const warn = t.mock.method(console, "warn", (...args: unknown[]) => warnings.push(String(args[0])));
+  t.after(() => warn.mock.restore());
+
+  const calls: string[] = [];
+  const d = deps({ fetch: gatewayFetch(midtransStatus(), calls) });
+  assert.equal((await run(d.value)).status, 200);
+  assert.equal(d.settled.length, 0);
+  assert.equal(calls.length, 0);
+  assert.ok(warnings.some((w) => w.includes("BK108")));
+});
+
+test("verifikasi: API gateway gagal -> 503 BK107 tanpa pelunasan", async () => {
+  for (const response of [{ status: 500, body: {} }, "offline"] as const) {
+    const d = deps({ fetch: gatewayFetch(response) });
+    const res = await run(d.value);
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error, "BK107");
+    assert.equal(d.settled.length, 0);
+  }
+});
+
+test("verifikasi: pelunasan memakai nominal dari API, bukan dari notifikasi", async () => {
+  const d = deps({ fetch: gatewayFetch(midtransStatus({ gross_amount: "90000.00" })) });
+  assert.equal((await run(d.value)).status, 200);
+  // settle_order_payment yang menolak nominal beda (BK102).
+  assert.deepEqual(d.settled, [["p1", 90000, "bank_transfer", "trx-api"]]);
+});
+
+test("verifikasi Xendit: invoice belum dibayar atau milik referensi lain -> tanpa pelunasan", async () => {
+  const calls: string[] = [];
+  const body = { id: "inv-1", external_id: REF, amount: 93500, status: "PAID" };
+  const event = parseOrderWebhook("XENDIT", body)!;
+  const headers = { "x-callback-token": "cb-token" };
+  for (const [invoice, status] of [
+    // PENDING: API tertinggal dari notifikasi, diulang (BK107).
+    [{ id: "inv-1", external_id: REF, status: "PENDING", amount: 93500 }, 503],
+    [{ id: "inv-1", external_id: "ord_lain_1", status: "PAID", amount: 93500 }, 200],
+  ] as const) {
+    const d = deps({ fetch: gatewayFetch({ status: 200, body: invoice }, calls) });
+    assert.equal((await handleOrderWebhook("XENDIT", event, body, headers, d.value)).status, status);
+    assert.equal(d.settled.length, 0);
+  }
+  assert.deepEqual(calls, ["https://api.xendit.co/v2/invoices/inv-1", "https://api.xendit.co/v2/invoices/inv-1"]);
 });

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { mapBookingError } from "@/lib/booking/errors";
-import { extractClientIp, hashClientIp } from "@/lib/booking/rate-limit";
+import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import type { CheckVoucherResult } from "@/lib/booking/voucher";
 import { readBodyText } from "@/lib/http/read-body";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -15,7 +15,7 @@ const MAX_BODY_BYTES = 1024;
  *
  * Cek kode voucher untuk satu layanan (Keputusan 11). Tidak menerima nomor
  * WhatsApp, jadi tidak bisa dipakai menebak riwayat pelanggan. Rate limit
- * 10 per ip+merchant per 15 menit; gagal memeriksa rate limit = ditolak (503).
+ * 10 per ip+merchant per 15 menit; gagal memeriksa rate limit = ditolak (429).
  */
 export const POST = (request: NextRequest) => handleVoucherCheck(request);
 
@@ -54,21 +54,12 @@ export async function handleVoucherCheck(
   }
 
   const ipHashValue = ipHash(request.headers);
-  const { data: allowed, error: rateError } = await supabase.rpc("check_voucher_rate_limit", {
+  const rate = await supabase.rpc("check_voucher_rate_limit", {
     p_ip_hash: ipHashValue,
     p_merchant_id: merchant.id,
   });
-  if (rateError) {
-    console.error("[api/vouchers/check] rate limit gagal, menolak (fail-closed)", {
-      merchantId: merchant.id,
-      error: rateError,
-    });
-    return NextResponse.json(
-      { error: "Pemeriksaan kode sedang gangguan. Coba lagi sebentar." },
-      { status: 503 },
-    );
-  }
-  if (!allowed) {
+  // Gagal tertutup: tanpa batas laju, endpoint ini jadi alat menebak kode rahasia.
+  if (!rateLimitAllows(rate, "deny", { route: "api/vouchers/check", merchantId: merchant.id })) {
     return NextResponse.json(
       { error: "Terlalu banyak percobaan kode. Coba lagi beberapa menit lagi." },
       { status: 429 },

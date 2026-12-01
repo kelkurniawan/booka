@@ -21,6 +21,12 @@ export type QrisChargeParams = {
   /** Server Key (Midtrans) / Secret Key (Xendit) merchant, plaintext, sudah didekripsi pemanggil. */
   credential: string;
   /**
+   * Batas bayar booking (`bookings.expires_at`, ISO 8601). QR berakhir paling
+   * lambat saat itu, supaya pelanggan tidak bisa membayar booking yang sudah
+   * dibatalkan cron (temuan L3). Tanpa ini Xendit memakai 48 jam.
+   */
+  expiresAt: string;
+  /**
    * URL webhook Marky untuk transaksi ini (lihat webhook-url.ts). Midtrans
    * mengirimnya sebagai header X-Override-Notification sehingga merchant tidak
    * wajib mengisi Payment Notification URL sendiri. Xendit mengabaikannya:

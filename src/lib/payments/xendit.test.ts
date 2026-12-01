@@ -6,11 +6,12 @@ import type { ChargeRejectedError as ChargeRejectedErrorType } from "./errors";
 import type { PaymentProviderAdapter } from "./types";
 
 let getXenditBaseUrl: (environment: "SANDBOX" | "PRODUCTION") => string;
+let xenditExpiresAt: typeof import("./xendit").xenditExpiresAt;
 let xenditAdapter: PaymentProviderAdapter;
 let ChargeRejectedError: typeof ChargeRejectedErrorType;
 
 before(async () => {
-  ({ getXenditBaseUrl, xenditAdapter } = await import("./xendit"));
+  ({ getXenditBaseUrl, xenditAdapter, xenditExpiresAt } = await import("./xendit"));
   ({ ChargeRejectedError } = await import("./errors"));
 });
 
@@ -99,6 +100,10 @@ after(() => {
   global.fetch = originalFetch;
 });
 
+// Batas bayar booking (bookings.expires_at) dalam format PostgREST.
+// Format PostgREST dengan mikrodetik, 15 menit dari sekarang.
+const HOLD_UNTIL = new Date(Date.now() + 15 * 60_000).toISOString().replace("Z", "456+00:00");
+
 function mockFetchOnce(status: number, jsonBody: unknown) {
   global.fetch = (async (url: string | URL, init?: RequestInit) => {
     lastCall = { url: String(url), init: init ?? {} };
@@ -122,6 +127,7 @@ test("createQrisCharge: memanggil /qr_codes dengan channel_code QRIS dan Basic a
     amount: 200000,
     environment: "SANDBOX",
     credential: "xnd_development_secret",
+    expiresAt: HOLD_UNTIL,
   });
 
   assert.equal(lastCall?.url, "https://api.xendit.co/qr_codes");
@@ -130,17 +136,25 @@ test("createQrisCharge: memanggil /qr_codes dengan channel_code QRIS dan Basic a
     headers.Authorization,
     `Basic ${Buffer.from("xnd_development_secret:").toString("base64")}`,
   );
+  // Bentuk callback dan verifikasi ulang mengikuti QR Codes API versi ini.
+  assert.equal(headers["api-version"], "2022-07-31");
 
   const sentBody = JSON.parse(String(lastCall?.init.body)) as {
     channel_code: string;
     reference_id: string;
     amount: number;
     currency: string;
+    expires_at: string;
   };
   assert.equal(sentBody.channel_code, "QRIS");
   assert.equal(sentBody.reference_id, "booking-456");
   assert.equal(sentBody.amount, 200000);
   assert.equal(sentBody.currency, "IDR");
+  // Kedaluwarsa QR = batas bayar booking, "YYYY-MM-DDTHH:mm:ssZ" (temuan L3):
+  // https://archive.developers.xendit.co/api-reference/ bagian QR Codes (api-version 2022-07-31).
+  assert.equal(sentBody.expires_at, xenditExpiresAt(HOLD_UNTIL, 0));
+  assert.match(sentBody.expires_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+  assert.ok(Date.parse(sentBody.expires_at) <= Date.parse(HOLD_UNTIL));
 
   assert.deepEqual(charge, {
     provider: "XENDIT",
@@ -161,6 +175,7 @@ test("createQrisCharge: response non-2xx melempar error yang menyertakan pesan d
         amount: 10000,
         environment: "PRODUCTION",
         credential: "secret-key-salah",
+        expiresAt: HOLD_UNTIL,
       }),
     /Secret Key tidak valid/,
   );
@@ -182,6 +197,7 @@ test("createQrisCharge: HTTP non-2xx melempar ChargeRejectedError dengan provide
         amount: 10000,
         environment: "PRODUCTION",
         credential: "secret-key-salah",
+        expiresAt: HOLD_UNTIL,
       }),
     (error: unknown) => {
       assert.ok(error instanceof ChargeRejectedError, "seharusnya ChargeRejectedError");
@@ -205,6 +221,7 @@ test("createQrisCharge: kegagalan jaringan (fetch melempar) tetap Error biasa, B
         amount: 10000,
         environment: "PRODUCTION",
         credential: "xnd_development_secret",
+        expiresAt: HOLD_UNTIL,
       }),
     (error: unknown) => {
       assert.ok(error instanceof Error);
@@ -215,4 +232,19 @@ test("createQrisCharge: kegagalan jaringan (fetch melempar) tetap Error biasa, B
       return true;
     },
   );
+});
+
+test("xenditExpiresAt: dibulatkan ke bawah ke detik penuh tanpa pecahan, tidak melewati tenggat", () => {
+  assert.equal(xenditExpiresAt("2026-12-01T03:15:00.999999+00:00", 0), "2026-12-01T03:15:00Z");
+  assert.equal(xenditExpiresAt("2026-12-01T03:15:00Z", 0), "2026-12-01T03:15:00Z");
+});
+
+test("xenditExpiresAt: tenggat lewat atau di bawah 20 detik melempar Error biasa", () => {
+  const deadline = "2026-12-01T03:00:00Z";
+  for (const nowIso of ["2026-12-01T03:01:00Z", "2026-12-01T02:59:45Z"]) {
+    assert.throws(
+      () => xenditExpiresAt(deadline, Date.parse(nowIso)),
+      (e: unknown) => e instanceof Error && !(e instanceof ChargeRejectedError),
+    );
+  }
 });

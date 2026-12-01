@@ -8760,3 +8760,54 @@ select case when not has_function_privilege('anon', 'public.analytics_period_tot
              and has_function_privilege('authenticated', 'public.analytics_overview(timestamptz, timestamptz, uuid)', 'EXECUTE')
              and not has_function_privilege('anon', 'public.analytics_overview(timestamptz, timestamptz, uuid)', 'EXECUTE')
   then 'OK   t95.5 hak akses tetap setelah create or replace' else 'FAIL t95.5' end;
+
+-- ---------------------------------------------------------------------------
+-- 96. Hak INSERT merchants per kolom (temuan L1)
+-- authenticated hanya boleh insert kolom yang ditulis complete_onboarding
+-- (security invoker): id, full_name, username, whatsapp_number, onboarded_at.
+-- subscription_tier dan active_payment_provider tidak boleh disisipkan
+-- sendiri. handle_new_user (security definer) tetap membuat baris saat daftar.
+select case when has_column_privilege('authenticated', 'public.merchants', 'subscription_tier', 'INSERT')
+              or has_column_privilege('authenticated', 'public.merchants', 'active_payment_provider', 'INSERT')
+            then 'FAIL t96.1 authenticated bisa INSERT subscription_tier/active_payment_provider'
+            else 'OK   t96.1 authenticated tidak bisa INSERT subscription_tier/active_payment_provider' end;
+select case when has_column_privilege('authenticated', 'public.merchants', 'subscription_tier', 'UPDATE')
+              or has_column_privilege('authenticated', 'public.merchants', 'active_payment_provider', 'UPDATE')
+            then 'FAIL t96.2 authenticated bisa UPDATE subscription_tier/active_payment_provider'
+            else 'OK   t96.2 authenticated tidak bisa UPDATE subscription_tier/active_payment_provider' end;
+select case when has_column_privilege('authenticated', 'public.merchants', 'id', 'INSERT')
+             and has_column_privilege('authenticated', 'public.merchants', 'full_name', 'INSERT')
+             and has_column_privilege('authenticated', 'public.merchants', 'username', 'INSERT')
+             and has_column_privilege('authenticated', 'public.merchants', 'whatsapp_number', 'INSERT')
+             and has_column_privilege('authenticated', 'public.merchants', 'onboarded_at', 'INSERT')
+             and not has_any_column_privilege('anon', 'public.merchants', 'INSERT')
+            then 'OK   t96.3 kolom onboarding tetap bisa di-INSERT authenticated; anon tidak'
+            else 'FAIL t96.3 hak INSERT kolom onboarding hilang atau anon bisa INSERT' end;
+
+-- Pendaftaran lewat trigger tetap membuat merchant.
+insert into auth.users (id, email) values
+  ('96969696-0000-0000-0000-000000000001', 'daftar96@example.com'),
+  ('96969696-0000-0000-0000-000000000002', 'tanpa-baris96@example.com');
+select case when exists (select 1 from public.merchants where id = '96969696-0000-0000-0000-000000000001')
+            then 'OK   t96.4 handle_new_user tetap membuat merchant'
+            else 'FAIL t96.4 handle_new_user tidak membuat merchant' end;
+
+-- User kedua tanpa baris merchant (kasus trigger gagal): insert langsung
+-- sebagai authenticated. Dibungkus BEGIN/ROLLBACK.
+delete from public.merchants where id = '96969696-0000-0000-0000-000000000002';
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '96969696-0000-0000-0000-000000000002';
+select pg_temp.expect_fail_code(
+  $q$insert into public.merchants (id, subscription_tier)
+     values ('96969696-0000-0000-0000-000000000002', 'STUDIO')$q$,
+  '42501', 't96.5 insert subscription_tier milik sendiri ditolak');
+select pg_temp.expect_fail_code(
+  $q$insert into public.merchants (id, active_payment_provider)
+     values ('96969696-0000-0000-0000-000000000002', 'XENDIT')$q$,
+  '42501', 't96.6 insert active_payment_provider milik sendiri ditolak');
+select pg_temp.expect_ok(
+  $q$insert into public.merchants (id, full_name, username, whatsapp_number, onboarded_at)
+     values ('96969696-0000-0000-0000-000000000002', 'Usaha 96', 'usaha-96', '+6281296969696', now())$q$,
+  't96.7 insert kolom onboarding untuk baris sendiri tetap jalan');
+rollback;

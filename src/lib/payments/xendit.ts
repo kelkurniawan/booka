@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import type { PaymentEnvironment } from "@/types/database";
 
-import { ChargeRejectedError } from "./errors";
+import { ChargeRejectedError, qrWindowSeconds } from "./errors";
 import type {
   Checkout,
   CheckoutParams,
@@ -15,6 +15,13 @@ import type {
 } from "./types";
 
 const BASE_URL = "https://api.xendit.co";
+
+/**
+ * Versi QR Codes API yang dipakai membuat QR dan memverifikasi ulang
+ * pembayarannya. Callback versi ini berbentuk `{ event, data: { qr_id,
+ * reference_id, ... } }`; tanpa header ini akun bisa jatuh ke versi lama.
+ */
+export const XENDIT_QR_API_VERSION = "2022-07-31";
 
 /**
  * Xendit TIDAK punya base URL terpisah untuk sandbox/produksi seperti
@@ -46,6 +53,16 @@ type XenditQrCodeResponse = {
   message?: string;
 };
 
+/**
+ * `expires_at` QR Codes API 2022-07-31: ISO 8601 UTC "YYYY-MM-DDTHH:mm:ssZ"
+ * (https://archive.developers.xendit.co/api-reference/, bagian QR Codes).
+ * Dibulatkan ke bawah ke detik penuh supaya tidak melewati `expiresAt`.
+ */
+export function xenditExpiresAt(expiresAt: string, nowMs = Date.now()): string {
+  qrWindowSeconds(expiresAt, nowMs);
+  return new Date(Math.floor(Date.parse(expiresAt) / 1000) * 1000).toISOString().replace(".000Z", "Z");
+}
+
 async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
   const baseUrl = getXenditBaseUrl(params.environment);
 
@@ -54,6 +71,7 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
     headers: {
       "Content-Type": "application/json",
       Authorization: basicAuthHeader(params.credential),
+      "api-version": XENDIT_QR_API_VERSION,
     },
     body: JSON.stringify({
       reference_id: params.orderId,
@@ -61,6 +79,8 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
       currency: "IDR",
       amount: params.amount,
       channel_code: "QRIS",
+      // Tanpa ini QR dinamis berlaku 48 jam.
+      expires_at: xenditExpiresAt(params.expiresAt),
     }),
   });
 

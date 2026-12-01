@@ -64,9 +64,10 @@ export async function POST(
   // Klaim eksklusif: payment_provider IS NULL ikut difilter DAN ditulis, jadi
   // hanya satu pemanggil yang lolos; yang lain melihat 0 baris. Hanya
   // expires_at yang dipendekkan (tidak pernah diperpanjang).
+  const holdUntil = paymentHoldUntil(row.expires_at, nowMs);
   const { data: claimed, error: claimError } = await admin
     .from("bookings")
-    .update({ payment_provider: provider, expires_at: paymentHoldUntil(row.expires_at, nowMs) })
+    .update({ payment_provider: provider, expires_at: holdUntil })
     .eq("id", row.id)
     .eq("merchant_id", row.merchant_id)
     .eq("status", "PENDING")
@@ -99,6 +100,7 @@ export async function POST(
       merchantId: row.merchant_id,
       amount: Math.round(Number(row.amount_due_now)),
       provider,
+      expiresAt: holdUntil,
       // Id baru per percobaan: percobaan sebelumnya mungkin sudah tercatat di gateway.
       orderId: `${row.id}-${Date.now().toString(36)}`,
     });

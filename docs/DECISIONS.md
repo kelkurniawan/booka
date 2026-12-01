@@ -734,3 +734,23 @@ Spek: `docs/superpowers/specs/2026-12-01-analitik-sunkist-design.md`.
 12. **Gating tetap Studio** (keputusan pemilik, 2026-12-01).
 
 **Migration:** `20261202000100`, `000200`, `000300`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK105, `ANALYTICS_*` di `docs/ERROR-CODES.md`.
+
+## 47. Perbaikan keamanan hasil tinjauan 2026-12-01
+
+Temuan: `docs/superpowers/security/2026-12-01-code-review.md`. Rencana dan laporan: `.superpowers/sdd/2026-12-01-perbaikan-keamanan/`.
+
+**Putusan:**
+
+1. **Next 16.4.6 dan zod 4.6.7** karena advisori keamanan. `catchError` dan `retry` yang stabil menggantikan `unstable_catchError` dan `unstable_retry` (mengubah catatan di #46).
+2. **Webhook memverifikasi ulang ke gateway sebelum `PAID`.** Midtrans lewat `/v2/{order_id}/status` dengan host sesuai `environment` koneksi tersimpan (DECISIONS #3), Xendit lewat API QR versi `2022-07-31` dan API invoice. Nominal dibandingkan dengan data kita, bukan isi notifikasi.
+3. **BK106** untuk ketidakcocokan pasti (bukan PAID, referensi atau nominal beda): dicatat, balas 200 agar tidak dikirim ulang. **BK107** untuk yang tidak bisa diverifikasi atau dibaca (gateway tak terjangkau, jawaban bukan JSON, id pembayaran kosong): balas 503 supaya gateway mengirim ulang dan kegagalan terlihat.
+4. **Kunci sandbox ditolak saat `paymentsLiveOnly()`**, yaitu `VERCEL_ENV=production` kecuali `ALLOW_SANDBOX_PAYMENTS=true`. Kodenya BK108. Pada 2026-12-01 produksi punya 1 koneksi Midtrans sandbox aktif; koneksi itu kini dilewati saat menagih.
+5. **`sanitizeRedirect` memakai `URL`** dan menolak hasil protocol-relative setelah normalisasi dot-segment.
+6. **INSERT `merchants` untuk `authenticated` dibatasi per kolom** (migration `20261203000100`).
+7. **Kedaluwarsa QR sama dengan masa tahan booking.** Bayar ditolak bila sisa waktu kurang dari 60 detik; minimum gateway 20 detik.
+8. **Cek voucher dan username gagal tertutup.** `rateLimitAllows` membuat pilihan itu eksplisit di tiap pemanggil. IP di-hash dengan `IP_HASH_SALT` (minimal 16 karakter, gagal start bila lebih pendek).
+9. **Notifikasi lunas yang oleh API gateway masih dicatat PENDING dibalas 503 BK107, bukan 200 BK106.** API status bisa tertinggal beberapa detik dari notifikasi; 200 akan menghentikan pengiriman ulang dan pembayaran sungguhan hilang. Hanya FAILED, referensi beda, dan nominal beda yang dibalas 200 BK106.
+10. **Webhook dari koneksi sandbox diabaikan saat `paymentsLiveOnly()`**: tanpa verifikasi dan tanpa menandai lunas, dicatat BK108, balas 200. Koneksi uji di produksi tidak pernah boleh menghasilkan `PAID`.
+11. **CSP ber-nonce** dengan `script-src 'self' 'nonce-...' 'strict-dynamic'`. Semua halaman dinamis (root memanggil `connection()`): pengecualian statis akan meninggalkan temuan ZAP 10055 di `/` dan berisiko nonce basi, dengan harga halaman pemasaran kehilangan cache CDN. `style-src 'unsafe-inline'` dipertahankan, `img-src` dan `media-src` mengizinkan `https:`, host vendor pixel iklan diizinkan.
+
+**Migration:** `20261203000100`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK106 sampai BK108 di `docs/ERROR-CODES.md`.

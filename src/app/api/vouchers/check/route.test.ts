@@ -18,9 +18,9 @@ const court = { ...base, startUtc: "2030-01-12T03:00:00.000Z", durationMinutes: 
 const post = (b: unknown) => new Request("http://localhost/api/vouchers/check", { method: "POST", body: JSON.stringify(b) });
 
 const okRow = { code: "LAP79", kind: "PERCENT", value: 10, max_discount: null, min_spend: 200000, service_ids: null, discount: "30000", reason: null };
-function run(b: unknown, row: Record<string, unknown> | null = okRow, allowed = true) {
+function run(b: unknown, row: Record<string, unknown> | null = okRow, allowed = true, rateError: unknown = null) {
   const f = fakeClient({ merchants: { data: { id: "m1" } } }, {
-    check_voucher_rate_limit: () => ({ data: allowed }),
+    check_voucher_rate_limit: () => (rateError ? { data: null, error: rateError } : { data: allowed }),
     check_voucher: () => ({ data: row ? [row] : [] }),
   });
   return { f, res: handleVoucherCheck(post(b), () => f.client as never, () => "h") };
@@ -78,4 +78,12 @@ test("route: rate limit habis 429, RPC kosong 503, merchant tidak ada 404", asyn
   assert.equal((await run(court, null).res).status, 503);
   const f = fakeClient({ merchants: { data: null } });
   assert.equal((await handleVoucherCheck(post(court), () => f.client as never, () => "h")).status, 404);
+});
+
+test("route: RPC batas laju error -> gagal tertutup 429 dengan pesan batas cek kode, check_voucher tidak dipanggil", async () => {
+  const { f, res } = run(base, okRow, true, { code: "57014", message: "statement timeout" });
+  const r = await res;
+  assert.equal(r.status, 429);
+  assert.deepEqual(await r.json(), { error: "Terlalu banyak percobaan kode. Coba lagi beberapa menit lagi." });
+  assert.equal(f.rpcCalls.some((c) => c.name === "check_voucher"), false);
 });

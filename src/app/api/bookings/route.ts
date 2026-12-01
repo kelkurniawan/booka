@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { mapPublicBookingError } from "@/lib/booking/errors";
-import { extractClientIp, hashClientIp } from "@/lib/booking/rate-limit";
+import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import { notifyBookingCreated } from "@/lib/notify/dispatch";
 import { chargeBooking, chargeFailureMessage, findChargeProvider } from "@/lib/payments/charge-booking";
 import { ROUTES } from "@/lib/routes";
@@ -135,17 +135,12 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
   // ("membiarkan lewat lebih aman daripada memblokir semua orang"), cukup
   // dicatat di log supaya kalau ini sering terjadi tetap terlihat.
   const ipHash = deps.ipHash(request.headers);
-  const { data: rateLimitAllowed, error: rateLimitError } = await supabase.rpc(
-    "check_booking_rate_limit",
-    { p_ip_hash: ipHash, p_merchant_id: merchant.id },
-  );
+  const rateLimit = await supabase.rpc("check_booking_rate_limit", {
+    p_ip_hash: ipHash,
+    p_merchant_id: merchant.id,
+  });
 
-  if (rateLimitError) {
-    console.error("[api/bookings] gagal memeriksa rate limit, melanjutkan (fail-open)", {
-      merchantId: merchant.id,
-      error: rateLimitError,
-    });
-  } else if (!rateLimitAllowed) {
+  if (!rateLimitAllows(rateLimit, "allow", { route: "api/bookings", merchantId: merchant.id })) {
     return NextResponse.json(
       { error: "Terlalu banyak percobaan pemesanan. Coba lagi beberapa menit lagi." },
       { status: 429 },
@@ -276,6 +271,7 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
       // numeric(12,2): Number() berjaga-jaga kalau postgrest-js mengembalikan string.
       amount: Math.round(Number(booking.amount_due_now)),
       provider,
+      expiresAt: booking.expires_at,
     });
 
     return NextResponse.json(
