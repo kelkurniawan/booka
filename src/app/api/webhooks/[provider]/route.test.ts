@@ -184,6 +184,8 @@ function makeDeps(params: {
   payment?: PaymentRow | null;
   /** Jawaban `settle_booking_payment` yang dipaksakan; bawaan meniru SQL. */
   settle?: SettleResult;
+  /** Merchant pemilik baris akun demo (bawaan false). */
+  demo?: boolean;
 }) {
   const { admin, updateCalls, lookups, settleCalls } = createFakeAdmin(
     params.booking,
@@ -198,6 +200,7 @@ function makeDeps(params: {
   const deps: WebhookDeps = {
     createAdminClient: () => admin as unknown as ReturnType<WebhookDeps["createAdminClient"]>,
     loadMerchantCredential: async () => params.credential,
+    isDemoMerchant: async () => params.demo ?? false,
     getAdapter: () => makeAdapter(params.verifyResult ?? true),
     onPaid: (bookingId) => paidNotifications.push(bookingId),
     recordPaidEvent: async (bookingId) => {
@@ -574,6 +577,27 @@ test("sandbox diblokir (produksi live-only): 200 tanpa verifikasi, tanpa UPDATE,
   assert.equal(live.updateCalls.length, 1);
 });
 
+test("sandbox di produksi: booking merchant DEMO diverifikasi dan dilunasi, merchant biasa tetap diabaikan", async (t) => {
+  captureLogs(t);
+  const saved = { VERCEL_ENV: process.env.VERCEL_ENV, ALLOW: process.env.ALLOW_SANDBOX_PAYMENTS };
+  t.after(() => {
+    if (saved.VERCEL_ENV === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = saved.VERCEL_ENV;
+    if (saved.ALLOW === undefined) delete process.env.ALLOW_SANDBOX_PAYMENTS; else process.env.ALLOW_SANDBOX_PAYMENTS = saved.ALLOW;
+  });
+  process.env.VERCEL_ENV = "production";
+  delete process.env.ALLOW_SANDBOX_PAYMENTS;
+
+  const demo = makeDeps({ booking: pendingBooking(), credential: VALID_CREDENTIAL, demo: true });
+  assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, demo.deps)).status, 200);
+  assert.equal(demo.updateCalls.length, 1);
+  assert.equal(demo.gatewayCalls.length, 1);
+
+  const regular = makeDeps({ booking: pendingBooking(), credential: VALID_CREDENTIAL, demo: false });
+  assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, regular.deps)).status, 200);
+  assert.equal(regular.updateCalls.length, 0);
+  assert.equal(regular.gatewayCalls.length, 0);
+});
+
 test("booking dibatalkan cron selama verifikasi: UPDATE nol baris -> 200, peringatan dengan bookingId dan orderId, tanpa notifikasi", async (t) => {
   const logs = captureLogs(t);
   const { deps, updateCalls, paidNotifications, paidEvents } = makeDeps({
@@ -839,6 +863,29 @@ test("kode bayar: sandbox diblokir -> 200 tanpa verifikasi dan tanpa settle, log
   assert.equal(gatewayCalls.length, 0);
   assert.equal(settleCalls.length, 0);
   assert.ok(logs.some((l) => l.includes("BK108")));
+});
+
+test("kode bayar: sandbox di produksi, merchant DEMO dilunasi, merchant biasa tidak", async (t) => {
+  captureLogs(t);
+  const saved = { VERCEL_ENV: process.env.VERCEL_ENV, ALLOW: process.env.ALLOW_SANDBOX_PAYMENTS };
+  t.after(() => {
+    if (saved.VERCEL_ENV === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = saved.VERCEL_ENV;
+    if (saved.ALLOW === undefined) delete process.env.ALLOW_SANDBOX_PAYMENTS; else process.env.ALLOW_SANDBOX_PAYMENTS = saved.ALLOW;
+  });
+  process.env.VERCEL_ENV = "production";
+  delete process.env.ALLOW_SANDBOX_PAYMENTS;
+
+  const demo = makeDeps({
+    booking: pendingBooking(), payment: paymentRow(), credential: VALID_CREDENTIAL, demo: true,
+    gateway: { status: 200, body: midtransRefStatus() },
+  });
+  assert.equal((await handleWebhook("MIDTRANS", midtransRefBody, {}, demo.deps)).status, 200);
+  assert.equal(demo.settleCalls.length, 1);
+
+  const regular = makeDeps({ booking: pendingBooking(), payment: paymentRow(), credential: VALID_CREDENTIAL, demo: false });
+  assert.equal((await handleWebhook("MIDTRANS", midtransRefBody, {}, regular.deps)).status, 200);
+  assert.equal(regular.settleCalls.length, 0);
+  assert.equal(regular.gatewayCalls.length, 0);
 });
 
 test("kode bayar: settle 55P03 (kunci merchant penuh) -> 503 BUSY supaya gateway mengulang", async (t) => {

@@ -3,7 +3,8 @@ import "server-only";
 import { serverEnv } from "@/lib/env/server";
 import { ChargeRejectedError, getAdapter, recordChargeRejection, recordChargeSuccess } from "@/lib/payments";
 import { chargeFailureMessage, findChargeProvider } from "@/lib/payments/charge-booking";
-import { assertChargeAllowed } from "@/lib/payments/environment";
+import { merchantIsDemo } from "@/lib/demo/role";
+import { assertChargeAllowed, paymentsLiveOnly } from "@/lib/payments/environment";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
 import { isDeliverableWebhookUrl, paymentWebhookUrl } from "@/lib/payments/webhook-url";
 import { ROUTES } from "@/lib/routes";
@@ -54,7 +55,7 @@ export async function startOrderCheckout(token: string): Promise<CheckoutResult>
 
     const credential = await loadMerchantCredential(merchantId, provider);
     if (!credential) return failed("BK094");
-    assertChargeAllowed(provider, credential);
+    assertChargeAllowed(provider, credential, paymentsLiveOnly(process.env, await merchantIsDemo(admin, merchantId)));
 
     const appUrl = serverEnv().appUrl;
     const notificationUrl = paymentWebhookUrl(appUrl, provider);

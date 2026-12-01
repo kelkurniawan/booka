@@ -78,6 +78,7 @@ function setup(opts: {
   const deps = {
     getAdapter: () => adapter as never,
     loadMerchantCredential: async () => ({ environment: "PRODUCTION" as const, credential: "Mid-server-x", webhookToken: null }),
+    isDemoMerchant: async () => false,
     schedule: (t: () => unknown) => void tasks.push(t),
   };
   const run = (over: Partial<typeof input> = {}) =>

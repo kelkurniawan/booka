@@ -5,7 +5,8 @@ import { notifyBookingPaid } from "@/lib/notify/dispatch";
 import { handleOrderWebhook, parseOrderWebhook } from "@/lib/orders/webhook";
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential, type MerchantCredential } from "@/lib/payments/credentials";
-import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
+import { merchantIsDemo } from "@/lib/demo/role";
+import { isSandboxBlocked, paymentsLiveOnly, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
 import { isPaymentMethod } from "@/lib/payments/methods";
 import { parseProviderParam } from "@/lib/payments/oauth-config";
 import {
@@ -78,6 +79,8 @@ type WebhookAdminClient = {
 export type WebhookDeps = {
   createAdminClient: () => WebhookAdminClient;
   loadMerchantCredential: typeof loadMerchantCredential;
+  /** Akun demo boleh sandbox di produksi; gagal tertutup (false). */
+  isDemoMerchant: (merchantId: string) => Promise<boolean>;
   getAdapter: typeof getAdapter;
   /**
    * Memicu notifikasi "DP sudah dibayar". Implementasi asli menjadwalkannya
@@ -93,6 +96,7 @@ export type WebhookDeps = {
 };
 
 const defaultDeps: WebhookDeps = {
+  isDemoMerchant: (id) => merchantIsDemo(createAdminClient(), id),
   createAdminClient: () => createAdminClient() as unknown as WebhookAdminClient,
   loadMerchantCredential,
   getAdapter,
@@ -397,7 +401,7 @@ async function authenticate(
 
   // Koneksi uji di produksi live-only tidak pernah boleh menandai lunas:
   // tanpa verifikasi dan tanpa UPDATE, 200 supaya gateway berhenti mengulang.
-  if (isSandboxBlocked(credential.environment)) {
+  if (isSandboxBlocked(credential.environment, paymentsLiveOnly(process.env, await deps.isDemoMerchant(merchantId)))) {
     console.warn(`[webhooks] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
       provider,
       bookingId,

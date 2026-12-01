@@ -84,6 +84,7 @@ function deps(over: Partial<OrderWebhookDeps> = {}) {
   const value: OrderWebhookDeps = {
     findPayment: async () => ({ data: { id: "p1", merchant_id: "m1" }, error: null }),
     loadMerchantCredential: async () => ({ credential: KEY, webhookToken: "cb-token", environment: "SANDBOX" }) as never,
+    isDemoMerchant: async () => false,
     getAdapter,
     settle: async (...args) => {
       settled.push(args);
@@ -176,6 +177,25 @@ test("sandbox diblokir (produksi live-only): 200 tanpa verifikasi dan tanpa pelu
   assert.equal(d.settled.length, 0);
   assert.equal(calls.length, 0);
   assert.ok(warnings.some((w) => w.includes("BK108")));
+});
+
+test("sandbox di produksi: merchant demo diverifikasi dan dilunasi, merchant biasa tetap diabaikan", async (t) => {
+  const saved = { VERCEL_ENV: process.env.VERCEL_ENV, ALLOW: process.env.ALLOW_SANDBOX_PAYMENTS };
+  t.after(() => {
+    if (saved.VERCEL_ENV === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = saved.VERCEL_ENV;
+    if (saved.ALLOW === undefined) delete process.env.ALLOW_SANDBOX_PAYMENTS; else process.env.ALLOW_SANDBOX_PAYMENTS = saved.ALLOW;
+  });
+  process.env.VERCEL_ENV = "production";
+  delete process.env.ALLOW_SANDBOX_PAYMENTS;
+  t.mock.method(console, "warn", () => {});
+
+  const demo = deps({ isDemoMerchant: async (id) => id === "m1" });
+  assert.equal((await run(demo.value)).status, 200);
+  assert.equal(demo.settled.length, 1);
+
+  const regular = deps({ isDemoMerchant: async () => false });
+  assert.equal((await run(regular.value)).status, 200);
+  assert.equal(regular.settled.length, 0);
 });
 
 test("verifikasi: API gateway gagal -> 503 BK107 tanpa pelunasan", async () => {
