@@ -10,9 +10,10 @@ import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { manualKeySchema } from "@/lib/validations/payment-connection";
+import { paymentMethodsSchema, PAYMENT_METHODS_ERROR } from "@/lib/validations/payment-methods";
 import type { PaymentProvider } from "@/types/database";
 
-import type { ManualKeyFormState } from "./payment-state";
+import type { ActionResult, ManualKeyFormState } from "./payment-state";
 
 function toFieldErrors(error: z.ZodError): ManualKeyFormState {
   const fieldErrors: ManualKeyFormState["fieldErrors"] = {};
@@ -171,5 +172,47 @@ export async function disconnectProvider(
 
   revalidatePath(ROUTES.payments);
   revalidatePath(ROUTES.dashboard);
+  return { ok: true };
+}
+
+/**
+ * Simpan metode bayar yang ditawarkan ke pelanggan. Klien sesi: RLS
+ * `merchant_settings` yang menjaga kepemilikan, `merchant_id` dari getUser().
+ * Metode yang dinyalakan ulang dihapus dari `unavailable_methods` supaya
+ * ditandai gagal lagi hanya kalau gateway menolaknya lagi.
+ */
+export async function savePaymentMethods(input: {
+  methods: string[];
+  defaultMethod: string | null;
+}): Promise<ActionResult> {
+  const parsed = paymentMethodsSchema.safeParse(input);
+  // BK114
+  if (!parsed.success) return { ok: false, message: PAYMENT_METHODS_ERROR };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(ROUTES.login);
+
+  const { data: row, error: readError } = await supabase
+    .from("merchant_settings")
+    .select("unavailable_methods")
+    .eq("merchant_id", user.id)
+    .maybeSingle();
+  if (readError || !row) return { ok: false, message: "Gagal menyimpan. Coba lagi." };
+
+  const { methods, defaultMethod } = parsed.data;
+  const { error } = await supabase
+    .from("merchant_settings")
+    .update({
+      payment_methods: methods,
+      default_payment_method: defaultMethod,
+      unavailable_methods: row.unavailable_methods.filter((m) => !methods.includes(m as never)),
+    })
+    .eq("merchant_id", user.id);
+  if (error) return { ok: false, message: "Gagal menyimpan. Coba lagi." };
+
+  revalidatePath(ROUTES.payments);
   return { ok: true };
 }

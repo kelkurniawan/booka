@@ -507,6 +507,10 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         text: "Melepas akun dari Marky. Peringatan merah muncul bila pembayaran sedang gagal.",
       },
       {
+        term: "Metode yang bisa dipilih pelanggan",
+        text: "Nyalakan atau matikan QRIS, virtual account, dompet digital, kartu, dan gerai. Metode yang tidak didukung gateway Anda tidak bisa dinyalakan. Metode utama tampil lebih dulu di halaman bayar. Nyalakan minimal satu metode.",
+      },
+      {
         term: "Bayar di tempat",
         text: "Layanan yang dibayar di tempat atau gratis tidak membutuhkan koneksi.",
       },
@@ -519,6 +523,11 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         target: "payment-providers",
         title: "Penyedia pembayaran",
         body: "Hubungkan Midtrans atau Xendit. Pakai Sandbox dulu untuk uji coba.",
+      },
+      {
+        target: "payment-methods",
+        title: "Metode pembayaran",
+        body: "Pilih metode yang boleh dipakai pelanggan dan tentukan metode utamanya.",
       },
     ],
   },

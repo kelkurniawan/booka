@@ -10,11 +10,13 @@ import { getOAuthConfig, isOAuthConfigured } from "@/lib/payments/oauth-config";
 import { selectActiveConnection } from "@/lib/payments/select-connection";
 import { paymentWebhookUrl } from "@/lib/payments/webhook-url";
 import { ROUTES } from "@/lib/routes";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { maskCredential } from "@/lib/validations/payment-connection";
 import type { PaymentConnection, PaymentProvider } from "@/types/database";
 
 import { OAuthStatusToast } from "./oauth-status-toast";
+import { PaymentMethodsCard } from "./payment-methods-card";
 import { ProviderCard } from "./provider-card";
 
 export const metadata: Metadata = { title: "Pembayaran" };
@@ -88,6 +90,24 @@ export default async function PaymentsPage({
 
   const liveOnly = paymentsLiveOnly();
 
+  // Provider yang dipakai booking baru (aturan sama dengan POST /api/bookings),
+  // tidak hanya saat ada dua koneksi ACTIVE.
+  const gatewayProvider =
+    selectActiveConnection(activeConnections, merchantRow?.active_payment_provider ?? null)
+      ?.provider ?? null;
+  const { data: settings } = await supabase
+    .from("merchant_settings")
+    .select("payment_methods, default_payment_method, unavailable_methods")
+    .eq("merchant_id", user.id)
+    .maybeSingle();
+  // payment_method_limits hanya terbaca service_role; hanya kolom batas yang diambil.
+  const { data: limitRows } = gatewayProvider
+    ? await createAdminClient()
+        .from("payment_method_limits")
+        .select("provider, method, min_amount, max_amount")
+        .eq("provider", gatewayProvider)
+    : { data: [] };
+
   return (
     <>
       <PageHeader
@@ -96,7 +116,7 @@ export default async function PaymentsPage({
       />
       <OAuthStatusToast connected={connected} oauthError={oauthError} provider={errorProvider} />
 
-      <div className="grid gap-4 md:grid-cols-2" data-tour="payment-providers">
+      <div className="mb-4 grid gap-4 md:grid-cols-2" data-tour="payment-providers">
         {cards.map(({ provider, connection, maskedCredential, isUsedForBooking }) => (
           <ProviderCard
             key={provider}
@@ -110,6 +130,18 @@ export default async function PaymentsPage({
           />
         ))}
       </div>
+
+      <PaymentMethodsCard
+        provider={gatewayProvider}
+        initialMethods={settings?.payment_methods ?? ["qris"]}
+        initialDefault={settings?.default_payment_method ?? null}
+        unavailable={settings?.unavailable_methods ?? []}
+        limits={(limitRows ?? []).map(({ method, min_amount, max_amount }) => ({
+          method,
+          min_amount,
+          max_amount,
+        }))}
+      />
     </>
   );
 }

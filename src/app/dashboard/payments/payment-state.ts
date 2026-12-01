@@ -28,3 +28,5 @@ export const PROVIDER_META: Record<
     description: "Terima DP QRIS lewat akun Xendit Anda sendiri.",
   },
 };
+
+export type ActionResult = { ok: boolean; message?: string };
