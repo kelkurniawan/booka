@@ -9395,3 +9395,56 @@ commit;
 reset role;
 delete from public.bookings where customer_name like '%104';
 delete from auth.users where id in ('b4b4b4b4-0000-0000-0000-000000000001', 'b4b4b4b4-0000-0000-0000-000000000002');
+
+-- ===========================================================================
+-- 105. Penjaga jendela deploy: kode lama tanpa baris, lunas lewat webhook lama (20261204000900)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values ('b5b5b5b5-0000-0000-0000-000000000001', 'deploy105@example.com');
+begin;
+create or replace function pg_temp.b105(p_n integer) returns uuid language sql immutable as $$
+  select ('b5b5b5b5-b000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+$$;
+update public.merchant_settings set payment_methods = '{qris,va_bca}'
+ where merchant_id = 'b5b5b5b5-0000-0000-0000-000000000001';
+-- 1: PENDING dengan kode lama (aplikasi lama). 2: PAID oleh webhook lama, baris masih PENDING.
+-- 3: PAID lewat kode lain, baris ini masih PENDING.
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, paid_at, amount_due_now, amount_due_on_site, payment_mode,
+  payment_provider, payment_reference, payment_url)
+select pg_temp.b105(n), 'b5b5b5b5-0000-0000-0000-000000000001', 'Layanan 105', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 105', '+62813105000' || lpad(n::text, 2, '0'), st::public.booking_status, now() + interval '15 minutes',
+  case when st = 'PAID' then now() - interval '1 minute' end, 50000, 50000, 'DEPOSIT', 'MIDTRANS', ref, 'QR105'
+from (values (1, 'PENDING', 'legacy-105-1'), (2, 'PAID', 'legacy-105-2'), (3, 'PAID', 'lain-105-3')) v(n, st, ref);
+insert into public.booking_payments (merchant_id, booking_id, provider, method, reference, amount, status, expires_at)
+values ('b5b5b5b5-0000-0000-0000-000000000001', pg_temp.b105(2), 'MIDTRANS', 'qris', 'legacy-105-2', 50000, 'PENDING',
+        now() + interval '15 minutes'),
+       ('b5b5b5b5-0000-0000-0000-000000000001', pg_temp.b105(3), 'MIDTRANS', 'qris', 'kode-105-3', 50000, 'PENDING',
+        now() + interval '15 minutes');
+select pg_temp.is79('t105.0 ganti ke va_bca membuat kode baru',
+  (select status from public.start_booking_payment(pg_temp.b105(1), 'va_bca', 'MIDTRANS', now() + interval '10 minutes')),
+  'CREATING');
+-- 105.1 kode lama dicatat lalu digantikan: SUPERSEDED, bukan hilang.
+select pg_temp.is79('t105.1 kode lama tanpa baris tercatat SUPERSEDED saat ganti metode',
+  (select string_agg(status || ':' || method || ':' || amount || ':' || (display ->> 'qrString'), ',')
+     from public.booking_payments where reference = 'legacy-105-1'),
+  'SUPERSEDED:qris:50000:QR105');
+-- 105.2 kode lama yang digantikan tetap bisa dilunasi.
+select pg_temp.is79('t105.2 kode lama SUPERSEDED dilunasi PAID',
+  public.settle_booking_payment((select id from public.booking_payments where reference = 'legacy-105-1'), 50000), 'PAID');
+-- 105.3 booking sudah lunas lewat referensi yang sama: ALREADY, tanpa late_paid_at.
+select pg_temp.is79('t105.3 lunas lewat webhook lama dengan referensi sama: ALREADY',
+  public.settle_booking_payment((select id from public.booking_payments where reference = 'legacy-105-2'), 50000), 'ALREADY');
+select pg_temp.is79('t105.4 referensi sama: baris PAID, late_paid_at kosong, paid_at dari booking',
+  (select p.status || ':' || (b.late_paid_at is null) || ':' || (p.paid_at = b.paid_at)
+     from public.booking_payments p join public.bookings b on b.id = p.booking_id where p.reference = 'legacy-105-2'),
+  'PAID:true:true');
+-- 105.5 booking lunas lewat referensi lain: tetap DUPLICATE dengan late_paid_at.
+-- Dua pernyataan: subkueri dalam pernyataan yang sama tidak melihat tulisan fungsi.
+select pg_temp.is79('t105.5 referensi lain: DUPLICATE',
+  public.settle_booking_payment((select id from public.booking_payments where reference = 'kode-105-3'), 50000), 'DUPLICATE');
+select pg_temp.is79('t105.6 referensi lain: late_paid_at terisi',
+  (select (late_paid_at is not null)::text from public.bookings where id = pg_temp.b105(3)), 'true');
+rollback;
+delete from auth.users where id = 'b5b5b5b5-0000-0000-0000-000000000001';

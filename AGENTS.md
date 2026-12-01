@@ -177,7 +177,7 @@ Pengaturan, pelanggan memilih di `/pesanan/[token]`; tiap kode bayar satu baris
 ulang ke gateway. Peluncuran senyap (semua merchant `{qris}`), masa tenggang 5 menit untuk
 semua `PENDING`, `Idempotency-Key`, `lock_timeout` 3 detik dengan 503 `BUSY`, Xendit
 Payments API v3, `unavailable_methods`, pembayaran terlambat tampil di tab Perlu tindakan.
-Migration `20261204000100`, `0200`, `0300`, `0400`, `0600`, `0700`, `0800` wajib
+Migration `20261204000100`, `0200`, `0300`, `0400`, `0600`, `0700`, `0800`, `0900` wajib
 diterapkan ke produksi SEBELUM deploy. `npm run test:concurrency` (jalankan setelah
 `npm run docker:test`) harus lulus semua. Kode BK109 sampai BK114. Uji sandbox tiap metode
 per gateway sebelum diumumkan.
