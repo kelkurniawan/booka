@@ -302,6 +302,12 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
     console.error("[api/bookings] gagal memuat metode bayar", { merchantId: merchant.id, error: loadError });
     return NextResponse.json(pendingBody, { status: 201 });
   }
+  // Tidak ada metode untuk nominal ini: booking yang tidak bisa dibayar tidak boleh mengunci slot.
+  if (available.length === 0) {
+    await cancelPending("Nominal pesanan di luar batas metode pembayaran");
+    const { mapped } = mapPublicBookingError("BK110");
+    return NextResponse.json({ error: mapped.message, code: "BK110" }, { status: mapped.status });
+  }
   if (!method) return NextResponse.json(pendingBody, { status: 201 });
 
   const result = await deps.startPayment(supabase, {

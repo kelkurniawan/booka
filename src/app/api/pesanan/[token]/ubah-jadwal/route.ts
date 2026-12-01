@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { customerManageErrorCode, customerManageErrorMessage } from "@/lib/booking/customer-manage";
+import { mapPublicBookingError } from "@/lib/booking/errors";
 import { notifyCustomerChange } from "@/lib/notify/dispatch";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -54,6 +55,11 @@ export async function handleReschedule(
     p_new_start: body.data.startUtc,
   });
   if (error) {
+    if (error.code === "55P03") {
+      // lock_timeout: kunci merchant tertahan saat ramai, mengulang aman.
+      const busy = mapPublicBookingError(error.code);
+      return NextResponse.json({ error: busy.mapped.message, code: busy.code }, { status: busy.mapped.status });
+    }
     const message = customerManageErrorMessage(error.code);
     if (message !== customerManageErrorMessage(undefined)) {
       return NextResponse.json({ error: message, code: customerManageErrorCode(error.code) }, { status: 409 });

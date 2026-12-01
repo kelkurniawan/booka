@@ -35,6 +35,7 @@ for (const [code, status, error, message] of [
   ["BK072", 409, "no_court_free", "Semua lapangan penuh di jam itu. Pilih jam lain."],
   ["BK001", 409, "outside_hours", "Jam itu di luar jam buka. Pilih jam lain."],
   ["23P01", 409, "slot_taken", "Jam itu baru saja terisi. Pilih jam lain."],
+  ["55P03", 503, "BUSY", "Sedang ramai, coba lagi sebentar."],
 ] as const) {
   test(`${code}: ${status} ${error} dengan pesan Indonesia, tanpa notifikasi`, async () => {
     const { res, json, tasks } = await run({ startUtc: START }, () => ({ data: null, error: { code, message: "raw pg text" } }));

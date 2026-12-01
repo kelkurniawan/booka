@@ -308,3 +308,21 @@ test("BK109 satu metode tanpa metode pengganti: booking dibatalkan", async () =>
   assert.equal(res.status, 409);
   assert.equal(r.f.updates[0]?.values.status, "CANCELLED");
 });
+
+test("tidak ada metode untuk nominal ini: booking dibatalkan, 409 BK110, tanpa charge", async () => {
+  // Rp500 di bawah minimum QRIS Rp1.500, jadi jaring pengaman pun tidak berlaku.
+  const r = run(body, undefined, { ...PENDING_ROW, amount_due_now: "500" }, { provider: "MIDTRANS" });
+  const res = await r.res;
+  assert.equal(res.status, 409);
+  assert.deepEqual(await res.json(), { error: "Nominal pesanan di luar batas metode ini. Pilih metode lain.", code: "BK110" });
+  assert.equal(r.payCalls.length, 0);
+  assert.equal(r.f.updates[0]?.values.status, "CANCELLED");
+});
+
+test("nominal dalam rentang: booking tidak dibatalkan karena metode kosong", async () => {
+  const r = run(body, undefined, PENDING_ROW, { provider: "MIDTRANS" });
+  const res = await r.res;
+  assert.equal(res.status, 201);
+  assert.equal(r.payCalls.length, 1);
+  assert.equal(r.f.updates.length, 0);
+});

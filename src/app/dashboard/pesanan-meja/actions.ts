@@ -29,7 +29,7 @@ function done(error: DbError, merchantId: string, context: string): ActionResult
     revalidatePath(ROUTES.tableOrders);
     return { ok: true };
   }
-  if (error.code?.startsWith("BK")) return { ok: false, error: mapOrderError(error.code).message };
+  if (error.code?.startsWith("BK") || error.code === "55P03") return { ok: false, error: mapOrderError(error.code).message };
   if (error.code === "23514" || error.code === "22P02" || error.code === "23503") {
     return { ok: false, error: "Data tidak valid. Periksa isian lalu coba lagi." };
   }
