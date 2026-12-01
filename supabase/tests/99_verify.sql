@@ -450,13 +450,13 @@ where id = '11111111-1111-1111-1111-111111111111';
 -- anon/authenticated TIDAK PERNAH -- pembuatan booking cuma lewat
 -- POST /api/bookings (service role), lihat docs/DECISIONS.md bagian 1.
 select
-  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
        then 'FAIL anon bisa memanggil create_booking'
        else 'OK   anon TIDAK bisa memanggil create_booking' end as t11f_anon,
-  case when has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
        then 'FAIL authenticated bisa memanggil create_booking'
        else 'OK   authenticated TIDAK bisa memanggil create_booking' end as t11f_auth,
-  case when has_function_privilege('service_role', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('service_role', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
        then 'OK   service_role bisa memanggil create_booking'
        else 'FAIL service_role TIDAK bisa memanggil create_booking' end as t11f_service;
 
@@ -2757,12 +2757,12 @@ from public.bookings where customer_whatsapp = '+6281333000061';
 -- 33m. Hak EXECUTE signature baru; signature enam argumen sudah hilang.
 -- Sejak 20261125000300 signature terbarunya sembilan belas argumen (atribusi funnel).
 select
-  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)') is null
        then 'FAIL t33m signature sembilan belas argumen (20261125000300) tidak ada'
-       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
-         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
+         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t33m anon/authenticated bisa EXECUTE create_booking'
-       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t33m service_role tidak bisa EXECUTE create_booking'
        else 'OK   t33m create_booking hanya untuk service_role' end as t33m,
   case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid)') is null
@@ -3323,8 +3323,8 @@ select
          and has_function_privilege('authenticated', 'public.reschedule_booking_by_merchant(uuid, timestamptz, uuid)', 'EXECUTE'))
        then 'FAIL t36l authenticated tidak bisa EXECUTE RPC merchant'
        else 'OK   t36l RPC merchant hanya untuk authenticated' end as t36l1,
-  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
-         or has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)', 'EXECUTE')
+  case when has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+         or has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
          or has_function_privilege('anon', 'public.reap_expired_bookings_for(uuid)', 'EXECUTE')
          or has_function_privilege('authenticated', 'public.reap_expired_bookings_for(uuid)', 'EXECUTE')
        then 'FAIL t36l anon/authenticated bisa EXECUTE create_booking/reap_expired_bookings_for'
@@ -4474,12 +4474,12 @@ from public.bookings where customer_whatsapp = '+6281347000071';
 
 -- 47k. Hak akses: signature terbaru (sejak 20261125000300 sembilan belas argumen) hanya untuk service_role.
 select
-  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)') is null
        then 'FAIL t47k signature terbaru tidak ada'
-       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
-         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
+         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t47k anon/authenticated bisa EXECUTE create_booking'
-       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when not has_function_privilege('service_role', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t47k service_role tidak bisa EXECUTE create_booking'
        else 'OK   t47k create_booking terbaru hanya untuk service_role' end as t47k1,
   case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source)') is null
@@ -5293,10 +5293,10 @@ select case when (select count(*) from public.get_booked_ranges('resto-61', pg_t
 
 -- t61h hak akses.
 select
-  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+  case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)') is null
        then 'FAIL t61h signature sembilan belas argumen tidak ada'
-       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
-         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)'), 'EXECUTE')
+       when has_function_privilege('anon', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
+         or has_function_privilege('authenticated', to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)'), 'EXECUTE')
        then 'FAIL t61h anon/authenticated bisa EXECUTE create_booking'
        when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text)') is not null
        then 'FAIL t61h signature sembilan argumen masih ada'
@@ -9132,3 +9132,69 @@ select pg_temp.is79('t99.14 backfill membuat baris PENDING qris untuk booking la
 \echo 'FAIL t99.14 migration gagal dijalankan ulang (transaksi batal)'
 \endif
 rollback;
+
+-- 100. Kunci idempoten create_booking (20261204000300)
+-- Merchant A: STUDIO dengan dua staf aktif tanpa jadwal sendiri (jam buka),
+-- jadi booking "siapa saja" kedua di jam yang sama mendapat staf lain dan
+-- tidak ada constraint yang menolak duplikat. Merchant B: layanan sendiri.
+reset role;
+insert into auth.users (id, email) values
+  ('a0a0a0a0-0000-0000-0000-000000000001', 'idem100a@example.com'),
+  ('a0a0a0a0-0000-0000-0000-000000000002', 'idem100b@example.com');
+update public.merchants set subscription_tier = 'STUDIO'
+ where id in ('a0a0a0a0-0000-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000002');
+insert into public.availability (merchant_id, day_of_week, start_time, end_time)
+select m::uuid, d, '08:00', '20:00'
+  from unnest(array['a0a0a0a0-0000-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000002']) m,
+       generate_series(1, 7) d;
+insert into public.staff (id, merchant_id, name, is_active, sort_order) values
+  ('a0a0a0a0-57af-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000001', 'Ani 100', true, 0),
+  ('a0a0a0a0-57af-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-000000000001', 'Budi 100', true, 1);
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode) values
+  ('a0a0a0a0-5e00-0000-0000-000000000001', 'a0a0a0a0-0000-0000-0000-000000000001', 'Layanan 100A', 100000, 60, 'ON_SITE'),
+  ('a0a0a0a0-5e00-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-000000000002', 'Layanan 100B', 100000, 60, 'ON_SITE');
+
+-- id booking yang dikembalikan, atau SQLSTATE bila gagal. p_m: 1 = A, 2 = B.
+create or replace function pg_temp.cb100(p_m integer, p_phone text, p_key uuid) returns text language plpgsql as $$
+declare b public.bookings;
+begin
+  select * into b from public.create_booking(
+    ('a0a0a0a0-0000-0000-0000-00000000000' || p_m)::uuid, ('a0a0a0a0-5e00-0000-0000-00000000000' || p_m)::uuid,
+    pg_temp.jakarta_future(3, 2, '10:00'), 'Pelanggan 100', p_phone, p_idempotency_key => p_key);
+  return b.id::text;
+exception when others then
+  return sqlstate;
+end $$;
+
+select pg_temp.cb100(1, '+6281310000001', 'a0a0a0a0-1de0-0000-0000-000000000001') as id100_1 \gset
+-- Replay dengan nomor berbeda: baris lama dikembalikan tanpa perubahan.
+select pg_temp.is79('t100.1a kunci sama mengembalikan id yang sama',
+  pg_temp.cb100(1, '+6281310000009', 'a0a0a0a0-1de0-0000-0000-000000000001'), :'id100_1');
+select pg_temp.is79('t100.1b kunci sama hanya membuat satu baris, tanpa perubahan',
+  (select count(*) || ':' || min(customer_whatsapp) || ':' || min(staff_name) from public.bookings
+    where idempotency_key = 'a0a0a0a0-1de0-0000-0000-000000000001'
+      and merchant_id = 'a0a0a0a0-0000-0000-0000-000000000001'), '1:+6281310000001:Ani 100');
+select pg_temp.cb100(2, '+6281310000002', 'a0a0a0a0-1de0-0000-0000-000000000001') as id100_2 \gset
+select pg_temp.is79('t100.2 kunci sama di merchant lain membuat baris baru',
+  (select count(*) || ':' || bool_or(id = :'id100_2'::uuid) || ':' || bool_or(id = :'id100_1'::uuid) from public.bookings
+    where idempotency_key = 'a0a0a0a0-1de0-0000-0000-000000000001'), '2:true:true');
+select pg_temp.cb100(1, '+6281310000003', null) as id100_3 \gset
+select pg_temp.is79('t100.3 tanpa kunci membuat baris baru (staf kedua di jam yang sama)',
+  (select staff_name || ':' || (idempotency_key is null) from public.bookings where id::text = :'id100_3'), 'Budi 100:true');
+-- 100.4 kunci lebih tua dari 24 jam tidak dikembalikan (slot sudah penuh, jadi galat, bukan id lama).
+update public.bookings set created_at = now() - interval '25 hours' where id = :'id100_1'::uuid;
+select pg_temp.is79('t100.4 replay setelah 24 jam tidak mengembalikan baris lama',
+  (pg_temp.cb100(1, '+6281310000001', 'a0a0a0a0-1de0-0000-0000-000000000001') <> :'id100_1')::text, 'true');
+select case when to_regprocedure('public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer)') is null
+             and (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'create_booking') = 1
+             and (select 'lock_timeout=3s' = any(proconfig) from pg_proc
+                   where pronamespace = 'public'::regnamespace and proname = 'create_booking')
+             and not has_function_privilege('anon', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+             and not has_function_privilege('authenticated', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+             and has_function_privilege('service_role', 'public.create_booking(uuid, uuid, timestamptz, text, text, uuid, boolean, public.booking_source, text, integer, uuid, uuid, text, uuid, uuid, text, text, text, text, uuid, integer, uuid)', 'EXECUTE')
+  then 'OK   t100.5 satu create_booking, lock_timeout 3s, hanya service_role'
+  else 'FAIL t100.5 signature, lock_timeout, atau hak create_booking' end;
+select case when not has_column_privilege('anon', 'public.bookings', 'idempotency_key', 'SELECT')
+             and not has_column_privilege('authenticated', 'public.bookings', 'idempotency_key', 'UPDATE')
+  then 'OK   t100.6 idempotency_key tidak terbaca anon dan tidak bisa diubah authenticated'
+  else 'FAIL t100.6 hak kolom idempotency_key' end;

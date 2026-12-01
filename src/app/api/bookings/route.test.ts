@@ -17,9 +17,15 @@ const body = {
   username: "padel", serviceId: SERVICE, startUtc: "2030-01-07T10:00:00.000Z",
   customer_name: "Budi", customer_whatsapp: "081234567890", courtId: COURT, durationMinutes: 90,
 };
-const post = (b: unknown) => new Request("http://localhost/api/bookings", { method: "POST", body: JSON.stringify(b) });
+const post = (b: unknown, headers?: HeadersInit) =>
+  new Request("http://localhost/api/bookings", { method: "POST", body: JSON.stringify(b), headers });
 
-function run(b: unknown, rpcError?: { code: string }, bookingRow?: Record<string, unknown>) {
+function run(
+  b: unknown,
+  rpcError?: { code: string },
+  bookingRow?: Record<string, unknown>,
+  opts: { headers?: HeadersInit; provider?: "MIDTRANS" | null } = {},
+) {
   const f = fakeClient(
     { merchants: { data: { id: "m1" } }, services: { data: { id: SERVICE } }, ad_links: { data: null } },
     {
@@ -28,9 +34,9 @@ function run(b: unknown, rpcError?: { code: string }, bookingRow?: Record<string
     },
   );
   const scheduled: unknown[] = [];
-  const res = handleBooking(post(b), {
+  const res = handleBooking(post(b, opts.headers), {
     createClient: () => f.client as never,
-    findProvider: async () => null,
+    findProvider: async () => opts.provider ?? null,
     schedule: (t) => scheduled.push(t),
     ipHash: () => "h",
   });
@@ -116,4 +122,35 @@ test("catatan multi-baris dengan tab tetap diterima", async () => {
   const { f, res } = run({ ...body, customerNote: "baris 1\n\tbaris 2" }, { code: "BK070" });
   await res;
   assert.equal(f.rpcCalls.find((c) => c.name === "create_booking")!.args.p_customer_note, "baris 1\n\tbaris 2");
+});
+
+const KEY = "0b5b3c1e-8a7d-4f62-9e3a-2c1d0f9a8b7c";
+
+test("header Idempotency-Key UUID diteruskan sebagai p_idempotency_key", async () => {
+  const { f, res } = run(body, { code: "BK070" }, undefined, { headers: { "Idempotency-Key": KEY } });
+  await res;
+  assert.equal(f.rpcCalls.find((c) => c.name === "create_booking")!.args.p_idempotency_key, KEY);
+});
+
+test("header Idempotency-Key rusak atau tidak ada menjadi null", async () => {
+  for (const headers of [{ "Idempotency-Key": "bukan-uuid" }, { "Idempotency-Key": `${KEY}x` }, {}] as Record<string, string>[]) {
+    const { f, res } = run(body, { code: "BK070" }, undefined, { headers });
+    await res;
+    assert.equal(f.rpcCalls.find((c) => c.name === "create_booking")!.args.p_idempotency_key, null, JSON.stringify(headers));
+  }
+});
+
+test("replay booking PENDING yang sudah punya payment_url: 201 dengan QR lama, tanpa charge kedua", async () => {
+  const { res } = run(body, undefined, {
+    id: "b1", status: "PENDING", access_token: "tok", pixel_event_id: "px", amount_due_now: "50000",
+    amount_due_on_site: "175000", payment_url: "QR-LAMA", expires_at: "2030-01-07T09:00:00.000Z",
+  }, { headers: { "Idempotency-Key": KEY }, provider: "MIDTRANS" });
+  const r = await res;
+  // Charge kedua akan gagal (tidak ada kredensial di tes) dan mengembalikan 502.
+  assert.equal(r.status, 201);
+  const json = await r.json();
+  assert.equal(json.payment_url, "QR-LAMA");
+  assert.equal(json.bookingId, "b1");
+  assert.equal(json.expires_at, "2030-01-07T09:00:00.000Z");
+  assert.equal(json.value, 225000);
 });

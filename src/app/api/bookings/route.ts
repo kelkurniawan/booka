@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 
 import { mapPublicBookingError } from "@/lib/booking/errors";
 import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
@@ -35,6 +36,10 @@ import { createBookingRequestSchema } from "@/lib/validations/booking";
  *
  * Kode voucher (opsional) diteruskan ke create_booking, yang menilai ulang
  * kelayakannya di dalam transaksi; charge tetap sebesar amount_due_now.
+ *
+ * Header `Idempotency-Key` (UUID, selain itu diabaikan) diteruskan ke
+ * create_booking: percobaan ulang dengan kunci sama dalam 24 jam mendapat
+ * booking pertama apa adanya, bukan booking kedua (audit F8).
  */
 export const POST = (request: NextRequest) => handleBooking(request);
 
@@ -82,6 +87,7 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
     parsed.data;
   const { partySize, areaId, tableId, customerNote, sessionId, attribution } = parsed.data;
   const { courtId, durationMinutes } = parsed.data;
+  const idempotencyKey = z.uuid().safeParse(request.headers.get("idempotency-key")).data ?? null;
 
   // Service role -- anon tidak punya hak apa pun ke bookings/payment_connections.
   // Setiap query di bawah difilter merchant_id/username secara eksplisit
@@ -195,6 +201,7 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
     // Sewa lapangan: layanan lain mengabaikan keduanya di dalam create_booking.
     p_court_id: courtId,
     p_duration_minutes: durationMinutes,
+    p_idempotency_key: idempotencyKey,
   });
 
   if (bookingError) {
@@ -227,6 +234,27 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
     deps.schedule(() => notifyBookingCreated(booking.id));
     return NextResponse.json(
       { bookingId: booking.id, status: booking.status, bookingUrl, pixelEventId: booking.pixel_event_id, value: Number(booking.amount_due_now) + Number(booking.amount_due_on_site) },
+      { status: 201 },
+    );
+  }
+
+  const value = Number(booking.amount_due_now) + Number(booking.amount_due_on_site);
+
+  // Replay kunci idempoten: create_booking mengembalikan baris lama apa adanya.
+  // PENDING yang sudah punya payment_url sudah ditagih, jadi QR lama dikirim
+  // ulang tanpa charge kedua. PENDING tanpa payment_url (charge pertama belum
+  // selesai atau belum mulai) tetap ditagih seperti booking baru.
+  if (booking.payment_url) {
+    return NextResponse.json(
+      {
+        bookingId: booking.id,
+        status: booking.status,
+        payment_url: booking.payment_url,
+        expires_at: booking.expires_at,
+        bookingUrl,
+        pixelEventId: booking.pixel_event_id,
+        value,
+      },
       { status: 201 },
     );
   }
@@ -283,7 +311,7 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
         // Token mentahnya TIDAK dikirim, hanya path yang menyematkannya.
         bookingUrl,
         pixelEventId: booking.pixel_event_id,
-        value: Number(booking.amount_due_now) + Number(booking.amount_due_on_site),
+        value,
       },
       { status: 201 },
     );

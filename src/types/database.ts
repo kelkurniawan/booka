@@ -415,6 +415,8 @@ export type Booking = {
   payment_method: string | null;
   /** Uang masuk setelah booking batal atau sudah lunas: dana wajib dikembalikan (F1). */
   late_paid_at: string | null;
+  /** Header Idempotency-Key POST /api/bookings; unik per merchant, ditulis create_booking. */
+  idempotency_key: string | null;
   paid_at: string | null;
   cancelled_at: string | null;
   cancel_reason: string | null;
@@ -1247,11 +1249,13 @@ export type Database = {
           | "utm_campaign"
           | "referrer_host"
           | "pixel_event_id"
+          | "idempotency_key"
         > &
           Partial<
             Pick<
               Booking,
               | "id"
+              | "idempotency_key"
               | "session_id"
               | "ad_link_id"
               | "utm_source"
@@ -2035,6 +2039,8 @@ export type Database = {
           p_court_id?: string | null;
           /** Wajib untuk layanan sewa: kelipatan unit, antara minimum dan maksimum (BK071). */
           p_duration_minutes?: number | null;
+          /** UUID dari header Idempotency-Key. Kunci sama dalam 24 jam: baris lama dikembalikan apa adanya. */
+          p_idempotency_key?: string | null;
         };
         Returns: Booking[];
       };

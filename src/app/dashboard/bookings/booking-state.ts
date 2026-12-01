@@ -38,6 +38,8 @@ export type BookingListItem = Omit<
   // Kolom metode bayar belum di-SELECT daftar booking.
   | "payment_method"
   | "late_paid_at"
+  // Hanya untuk replay create_booking, tidak ditampilkan.
+  | "idempotency_key"
 >;
 
 /**
