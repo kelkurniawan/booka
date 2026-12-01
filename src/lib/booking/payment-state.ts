@@ -60,3 +60,15 @@ export function paymentBadgeLabel(pay: { group: PaymentGroup; label: string; pai
   if (pay.group === "DP") return `DP ${formatRupiah(pay.paid)}`;
   return PAYMENT_GROUP_LABEL[pay.group];
 }
+
+/** Keterangan di bawah lencana bayar: batas QRIS untuk PENDING, selain itu sisa di tempat. Satu sumber untuk Booking dan Hari ini. */
+export function paymentNote(
+  b: { status: BookingStatus; expiresAt: string },
+  pay: { group: PaymentGroup; rest: number },
+  nowMs: number,
+): string | null {
+  if (b.status === "PENDING") {
+    return `Menunggu QRIS, ${Math.max(1, Math.ceil((new Date(b.expiresAt).getTime() - nowMs) / 60_000))} menit lagi`;
+  }
+  return pay.group !== "PERMINTAAN" && pay.rest > 0 ? `Sisa ${formatRupiah(pay.rest)} di tempat` : null;
+}

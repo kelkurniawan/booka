@@ -4,9 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { PaymentBadge } from "@/components/booking/payment-badge";
 import { bookingCode } from "@/lib/booking/customer-manage";
 import { dayLabel, groupByJakartaDay } from "@/lib/booking/dashboard";
-import { paymentBadgeLabel, paymentState } from "@/lib/booking/payment-state";
+import { paymentBadgeLabel, paymentNote, paymentState } from "@/lib/booking/payment-state";
 import { seatText } from "@/lib/booking/reservation";
-import { formatRupiah, formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { type BookingListItem, getDisplayStatus, STATUS_META } from "./booking-state";
@@ -14,8 +14,17 @@ import { type BookingListItem, getDisplayStatus, STATUS_META } from "./booking-s
 /**
  * Sel Pembayaran: lencana status bayar plus keterangan. Booking batal atau
  * kedaluwarsa tidak punya status bayar, jadi tampil sebagai lencana status biasa.
+ * Hari ini memakai sel yang sama dengan `attendance={false}` (kehadiran punya kolom sendiri).
  */
-export function PaymentCell({ booking: b, nowMs }: { booking: BookingListItem; nowMs: number }) {
+export function PaymentCell({
+  booking: b,
+  nowMs,
+  attendance = true,
+}: {
+  booking: BookingListItem;
+  nowMs: number;
+  attendance?: boolean;
+}) {
   const display = getDisplayStatus(b, nowMs);
   const pay =
     display === "EXPIRED"
@@ -29,14 +38,10 @@ export function PaymentCell({ booking: b, nowMs }: { booking: BookingListItem; n
   if (!pay) return <Badge variant="outline">{STATUS_META[display].label}</Badge>;
 
   const notes: string[] = [];
-  if (b.status === "PENDING") {
-    const minutes = Math.max(1, Math.ceil((new Date(b.expires_at).getTime() - nowMs) / 60_000));
-    notes.push(`Menunggu QRIS, ${minutes} menit lagi`);
-  } else if (pay.group !== "PERMINTAAN" && pay.rest > 0) {
-    notes.push(`Sisa ${formatRupiah(pay.rest)} di tempat`);
-  }
-  if (b.attended_at) notes.push("Hadir");
-  else if (b.no_show_at) notes.push("Tidak datang");
+  const note = paymentNote({ status: b.status, expiresAt: b.expires_at }, pay, nowMs);
+  if (note) notes.push(note);
+  if (attendance && b.attended_at) notes.push("Hadir");
+  else if (attendance && b.no_show_at) notes.push("Tidak datang");
   return (
     <div className="flex flex-col items-start gap-0.5">
       <PaymentBadge group={pay.group} label={paymentBadgeLabel(pay)} />

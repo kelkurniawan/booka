@@ -51,3 +51,20 @@ test("paymentBadgeLabel: DP memuat jumlah, kelompok lain nama kelompok", async (
   assert.equal(paymentBadgeLabel({ group: "BELUM_BAYAR", label: "Belum bayar, di tempat", paid: 0 }), "Belum bayar");
   assert.equal(paymentBadgeLabel({ group: "PERMINTAAN", label: "Permintaan", paid: 0 }), "Permintaan");
 });
+
+test("paymentNote: menit QRIS untuk PENDING, sisa di tempat bila ada, kosong untuk Permintaan dan lunas", async () => {
+  const { paymentNote } = await import("./payment-state");
+  const nowMs = Date.parse("2026-11-20T03:00:00Z");
+  const note = (status: "PAID" | "CONFIRMED" | "PENDING" | "REQUESTED", now: number, onSite: number, at: string | null = null) =>
+    paymentNote(
+      { status, expiresAt: "2026-11-20T03:10:30Z" },
+      paymentState({ status, amountDueNow: now, amountDueOnSite: onSite, paidOnSiteAt: at })!,
+      nowMs,
+    );
+  assert.equal(note("PENDING", 50000, 20000), "Menunggu QRIS, 11 menit lagi");
+  assert.equal(note("PAID", 30000, 70000), `Sisa ${formatRupiah(70000)} di tempat`);
+  assert.equal(note("CONFIRMED", 0, 90000), `Sisa ${formatRupiah(90000)} di tempat`);
+  assert.equal(note("CONFIRMED", 0, 90000, T), null);
+  assert.equal(note("CONFIRMED", 0, 0), null);
+  assert.equal(note("REQUESTED", 50000, 20000), null);
+});

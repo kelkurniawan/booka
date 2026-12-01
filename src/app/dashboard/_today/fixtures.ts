@@ -88,6 +88,7 @@ export const AGENDA_ROWS = [
     customer_name: "Contoh Eko",
     start_datetime: "2026-11-15T02:00:00Z",
     no_show_at: "2026-11-15T03:00:00Z",
+    status: "CONFIRMED",
     payment_mode: "ON_SITE",
     amount_due_now: 0,
     amount_due_on_site: 100000,
@@ -108,6 +109,16 @@ export const AGENDA_ROWS = [
     payment_mode: "FULL",
     amount_due_now: 100000,
     amount_due_on_site: 0,
+  }),
+  // Layanan gratis: lencana "Tanpa biaya", bukan "Bayar di tempat".
+  row("a-6", {
+    customer_name: "Contoh Indra",
+    start_datetime: "2026-11-15T10:00:00Z",
+    status: "CONFIRMED",
+    payment_mode: "ON_SITE",
+    amount_due_now: 0,
+    amount_due_on_site: 0,
+    paid_at: null,
   }),
 ];
 

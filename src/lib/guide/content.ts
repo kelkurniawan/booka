@@ -22,7 +22,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Agenda hari ini",
-        text: "Daftar booking hari ini menurut jam. Tombol Tandai hadir aktif mulai satu jam sebelum jadwal.",
+        text: "Daftar booking hari ini menurut jam, dengan status bayar yang sama seperti di halaman Booking. Tombol Tandai hadir aktif mulai satu jam sebelum jadwal.",
       },
       {
         term: "Ditagih di tempat hari ini",
