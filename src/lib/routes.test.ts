@@ -24,7 +24,17 @@ test("sanitizeRedirect: nilai kosong dan berbahaya jatuh ke fallback", () => {
     "https://evil.com",
     "javascript:alert(1)",
     "%2F%2Fevil.com",
+    "/.//evil.com",
+    "/..//evil.com",
+    "/a/..//evil.com",
+    "/%2e//evil.com",
+    "/%2e%2e//evil.com",
   ];
   for (const v of bad) assert.equal(sanitizeRedirect(v), FB, String(v));
   assert.equal(sanitizeRedirect("//evil.com", "/x"), "/x");
+});
+
+test("sanitizeRedirect: hasil tidak pernah diawali // atau /\\", () => {
+  const inputs = ["/dashboard", "/.//e.com", "/..//e.com", "/a/..//e.com", "/%2e//e.com", "/%2e%2e//e.com", "//e.com", "/\\e.com", "/a/./b"];
+  for (const v of inputs) assert.doesNotMatch(sanitizeRedirect(v), /^[/\\]{2}/, v);
 });

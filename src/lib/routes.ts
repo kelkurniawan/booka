@@ -111,7 +111,6 @@ export function sanitizeRedirect(value: string | null, fallback: string = ROUTES
   } catch {
     return fallback;
   }
-  // eslint-disable-next-line no-control-regex
   if (/[\x00-\x20\x7f\\]/.test(decoded) || decoded.startsWith("//")) return fallback;
   const base = "https://marky.invalid";
   let url: URL;
@@ -120,6 +119,7 @@ export function sanitizeRedirect(value: string | null, fallback: string = ROUTES
   } catch {
     return fallback;
   }
-  if (url.origin !== base) return fallback;
+  // new URL meruntuhkan dot-segment: `/.//evil.com` jadi pathname `//evil.com`.
+  if (url.origin !== base || /^[/\\]{2}/.test(url.pathname)) return fallback;
   return url.pathname + url.search + url.hash;
 }
