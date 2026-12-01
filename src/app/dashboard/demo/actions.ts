@@ -20,14 +20,17 @@ async function deps(): Promise<owner.DemoOwnerDeps> {
   };
 }
 
+// Gagal juga di-revalidate: akun bisa setengah jadi, jadi status "Siap"/"Belum dibuat" harus ikut terbaru.
 export async function createDemoAccount(sector: string): Promise<owner.DemoActionResult> {
   const result = await owner.createDemoAccount(await deps(), sector);
-  if (result.ok) revalidatePath(ROUTES.demoAccounts);
+  revalidatePath(ROUTES.demoAccounts);
   return result;
 }
 
 export async function resetDemoAccount(sector: string): Promise<owner.DemoActionResult> {
-  return owner.resetDemoAccount(await deps(), sector);
+  const result = await owner.resetDemoAccount(await deps(), sector);
+  revalidatePath(ROUTES.demoAccounts);
+  return result;
 }
 
 export async function enterDemoAccount(sector: string): Promise<owner.DemoActionResult> {

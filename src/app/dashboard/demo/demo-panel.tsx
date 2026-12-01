@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -36,11 +37,13 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
   const run = (sector: DemoSector, action: Action) => {
     setRunning({ sector, action });
     startTransition(async () => {
-      // Masuk yang berhasil berpindah halaman lewat redirect, jadi hasilnya tidak pernah kembali.
+      // Masuk yang berhasil berpindah halaman lewat redirect: janji aksi ditolak dengan galat
+      // redirect Next yang wajib dilempar ulang supaya navigasinya jalan, bukan jadi toast galat.
       let result: DemoActionResult;
       try {
         result = await RUN[action](sector);
-      } catch {
+      } catch (error) {
+        unstable_rethrow(error);
         toast.error("Gagal menjalankan aksi demo. Coba lagi.");
         return;
       } finally {
