@@ -10,6 +10,7 @@ import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { mapOrderError } from "./errors";
+import { checkoutTtlSeconds } from "./expire-checkouts";
 
 export type CheckoutResult =
   | { ok: true; url: string }
@@ -64,7 +65,7 @@ export async function startOrderCheckout(token: string): Promise<CheckoutResult>
       credential: credential.credential,
       description: `Pesanan ${order.code}, ${order.table_label}`,
       returnUrl: new URL(ROUTES.tableOrderStatus(token), appUrl).toString(),
-      expiresInSeconds: Math.max(60, Math.floor((Date.parse(payment.expires_at) - Date.now()) / 1000)),
+      expiresInSeconds: checkoutTtlSeconds(payment.expires_at),
       notificationUrl: isDeliverableWebhookUrl(notificationUrl) ? notificationUrl : undefined,
     });
 

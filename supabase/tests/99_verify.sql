@@ -9291,3 +9291,33 @@ select pg_temp.is79('t101.10b percobaan baru bernomor 2',
     where order_id = (select id from public.orders where access_token = 'tok101-longgar')), '_1,_2');
 rollback;
 delete from auth.users where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 102. start_order_payment: pakai ulang link hidup meski sisa < 2 menit (20261204000600)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values ('b1b1b1b1-0000-0000-0000-000000000001', 'reuse102@example.com');
+update public.merchants set subscription_tier = 'PRO' where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+begin;
+insert into public.payment_connections (merchant_id, provider, status)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', 'MIDTRANS', 'ACTIVE');
+insert into public.merchant_settings (merchant_id, order_pay_online)
+  values ('b1b1b1b1-0000-0000-0000-000000000001', true)
+  on conflict (merchant_id) do update set order_pay_online = true;
+insert into public.orders (merchant_id, table_label, code, access_token, idempotency_key, customer_name,
+  payment_method, subtotal, total, expires_at) values
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 102', 'A201', 'tok102-pakai-ulang', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '90 seconds'),
+  ('b1b1b1b1-0000-0000-0000-000000000001', 'Meja 102', 'A202', 'tok102-baru', gen_random_uuid(), 'Tamu',
+   'ONLINE', 50000, 50000, now() + interval '90 seconds');
+insert into public.order_payments (merchant_id, order_id, source, provider, reference, amount, expires_at, checkout_url)
+  select o.merchant_id, o.id, 'GATEWAY', 'MIDTRANS', 'ord_t102_1', 50000, o.expires_at, 'https://pay.example/t102'
+    from public.orders o where o.access_token = 'tok102-pakai-ulang';
+select pg_temp.expect_ok($q$select * from public.start_order_payment('tok102-pakai-ulang', 'MIDTRANS')$q$,
+  't102.1 link hidup dipakai ulang dengan sisa 90 detik');
+select pg_temp.is79('t102.2 yang dikembalikan link lama',
+  (select checkout_url from public.start_order_payment('tok102-pakai-ulang', 'MIDTRANS')), 'https://pay.example/t102');
+select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok102-baru', 'MIDTRANS')$q$,
+  'BK096', 't102.3 link baru dengan sisa 90 detik ditolak BK096');
+rollback;
+delete from auth.users where id = 'b1b1b1b1-0000-0000-0000-000000000001';
