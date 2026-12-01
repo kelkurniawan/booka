@@ -47,6 +47,17 @@ test("extractProviderOrderId: Xendit tanpa reference_id -> null", () => {
   assert.equal(extractId("XENDIT", { data: {} }), null);
 });
 
+test("extractProviderOrderId: Xendit permintaan bayar v3 membaca data.reference_id", () => {
+  assert.equal(
+    extractId("XENDIT", { event: "payment.capture", data: { reference_id: "bkp_abc_1", payment_request_id: "pr-1" } }),
+    "bkp_abc_1",
+  );
+});
+
+test("extractProviderOrderId: Xendit callback invoice membaca external_id", () => {
+  assert.equal(extractId("XENDIT", { id: "inv_1", external_id: "bkp_abc_2", status: "PAID" }), "bkp_abc_2");
+});
+
 // --- mapProviderStatus ---
 
 test("mapProviderStatus: Midtrans settlement -> PAID", () => {
@@ -89,6 +100,20 @@ test("mapProviderStatus: Xendit SUCCEEDED (top-level) -> PAID", () => {
 
 test("mapProviderStatus: Xendit COMPLETED di dalam data -> PAID", () => {
   assert.equal(mapStatus("XENDIT", { data: { status: "COMPLETED" } }), "PAID");
+});
+
+test("mapProviderStatus: Xendit payment.capture SUCCEEDED -> PAID", () => {
+  assert.equal(mapStatus("XENDIT", { event: "payment.capture", data: { status: "SUCCEEDED" } }), "PAID");
+});
+
+test("mapProviderStatus: Xendit invoice PAID atau SETTLED (top-level) -> PAID", () => {
+  assert.equal(mapStatus("XENDIT", { external_id: "bkp_abc_2", status: "PAID" }), "PAID");
+  assert.equal(mapStatus("XENDIT", { external_id: "bkp_abc_2", status: "SETTLED" }), "PAID");
+});
+
+test("mapProviderStatus: Xendit invoice EXPIRED dan payment.failure -> IGNORE", () => {
+  assert.equal(mapStatus("XENDIT", { external_id: "bkp_abc_2", status: "EXPIRED" }), "IGNORE");
+  assert.equal(mapStatus("XENDIT", { event: "payment.failure", data: { status: "FAILED" } }), "IGNORE");
 });
 
 test("mapProviderStatus: Xendit FAILED -> IGNORE", () => {
