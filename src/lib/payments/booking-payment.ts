@@ -39,6 +39,8 @@ type Deps = {
   loadMerchantCredential: typeof loadMerchantCredential;
   /** Akun demo boleh sandbox di produksi; gagal tertutup (false) bila tak terbaca. */
   isDemoMerchant: (merchantId: string) => Promise<boolean>;
+  /** Env untuk aturan sandbox (BK108); bawaan process.env. */
+  env?: Record<string, string | undefined>;
   /** Tugas setelah respons terkirim (`after()`). */
   schedule: (task: () => unknown) => void;
 };
@@ -46,7 +48,8 @@ const realDeps: Deps = {
   getAdapter,
   loadMerchantCredential,
   isDemoMerchant: (id) => merchantIsDemo(createAdminClient(), id),
-  schedule: (task) => after(task) };
+  schedule: (task) => after(task),
+};
 
 /** Galat RPC (BK109 sampai BK113, 55P03 jadi BUSY) atau galat tak dikenal (500). */
 function failure(code: string | null | undefined): StartPaymentResult {
@@ -150,7 +153,7 @@ export async function startBookingPayment(
     // Race langka: koneksi dicabut tepat setelah findChargeProvider.
     if (!loaded) throw new Error("Kredensial payment gateway tidak ditemukan");
     // Sebelum panggilan gateway apa pun (BK108).
-    assertChargeAllowed(provider, loaded, paymentsLiveOnly(process.env, await deps.isDemoMerchant(merchantId)));
+    assertChargeAllowed(provider, loaded, paymentsLiveOnly(deps.env ?? process.env, await deps.isDemoMerchant(merchantId)));
     cred = loaded;
 
     const appUrl = serverEnv().appUrl;

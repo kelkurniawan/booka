@@ -196,6 +196,15 @@ test("sandbox di produksi: merchant demo diverifikasi dan dilunasi, merchant bia
   const regular = deps({ isDemoMerchant: async () => false });
   assert.equal((await run(regular.value)).status, 200);
   assert.equal(regular.settled.length, 0);
+
+  // Kredensial PRODUCTION: tidak ada pencarian demo_role.
+  const lookups: string[] = [];
+  const live = deps({
+    loadMerchantCredential: async () => ({ credential: KEY, webhookToken: "cb-token", environment: "PRODUCTION" }) as never,
+    isDemoMerchant: async (id) => (lookups.push(id), false),
+  });
+  assert.equal((await run(live.value)).status, 200);
+  assert.deepEqual(lookups, []);
 });
 
 test("verifikasi: API gateway gagal -> 503 BK107 tanpa pelunasan", async () => {

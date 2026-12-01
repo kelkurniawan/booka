@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
 import { merchantIsDemo } from "@/lib/demo/role";
-import { isSandboxBlocked, paymentsLiveOnly, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
+import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
 import {
   PaymentUnverifiableError,
   verifyMidtransPayment,
@@ -100,7 +100,8 @@ export async function handleOrderWebhook(
   }
 
   // Koneksi uji di produksi live-only: tanpa verifikasi dan tanpa pelunasan, 200 supaya tidak diulang.
-  if (isSandboxBlocked(credential.environment, paymentsLiveOnly(process.env, await deps.isDemoMerchant(payment.merchant_id)))) {
+  // Cari demo_role hanya bila aturan global memblokir (koneksi SANDBOX di produksi).
+  if (isSandboxBlocked(credential.environment) && !(await deps.isDemoMerchant(payment.merchant_id))) {
     console.warn(`[webhooks/meja] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
       provider,
       paymentId: payment.id,

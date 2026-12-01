@@ -6,7 +6,7 @@ import { handleOrderWebhook, parseOrderWebhook } from "@/lib/orders/webhook";
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential, type MerchantCredential } from "@/lib/payments/credentials";
 import { merchantIsDemo } from "@/lib/demo/role";
-import { isSandboxBlocked, paymentsLiveOnly, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
+import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
 import { isPaymentMethod } from "@/lib/payments/methods";
 import { parseProviderParam } from "@/lib/payments/oauth-config";
 import {
@@ -401,7 +401,8 @@ async function authenticate(
 
   // Koneksi uji di produksi live-only tidak pernah boleh menandai lunas:
   // tanpa verifikasi dan tanpa UPDATE, 200 supaya gateway berhenti mengulang.
-  if (isSandboxBlocked(credential.environment, paymentsLiveOnly(process.env, await deps.isDemoMerchant(merchantId)))) {
+  // Cari demo_role hanya bila aturan global memblokir (koneksi SANDBOX di produksi).
+  if (isSandboxBlocked(credential.environment) && !(await deps.isDemoMerchant(merchantId))) {
     console.warn(`[webhooks] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
       provider,
       bookingId,

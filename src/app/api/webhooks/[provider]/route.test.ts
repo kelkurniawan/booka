@@ -197,10 +197,14 @@ function makeDeps(params: {
   const gateway = params.gateway ?? { status: 200, body: midtransGatewayStatus() };
   const paidNotifications: string[] = [];
   const paidEvents: string[] = [];
+  const demoLookups: string[] = [];
   const deps: WebhookDeps = {
     createAdminClient: () => admin as unknown as ReturnType<WebhookDeps["createAdminClient"]>,
     loadMerchantCredential: async () => params.credential,
-    isDemoMerchant: async () => params.demo ?? false,
+    isDemoMerchant: async (id) => {
+      demoLookups.push(id);
+      return params.demo === true && id === (params.payment?.merchant_id ?? params.booking?.merchant_id);
+    },
     getAdapter: () => makeAdapter(params.verifyResult ?? true),
     onPaid: (bookingId) => paidNotifications.push(bookingId),
     recordPaidEvent: async (bookingId) => {
@@ -213,7 +217,7 @@ function makeDeps(params: {
       return new Response(JSON.stringify(gateway.body), { status: gateway.status });
     }) as typeof fetch,
   };
-  return { deps, updateCalls, paidNotifications, paidEvents, gatewayCalls, lookups, settleCalls };
+  return { deps, updateCalls, paidNotifications, paidEvents, gatewayCalls, lookups, settleCalls, demoLookups };
 }
 
 function midtransGatewayStatus(over: Record<string, unknown> = {}) {
@@ -596,6 +600,13 @@ test("sandbox di produksi: booking merchant DEMO diverifikasi dan dilunasi, merc
   assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, regular.deps)).status, 200);
   assert.equal(regular.updateCalls.length, 0);
   assert.equal(regular.gatewayCalls.length, 0);
+});
+
+test("kredensial PRODUCTION: demo_role tidak dicari sama sekali", async (t) => {
+  captureLogs(t);
+  const live = makeDeps({ booking: pendingBooking(), credential: { ...VALID_CREDENTIAL, environment: "PRODUCTION" } });
+  assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, live.deps)).status, 200);
+  assert.deepEqual(live.demoLookups, []);
 });
 
 test("booking dibatalkan cron selama verifikasi: UPDATE nol baris -> 200, peringatan dengan bookingId dan orderId, tanpa notifikasi", async (t) => {

@@ -17,14 +17,32 @@ export type CheckoutResult =
   | { ok: true; url: string }
   | { ok: false; status: number; code: string; message: string };
 
+/** Seam test: tes menyuntik admin, adapter, dan env palsu. */
+export type CheckoutDeps = {
+  createAdminClient: typeof createAdminClient;
+  findProvider: typeof findChargeProvider;
+  loadMerchantCredential: typeof loadMerchantCredential;
+  getAdapter: typeof getAdapter;
+  isDemoMerchant: (merchantId: string) => Promise<boolean>;
+  env: Record<string, string | undefined>;
+};
+const realDeps: CheckoutDeps = {
+  createAdminClient,
+  findProvider: findChargeProvider,
+  loadMerchantCredential,
+  getAdapter,
+  isDemoMerchant: (id) => merchantIsDemo(createAdminClient(), id),
+  env: process.env,
+};
+
 const failed = (code: string): CheckoutResult => ({ ok: false, ...mapOrderError(code) });
 
 /**
  * Halaman bayar di gateway milik merchant; uang tidak pernah lewat Marky.
  * start_order_payment memakai ulang tautan yang masih hidup.
  */
-export async function startOrderCheckout(token: string): Promise<CheckoutResult> {
-  const admin = createAdminClient();
+export async function startOrderCheckout(token: string, deps: CheckoutDeps = realDeps): Promise<CheckoutResult> {
+  const admin = deps.createAdminClient();
   const { data: order, error } = await admin
     .from("orders")
     .select("merchant_id, code, table_label")
@@ -39,7 +57,7 @@ export async function startOrderCheckout(token: string): Promise<CheckoutResult>
 
   let paymentId: string | null = null;
   try {
-    const provider = await findChargeProvider(admin, merchantId);
+    const provider = await deps.findProvider(admin, merchantId);
     if (!provider) return failed("BK094");
 
     const started = await admin.rpc("start_order_payment", { p_token: token, p_provider: provider });
@@ -53,13 +71,13 @@ export async function startOrderCheckout(token: string): Promise<CheckoutResult>
     if (payment.checkout_url) return { ok: true, url: payment.checkout_url };
     paymentId = payment.payment_id;
 
-    const credential = await loadMerchantCredential(merchantId, provider);
+    const credential = await deps.loadMerchantCredential(merchantId, provider);
     if (!credential) return failed("BK094");
-    assertChargeAllowed(provider, credential, paymentsLiveOnly(process.env, await merchantIsDemo(admin, merchantId)));
+    assertChargeAllowed(provider, credential, paymentsLiveOnly(deps.env, await deps.isDemoMerchant(merchantId)));
 
     const appUrl = serverEnv().appUrl;
     const notificationUrl = paymentWebhookUrl(appUrl, provider);
-    const checkout = await getAdapter(provider).createCheckout({
+    const checkout = await deps.getAdapter(provider).createCheckout({
       reference: payment.reference,
       amount: payment.amount,
       environment: credential.environment,
