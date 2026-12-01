@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { verifyMidtransPayment, verifyXenditPayment } from "@/lib/payments/verify-payment";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { PaymentProvider } from "@/types/database";
 
@@ -24,6 +25,8 @@ export type OrderWebhookDeps = {
     channel: string | null,
     transactionId: string | null,
   ) => Promise<{ result: string | null; error: { code?: string; message: string } | null }>;
+  /** fetch ke API status gateway (verifikasi ulang). */
+  fetch: typeof fetch;
 };
 
 const defaultDeps: OrderWebhookDeps = {
@@ -46,6 +49,7 @@ const defaultDeps: OrderWebhookDeps = {
     });
     return { result: data, error };
   },
+  fetch: (...args) => fetch(...args),
 };
 
 /**
@@ -87,16 +91,43 @@ export async function handleOrderWebhook(
   }
 
   if (!event.paid) return NextResponse.json({ ok: true });
-  if (!Number.isInteger(event.amount)) {
-    console.error("[webhooks/meja] nominal tidak terbaca", { provider, paymentId: payment.id });
+
+  // Status dan nominal dari API gateway, bukan dari notifikasi (M1, M2).
+  // Xendit: transactionId notifikasi invoice adalah id invoice.
+  let verified;
+  try {
+    verified =
+      provider === "MIDTRANS"
+        ? await verifyMidtransPayment(event.reference, credential.credential, deps.fetch)
+        : await verifyXenditPayment({ kind: "invoice", id: event.transactionId ?? "" }, credential.credential, deps.fetch);
+  } catch (cause) {
+    console.error("[webhooks/meja] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
+      provider,
+      paymentId: payment.id,
+      error: cause instanceof Error ? cause.message : String(cause),
+    });
+    return NextResponse.json(
+      { error: "BK107", message: "Pembayaran belum bisa diverifikasi ke gateway. Coba lagi nanti." },
+      { status: 503 },
+    );
+  }
+  if (verified.status !== "PAID" || verified.reference !== event.reference || !Number.isInteger(verified.amount)) {
+    console.warn("[webhooks/meja] BK106 notifikasi lunas tidak cocok dengan API gateway", {
+      provider,
+      paymentId: payment.id,
+      status: verified.status,
+      amount: verified.amount,
+      referenceMatches: verified.reference === event.reference,
+    });
     return NextResponse.json({ ok: true });
   }
 
-  const settled = await deps.settle(payment.id, event.amount, event.channel, event.transactionId);
+  // Nominal diperiksa settle_order_payment terhadap baris pembayaran (BK102).
+  const settled = await deps.settle(payment.id, verified.amount, event.channel, event.transactionId);
   if (settled.error) {
     // BK102: mengulang tidak akan mengubah nominal; butuh pemeriksaan manual.
     if (settled.error.code === "BK102") {
-      console.error("[webhooks/meja] nominal tidak cocok", { provider, paymentId: payment.id, amount: event.amount });
+      console.error("[webhooks/meja] nominal tidak cocok", { provider, paymentId: payment.id, amount: verified.amount });
       return NextResponse.json({ ok: true });
     }
     console.error("[webhooks/meja] gagal melunasi", { paymentId: payment.id, code: settled.error.code });

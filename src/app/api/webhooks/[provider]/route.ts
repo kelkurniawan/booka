@@ -6,6 +6,7 @@ import { handleOrderWebhook, parseOrderWebhook } from "@/lib/orders/webhook";
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
 import { parseProviderParam } from "@/lib/payments/oauth-config";
+import { verifyMidtransPayment, verifyXenditPayment } from "@/lib/payments/verify-payment";
 import {
   extractProviderOrderId,
   mapProviderStatus,
@@ -14,7 +15,7 @@ import {
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { BookingStatus, PaymentProvider } from "@/types/database";
 
-type BookingLookupRow = { id: string; merchant_id: string; status: BookingStatus };
+type BookingLookupRow = { id: string; merchant_id: string; status: BookingStatus; amount_due_now: number };
 
 /**
  * Subset kecil dari `SupabaseClient<Database>` -- persis chain query yang
@@ -62,6 +63,8 @@ export type WebhookDeps = {
   onPaid: (bookingId: string) => void;
   /** Menulis kejadian PAID funnel (idempoten). Mengembalikan error bila gagal; tidak pernah melempar. */
   recordPaidEvent: (bookingId: string) => Promise<unknown>;
+  /** fetch ke API status gateway (verifikasi ulang); test menyuntik jawaban palsu. */
+  fetch: typeof fetch;
 };
 
 const defaultDeps: WebhookDeps = {
@@ -73,6 +76,7 @@ const defaultDeps: WebhookDeps = {
     const { error } = await createAdminClient().rpc("record_paid_event", { p_booking_id: bookingId });
     return error;
   },
+  fetch: (...args) => fetch(...args),
 };
 
 /**
@@ -107,7 +111,7 @@ export async function handleWebhook(
   const admin = deps.createAdminClient();
   const { data: booking, error: bookingError } = await admin
     .from("bookings")
-    .select("id, merchant_id, status")
+    .select("id, merchant_id, status, amount_due_now")
     .eq("payment_reference", orderId)
     .eq("payment_provider", provider)
     .maybeSingle();
@@ -189,6 +193,42 @@ export async function handleWebhook(
     return NextResponse.json({ ok: true });
   }
 
+  // Isi notifikasi tidak dipercaya (M1, M2): Midtrans tidak menandatangani
+  // transaction_status, Xendit tidak menandatangani apa pun. Status, jumlah,
+  // dan referensi diambil ulang dari API gateway dengan kunci merchant.
+  let verified;
+  try {
+    verified =
+      provider === "MIDTRANS"
+        ? await verifyMidtransPayment(orderId, credential.credential, deps.fetch)
+        : await verifyXenditPayment({ kind: "qr", id: xenditQrId(body) }, credential.credential, deps.fetch);
+  } catch (error) {
+    // Gangguan sementara: 503 supaya gateway mengirim ulang notifikasi ini.
+    console.error("[webhooks] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
+      provider,
+      bookingId: booking.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return NextResponse.json(
+      { error: "BK107", message: "Pembayaran belum bisa diverifikasi ke gateway. Coba lagi nanti." },
+      { status: 503 },
+    );
+  }
+
+  const expectedAmount = Math.round(Number(booking.amount_due_now));
+  if (verified.status !== "PAID" || verified.reference !== orderId || verified.amount !== expectedAmount) {
+    // Pasti tidak cocok: tidak ada perubahan, 200 supaya gateway berhenti mengulang.
+    console.warn("[webhooks] BK106 notifikasi lunas tidak cocok dengan API gateway", {
+      provider,
+      bookingId: booking.id,
+      status: verified.status,
+      amount: verified.amount,
+      expectedAmount,
+      referenceMatches: verified.reference === orderId,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
   // `.eq("status", "PENDING")` di query update (bukan hanya cek shouldMarkPaid
   // di atas) menutup race dua webhook untuk booking yang sama datang nyaris
   // bersamaan -- salah satu menang UPDATE-nya, yang lain affected rows = 0.
@@ -215,6 +255,12 @@ export async function handleWebhook(
 
   await recordPaidSafely(deps, booking.id);
   return NextResponse.json({ ok: true });
+}
+
+/** qr_id pembayaran QR Xendit (bentuk 2022-07-31: `data.qr_id`). */
+function xenditQrId(body: Record<string, unknown>): string {
+  const data = body.data && typeof body.data === "object" ? (body.data as Record<string, unknown>) : body;
+  return typeof data.qr_id === "string" ? data.qr_id : "";
 }
 
 /** Analitik tidak boleh menggagalkan webhook: kegagalan dicatat saja. Idempoten di sisi DB. */
