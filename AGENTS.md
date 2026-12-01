@@ -278,10 +278,11 @@ mengonfirmasi status PAID, referensi, dan nominal ke API status gateway
 sebelum booking atau pesanan meja berubah. Kegagalan verifikasi tidak boleh
 jatuh ke "anggap lunas".
 
-**Tidak ada halaman HTML yang di-cache.** Jangan memakai `force-static`,
-`revalidate`, atau `generateStaticParams` untuk halaman, karena CSP ber-nonce
-butuh HTML per request (root layout memanggil `connection()`). Setiap skrip
-inline wajib memakai nonce dari header `x-nonce`.
+**Halaman HTML tidak boleh memakai cache statis atau ISR.** Jangan memakai
+`dynamic = "force-static"` atau `revalidate` tingkat halaman, karena CSP
+ber-nonce butuh HTML per request. `connection()` di root layout wajib tetap
+ada. `generateStaticParams` dan rute non-HTML (sitemap, robots, gambar OG)
+boleh. Setiap skrip inline wajib memakai nonce dari header `x-nonce`.
 
 ## Perintah
 
