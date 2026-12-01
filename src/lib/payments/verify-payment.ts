@@ -4,6 +4,7 @@ import type { PaymentEnvironment } from "@/types/database";
 
 import { getMidtransBaseUrl } from "./midtrans";
 import { getXenditBaseUrl, XENDIT_QR_API_VERSION } from "./xendit";
+import { XENDIT_PAYMENT_API_VERSION } from "./xendit-methods";
 
 /**
  * Status pembayaran menurut API gateway, bukan menurut isi notifikasi.
@@ -110,10 +111,12 @@ export async function verifyMidtransPayment(
  * Xendit, host sama untuk test dan live (lingkungan mengikuti kunci):
  *  - qr: GET /qr_codes/{qr_id}/payments (QR Codes API 2022-07-31), PAID bila
  *    ada pembayaran SUCCEEDED; reference = reference_id pembayaran itu.
+ *  - payment_request: GET /v3/payment_requests/{id} (api-version 2024-11-11), PAID bila SUCCEEDED;
+ *    reference = reference_id. Id-nya `data.payment_request_id` webhook `payment.capture`.
  *  - invoice: GET /v2/invoices/{id}, PAID bila PAID atau SETTLED; reference = external_id.
  */
 export async function verifyXenditPayment(
-  ref: { kind: "qr" | "invoice"; id: string },
+  ref: { kind: "qr" | "invoice" | "payment_request"; id: string },
   secretKey: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<VerifiedPayment> {
@@ -133,6 +136,21 @@ export async function verifyXenditPayment(
       amount: paidAmount(paid.amount),
       reference: text(paid.reference_id),
       transactionId: text(paid.id) || null,
+    };
+  }
+
+  if (ref.kind === "payment_request") {
+    const pr = await getJson(`${baseUrl}/v3/payment_requests/${ref.id}`, secretKey, fetchImpl, {
+      "api-version": XENDIT_PAYMENT_API_VERSION,
+    });
+    if (!pr) return FAILED;
+    const status = text(pr.status);
+    const paid = status === "SUCCEEDED";
+    return {
+      status: paid ? "PAID" : ["REQUIRES_ACTION", "ACCEPTING_PAYMENTS", "AUTHORIZED"].includes(status) ? "PENDING" : "FAILED",
+      amount: paid ? paidAmount(pr.request_amount) : Math.round(Number(pr.request_amount)) || 0,
+      reference: text(pr.reference_id),
+      transactionId: text(pr.payment_request_id) || null,
     };
   }
 

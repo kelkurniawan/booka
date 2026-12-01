@@ -168,3 +168,32 @@ test("lunas tanpa nominal atau nominal bukan angka -> PaymentUnverifiableError (
   const pending = fakeFetch(200, midtransStatus({ transaction_status: "pending", status_code: "201", gross_amount: undefined }));
   assert.equal((await verify.verifyMidtransPayment("booking-1", "k", pending.impl)).status, "PENDING");
 });
+
+const prBody = (over: Record<string, unknown> = {}) => ({
+  payment_request_id: "pr-1", reference_id: "bkp_abc_1", status: "SUCCEEDED", request_amount: 44000, ...over,
+});
+
+test("Xendit payment_request SUCCEEDED -> PAID dengan nominal", async () => {
+  const f = fakeFetch(200, prBody());
+  assert.deepEqual(await verify.verifyXenditPayment({ kind: "payment_request", id: "pr-1" }, "xnd_k", f.impl), {
+    status: "PAID", amount: 44000, reference: "bkp_abc_1", transactionId: "pr-1",
+  });
+  assert.equal(f.calls[0].url, "https://api.xendit.co/v3/payment_requests/pr-1");
+  assert.equal(new Headers(f.calls[0].init?.headers).get("api-version"), "2024-11-11");
+});
+
+test("Xendit payment_request REQUIRES_ACTION -> PENDING; EXPIRED -> FAILED; 404 -> FAILED", async () => {
+  const pending = await verify.verifyXenditPayment({ kind: "payment_request", id: "pr-1" }, "k", fakeFetch(200, prBody({ status: "REQUIRES_ACTION" })).impl);
+  assert.equal(pending.status, "PENDING");
+  const expired = await verify.verifyXenditPayment({ kind: "payment_request", id: "pr-1" }, "k", fakeFetch(200, prBody({ status: "EXPIRED" })).impl);
+  assert.equal(expired.status, "FAILED");
+  const missing = await verify.verifyXenditPayment({ kind: "payment_request", id: "pr-1" }, "k", fakeFetch(404, {}).impl);
+  assert.equal(missing.status, "FAILED");
+});
+
+test("Xendit payment_request SUCCEEDED tanpa nominal -> BK107", async () => {
+  await assert.rejects(
+    verify.verifyXenditPayment({ kind: "payment_request", id: "pr-1" }, "k", fakeFetch(200, prBody({ request_amount: undefined })).impl),
+    (e: Error & { code?: string }) => e.code === "BK107",
+  );
+});
