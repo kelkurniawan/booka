@@ -6,13 +6,17 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { notifyBookingCreated, notifyRequestDecided } from "@/lib/notify/dispatch";
+import { getAdapter } from "@/lib/payments";
 import { findChargeProvider } from "@/lib/payments/charge-booking";
+import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { isPaymentMethod } from "@/lib/payments/methods";
 import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { OnSitePaymentMethod } from "@/types/database";
 import { cancelBookingSchema } from "@/lib/validations/booking";
 
+import { CANCEL_CODE_WARNING, cancelGatewayCodes } from "./cancel-codes";
 import { createManualBookingOp } from "./manual-booking-op";
 import { rescheduleBookingOp } from "./reschedule-op";
 import {
@@ -43,6 +47,10 @@ export async function cancelBooking(id: string): Promise<CancelBookingResult> {
 
   if (!user) redirect(ROUTES.login);
 
+  // F2: booking PENDING yang sudah punya kode bayar -> batalkan kode di gateway dulu.
+  // Gagal atau tidak didukung tidak menggagalkan aksi; merchant diberi peringatan.
+  const warning = await cancelPendingCodes(supabase, user.id, parsed.data.id);
+
   const { data, error } = await supabase
     .from("bookings")
     .update({
@@ -72,7 +80,53 @@ export async function cancelBooking(id: string): Promise<CancelBookingResult> {
   }
 
   revalidatePath(ROUTES.dashboard, "layout");
-  return { ok: true };
+  return warning ? { ok: true, warning } : { ok: true };
+}
+
+/**
+ * Peringatan bila ada kode bayar PENDING/SUPERSEDED yang tidak bisa dibatalkan di gateway; null bila tidak ada
+ * atau semua berhasil. Tidak pernah melempar. `gateway_txn` tidak terbaca role authenticated, jadi baris
+ * dibaca lewat admin client dan difilter merchant_id.
+ */
+async function cancelPendingCodes(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  merchantId: string,
+  bookingId: string,
+): Promise<string | null> {
+  try {
+    const { data: booking } = await supabase
+      .from("bookings")
+      .select("status")
+      .eq("id", bookingId)
+      .eq("merchant_id", merchantId)
+      .maybeSingle();
+    if (booking?.status !== "PENDING") return null;
+
+    const admin = createAdminClient();
+    const { data: rows, error } = await admin
+      .from("booking_payments")
+      .select("reference, gateway_txn, method, provider")
+      .eq("booking_id", bookingId)
+      .eq("merchant_id", merchantId)
+      .in("status", ["PENDING", "SUPERSEDED"]);
+    if (error) throw error;
+
+    return await cancelGatewayCodes(rows ?? [], async (code) => {
+      if (!isPaymentMethod(code.method)) return "UNSUPPORTED";
+      const cred = await loadMerchantCredential(merchantId, code.provider);
+      if (!cred) throw new Error("Kredensial payment gateway tidak ditemukan");
+      return getAdapter(code.provider).cancelCharge({
+        reference: code.reference,
+        transactionId: code.gateway_txn,
+        method: code.method,
+        environment: cred.environment,
+        credential: cred.credential,
+      });
+    });
+  } catch (error) {
+    console.error("[bookings/cancel] gagal memuat kode bayar", { bookingId, merchantId, error });
+    return CANCEL_CODE_WARNING;
+  }
 }
 
 const RPC_ERRORS: Record<string, string> = {

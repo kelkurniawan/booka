@@ -20,6 +20,7 @@ import {
   getDisplayStatus,
   parseBookingsPayFilter,
   parsePaymentFilter,
+  refundNotice,
 } from "./booking-state";
 
 test("BOOKING_LIST_COLUMNS persis sama dengan BOOKING_LIST_COLUMN_LIST", () => {
@@ -124,4 +125,22 @@ test("parseBookingsPayFilter: empat kelompok plus SISA; Jadwal tetap tanpa SISA"
   assert.equal(parseBookingsPayFilter("sisa"), null);
   assert.equal(parseBookingsPayFilter(undefined), null);
   assert.equal(parsePaymentFilter("SISA"), null);
+});
+
+// --- Kembalikan dana (late_paid_at) ------------------------------------------
+
+test("refundNotice: batal setelah dibayar vs dibayar dua kali vs tanpa tanda", () => {
+  const late = "2026-12-02T10:00:00Z";
+  assert.deepEqual(refundNotice({ status: "CANCELLED", late_paid_at: late }), {
+    label: "Kembalikan dana",
+    text: "Dibayar setelah dibatalkan, kembalikan dana",
+  });
+  assert.equal(refundNotice({ status: "PAID", late_paid_at: late })?.text, "Dibayar dua kali, kembalikan satu pembayaran");
+  assert.equal(refundNotice({ status: "CONFIRMED", late_paid_at: late })?.text, "Dibayar dua kali, kembalikan satu pembayaran");
+  assert.equal(refundNotice({ status: "CANCELLED", late_paid_at: null }), null);
+  assert.equal(refundNotice({ status: "PENDING", late_paid_at: late }), null);
+});
+
+test("BOOKING_LIST_COLUMN_LIST memuat late_paid_at", () => {
+  assert.ok(BOOKING_LIST_COLUMN_LIST.includes("late_paid_at"));
 });

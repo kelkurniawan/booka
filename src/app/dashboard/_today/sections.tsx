@@ -14,6 +14,7 @@ import {
 import {
   BOOKING_LIST_COLUMNS,
   type BookingListItem,
+  refundNotice,
 } from "@/app/dashboard/bookings/booking-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireMerchant } from "@/lib/auth/session";
@@ -96,6 +97,29 @@ const getActionRows = cache(
   },
 );
 
+/**
+ * Pembayaran yang masuk setelah booking batal atau dua kali (late_paid_at): tidak masuk tab ACTION
+ * (SQL), jadi dibaca terpisah. Hanya 30 hari terakhir supaya daftar tidak menumpuk selamanya.
+ */
+const getRefundRows = cache(
+  async (merchantId: string): Promise<BookingListItem[]> => {
+    const supabase = await createClient();
+    const since = new Date(Date.now() - 30 * DAY_MS).toISOString();
+    const { data, error } = await supabase
+      .from("bookings")
+      .select(BOOKING_LIST_COLUMNS)
+      .eq("merchant_id", merchantId)
+      .gte("late_paid_at", since)
+      .order("late_paid_at", { ascending: false })
+      .limit(20);
+    if (error) {
+      console.error("daftar kembalikan dana gagal", { merchantId, error });
+      return [];
+    }
+    return data as unknown as BookingListItem[];
+  },
+);
+
 /** Satu query untuk Agenda dan OnSiteCard; hari = kalender Asia/Jakarta. */
 const getTodayRows = cache(
   async (merchantId: string): Promise<BookingListItem[] | null> => {
@@ -127,13 +151,16 @@ const getTodayRows = cache(
 
 export async function ActionSection() {
   const { user } = await requireMerchant();
-  const rows = await getActionRows(user.id);
+  const [rows, refundRows] = await Promise.all([getActionRows(user.id), getRefundRows(user.id)]);
   if (!rows) return <LoadError name="daftar tindakan" />;
   const isPast = (b: BookingListItem) => actionKind(b) === "ATTENDANCE";
+  const inTab = new Set(rows.map((b) => b.id));
+  const refunds = refundRows.filter((r) => refundNotice(r) && !inTab.has(r.id));
   return (
     <ActionList
       items={rows.filter((b) => !isPast(b)).slice(0, 5)}
-      total={rows.length}
+      refunds={refunds}
+      total={rows.length + refunds.length}
       pastUnmarked={rows.filter(isPast).length}
       onDecide={decideRequest}
     />

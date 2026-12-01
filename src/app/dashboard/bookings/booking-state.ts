@@ -37,7 +37,6 @@ export type BookingListItem = Omit<
   | "pixel_event_id"
   // Kolom metode bayar belum di-SELECT daftar booking.
   | "payment_method"
-  | "late_paid_at"
   // Hanya untuk replay create_booking, tidak ditampilkan.
   | "idempotency_key"
 >;
@@ -55,7 +54,7 @@ export type BookingListItem = Omit<
  * compiler.
  */
 export const BOOKING_LIST_COLUMNS =
-  "id, service_id, service_name, service_price, duration_minutes, start_datetime, end_datetime, customer_name, customer_whatsapp, status, payment_provider, payment_reference, paid_at, cancelled_at, cancel_reason, expires_at, staff_id, staff_name, created_at, payment_mode, amount_due_now, amount_due_on_site, paid_on_site_at, paid_on_site_method, attended_at, no_show_at, source, merchant_reschedule_count, voucher_code, discount_amount, party_size, table_label, customer_note, court_id, court_name";
+  "id, service_id, service_name, service_price, duration_minutes, start_datetime, end_datetime, customer_name, customer_whatsapp, status, payment_provider, payment_reference, paid_at, cancelled_at, cancel_reason, expires_at, staff_id, staff_name, created_at, payment_mode, amount_due_now, amount_due_on_site, paid_on_site_at, paid_on_site_method, attended_at, no_show_at, source, merchant_reschedule_count, voucher_code, discount_amount, party_size, table_label, customer_note, court_id, court_name, late_paid_at";
 
 /**
  * Representasi array bertipe dari BOOKING_LIST_COLUMNS di atas -- typo atau
@@ -105,9 +104,24 @@ export const BOOKING_LIST_COLUMN_LIST: readonly (keyof BookingListItem)[] = [
   "customer_note",
   "court_id",
   "court_name",
+  "late_paid_at",
 ];
 
-export type CancelBookingResult = { ok: boolean; message?: string };
+/** `warning`: aksi berhasil, tetapi ada hal yang perlu diketahui merchant (ditampilkan sebagai toast). */
+export type CancelBookingResult = { ok: boolean; message?: string; warning?: string };
+
+/**
+ * Uang masuk setelah booking batal, atau pembayaran kedua pada booking yang
+ * sudah lunas: merchant wajib mengembalikan dana. null bila tidak ada tanda.
+ */
+export function refundNotice(b: Pick<BookingListItem, "status" | "late_paid_at">): { label: string; text: string } | null {
+  if (!b.late_paid_at) return null;
+  if (b.status === "CANCELLED") return { label: "Kembalikan dana", text: "Dibayar setelah dibatalkan, kembalikan dana" };
+  if (b.status === "PAID" || b.status === "CONFIRMED") {
+    return { label: "Kembalikan dana", text: "Dibayar dua kali, kembalikan satu pembayaran" };
+  }
+  return null;
+}
 
 /** Pesan cancel_reason yang ditulis saat merchant membatalkan booking secara
  * manual lewat cancelBooking -- dibedakan dari pesan cron

@@ -12,6 +12,7 @@ import { assertChargeAllowed } from "@/lib/payments/environment";
 import { ChargeRejectedError, isChannelInactive } from "@/lib/payments/errors";
 import { availableMethods, isPaymentMethod, type PaymentMethod } from "@/lib/payments/methods";
 import type { Charge, PaymentDisplay } from "@/lib/payments/types";
+import { toPaymentDisplay } from "@/lib/payments/payment-view";
 import { isDeliverableWebhookUrl, paymentWebhookUrl } from "@/lib/payments/webhook-url";
 import { ROUTES } from "@/lib/routes";
 import type { Database, PaymentProvider } from "@/types/database";
@@ -45,12 +46,6 @@ function failure(code: string | null | undefined): StartPaymentResult {
   return stable
     ? { ok: false, status: mapped.status, code: stable, message: mapped.message }
     : { ok: false, status: 500, code: "PAYMENT_FAILED", message: "Gagal memproses pembayaran, silakan coba lagi." };
-}
-
-/** Baris hasil backfill alur QRIS lama hanya berisi `{ qrString }` tanpa `kind`. */
-function toDisplay(raw: Record<string, unknown> | null): PaymentDisplay | null {
-  if (raw && typeof raw.kind === "string") return raw as PaymentDisplay;
-  return typeof raw?.qrString === "string" ? { kind: "qr", qrString: raw.qrString } : null;
 }
 
 /**
@@ -132,7 +127,7 @@ export async function startBookingPayment(
   });
 
   if (row.status === "PENDING") {
-    const display = toDisplay(row.display);
+    const display = toPaymentDisplay(row.display);
     if (display) return view(display);
     console.error("[payments/booking] kode PENDING tanpa tampilan", { bookingId, paymentId: row.payment_id });
     return failure(undefined);

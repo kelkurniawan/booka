@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, FileText, MessageCircle } from "lucide-react";
 
+import { toast } from "sonner";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,11 +28,11 @@ import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { OnSitePaymentMethod, PaymentMode } from "@/types/database";
 
-import { getDisplayStatus, type BookingListItem } from "./booking-state";
+import { getDisplayStatus, refundNotice, type BookingListItem } from "./booking-state";
 import { BookingTimeline, type TimelineNotification } from "./booking-timeline";
 import { SlotField } from "./slot-field";
 
-type ActionResult = { ok: boolean; message?: string };
+type ActionResult = { ok: boolean; message?: string; warning?: string };
 
 export type BookingDetailActions = {
   cancel: (id: string) => Promise<ActionResult>;
@@ -115,6 +118,7 @@ export function BookingDetailPanel({
   const canReschedule =
     live && !attendanceDone && nowMs < startMs && remaining > 0;
   const amount = booking.amount_due_now + booking.amount_due_on_site;
+  const refund = refundNotice(booking);
   const pay = paymentState({
     status: booking.status,
     amountDueNow: booking.amount_due_now,
@@ -127,6 +131,7 @@ export function BookingDetailPanel({
     startTransition(async () => {
       const result = await action();
       if (result.ok) {
+        if (result.warning) toast.warning(result.warning);
         setConfirm(null);
         onOk?.();
         router.refresh();
@@ -160,6 +165,16 @@ export function BookingDetailPanel({
           {booking.customer_whatsapp}
         </p>
       </header>
+
+      {refund ? (
+        <section aria-label={refund.label} className="border-destructive/40 bg-destructive/5 flex flex-col gap-1 rounded-xl border p-4">
+          <Badge variant="destructive" className="w-fit">{refund.label}</Badge>
+          <p className="text-sm font-medium text-pretty">{refund.text}</p>
+          <p className="text-muted-foreground text-xs text-pretty">
+            Uang masuk langsung ke akun payment gateway Anda. Kembalikan lewat dashboard gateway atau transfer manual.
+          </p>
+        </section>
+      ) : null}
 
       <section aria-label="Kode booking" className="flex flex-col gap-2 rounded-xl border p-4">
         <p className="text-muted-foreground text-sm">Kode booking</p>

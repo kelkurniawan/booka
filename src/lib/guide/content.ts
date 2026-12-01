@@ -18,7 +18,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     points: [
       {
         term: "Perlu tindakan",
-        text: "Permintaan yang menunggu persetujuan (otomatis ditolak bila lewat batasnya), booking yang belum dibayar dengan tombol Ingatkan lewat WhatsApp, dan booking yang sudah lewat tetapi belum ditandai hadir atau tidak datang.",
+        text: "Permintaan yang menunggu persetujuan (otomatis ditolak bila lewat batasnya), booking yang belum dibayar dengan tombol Ingatkan lewat WhatsApp, dan booking yang sudah lewat tetapi belum ditandai hadir atau tidak datang. Pembayaran yang masuk setelah booking dibatalkan, atau dua kali, muncul dengan lencana Kembalikan dana selama 30 hari.",
       },
       {
         term: "Agenda hari ini",
@@ -103,7 +103,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Yang bisa Anda lakukan",
-        text: "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, Unduh invoice (A4, atau struk kasir 80 mm dan 58 mm untuk printer kasir), dan Batalkan.",
+        text: "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, Unduh invoice (A4, atau struk kasir 80 mm dan 58 mm untuk printer kasir), dan Batalkan. Bila pelanggan sudah punya kode bayar, Batalkan juga membatalkan kodenya di gateway; kalau gagal Anda diberi peringatan dan pembayaran yang terlanjur masuk ditandai Kembalikan dana di panel booking.",
       },
       {
         term: "Tidak datang",
