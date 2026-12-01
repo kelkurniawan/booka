@@ -23,8 +23,9 @@ const MAX_BODY_BYTES = 1024;
  * (Keputusan 3). Tenggat booking dipendekkan jadi paling lama 15 menit.
  *
  * Tanpa sesi: token akses 48 hex adalah kuncinya. /api/* TIDAK dicakup
- * matcher proxy, jadi semua verifikasi dilakukan di sini, dan query admin
- * difilter access_token lalu merchant_id. Token tidak pernah dikembalikan.
+ * matcher proxy, jadi semua verifikasi dilakukan di sini. Booking dicari
+ * lewat access_token saja (unik dan tak tertebak); merchant_id diambil dari
+ * baris itu dan memfilter query berikutnya. Token tidak pernah dikembalikan.
  * Ketukan ganda aman: start_booking_payment memakai ulang kode yang hidup
  * atau menjawab BK111 selama kode lain sedang dibuat.
  */

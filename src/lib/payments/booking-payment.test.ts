@@ -216,16 +216,47 @@ test("penolakan lain pada VA: recordChargeRejection, pesan memakai nama metode",
   assert.equal(s.f.updates.some((u) => u.table === "payment_connections"), true);
 });
 
-test("galat jaringan: fail_booking_payment, 502 generik", async () => {
+test("galat jaringan: kode dibatalkan lewat referensi, lalu fail_booking_payment, 502 generik", async () => {
+  let failedBeforeCancel: boolean | null = null;
   const s = setup({
     charge: async () => {
       throw new Error("fetch failed");
     },
+    cancel: async () => {
+      failedBeforeCancel = s.rpcNames().includes("fail_booking_payment");
+      return "CANCELLED";
+    },
   });
   const r = await s.run();
   assert.deepEqual(r, { ok: false, status: 502, code: "GATEWAY", message: "Gagal membuat kode pembayaran, silakan coba lagi." });
+  assert.deepEqual(s.cancels, [{ reference: "bkp_b1_2", transactionId: null, method: "qris", environment: "PRODUCTION", credential: "Mid-server-x" }]);
+  assert.equal(failedBeforeCancel, false);
   assert.equal(s.rpcNames().includes("fail_booking_payment"), true);
   assert.equal(s.f.updates.length, 0);
+});
+
+test("galat jaringan dan pembatalan gagal: hanya dicatat, tetap fail_booking_payment", async () => {
+  const s = setup({
+    charge: async () => {
+      throw new Error("timeout");
+    },
+    cancel: async () => {
+      throw new Error("jaringan");
+    },
+  });
+  const r = await s.run();
+  assert.equal(!r.ok && r.code, "GATEWAY");
+  assert.equal(s.rpcNames().includes("fail_booking_payment"), true);
+});
+
+test("penolakan gateway tidak memicu pembatalan (kode tidak pernah dibuat)", async () => {
+  const s = setup({
+    charge: async () => {
+      throw new ChargeRejectedError("MIDTRANS", "ditolak", "Access denied", "401");
+    },
+  });
+  await s.run();
+  assert.equal(s.cancels.length, 0);
 });
 
 test("kredensial hilang: fail_booking_payment, 502, tanpa gateway", async () => {

@@ -55,7 +55,8 @@ export function availableMethods(input: {
     (m) => input.enabled.includes(m) && !input.unavailable.includes(m)
       && PROVIDER_METHODS[provider].includes(m) && inRange(m),
   );
-  // Jaring pengaman: merchant tidak pernah kehilangan semua cara bayar.
+  // Jaring pengaman: merchant tidak pernah kehilangan semua cara bayar. Aturan ini
+  // WAJIB identik dengan start_booking_payment (20261204000700_qris_fallback.sql).
   if (result.length === 0 && PROVIDER_METHODS[provider].includes("qris") && inRange("qris")) return ["qris"];
   return result;
 }

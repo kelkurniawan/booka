@@ -9321,3 +9321,39 @@ select pg_temp.expect_fail_code($q$select * from public.start_order_payment('tok
   'BK096', 't102.3 link baru dengan sisa 90 detik ditolak BK096');
 rollback;
 delete from auth.users where id = 'b1b1b1b1-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 103. start_booking_payment: jaring pengaman qris sama dengan availableMethods (20261204000700)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values ('b3b3b3b3-0000-0000-0000-000000000001', 'qris103@example.com');
+begin;
+create or replace function pg_temp.b103(p_n integer) returns uuid language sql immutable as $$
+  select ('b3b3b3b3-b000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+$$;
+insert into public.bookings (id, merchant_id, service_name, service_price, duration_minutes, start_datetime, end_datetime,
+  customer_name, customer_whatsapp, status, expires_at, amount_due_now, amount_due_on_site, payment_mode)
+select pg_temp.b103(n), 'b3b3b3b3-0000-0000-0000-000000000001', 'Layanan 103', 100000, 30,
+  now() + make_interval(days => n + 2), now() + make_interval(days => n + 2, mins => 30),
+  'Pelanggan 103', '+62813103000' || lpad(n::text, 2, '0'), 'PENDING', now() + interval '15 minutes', due_now, 100000 - due_now, 'DEPOSIT'
+from (values (1, 50000), (2, 50000), (3, 5000)) v(n, due_now);
+create or replace function pg_temp.st103(p_n integer) returns text language plpgsql as $$
+declare r record;
+begin
+  select * into r from public.start_booking_payment(pg_temp.b103(p_n), 'qris', 'MIDTRANS', now() + interval '10 minutes');
+  return r.status;
+exception when others then
+  return sqlstate;
+end $$;
+-- 103.1 {va_bca} dengan va_bca ditandai tidak tersedia: qris diterima.
+update public.merchant_settings set payment_methods = '{va_bca}', unavailable_methods = '{va_bca}'
+ where merchant_id = 'b3b3b3b3-0000-0000-0000-000000000001';
+select pg_temp.is79('t103.1 {va_bca} tidak tersedia: qris diterima', pg_temp.st103(1), 'CREATING');
+-- 103.2 {va_bca} tersedia dan Rp50.000 dalam rentangnya: qris ditolak.
+update public.merchant_settings set unavailable_methods = '{}'
+ where merchant_id = 'b3b3b3b3-0000-0000-0000-000000000001';
+select pg_temp.is79('t103.2 {va_bca} tersedia dalam rentang: qris BK109', pg_temp.st103(2), 'BK109');
+-- 103.3 {va_bca} tersedia tetapi Rp5.000 di bawah minimum va_bca Rp10.000: qris diterima.
+select pg_temp.is79('t103.3 {va_bca} di bawah minimum: qris diterima', pg_temp.st103(3), 'CREATING');
+rollback;
+delete from auth.users where id = 'b3b3b3b3-0000-0000-0000-000000000001';

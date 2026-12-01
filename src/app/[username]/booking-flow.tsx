@@ -67,6 +67,7 @@ import {
   type TablePickerData,
 } from "@/lib/booking/reservation";
 import { courtPrice, durationOptions, formatDuration } from "@/lib/booking/court";
+import { keepsIdempotencyKey } from "@/lib/booking/errors";
 import {
   courtRangeLabel,
   courtRateSummary,
@@ -898,7 +899,10 @@ export function BookingFlow({
     } catch (error) {
       setSubmitting(false);
       // Galat yang dijawab route: tidak ada booking aktif, percobaan berikutnya pakai kunci baru.
-      if (error instanceof CheckoutError && error.answered) idempotencyRef.current = null;
+      // Kecuali BUSY/BK111: booking mungkin sudah tersimpan, kunci lama memutarnya ulang.
+      if (error instanceof CheckoutError && error.answered && !keepsIdempotencyKey(error.code)) {
+        idempotencyRef.current = null;
+      }
       const code = error instanceof CheckoutError ? error.code : undefined;
       const courtAction = courtSubmitErrorAction(code, isCourt);
       if (courtAction === "conflict" && selectedDate && courtDuration !== null) {

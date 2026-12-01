@@ -140,6 +140,8 @@ export async function startBookingPayment(
 
   let cred: MerchantCredential;
   let charge: Charge;
+  // Terisi tepat sebelum gateway dipanggil: kode mungkin sudah dibuat walau jawabannya hilang.
+  let attempted: MerchantCredential | null = null;
   try {
     const loaded = await deps.loadMerchantCredential(merchantId, provider);
     // Race langka: koneksi dicabut tepat setelah findChargeProvider.
@@ -150,6 +152,7 @@ export async function startBookingPayment(
 
     const appUrl = serverEnv().appUrl;
     const notificationUrl = paymentWebhookUrl(appUrl, provider);
+    attempted = cred;
     charge = await deps.getAdapter(provider).createCharge({
       reference: row.reference,
       method,
@@ -165,6 +168,16 @@ export async function startBookingPayment(
     });
   } catch (error) {
     console.error("[payments/booking] gagal membuat kode bayar", { bookingId, merchantId, provider, method, error });
+    // Timeout atau jaringan: gateway mungkin sudah membuat kodenya, batalkan lewat referensi baris.
+    if (attempted && !(error instanceof ChargeRejectedError)) {
+      try {
+        await deps.getAdapter(provider).cancelCharge({
+          reference: row.reference, transactionId: null, method, environment: attempted.environment, credential: attempted.credential,
+        });
+      } catch (cancelError) {
+        console.error("[payments/booking] gagal membatalkan kode setelah galat jaringan", { bookingId, reference: row.reference, error: cancelError });
+      }
+    }
     const failed = await admin.rpc("fail_booking_payment", { p_payment_id: row.payment_id });
     // Baris CREATING yang tertinggal dianggap gagal setelah 30 detik oleh RPC berikutnya.
     if (failed.error) console.error("[payments/booking] fail_booking_payment gagal", { bookingId, code: failed.error.code });

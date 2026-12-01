@@ -255,3 +255,13 @@ export function mapPublicBookingError(code: string | null | undefined): {
   if (code === "55P03") return { mapped: mapBookingError(code), code: "BUSY" };
   return { mapped: mapBookingError(code), code: isKnownBookingError(code) ? code : undefined };
 }
+
+/**
+ * Apakah klien memakai ulang Idempotency-Key setelah galat terjawab. BUSY dan
+ * BK111 bisa datang SETELAH booking PENDING tersimpan; kunci yang sama membuat
+ * percobaan ulang memutar ulang booking itu, bukan membuat booking kedua yang
+ * bentrok dengan slot milik pelanggan sendiri.
+ */
+export function keepsIdempotencyKey(code: string | undefined): boolean {
+  return code === "BUSY" || code === "BK111";
+}

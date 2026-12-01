@@ -333,6 +333,17 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
   // Lebih dari satu metode: booking tetap PENDING, pelanggan memilih metode lain di /pesanan.
   if (available.length > 1) return NextResponse.json(pendingBody, { status: 201 });
 
+  // BK109: metode itu baru ditandai tidak tersedia; bila metode lain (jaring
+  // pengaman QRIS) kini bisa dipakai, pelanggan membayar di /pesanan.
+  if (result.code === "BK109") {
+    try {
+      const reloaded = await loadAvailableMethods(supabase, merchant.id, provider, amount);
+      if (reloaded.available.some((m) => m !== method)) return NextResponse.json(pendingBody, { status: 201 });
+    } catch (reloadError) {
+      console.error("[api/bookings] gagal memuat ulang metode bayar", { merchantId: merchant.id, error: reloadError });
+    }
+  }
+
   // Satu-satunya metode gagal ditagih oleh request ini: booking yang tidak bisa
   // dibayar tidak boleh menghabiskan kuota atau mengunci slot.
   if (!NOT_OWN_FAILURE.has(result.code)) await cancelPending(`Gagal membuat kode pembayaran ${METHOD_INFO[method].label}`);

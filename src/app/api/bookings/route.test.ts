@@ -34,17 +34,18 @@ function run(
     startPayment?: StartPayment;
   } = {},
 ) {
-  const f = fakeClient(
-    {
-      merchants: { data: { id: "m1" } },
-      services: { data: { id: SERVICE } },
-      ad_links: { data: null },
-      bookings: { data: null },
-      merchant_settings: {
-        data: { payment_methods: opts.methods ?? ["qris"], default_payment_method: opts.defaultMethod ?? null, unavailable_methods: [] },
-      },
-      payment_method_limits: { data: LIMITS },
+  const tables = {
+    merchants: { data: { id: "m1" } },
+    services: { data: { id: SERVICE } },
+    ad_links: { data: null },
+    bookings: { data: null },
+    merchant_settings: {
+      data: { payment_methods: opts.methods ?? ["qris"], default_payment_method: opts.defaultMethod ?? null, unavailable_methods: [] },
     },
+    payment_method_limits: { data: LIMITS },
+  } as Record<string, { data: unknown }>;
+  const f = fakeClient(
+    tables,
     {
       check_booking_rate_limit: () => ({ data: true }),
       create_booking: () => (rpcError ? { data: null, error: rpcError } : { data: bookingRow ? [bookingRow] : [] }),
@@ -66,7 +67,7 @@ function run(
       return opts.startPayment ? opts.startPayment(admin, input, deps) : { ok: true, payment: QR_VIEW };
     },
   });
-  return { f, res, scheduled, payCalls };
+  return { f, res, scheduled, payCalls, tables };
 }
 
 const LIMITS = [
@@ -279,4 +280,31 @@ test("replay booking PENDING dengan kode hidup: kode lama dikembalikan tanpa mem
   assert.equal(json.value, 225000);
   assert.equal(gatewayCalls, 0);
   assert.equal(f.updates.length, 0);
+});
+
+test("BK109 satu metode, jaring pengaman QRIS kini tersedia: tidak dibatalkan, 201 tanpa payment", async () => {
+  let tables: Record<string, { data: unknown }> = {};
+  const r = run(body, undefined, PENDING_ROW, {
+    provider: "MIDTRANS", methods: ["va_bca"],
+    startPayment: async () => {
+      // Seperti mark_method_unavailable setelah gateway menjawab kanal belum aktif.
+      tables.merchant_settings = { data: { payment_methods: ["va_bca"], default_payment_method: null, unavailable_methods: ["va_bca"] } };
+      return { ok: false, status: 409, code: "BK109", message: "pesan BK109" };
+    },
+  });
+  tables = r.tables;
+  const res = await r.res;
+  assert.equal(r.payCalls[0].method, "va_bca");
+  assert.equal(res.status, 201);
+  const json = await res.json();
+  assert.equal(json.bookingUrl, "/pesanan/tok");
+  assert.equal(json.payment, undefined);
+  assert.equal(r.f.updates.length, 0);
+});
+
+test("BK109 satu metode tanpa metode pengganti: booking dibatalkan", async () => {
+  const r = run(body, undefined, PENDING_ROW, { provider: "MIDTRANS", startPayment: failWith("BK109") });
+  const res = await r.res;
+  assert.equal(res.status, 409);
+  assert.equal(r.f.updates[0]?.values.status, "CANCELLED");
 });
