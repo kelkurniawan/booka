@@ -9624,3 +9624,71 @@ select pg_temp.is79('t108d anon membaca is_demo',
 reset role;
 rollback;
 delete from auth.users where id::text like 'b8b8b8b8-%';
+
+-- ===========================================================================
+-- 109. reset_demo_merchant: booking berstaf, booking lapangan, dan pesanan meja (20261205000100)
+-- ===========================================================================
+-- Penyemai menulis staf, lapangan, meja, dan pesanan; reset wajib menghapus semuanya
+-- tanpa galat FK (booking merujuk staf/lapangan/meja, pesanan merujuk meja).
+insert into auth.users (id, email) values ('b9b9b9b9-0000-0000-0000-000000000001', 'demo109@example.com');
+update public.merchants set username = 'demo-lapangan', demo_role = 'DEMO', demo_sector = 'lapangan',
+  subscription_tier = 'STUDIO' where id = 'b9b9b9b9-0000-0000-0000-000000000001';
+begin;
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode) values
+  ('b9b9b9b9-5e00-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Layanan 109', 100000, 60, 'ON_SITE');
+insert into public.staff (id, merchant_id, name, is_active, sort_order) values
+  ('b9b9b9b9-57af-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Staf 109', true, 0);
+insert into public.courts (id, merchant_id, name, sort_order, is_active) values
+  ('b9b9b9b9-c000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Lapangan 109', 0, true);
+insert into public.service_courts (service_id, court_id, merchant_id) values
+  ('b9b9b9b9-5e00-0000-0000-000000000001', 'b9b9b9b9-c000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001');
+insert into public.dining_areas (id, merchant_id, name) values
+  ('b9b9b9b9-a000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Dalam');
+insert into public.dining_tables (id, merchant_id, area_id, name, max_seats, grid_x, grid_y) values
+  ('b9b9b9b9-7ab0-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001',
+   'b9b9b9b9-a000-0000-0000-000000000001', 'M1', 4, 0, 0);
+insert into public.bookings (id, merchant_id, service_id, service_name, service_price, duration_minutes,
+  start_datetime, end_datetime, customer_name, customer_whatsapp, status, expires_at, amount_due_now,
+  amount_due_on_site, payment_mode, staff_id, staff_name, court_id, court_name)
+values
+  ('b9b9b9b9-b000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-5e00-0000-0000-000000000001',
+   'Layanan 109', 100000, 60, now() + interval '2 days', now() + interval '2 days 1 hour', 'Pelanggan 109',
+   '+628120000001', 'CONFIRMED', now(), 0, 100000, 'ON_SITE', 'b9b9b9b9-57af-0000-0000-000000000001', 'Staf 109', null, null),
+  ('b9b9b9b9-b000-0000-0000-000000000002', 'b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-5e00-0000-0000-000000000001',
+   'Layanan 109', 100000, 60, now() + interval '3 days', now() + interval '3 days 1 hour', 'Pelanggan 109',
+   '+628120000002', 'CONFIRMED', now(), 0, 100000, 'ON_SITE', null, null, 'b9b9b9b9-c000-0000-0000-000000000001', 'Lapangan 109');
+insert into public.booking_reminder_prefs (booking_id, merchant_id, whatsapp, email, day_before, same_day)
+select id, merchant_id, false, null, false, false from public.bookings
+ where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001';
+insert into public.orders (id, merchant_id, table_id, table_label, code, access_token, idempotency_key, customer_name,
+  payment_method, subtotal, total, expires_at) values
+  ('b9b9b9b9-0d00-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-7ab0-0000-0000-000000000001',
+   'M1', 'A109', 'tok109', gen_random_uuid(), 'Tamu 109', 'CASHIER', 30000, 30000, now() + interval '30 minutes');
+insert into public.order_items (merchant_id, order_id, name, unit_price, qty, position) values
+  ('b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-0d00-0000-0000-000000000001', 'Kopi', 10000, 2, 0),
+  ('b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-0d00-0000-0000-000000000001', 'Roti', 10000, 1, 1);
+select pg_temp.is79('t109a fixture (booking staf:booking lapangan:pesanan:item:prefs)',
+  (select count(*) from public.bookings where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001' and staff_id is not null) || ':'
+    || (select count(*) from public.bookings where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001' and court_id is not null) || ':'
+    || (select count(*) from public.orders where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.order_items where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.booking_reminder_prefs where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001'),
+  '1:1:1:2:2');
+set local role service_role;
+select pg_temp.expect_ok(
+  $q$select public.reset_demo_merchant('b9b9b9b9-0000-0000-0000-000000000001')$q$,
+  't109b reset tanpa galat FK');
+reset role;
+select pg_temp.is79('t109c semua terhapus (booking:staf:lapangan:service_courts:meja:area:pesanan:item:prefs)',
+  (select count(*) from public.bookings where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.staff where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.courts where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.service_courts where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.dining_tables where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.dining_areas where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.orders where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.order_items where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.booking_reminder_prefs where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001'),
+  '0:0:0:0:0:0:0:0:0');
+rollback;
+delete from auth.users where id = 'b9b9b9b9-0000-0000-0000-000000000001';
