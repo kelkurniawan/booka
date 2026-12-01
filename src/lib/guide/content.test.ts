@@ -27,7 +27,7 @@ describe("isi panduan", () => {
     }
   });
   it("kunci halaman sama dengan constraint migration", () => {
-    const sql = readFileSync("supabase/migrations/20261201000100_guide_schedule_page.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261205000200_guide_demo_page.sql", "utf8");
     const list = sql.match(/tours_seen <@ array\[([^\]]+)\]/)?.[1] ?? "";
     assert.deepEqual([...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort(), [...GUIDE_PAGE_KEYS].sort());
   });

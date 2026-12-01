@@ -46,6 +46,8 @@ export const ROUTES = {
   payments: "/dashboard/payments",
   billing: "/dashboard/billing",
   domain: "/dashboard/domain",
+  // Khusus pemilik demo (demo_role OWNER); halaman lain notFound().
+  demoAccounts: "/dashboard/demo",
   settings: "/dashboard/settings",
 
   // Pemasaran -- segmen `untuk` dicadangkan di migration 20261122000100.

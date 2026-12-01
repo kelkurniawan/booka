@@ -9581,3 +9581,19 @@ select pg_temp.is79('t106.6c merchant DEMO dan pengaturannya tetap',
   'DEMO:demo-salon:1');
 rollback;
 delete from auth.users where id in ('b6b6b6b6-0000-0000-0000-000000000001', 'b6b6b6b6-0000-0000-0000-000000000002');
+
+-- ===========================================================================
+-- 107. Kunci panduan Akun demo (20261205000200)
+-- ===========================================================================
+insert into auth.users (id, email) values ('b7b7b7b7-0000-0000-0000-000000000001', 'panduan107@example.com');
+begin;
+select pg_temp.expect_ok(
+  $q$insert into public.merchant_onboarding_progress (merchant_id, tours_seen)
+     values ('b7b7b7b7-0000-0000-0000-000000000001', '{schedule,demo}')$q$,
+  't107a kunci demo diterima');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{demo_akun}'
+     where merchant_id = 'b7b7b7b7-0000-0000-0000-000000000001'$q$,
+  '23514', 't107b kunci di luar 19 ditolak');
+rollback;
+delete from auth.users where id = 'b7b7b7b7-0000-0000-0000-000000000001';

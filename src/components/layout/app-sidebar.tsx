@@ -12,6 +12,7 @@ import {
   LandPlot,
   LayoutGrid,
   LayoutList,
+  MonitorPlay,
   Link2,
   Megaphone,
   Palette,
@@ -87,6 +88,8 @@ const NAV_GROUPS = [
 
 const COURT_NAV_ITEM = { title: "Lapangan", href: ROUTES.courts, icon: LandPlot, tour: "nav-courts" } as const;
 
+const DEMO_NAV_ITEM = { title: "Akun demo", href: ROUTES.demoAccounts, icon: MonitorPlay } as const;
+
 const TIER_LABEL: Record<SubscriptionTier, string> = {
   STARTER: "Starter",
   PRO: "Pro",
@@ -97,10 +100,13 @@ export function AppSidebar({
   merchant,
   actionCount,
   showCourts = false,
+  showDemoAccounts = false,
 }: {
   actionCount: number | null;
   /** Merchant punya layanan sewa atau lapangan. */
   showCourts?: boolean;
+  /** Pemilik demo (`demo_role = 'OWNER'`). */
+  showDemoAccounts?: boolean;
   merchant: {
     username: string;
     fullName: string;
@@ -141,7 +147,9 @@ export function AppSidebar({
               <SidebarMenu>
                 {(group.label === null && showCourts
                   ? [...group.items.slice(0, 3), COURT_NAV_ITEM, ...group.items.slice(3)]
-                  : group.items
+                  : group.label === "Akun" && showDemoAccounts
+                    ? [...group.items, DEMO_NAV_ITEM]
+                    : group.items
                 ).map((item) => {
                   const active =
                     "exact" in item

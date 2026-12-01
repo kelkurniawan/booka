@@ -48,6 +48,8 @@ export default async function DashboardLayout({
         <AppSidebar
           actionCount={actionCount}
           showCourts={showCourts}
+          // Tampilan saja; halaman dan aksi akun demo memeriksa OWNER sendiri lewat admin client.
+          showDemoAccounts={merchant.demo_role === "OWNER"}
           merchant={{
             username: merchant.username,
             fullName: merchant.full_name ?? "Merchant",
