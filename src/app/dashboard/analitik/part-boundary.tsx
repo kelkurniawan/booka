@@ -1,6 +1,6 @@
 "use client";
 
-import { unstable_catchError, type ErrorInfo } from "next/error";
+import { catchError, type ErrorInfo } from "next/error";
 
 import { SectionError } from "@/components/analytics/section-error";
 
@@ -10,4 +10,4 @@ function Fallback({ id, title, retryHref }: { id: string; title: string; retryHr
   return <SectionError id={id} title={title} retryHref={retryHref} />;
 }
 
-export const PartBoundary = unstable_catchError(Fallback);
+export const PartBoundary = catchError(Fallback);
