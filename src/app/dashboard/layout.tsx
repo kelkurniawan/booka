@@ -1,6 +1,7 @@
 import { getOnboardingState, getTabCounts, hasCourts } from "@/app/dashboard/queries";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { GuideProvider } from "@/components/guide/guide-provider";
+import { DemoBar } from "@/app/dashboard/demo/demo-bar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -59,6 +60,7 @@ export default async function DashboardLayout({
           }}
         />
         <SidebarInset>
+          {merchant.demo_role === "DEMO" ? <DemoBar sector={merchant.demo_sector} /> : null}
           <header data-print="hidden" className="hidden h-14 shrink-0 items-center md:flex gap-2 border-b px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />

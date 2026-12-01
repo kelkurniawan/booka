@@ -160,8 +160,10 @@ export type Merchant = {
   subscription_tier: SubscriptionTier;
   active_payment_provider: PaymentProvider | null;
   onboarded_at: string | null;
-  /** Hanya ditulis service_role. Anon membaca demo_role, tidak demo_sector. */
+  /** Hanya ditulis service_role. Anon tidak membaca keduanya, hanya is_demo. */
   demo_role: DemoRole | null;
+  /** Generated dari demo_role = 'DEMO'; satu-satunya penanda demo yang terbaca anon. */
+  is_demo: boolean;
   /** Terisi bila dan hanya bila demo_role = 'DEMO'. */
   demo_sector: DemoSector | null;
   created_at: string;
@@ -171,7 +173,7 @@ export type Merchant = {
 /** Kolom merchant yang boleh terbaca pengunjung anonim (lihat GRANT per kolom). */
 export type PublicMerchant = Pick<
   Merchant,
-  "id" | "username" | "full_name" | "bio" | "avatar_url" | "subscription_tier"
+  "id" | "username" | "full_name" | "bio" | "avatar_url" | "subscription_tier" | "is_demo"
 >;
 
 /** Langkah checklist yang tidak bisa dibuktikan data; ditandai manual. */
@@ -1058,8 +1060,8 @@ export type Database = {
     Tables: {
       merchants: {
         Row: Merchant;
-        Insert: Partial<Omit<Merchant, "id" | Timestamps>> & { id: string };
-        Update: Partial<Omit<Merchant, "id" | Timestamps>>;
+        Insert: Partial<Omit<Merchant, "id" | "is_demo" | Timestamps>> & { id: string };
+        Update: Partial<Omit<Merchant, "id" | "is_demo" | Timestamps>>;
         Relationships: [];
       };
       merchant_themes: {

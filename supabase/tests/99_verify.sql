@@ -9499,7 +9499,7 @@ select pg_temp.expect_ok(
   't106.2e service_role memberi demo-salon ke merchant DEMO salon');
 reset role;
 
--- 106.3 authenticated tidak bisa menulis kolom demo; anon membaca demo_role.
+-- 106.3 authenticated tidak bisa menulis kolom demo; anon tidak membaca demo_role (dicabut 20261205000300).
 set local role authenticated;
 set local request.jwt.claim.sub = 'b6b6b6b6-0000-0000-0000-000000000002';
 select pg_temp.expect_fail_code(
@@ -9516,7 +9516,7 @@ select pg_temp.is79('t106.3c hak kolom demo',
     || has_column_privilege('anon', 'public.merchants', 'demo_sector', 'select') || ':'
     || has_column_privilege('authenticated', 'public.merchants', 'demo_role', 'insert') || ':'
     || has_column_privilege('authenticated', 'public.merchants', 'demo_sector', 'insert'),
-  'true:false:false:false');
+  'false:false:false:false'); -- demo_role dicabut dari anon di 20261205000300
 select pg_temp.is79('t106.3d EXECUTE reset_demo_merchant hanya service_role',
   has_function_privilege('anon', 'public.reset_demo_merchant(uuid)', 'execute') || ':'
     || has_function_privilege('authenticated', 'public.reset_demo_merchant(uuid)', 'execute') || ':'
@@ -9597,3 +9597,30 @@ select pg_temp.expect_fail_code(
   '23514', 't107b kunci di luar 19 ditolak');
 rollback;
 delete from auth.users where id = 'b7b7b7b7-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 108. Penanda publik is_demo; anon tidak lagi membaca demo_role (20261205000300)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('b8b8b8b8-0000-0000-0000-000000000001', 'demo108a@example.com'),
+  ('b8b8b8b8-0000-0000-0000-000000000002', 'demo108b@example.com'),
+  ('b8b8b8b8-0000-0000-0000-000000000003', 'demo108c@example.com');
+update public.merchants set username = 'pemilik108', demo_role = 'OWNER' where id = 'b8b8b8b8-0000-0000-0000-000000000001';
+update public.merchants set username = 'demo-salon', demo_role = 'DEMO', demo_sector = 'salon' where id = 'b8b8b8b8-0000-0000-0000-000000000002';
+update public.merchants set username = 'biasa108' where id = 'b8b8b8b8-0000-0000-0000-000000000003';
+select pg_temp.is79('t108a hak kolom anon: demo_role tidak, is_demo ya',
+  has_column_privilege('anon', 'public.merchants', 'demo_role', 'select') || ':'
+    || has_column_privilege('anon', 'public.merchants', 'is_demo', 'select'),
+  'false:true');
+select pg_temp.is79('t108b is_demo hanya true untuk DEMO (OWNER dan biasa false)',
+  (select string_agg(id::text || '=' || is_demo, ',' order by id) from public.merchants where id::text like 'b8b8b8b8-%'),
+  'b8b8b8b8-0000-0000-0000-000000000001=false,b8b8b8b8-0000-0000-0000-000000000002=true,b8b8b8b8-0000-0000-0000-000000000003=false');
+begin;
+set local role anon;
+select pg_temp.expect_fail_code(
+  $q$select demo_role from public.merchants$q$, '42501', 't108c anon gagal membaca demo_role');
+select pg_temp.is79('t108d anon membaca is_demo',
+  (select is_demo from public.merchants where id = 'b8b8b8b8-0000-0000-0000-000000000002')::text, 'true');
+reset role;
+rollback;
+delete from auth.users where id::text like 'b8b8b8b8-%';

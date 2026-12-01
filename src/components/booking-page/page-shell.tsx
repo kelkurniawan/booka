@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { DemoRibbon } from "@/components/booking-page/demo-ribbon";
 import { MotionBackgroundSlot } from "@/components/booking-page/motion-background-slot";
 import { publicMediaUrl } from "@/lib/media/url";
 import { themeToCssVars } from "@/lib/theme/css";
@@ -25,6 +26,7 @@ export function BookingPageShell({
   className,
   innerClassName,
   preview = false,
+  demo = false,
 }: {
   theme: ResolvedTheme;
   children: ReactNode;
@@ -32,6 +34,8 @@ export function BookingPageShell({
   innerClassName?: string;
   /** Preview di dashboard: isi dibungkus div, bukan <main>, supaya tidak ada <main> bersarang. */
   preview?: boolean;
+  /** Akun demo: tampilkan pita penanda di atas isi. */
+  demo?: boolean;
 }) {
   const Isi = preview ? "div" : "main";
   const gambarLatar = theme.backgroundImagePath
@@ -97,6 +101,8 @@ export function BookingPageShell({
           />
         </>
       ) : null}
+
+      <DemoRibbon isDemo={demo} />
 
       <Isi
         className={cn(
