@@ -6,11 +6,12 @@ import type { ChargeRejectedError as ChargeRejectedErrorType } from "./errors";
 import type { PaymentProviderAdapter } from "./types";
 
 let getXenditBaseUrl: (environment: "SANDBOX" | "PRODUCTION") => string;
+let xenditExpiresAt: typeof import("./xendit").xenditExpiresAt;
 let xenditAdapter: PaymentProviderAdapter;
 let ChargeRejectedError: typeof ChargeRejectedErrorType;
 
 before(async () => {
-  ({ getXenditBaseUrl, xenditAdapter } = await import("./xendit"));
+  ({ getXenditBaseUrl, xenditAdapter, xenditExpiresAt } = await import("./xendit"));
   ({ ChargeRejectedError } = await import("./errors"));
 });
 
@@ -100,7 +101,8 @@ after(() => {
 });
 
 // Batas bayar booking (bookings.expires_at) dalam format PostgREST.
-const HOLD_UNTIL = "2026-12-01T03:15:00.123456+00:00";
+// Format PostgREST dengan mikrodetik, 15 menit dari sekarang.
+const HOLD_UNTIL = new Date(Date.now() + 15 * 60_000).toISOString().replace("Z", "456+00:00");
 
 function mockFetchOnce(status: number, jsonBody: unknown) {
   global.fetch = (async (url: string | URL, init?: RequestInit) => {
@@ -148,9 +150,11 @@ test("createQrisCharge: memanggil /qr_codes dengan channel_code QRIS dan Basic a
   assert.equal(sentBody.reference_id, "booking-456");
   assert.equal(sentBody.amount, 200000);
   assert.equal(sentBody.currency, "IDR");
-  // Kedaluwarsa QR = batas bayar booking, ISO 8601 UTC (temuan L3):
-  // https://archive.developers.xendit.co/api-reference/#create-qr-code (api-version 2022-07-31).
-  assert.equal(sentBody.expires_at, "2026-12-01T03:15:00.123Z");
+  // Kedaluwarsa QR = batas bayar booking, "YYYY-MM-DDTHH:mm:ssZ" (temuan L3):
+  // https://archive.developers.xendit.co/api-reference/ bagian QR Codes (api-version 2022-07-31).
+  assert.equal(sentBody.expires_at, xenditExpiresAt(HOLD_UNTIL, 0));
+  assert.match(sentBody.expires_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+  assert.ok(Date.parse(sentBody.expires_at) <= Date.parse(HOLD_UNTIL));
 
   assert.deepEqual(charge, {
     provider: "XENDIT",
@@ -228,4 +232,19 @@ test("createQrisCharge: kegagalan jaringan (fetch melempar) tetap Error biasa, B
       return true;
     },
   );
+});
+
+test("xenditExpiresAt: dibulatkan ke bawah ke detik penuh tanpa pecahan, tidak melewati tenggat", () => {
+  assert.equal(xenditExpiresAt("2026-12-01T03:15:00.999999+00:00", 0), "2026-12-01T03:15:00Z");
+  assert.equal(xenditExpiresAt("2026-12-01T03:15:00Z", 0), "2026-12-01T03:15:00Z");
+});
+
+test("xenditExpiresAt: tenggat lewat atau di bawah 20 detik melempar Error biasa", () => {
+  const deadline = "2026-12-01T03:00:00Z";
+  for (const nowIso of ["2026-12-01T03:01:00Z", "2026-12-01T02:59:45Z"]) {
+    assert.throws(
+      () => xenditExpiresAt(deadline, Date.parse(nowIso)),
+      (e: unknown) => e instanceof Error && !(e instanceof ChargeRejectedError),
+    );
+  }
 });

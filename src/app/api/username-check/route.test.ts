@@ -1,4 +1,4 @@
-// Tes handler GET /api/username-check: batas laju gagal tertutup (temuan L4).
+// Tes handler GET /api/username-check: batas laju dan galat RPC gagal tertutup (temuan L4).
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 
@@ -28,16 +28,30 @@ test("RPC sukses: status dari RPC diteruskan, IP dikirim sebagai hash", async ()
   assert.match(args!.p_ip_hash, /^[0-9a-f]{64}$/);
 });
 
-test("RPC error (tabel batas laju gangguan) -> 429 rate_limited, bukan tersedia", async () => {
-  const r = await handleUsernameCheck(get("studio-baru"), async () => ({
-    data: null,
-    error: { code: "57014" },
-  }));
+test("batas laju menolak (RPC mengembalikan rate_limited) -> 429", async () => {
+  const r = await handleUsernameCheck(get("studio-baru"), async () => ({ data: "rate_limited", error: null }));
   assert.equal(r.status, 429);
   assert.deepEqual(await r.json(), {
     status: "rate_limited",
     message: "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.",
   });
+});
+
+test("RPC error (koneksi, PGRST, tabel batas laju gangguan) -> 503 error tanpa jawaban ketersediaan", async () => {
+  const original = console.error;
+  console.error = () => {};
+  try {
+    for (const code of ["57014", "PGRST301", undefined]) {
+      const r = await handleUsernameCheck(get("studio-baru"), async () => ({ data: null, error: { code } }));
+      assert.equal(r.status, 503);
+      assert.deepEqual(await r.json(), {
+        status: "error",
+        message: "Ketersediaan belum bisa dicek. Anda tetap bisa lanjut, kami cek lagi saat pendaftaran.",
+      });
+    }
+  } finally {
+    console.error = original;
+  }
 });
 
 test("username tidak valid tidak menyentuh RPC", async () => {

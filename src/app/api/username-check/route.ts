@@ -35,11 +35,12 @@ export async function handleUsernameCheck(
       p_username: username,
       p_ip_hash: ip ? hashClientIp(ip) : "",
     });
+    // Penolakan batas laju datang sebagai nilai 'rate_limited' (429). Error RPC
+    // (koneksi, PGRST, tabel batas laju gangguan) jadi 503 'error' tanpa
+    // jawaban ketersediaan: tetap gagal tertutup, tidak dikira kehabisan kuota.
     if (error) {
-      // Batas laju ada di dalam RPC ini, jadi error = gagal tertutup (L4):
-      // tanpa batas, endpoint ini jadi alat menyisir username tanpa henti.
-      console.error("[api/username-check] RPC gagal, menolak (fail-closed)", { code: error.code });
-      return "rate_limited";
+      console.error("[api/username-check] RPC gagal", { code: error.code });
+      throw new Error("rpc");
     }
     return data ?? "";
   });

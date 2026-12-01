@@ -8780,7 +8780,7 @@ select case when has_column_privilege('authenticated', 'public.merchants', 'id',
              and has_column_privilege('authenticated', 'public.merchants', 'username', 'INSERT')
              and has_column_privilege('authenticated', 'public.merchants', 'whatsapp_number', 'INSERT')
              and has_column_privilege('authenticated', 'public.merchants', 'onboarded_at', 'INSERT')
-             and not has_table_privilege('anon', 'public.merchants', 'INSERT')
+             and not has_any_column_privilege('anon', 'public.merchants', 'INSERT')
             then 'OK   t96.3 kolom onboarding tetap bisa di-INSERT authenticated; anon tidak'
             else 'FAIL t96.3 hak INSERT kolom onboarding hilang atau anon bisa INSERT' end;
 

@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import type { PaymentEnvironment } from "@/types/database";
 
-import { ChargeRejectedError } from "./errors";
+import { ChargeRejectedError, qrWindowSeconds } from "./errors";
 import type {
   Checkout,
   CheckoutParams,
@@ -53,6 +53,16 @@ type XenditQrCodeResponse = {
   message?: string;
 };
 
+/**
+ * `expires_at` QR Codes API 2022-07-31: ISO 8601 UTC "YYYY-MM-DDTHH:mm:ssZ"
+ * (https://archive.developers.xendit.co/api-reference/, bagian QR Codes).
+ * Dibulatkan ke bawah ke detik penuh supaya tidak melewati `expiresAt`.
+ */
+export function xenditExpiresAt(expiresAt: string, nowMs = Date.now()): string {
+  qrWindowSeconds(expiresAt, nowMs);
+  return new Date(Math.floor(Date.parse(expiresAt) / 1000) * 1000).toISOString().replace(".000Z", "Z");
+}
+
 async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
   const baseUrl = getXenditBaseUrl(params.environment);
 
@@ -69,8 +79,8 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
       currency: "IDR",
       amount: params.amount,
       channel_code: "QRIS",
-      // ISO 8601 UTC; tanpa ini QR dinamis berlaku 48 jam (api-version 2022-07-31).
-      expires_at: new Date(params.expiresAt).toISOString(),
+      // Tanpa ini QR dinamis berlaku 48 jam.
+      expires_at: xenditExpiresAt(params.expiresAt),
     }),
   });
 

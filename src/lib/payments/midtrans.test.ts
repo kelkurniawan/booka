@@ -400,8 +400,31 @@ test("midtransCustomExpiry: order_time WIB dan durasi detik berakhir tepat sebel
   assert.deepEqual(expiry, { order_time: "2026-12-01 10:00:00 +0700", expiry_duration: 899, unit: "second" });
 });
 
-test("midtransCustomExpiry: tenggat sudah lewat tetap durasi positif (gateway yang menolak)", () => {
-  assert.equal(midtransCustomExpiry("2026-12-01T03:00:00Z", Date.parse("2026-12-01T03:05:00Z")).expiry_duration, 1);
+test("midtransCustomExpiry: tenggat lewat atau di bawah 20 detik melempar Error biasa, bukan ChargeRejectedError", () => {
+  for (const nowIso of ["2026-12-01T03:05:00Z", "2026-12-01T02:59:40.001Z"]) {
+    assert.throws(
+      () => midtransCustomExpiry("2026-12-01T03:00:00Z", Date.parse(nowIso)),
+      (e: unknown) => e instanceof Error && !(e instanceof ChargeRejectedError) && /terlalu dekat/.test(e.message),
+    );
+  }
+  assert.equal(midtransCustomExpiry("2026-12-01T03:00:00Z", Date.parse("2026-12-01T02:59:40Z")).expiry_duration, 20);
+});
+
+test("createQrisCharge: tenggat terlalu dekat ditolak sebelum memanggil gateway", async () => {
+  mockFetchOnce(201, { status_code: "201", transaction_id: "t", order_id: "o", qr_string: "qr" });
+  lastCall = null;
+  await assert.rejects(
+    () =>
+      midtransAdapter.createQrisCharge({
+        orderId: "booking-mepet",
+        amount: 10000,
+        environment: "SANDBOX",
+        credential: "server-key-abc",
+        expiresAt: new Date(Date.now() + 5_000).toISOString(),
+      }),
+    (e: unknown) => e instanceof Error && !(e instanceof ChargeRejectedError),
+  );
+  assert.equal(lastCall, null);
 });
 
 test("createQrisCharge: custom_expiry dikirim dan tidak melewati expires_at booking", async () => {

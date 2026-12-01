@@ -49,3 +49,20 @@ export class ChargeRejectedError extends Error {
     this.providerStatusCode = providerStatusCode;
   }
 }
+
+/** Midtrans QRIS menolak kedaluwarsa di bawah 20 detik (https://docs.midtrans.com/reference/other-qris). */
+export const MIN_QR_WINDOW_SECONDS = 20;
+
+/**
+ * Detik tersisa sampai `expiresAt`, dibulatkan ke bawah. Kurang dari minimum
+ * melempar Error biasa, bukan ChargeRejectedError: tenggat yang terlalu dekat
+ * bukan salah konfigurasi merchant, jadi koneksinya tidak boleh ditandai
+ * bermasalah lewat recordChargeRejection.
+ */
+export function qrWindowSeconds(expiresAt: string, nowMs: number): number {
+  const seconds = Math.floor((Date.parse(expiresAt) - nowMs) / 1000);
+  if (!(seconds >= MIN_QR_WINDOW_SECONDS)) {
+    throw new Error(`Batas bayar terlalu dekat untuk membuat QR (${seconds} detik tersisa)`);
+  }
+  return seconds;
+}
