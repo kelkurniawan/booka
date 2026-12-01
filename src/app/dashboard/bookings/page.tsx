@@ -17,7 +17,8 @@ import {
   buildBookingsHref,
   DEFAULT_PAGE_SIZE,
   PAGE_SIZE_OPTIONS,
-  parsePaymentFilter,
+  OWED_FILTER,
+  parseBookingsPayFilter,
 } from "./booking-state";
 import { loadNotifications, loadPaymentCounts, loadOrigin, loadSelectedBooking, loadServiceCourts } from "./loaders";
 import { BookingTabs } from "./booking-tabs";
@@ -70,7 +71,7 @@ export default async function BookingsPage({
       ? (searchParsed.error.issues[0]?.message ?? "Pencarian tidak valid.")
       : null;
 
-  const bayar = parsePaymentFilter(rawParams.bayar);
+  const bayar = parseBookingsPayFilter(rawParams.bayar);
 
   const pageParam = Number(rawParams.page);
   const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1;
@@ -111,10 +112,10 @@ export default async function BookingsPage({
         }
       />
 
-      <BookingTabs active={tab} counts={counts} q={searchTerm} size={pageSize} bayar={bayar} />
+      <BookingTabs active={bayar === OWED_FILTER ? null : tab} counts={counts} q={searchTerm} size={pageSize} bayar={bayar} />
 
       {/* key={q}: lihat catatan di bookings-filters.tsx. */}
-      <BookingsFilters key={rawParams.q ?? ""} q={rawParams.q ?? ""} bayar={bayar} counts={payCounts} />
+      <BookingsFilters key={rawParams.q ?? ""} q={rawParams.q ?? ""} bayar={bayar} counts={payCounts} withOwed />
 
       {searchError ? (
         <p className="text-muted-foreground text-sm" role="alert">

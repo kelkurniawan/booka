@@ -37,7 +37,7 @@ export function KpiCard({
   spark: number[];
   color: Color;
   href?: string;
-  /** Teks tautan yang tampil bila `href` ada, misalnya "Tagih di Booking". */
+  /** Teks tautan yang tampil bila `href` ada, misalnya "Lihat 3 booking sisa belum ditagih". */
   action?: string;
 }) {
   const s = spark.length > 1 ? sparkPath(spark) : null;

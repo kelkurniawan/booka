@@ -17,15 +17,15 @@ import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { type BookingTab } from "@/lib/booking/dashboard";
 import { jakartaDateISO } from "@/lib/booking/slots";
-import type { PaymentGroup } from "@/lib/booking/payment-state";
 
 import {
-  BOOKING_LIST_COLUMNS,
   buildBookingsHref,
+  OWED_FILTER,
   PAGE_SIZE_OPTIONS,
   type BookingListItem,
+  type BookingsPayFilter,
 } from "./booking-state";
-import { applyBookingFilters } from "./bookings-query";
+import { applyBookingFilters, bookingsSource } from "./bookings-query";
 import { BookingsTable } from "./bookings-table";
 
 const EMPTY_TEXT: Record<BookingTab, string> = {
@@ -48,7 +48,7 @@ export async function BookingsList({
   selectedId,
   bayar,
 }: {
-  bayar: PaymentGroup | null;
+  bayar: BookingsPayFilter | null;
   tab: BookingTab;
   searchTerm: string;
   page: number;
@@ -61,24 +61,23 @@ export async function BookingsList({
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
-  // Fungsi tab sudah memfilter per tab; .eq merchant_id tetap eksplisit
-  // (RLS lapis kedua) dan kolom daftar tanpa access_token/payment_url.
-  let bookingsQuery = supabase
-    .rpc("bookings_in_tab", { p_tab: tab }, { count: "exact" })
-    .select(BOOKING_LIST_COLUMNS)
-    .eq("merchant_id", user.id);
-
-  bookingsQuery = applyBookingFilters(bookingsQuery, { searchTerm, bayar });
-  // Tab ke depan naik (yang terdekat dulu), tab ke belakang turun.
-  const ascending = tab === "ACTION" || tab === "UPCOMING";
-  bookingsQuery = bookingsQuery.order("start_datetime", { ascending }).range(from, to);
-
   // Instant referensi "sekarang" -- dihitung SEKALI di sini (Server
   // Component, komponen async ini dijalankan sekali per request) lalu
   // diteruskan ke BookingsTable sebagai nowMs. Lihat komentar nowMs di
   // getDisplayStatus (booking-state.ts) soal kenapa ini tidak boleh dibaca
   // lewat Date.now() di komponen klien.
   const now = new Date();
+
+  // Fungsi tab sudah memfilter per tab (SISA lintas tab); .eq merchant_id tetap
+  // eksplisit (RLS lapis kedua) dan kolom daftar tanpa access_token/payment_url.
+  const owed = bayar === OWED_FILTER;
+  const bookingsQuery = applyBookingFilters(
+    bookingsSource(supabase, { tab, owed, merchantId: user.id, nowISO: now.toISOString() }),
+    { searchTerm, bayar: owed ? null : bayar },
+  )
+    // Tab ke depan naik (yang terdekat dulu), tab ke belakang dan SISA turun.
+    .order("start_datetime", { ascending: !owed && (tab === "ACTION" || tab === "UPCOMING") })
+    .range(from, to);
 
   const bookingsResult = await bookingsQuery;
 

@@ -728,7 +728,7 @@ Spek: `docs/superpowers/specs/2026-12-01-analitik-sunkist-design.md`.
 6. **Ambang sampel:** kurang dari 10 menampilkan "Data belum cukup"; pembanding 0 juga.
 7. **`paid_orders`** ditambahkan agar tren uang masuk dibuka oleh booking dan pesanan meja.
 8. **Utilisasi meja** hanya untuk `table_mode` TABLE. **Layanan teratas** mengabaikan filter layanan.
-9. **Belum tertagih membuka Booking "Perlu tindakan".** Filter khusus menyusul.
+9. **Belum tertagih membuka Booking `?bayar=SISA`** ("Sisa belum ditagih"): filter lintas tab dengan syarat persis `analytics_owed` (PAID/CONFIRMED, sisa di tempat > 0, belum ditandai lunas, jadwal lewat, bukan tidak datang), dibaca langsung dari `bookings` karena baris yang sama pindah dari Perlu tindakan ke Riwayat setelah 7 hari. Booking tidak menyaring per layanan, jadi jumlah di tautan hanya tampil tanpa saringan layanan.
 10. **Error boundary** memakai `unstable_catchError` dan `unstable_retry` (Next 16.2).
 11. **Route CSV** memverifikasi sesi sendiri (di luar matcher proxy), hanya Studio, ekspor parsial, penjaga injeksi rumus.
 12. **Gating tetap Studio** (keputusan pemilik, 2026-12-01).

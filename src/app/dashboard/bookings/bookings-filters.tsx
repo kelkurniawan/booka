@@ -7,6 +7,8 @@ import { Search } from "lucide-react";
 import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
 import { cn } from "@/lib/utils";
 
+import { type BookingsPayFilter, OWED_FILTER, OWED_FILTER_LABEL } from "./booking-state";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -28,10 +30,13 @@ export function BookingsFilters({
   q,
   bayar,
   counts,
+  withOwed = false,
 }: {
   q: string;
-  bayar: PaymentGroup | null;
-  counts: Record<"ALL" | PaymentGroup, number> | null;
+  bayar: BookingsPayFilter | null;
+  counts: Record<"ALL" | PaymentGroup, number> & { SISA?: number } | null;
+  /** Chip SISA hanya di halaman Booking; Jadwal tidak memakainya. */
+  withOwed?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -74,7 +79,13 @@ export function BookingsFilters({
         </Button>
       </form>
       <div role="group" aria-label="Filter pembayaran" className="flex flex-wrap gap-2">
-        {([[null, "Semua"], ...(Object.entries(PAYMENT_GROUP_LABEL) as [PaymentGroup, string][])] as [PaymentGroup | null, string][]).map(
+        {(
+          [
+            [null, "Semua"],
+            ...(Object.entries(PAYMENT_GROUP_LABEL) as [PaymentGroup, string][]),
+            ...(withOwed ? [[OWED_FILTER, OWED_FILTER_LABEL]] : []),
+          ] as [BookingsPayFilter | null, string][]
+        ).map(
           ([value, label]) => {
             const n = counts?.[value ?? "ALL"];
             return (
@@ -82,7 +93,8 @@ export function BookingsFilters({
               key={label}
               type="button"
               aria-pressed={bayar === value}
-              onClick={() => navigate({ bayar: value ?? "" })}
+              // SISA lintas tab: tab dilepas dari URL.
+              onClick={() => navigate(value === OWED_FILTER ? { bayar: value, tab: "" } : { bayar: value ?? "" })}
               className={cn(
                 "inline-flex h-11 items-center rounded-lg border px-3 text-sm",
                 bayar === value ? "bg-foreground text-background border-foreground font-medium" : "text-muted-foreground",

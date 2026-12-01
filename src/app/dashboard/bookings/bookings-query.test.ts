@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { createClient } from "@supabase/supabase-js";
 
-import { applyBookingFilters } from "./bookings-query";
+import { applyBookingFilters, bookingsSource } from "./bookings-query";
 
 /** Klien supabase-js sungguhan, `fetch` palsu: yang diuji URL PostgREST yang benar-benar terbentuk. */
 async function requestUrl(opts: { searchTerm: string; bayar: Parameters<typeof applyBookingFilters>[1]["bayar"] }) {
@@ -72,4 +72,57 @@ test("tanpa pencarian dan filter: hanya merchant_id", async () => {
   assert.equal(p.get("or"), null);
   assert.equal(p.get("id"), null);
   assert.equal(p.get("merchant_id"), "eq.m-1");
+});
+
+/** URL PostgREST yang dibentuk bookingsSource (plus filter lanjutan), dengan `fetch` palsu. */
+async function sourceUrl(opts: Omit<Parameters<typeof bookingsSource>[1], "merchantId">) {
+  let captured = "";
+  let method = "";
+  let body = "";
+  const client = createClient("http://localhost:54321", "anon-key", {
+    global: {
+      fetch: async (input, init) => {
+        captured = String(input instanceof Request ? input.url : input);
+        method = init?.method ?? "GET";
+        body = typeof init?.body === "string" ? init.body : "";
+        return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+      },
+    },
+  });
+  await bookingsSource(client, { ...opts, merchantId: "m-1" });
+  const url = new URL(captured);
+  return { path: url.pathname, p: url.searchParams, method, body };
+}
+
+const NOW_ISO = "2026-12-01T05:00:00.000Z";
+
+test("SISA: langsung dari tabel, persis definisi owed di analytics_owed, merchant terfilter", async () => {
+  const { path, p } = await sourceUrl({ tab: "UPCOMING", owed: true, nowISO: NOW_ISO });
+  assert.equal(path, "/rest/v1/bookings");
+  assert.equal(p.get("merchant_id"), "eq.m-1");
+  assert.equal(p.get("status"), "in.(PAID,CONFIRMED)");
+  assert.equal(p.get("amount_due_on_site"), "gt.0");
+  assert.equal(p.get("paid_on_site_at"), "is.null");
+  assert.equal(p.get("no_show_at"), "is.null");
+  assert.equal(p.get("start_datetime"), `lt.${NOW_ISO}`);
+  assert.equal(p.get("p_tab"), null);
+});
+
+test("SISA mengabaikan tab: URL sama untuk tab mana pun", async () => {
+  const a = await sourceUrl({ tab: "ACTION", owed: true, nowISO: NOW_ISO });
+  const b = await sourceUrl({ tab: "HISTORY", owed: true, nowISO: NOW_ISO });
+  assert.equal(a.p.toString(), b.p.toString());
+});
+
+test("tanpa SISA: lewat RPC bookings_in_tab per tab, merchant terfilter, tanpa saringan owed", async () => {
+  const { path, p, body } = await sourceUrl({ tab: "HISTORY", owed: false, nowISO: NOW_ISO });
+  assert.equal(path, "/rest/v1/rpc/bookings_in_tab");
+  assert.deepEqual(JSON.parse(body), { p_tab: "HISTORY" });
+  assert.equal(p.get("merchant_id"), "eq.m-1");
+  assert.equal(p.get("start_datetime"), null);
+});
+
+test("head: hitungan memakai HEAD", async () => {
+  assert.equal((await sourceUrl({ tab: "ACTION", owed: true, nowISO: NOW_ISO, head: true })).method, "HEAD");
+  assert.equal((await sourceUrl({ tab: "ACTION", owed: false, nowISO: NOW_ISO, head: true })).method, "HEAD");
 });

@@ -22,7 +22,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Agenda hari ini",
-        text: "Daftar booking hari ini menurut jam. Tombol Tandai hadir aktif mulai satu jam sebelum jadwal.",
+        text: "Daftar booking hari ini menurut jam, dengan status bayar yang sama seperti di halaman Booking. Tombol Tandai hadir aktif mulai satu jam sebelum jadwal.",
       },
       {
         term: "Ditagih di tempat hari ini",
@@ -80,7 +80,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     ],
   },
 
-  // Sumber: src/app/dashboard/bookings/page.tsx, booking-tabs.tsx, booking-detail-panel.tsx, baru/*
+  // Sumber: src/app/dashboard/bookings/page.tsx, booking-tabs.tsx, bookings-filters.tsx, booking-detail-panel.tsx, baru/*
   bookings: {
     title: "Booking",
     summary: "Semua pesanan pelanggan, dikelompokkan menurut apa yang perlu Anda lakukan.",
@@ -95,7 +95,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Filter pembayaran",
-        text: "Chip Semua, Lunas, DP, Belum bayar, dan Permintaan menyaring daftar menurut status bayar. Angkanya menunjukkan jumlah booking di tiap kelompok. Tabel menampilkan kolom Kode dan Pembayaran untuk tiap pesanan.",
+        text: "Chip Semua, Lunas, DP, Belum bayar, dan Permintaan menyaring daftar menurut status bayar. Chip Sisa belum ditagih menampilkan booking yang jadwalnya sudah lewat tetapi sisa bayar di tempatnya belum Anda tandai lunas, dari semua tab sekaligus. Angkanya menunjukkan jumlah booking di tiap kelompok. Tabel menampilkan kolom Kode dan Pembayaran untuk tiap pesanan.",
       },
       {
         term: "Panel detail",
@@ -228,7 +228,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       },
       {
         term: "Kartu ringkasan",
-        text: "Uang masuk, Belum tertagih, Booking terkonfirmasi, Tidak datang, Batal, dan Pelanggan kembali. Kartu Belum tertagih membuka tab Perlu tindakan di Booking.",
+        text: "Uang masuk, Belum tertagih, Booking terkonfirmasi, Tidak datang, Batal, dan Pelanggan kembali. Kartu Belum tertagih membuka filter Sisa belum ditagih di Booking.",
       },
       {
         term: "Uang masuk dan cara bayar",
@@ -259,7 +259,7 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
       {
         target: "analytics-summary",
         title: "Ringkasan",
-        body: "Enam kartu dengan perubahan dibanding periode sebelumnya. Belum tertagih membuka tab Perlu tindakan di Booking.",
+        body: "Enam kartu dengan perubahan dibanding periode sebelumnya. Belum tertagih membuka filter Sisa belum ditagih di Booking.",
       },
       {
         target: "analytics-revenue",

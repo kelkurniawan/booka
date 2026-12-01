@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 
 import type { BookingListItem } from "@/app/dashboard/bookings/booking-state";
+import { PaymentCell } from "@/app/dashboard/bookings/bookings-table";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { attendanceWindow, nowLineIndex, paymentSummary } from "@/lib/booking/dashboard";
+import { attendanceWindow, nowLineIndex } from "@/lib/booking/dashboard";
 import { seatText } from "@/lib/booking/reservation";
 import { formatTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
@@ -64,7 +65,6 @@ function AgendaItem({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const pay = paymentSummary(b);
   const canAttend = !b.attended_at && !b.no_show_at && attendanceWindow(b.start_datetime, nowMs).canAttend;
 
   function attend() {
@@ -96,9 +96,9 @@ function AgendaItem({
             </p>
             {seatText(b) ? <p className="text-muted-foreground truncate text-sm">{seatText(b)}</p> : null}
           </div>
-          <div className="col-start-2 text-sm sm:col-start-auto sm:text-right">
-            <p>{pay.main}</p>
-            {pay.sub ? <p className="text-muted-foreground">{pay.sub}</p> : null}
+          {/* Sel yang sama dengan daftar Booking, supaya label bayar tidak bisa berbeda. */}
+          <div className="col-start-2 sm:col-start-auto sm:justify-self-end">
+            <PaymentCell booking={b} nowMs={nowMs} attendance={false} />
           </div>
           <div className="col-start-2 sm:col-start-auto">
             {b.attended_at ? (

@@ -1,4 +1,6 @@
+import { buildBookingsHref, DEFAULT_PAGE_SIZE, OWED_FILTER } from "@/app/dashboard/bookings/booking-state";
 import { analyticsHref, type AnalyticsParams, type Period } from "@/lib/analytics/params";
+import { num } from "@/lib/analytics/view";
 import { ROUTES } from "@/lib/routes";
 
 // Murni (tanpa next/link) supaya bisa diuji di test:unit.
@@ -30,4 +32,16 @@ export function rangeText(p: AnalyticsParams): string {
   const b = parts(Date.parse(p.to) - 1);
   const start = a.y !== b.y ? `${a.d} ${a.m} ${a.y}` : a.m !== b.m ? `${a.d} ${a.m}` : a.d;
   return `${start} sampai ${b.d} ${b.m} ${b.y}`;
+}
+
+/**
+ * Tautan Belum tertagih ke filter Booking `?bayar=SISA`, yang syaratnya persis `owed`
+ * di analytics_owed. Booking tidak menyaring per layanan, jadi jumlah hanya disebut
+ * tanpa saringan layanan, supaya angka di tautan sama dengan isi daftar.
+ */
+export function owedLink(p: AnalyticsParams, count: number) {
+  return {
+    href: buildBookingsHref({ tab: "UPCOMING", q: "", page: 1, size: DEFAULT_PAGE_SIZE, bayar: OWED_FILTER }),
+    label: p.serviceId ? "Lihat semua sisa belum ditagih" : `Lihat ${num(count)} booking sisa belum ditagih`,
+  };
 }

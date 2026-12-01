@@ -205,10 +205,11 @@ export function buildBookingsHref(params: {
   page: number;
   size: number;
   b?: string | null;
-  bayar?: PaymentGroup | null;
+  bayar?: BookingsPayFilter | null;
 }): string {
   const usp = new URLSearchParams();
-  if (params.tab !== "UPCOMING") usp.set("tab", tabParam(params.tab));
+  // SISA lintas tab: tab di URL hanya akan menyesatkan.
+  if (params.tab !== "UPCOMING" && params.bayar !== OWED_FILTER) usp.set("tab", tabParam(params.tab));
   if (params.q) usp.set("q", params.q);
   if (params.page > 1) usp.set("page", String(params.page));
   if (params.size !== DEFAULT_PAGE_SIZE) usp.set("size", String(params.size));
@@ -218,7 +219,22 @@ export function buildBookingsHref(params: {
   return qs ? `${ROUTES.bookings}?${qs}` : ROUTES.bookings;
 }
 
-/** Nilai `?bayar=` yang sah; selain empat kelompok dianggap tanpa filter. */
+/**
+ * Filter Booking lintas tab: sisa di tempat yang jadwalnya sudah lewat dan belum
+ * ditagih, persis `owed` di analytics_owed. Bukan kelompok paymentState karena
+ * memotong DP dan Belum bayar, dan bukan tab karena baris yang sama pindah dari
+ * Perlu tindakan ke Riwayat setelah 7 hari.
+ */
+export const OWED_FILTER = "SISA";
+export const OWED_FILTER_LABEL = "Sisa belum ditagih";
+export type BookingsPayFilter = PaymentGroup | typeof OWED_FILTER;
+
+/** Nilai `?bayar=` halaman Booking: empat kelompok atau SISA. */
+export function parseBookingsPayFilter(raw: string | undefined): BookingsPayFilter | null {
+  return raw === OWED_FILTER ? OWED_FILTER : parsePaymentFilter(raw);
+}
+
+/** Nilai `?bayar=` yang sah; selain empat kelompok dianggap tanpa filter (dipakai juga Jadwal). */
 export function parsePaymentFilter(raw: string | undefined): PaymentGroup | null {
   return raw !== undefined && Object.hasOwn(PAYMENT_GROUP_LABEL, raw) ? (raw as PaymentGroup) : null;
 }
