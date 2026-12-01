@@ -1,6 +1,6 @@
 # Akun demo per sektor dan akun uji pemilik
 
-Tanggal: 2026-12-02. Status: menunggu persetujuan pemilik.
+Tanggal: 2026-12-02. Status: Disetujui pemilik 2026-12-02, diimplementasikan.
 
 ## Maksud
 
@@ -151,3 +151,9 @@ Cara pindah akun (keputusan penulis, pemilik menjawab "proceed" tanpa memilih): 
    aplikasi dengan admin client yang selalu difilter `merchant_id` akun demo.
 7. **Sitemap dan anon**: sitemap mengecualikan `demo_role is not null`. Pita "Akun demo" dibaca lewat
    grant SELECT kolom `demo_role` untuk `anon` (nilai ini bukan rahasia).
+
+## Penyimpangan saat implementasi
+
+- Tidak ada tiket kembali: kembali ke akun pemilik hanya lewat login biasa (sesi demo tidak pernah bisa membawa ke akun pemilik).
+- Bendera publik `is_demo` (kolom turunan `demo_role = 'DEMO'`, boleh dibaca `anon`) menggantikan pembacaan `demo_role` oleh publik, supaya identitas OWNER tidak terlihat. `demo_role` dicabut dari `anon`.
+- Migration tambahan `20261205000200` (kunci panduan halaman demo) di luar rencana awal.

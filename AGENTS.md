@@ -182,6 +182,14 @@ diterapkan ke produksi SEBELUM deploy. `npm run test:concurrency` (jalankan sete
 `npm run docker:test`) harus lulus semua. Kode BK109 sampai BK114. Uji sandbox tiap metode
 per gateway sebelum diumumkan.
 
+Akun demo (DECISIONS #49): tujuh akun demo permanen, satu per sektor, dikelola pemilik di
+`/dashboard/demo` (Buat, Siapkan ulang, Masuk) lewat `src/lib/demo/owner.ts`, penyemai
+`src/lib/demo/seed.ts`, dan RPC `reset_demo_merchant`. Pindah akun lewat `generateLink` +
+`verifyOtp` di server, kembali hanya lewat login biasa. Pembayaran sandbox diterima per merchant
+(`paymentsLiveOnly(env, isDemo)`), halaman publik bertanda `is_demo`. Migration `20261205000100`,
+`0200`, `0300` wajib diterapkan ke produksi SEBELUM deploy. Menandai pemilik (service role, lewat
+SQL): `update public.merchants set demo_role = 'OWNER' where username = 'michael-kurniawan';`.
+
 ## Stack
 
 Next.js 16 (App Router) · Tailwind v4 · shadcn/ui (preset radix-nova) ·
