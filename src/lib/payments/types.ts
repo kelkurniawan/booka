@@ -1,5 +1,7 @@
 import type { PaymentEnvironment, PaymentProvider } from "@/types/database";
 
+import type { PaymentMethod } from "./methods";
+
 /**
  * Parameter membuat charge QRIS baru. `environment` dan `credential` wajib
  * berasal dari baris `payment_connections`/`payment_credentials` milik
@@ -86,7 +88,48 @@ export type CheckoutParams = {
 
 export type Checkout = { checkoutUrl: string; transactionId: string | null };
 
+/** Cara pelanggan membayar, sudah dinormalisasi lintas provider. */
+export type PaymentDisplay =
+  | { kind: "qr"; qrString: string }
+  | { kind: "va"; bank: string; number: string; billerCode?: string }
+  | { kind: "wallet"; deeplink: string | null; qrString: string | null; pushedTo?: string }
+  | { kind: "redirect"; url: string };
+
+export type ChargeParams = {
+  /** order_id (Midtrans) / reference (Xendit), sekali pakai. */
+  reference: string;
+  method: PaymentMethod;
+  amount: number;
+  environment: PaymentEnvironment;
+  credential: string;
+  /** Batas bayar (ISO 8601). */
+  expiresAt: string;
+  notificationUrl?: string;
+  returnUrl: string;
+  customerName: string;
+  customerPhone: string;
+  description: string;
+};
+
+export type Charge = {
+  provider: PaymentProvider;
+  reference: string;
+  transactionId: string | null;
+  display: PaymentDisplay;
+};
+
+export type CancelParams = {
+  reference: string;
+  transactionId: string | null;
+  method: PaymentMethod;
+  environment: PaymentEnvironment;
+  credential: string;
+};
+
 export interface PaymentProviderAdapter {
+  createCharge(params: ChargeParams): Promise<Charge>;
+  /** Melempar pada gangguan jaringan atau 5xx. */
+  cancelCharge(params: CancelParams): Promise<"CANCELLED" | "UNSUPPORTED">;
   createCheckout(params: CheckoutParams): Promise<Checkout>;
   readonly provider: PaymentProvider;
   createQrisCharge(params: QrisChargeParams): Promise<QrisCharge>;

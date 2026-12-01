@@ -4,8 +4,17 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import type { PaymentEnvironment } from "@/types/database";
 
-import { ChargeRejectedError, qrWindowSeconds } from "./errors";
+import { ChargeRejectedError } from "./errors";
+import {
+  isSnapMethod,
+  midtransChargeBody,
+  midtransCustomExpiry,
+  midtransDisplay,
+} from "./midtrans-methods";
 import type {
+  CancelParams,
+  Charge,
+  ChargeParams,
   Checkout,
   CheckoutParams,
   PaymentProviderAdapter,
@@ -13,6 +22,11 @@ import type {
   QrisChargeParams,
   VerifyWebhookSignatureParams,
 } from "./types";
+
+// Batas waktu fetch pembuatan charge, checkout, dan pembatalan.
+const FETCH_TIMEOUT_MS = 15_000;
+
+export { midtransCustomExpiry };
 
 const BASE_URL_SANDBOX = "https://api.sandbox.midtrans.com/v2";
 const BASE_URL_PRODUCTION = "https://api.midtrans.com/v2";
@@ -43,46 +57,9 @@ type MidtransChargeResponse = {
 };
 
 /**
- * `custom_expiry` Core API (https://docs.midtrans.com/docs/coreapi-advanced-features):
- * order_time WIB "YYYY-MM-DD HH:MM:SS +0700" dibulatkan ke bawah, durasi detik
- * dibulatkan ke bawah, jadi QR berakhir paling lambat pada `expiresAt`.
- * Melempar bila sisa waktu di bawah minimum gateway (lihat qrWindowSeconds).
+ * Pemeriksaan jawaban charge Core API; mengembalikan status_code yang diterima.
  */
-export function midtransCustomExpiry(expiresAt: string, nowMs = Date.now()) {
-  const wib = new Date(nowMs + 7 * 3_600_000).toISOString().replace("T", " ").slice(0, 19);
-  return {
-    order_time: `${wib} +0700`,
-    expiry_duration: qrWindowSeconds(expiresAt, nowMs),
-    unit: "second",
-  };
-}
-
-async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
-  const baseUrl = getMidtransBaseUrl(params.environment);
-
-  const response = await fetch(`${baseUrl}/charge`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: basicAuthHeader(params.credential),
-      // Webhook transaksi ini ke Marky, apa pun isi Payment Notification URL
-      // di dashboard merchant. Tanpa ini booking lunas tetap PENDING lalu
-      // dibatalkan cron cancel-unpaid.
-      ...(params.notificationUrl ? { "X-Override-Notification": params.notificationUrl } : {}),
-    },
-    body: JSON.stringify({
-      payment_type: "qris",
-      transaction_details: {
-        order_id: params.orderId,
-        gross_amount: params.amount,
-      },
-      custom_expiry: midtransCustomExpiry(params.expiresAt),
-    }),
-  });
-
-  const body = (await response.json()) as MidtransChargeResponse;
-
+function assertCoreAccepted(response: Response, body: { status_code?: string; status_message?: string }): string {
   // HTTP non-2xx: gateway MENJAWAB dan MENOLAK secara definitif -- beda
   // dengan fetch() yang melempar (jaringan putus/timeout), yang tetap Error
   // biasa dan tidak pernah sampai baris ini. Lihat ChargeRejectedError.
@@ -117,6 +94,37 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
       statusCode || null,
     );
   }
+  return statusCode;
+}
+
+async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
+  const baseUrl = getMidtransBaseUrl(params.environment);
+
+  const response = await fetch(`${baseUrl}/charge`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: basicAuthHeader(params.credential),
+      // Webhook transaksi ini ke Marky, apa pun isi Payment Notification URL
+      // di dashboard merchant. Tanpa ini booking lunas tetap PENDING lalu
+      // dibatalkan cron cancel-unpaid.
+      ...(params.notificationUrl ? { "X-Override-Notification": params.notificationUrl } : {}),
+    },
+    body: JSON.stringify({
+      payment_type: "qris",
+      transaction_details: {
+        order_id: params.orderId,
+        gross_amount: params.amount,
+      },
+      custom_expiry: midtransCustomExpiry(params.expiresAt),
+    }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+
+  const body = (await response.json()) as MidtransChargeResponse;
+
+  const statusCode = assertCoreAccepted(response, body);
 
   const qrAction = body.actions?.find((action) => action.name === "generate-qr-code");
   const qrString = body.qr_string ?? qrAction?.url ?? "";
@@ -151,7 +159,7 @@ export function getSnapUrl(environment: PaymentEnvironment): string {
 }
 
 async function createCheckout(params: CheckoutParams): Promise<Checkout> {
-  const minutes = Math.max(1, Math.ceil(params.expiresInSeconds / 60));
+  const minutes = Math.max(1, Math.floor(params.expiresInSeconds / 60));
   const response = await fetch(getSnapUrl(params.environment), {
     method: "POST",
     headers: {
@@ -169,6 +177,7 @@ async function createCheckout(params: CheckoutParams): Promise<Checkout> {
       page_expiry: { unit: "minutes", duration: minutes },
       callbacks: { finish: params.returnUrl },
     }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   const body = (await response.json()) as { token?: string; redirect_url?: string; error_messages?: string[] };
@@ -183,6 +192,87 @@ async function createCheckout(params: CheckoutParams): Promise<Checkout> {
   }
   // transaction_id baru ada di notifikasi, setelah tamu memilih kanal bayar.
   return { checkoutUrl: body.redirect_url, transactionId: null };
+}
+
+async function createCharge(params: ChargeParams): Promise<Charge> {
+  const { method, reference } = params;
+  if (method === "qris") {
+    const qris = await createQrisCharge({
+      orderId: reference,
+      amount: params.amount,
+      environment: params.environment,
+      credential: params.credential,
+      expiresAt: params.expiresAt,
+      notificationUrl: params.notificationUrl,
+    });
+    return {
+      provider: "MIDTRANS",
+      reference,
+      transactionId: qris.transactionId,
+      display: { kind: "qr", qrString: qris.qrString },
+    };
+  }
+
+  const snap = isSnapMethod(method);
+  const response = await fetch(snap ? getSnapUrl(params.environment) : `${getMidtransBaseUrl(params.environment)}/charge`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: basicAuthHeader(params.credential),
+      ...(params.notificationUrl ? { "X-Override-Notification": params.notificationUrl } : {}),
+    },
+    body: JSON.stringify(midtransChargeBody(params, Date.now())),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  const body = (await response.json()) as Record<string, unknown> & {
+    status_code?: string;
+    status_message?: string;
+    error_messages?: string[];
+  };
+
+  if (snap) {
+    if (!response.ok) {
+      const providerMessage = body.error_messages?.join("; ") ?? "tidak diketahui";
+      throw new ChargeRejectedError(
+        "MIDTRANS",
+        `Midtrans Snap gagal (HTTP ${response.status}): ${providerMessage}`,
+        providerMessage,
+        String(response.status),
+      );
+    }
+    // transaction_id baru ada di notifikasi, setelah tamu memilih kanal bayar.
+    return { provider: "MIDTRANS", reference, transactionId: null, display: midtransDisplay(method, body) };
+  }
+
+  assertCoreAccepted(response, body);
+  return {
+    provider: "MIDTRANS",
+    reference,
+    transactionId: typeof body.transaction_id === "string" ? body.transaction_id : null,
+    display: midtransDisplay(method, body),
+  };
+}
+
+/**
+ * Kedaluwarsakan transaksi: POST /v2/{order_id}/expire, berlaku untuk Core API
+ * dan Snap (https://docs.midtrans.com/reference/expire-transaction). Midtrans
+ * sering membalas HTTP 200 dengan status_code di body, jadi keduanya dibaca.
+ * 404 = transaksi tidak pernah dibuat, sama dengan sudah batal.
+ */
+async function cancelCharge(params: CancelParams): Promise<"CANCELLED" | "UNSUPPORTED"> {
+  const response = await fetch(`${getMidtransBaseUrl(params.environment)}/${encodeURIComponent(params.reference)}/expire`, {
+    method: "POST",
+    headers: { Accept: "application/json", Authorization: basicAuthHeader(params.credential) },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (response.status >= 500) throw new Error(`Midtrans expire gagal (HTTP ${response.status})`);
+  const body = (await response.json().catch(() => ({}))) as { status_code?: string };
+  const code = body.status_code ?? String(response.status);
+  if (code === "404" || code === "200" || code === "407") return "CANCELLED";
+  // 412: status transaksi tidak bisa diubah (mis. sudah lunas).
+  if (code === "412") return "UNSUPPORTED";
+  throw new Error(`Midtrans expire gagal (status_code ${code})`);
 }
 
 /**
@@ -220,5 +310,7 @@ export const midtransAdapter: PaymentProviderAdapter = {
   provider: "MIDTRANS",
   createQrisCharge,
   createCheckout,
+  createCharge,
+  cancelCharge,
   verifyWebhookSignature,
 };

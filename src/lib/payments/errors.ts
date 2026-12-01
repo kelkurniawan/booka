@@ -66,3 +66,15 @@ export function qrWindowSeconds(expiresAt: string, nowMs: number): number {
   }
   return seconds;
 }
+
+/**
+ * Gateway menolak karena kanal pembayaran belum aktif di akun merchant
+ * (Midtrans: status_code 402 / "not activated"). Task 6 menambah kode Xendit.
+ */
+export function isChannelInactive(error: unknown): boolean {
+  if (!(error instanceof ChargeRejectedError)) return false;
+  if (error.provider === "MIDTRANS") {
+    return error.providerStatusCode === "402" || /not activated/i.test(error.providerMessage);
+  }
+  return false;
+}

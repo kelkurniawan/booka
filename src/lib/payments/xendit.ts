@@ -183,4 +183,11 @@ export const xenditAdapter: PaymentProviderAdapter = {
   createQrisCharge,
   createCheckout,
   verifyWebhookSignature,
+  // Task 6 menggantikan kedua stub ini.
+  async createCharge() {
+    throw new Error("belum didukung");
+  },
+  async cancelCharge() {
+    throw new Error("belum didukung");
+  },
 };

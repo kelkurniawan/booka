@@ -112,6 +112,12 @@ function makeAdapter(verifyResult: boolean): PaymentProviderAdapter {
     async createCheckout() {
       throw new Error("tidak dipakai di test ini");
     },
+    async createCharge() {
+      throw new Error("tidak dipakai di test ini");
+    },
+    async cancelCharge() {
+      throw new Error("tidak dipakai di test ini");
+    },
     verifyWebhookSignature: () => verifyResult,
   };
 }

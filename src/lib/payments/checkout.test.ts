@@ -37,7 +37,8 @@ test("Midtrans Snap: URL sandbox, kedaluwarsa menit, redirect_url", async () => 
   );
   assert.deepEqual(result, { checkoutUrl: "https://snap/x", transactionId: null });
   assert.equal(calls[0].url, "https://app.sandbox.midtrans.com/snap/v1/transactions");
-  assert.deepEqual(calls[0].body.expiry, { unit: "minutes", duration: 30 });
+  // F3: menit dibulatkan ke bawah (1795 dtk -> 29).
+  assert.deepEqual(calls[0].body.expiry, { unit: "minutes", duration: 29 });
   assert.deepEqual(calls[0].body.transaction_details, { order_id: "ord_abc_1", gross_amount: 93500 });
 });
 
