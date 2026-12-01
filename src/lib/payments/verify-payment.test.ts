@@ -26,6 +26,7 @@ const midtransStatus = (over: Record<string, unknown> = {}) => ({
   transaction_status: "settlement",
   order_id: "booking-1",
   gross_amount: "100000.00",
+  transaction_id: "trx-api",
   ...over,
 });
 
@@ -35,6 +36,7 @@ test("Midtrans settlement + 200 -> PAID, jumlah bulat rupiah dari gross_amount",
     status: "PAID",
     amount: 100000,
     reference: "booking-1",
+    transactionId: "trx-api",
   });
   assert.equal(f.calls[0].url, "https://api.midtrans.com/v2/booking-1/status");
   const auth = new Headers(f.calls[0].init?.headers).get("authorization");
@@ -46,6 +48,15 @@ test("Midtrans: kunci SB- memakai host sandbox", async () => {
   const f = fakeFetch(200, midtransStatus());
   await verify.verifyMidtransPayment("booking-1", "SB-Mid-server-abc", f.impl);
   assert.equal(f.calls[0].url, "https://api.sandbox.midtrans.com/v2/booking-1/status");
+});
+
+test("Midtrans: environment koneksi menang atas prefiks kunci", async () => {
+  const sandbox = fakeFetch(200, midtransStatus());
+  await verify.verifyMidtransPayment("booking-1", "Mid-server-abc", sandbox.impl, "SANDBOX");
+  assert.equal(sandbox.calls[0].url, "https://api.sandbox.midtrans.com/v2/booking-1/status");
+  const production = fakeFetch(200, midtransStatus());
+  await verify.verifyMidtransPayment("booking-1", "SB-Mid-server-abc", production.impl, "PRODUCTION");
+  assert.equal(production.calls[0].url, "https://api.midtrans.com/v2/booking-1/status");
 });
 
 test("Midtrans pending -> PENDING", async () => {
@@ -90,14 +101,16 @@ test("Midtrans HTTP 500, status_code 5xx, atau jaringan gagal -> PaymentUnverifi
 test("Xendit QR dibayar -> PAID dengan jumlah dan reference_id", async () => {
   const f = fakeFetch(200, {
     has_more: false,
-    data: [{ id: "qrpy_1", amount: 10000, status: "SUCCEEDED", qr_id: "qr_1", reference_id: "booking-1" }],
+    data: [{ id: "qrpy_1", amount: 10000.4, status: "SUCCEEDED", qr_id: "qr_1", reference_id: "booking-1" }],
   });
   assert.deepEqual(await verify.verifyXenditPayment({ kind: "qr", id: "qr_1" }, "xnd_production_k", f.impl), {
     status: "PAID",
     amount: 10000,
     reference: "booking-1",
+    transactionId: "qrpy_1",
   });
   assert.equal(f.calls[0].url, "https://api.xendit.co/qr_codes/qr_1/payments");
+  assert.equal(new Headers(f.calls[0].init?.headers).get("api-version"), "2022-07-31");
   assert.ok(f.calls[0].init?.signal);
 });
 
@@ -117,15 +130,16 @@ test("Xendit invoice PAID/SETTLED -> PAID; PENDING -> PENDING; EXPIRED -> FAILED
   ] as const) {
     const f = fakeFetch(200, { id: "inv-1", external_id: "ord_x_1", status, amount: 93500 });
     const got = await verify.verifyXenditPayment({ kind: "invoice", id: "inv-1" }, "k", f.impl);
-    assert.deepEqual(got, { status: expected, amount: 93500, reference: "ord_x_1" });
+    assert.deepEqual(got, { status: expected, amount: 93500, reference: "ord_x_1", transactionId: "inv-1" });
     assert.equal(f.calls[0].url, "https://api.xendit.co/v2/invoices/inv-1");
   }
 });
 
-test("Xendit: id dengan karakter jalur tidak pernah dikirim ke gateway -> FAILED", async () => {
+test("id kosong atau berkarakter jalur: tidak pernah dikirim ke gateway, BK107 (payload tidak terbaca)", async () => {
   for (const id of ["", "..", "qr_1/../x", "a?b=c"]) {
     const f = fakeFetch(200, { data: [] });
-    assert.equal((await verify.verifyXenditPayment({ kind: "qr", id }, "k", f.impl)).status, "FAILED", id);
+    await assert.rejects(verify.verifyXenditPayment({ kind: "qr", id }, "k", f.impl), verify.PaymentUnverifiableError, id);
+    await assert.rejects(verify.verifyMidtransPayment(id, "k", f.impl), verify.PaymentUnverifiableError, id);
     assert.equal(f.calls.length, 0, id);
   }
 });

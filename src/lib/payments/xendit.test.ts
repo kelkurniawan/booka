@@ -130,6 +130,8 @@ test("createQrisCharge: memanggil /qr_codes dengan channel_code QRIS dan Basic a
     headers.Authorization,
     `Basic ${Buffer.from("xnd_development_secret:").toString("base64")}`,
   );
+  // Bentuk callback dan verifikasi ulang mengikuti QR Codes API versi ini.
+  assert.equal(headers["api-version"], "2022-07-31");
 
   const sentBody = JSON.parse(String(lastCall?.init.body)) as {
     channel_code: string;

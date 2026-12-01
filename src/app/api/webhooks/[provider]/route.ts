@@ -200,10 +200,11 @@ export async function handleWebhook(
   try {
     verified =
       provider === "MIDTRANS"
-        ? await verifyMidtransPayment(orderId, credential.credential, deps.fetch)
+        ? await verifyMidtransPayment(orderId, credential.credential, deps.fetch, credential.environment)
         : await verifyXenditPayment({ kind: "qr", id: xenditQrId(body) }, credential.credential, deps.fetch);
   } catch (error) {
-    // Gangguan sementara: 503 supaya gateway mengirim ulang notifikasi ini.
+    // Gangguan sementara atau payload tak terbaca (mis. tanpa qr_id): 503
+    // supaya gateway mengirim ulang dan kegagalannya terlihat di dashboard.
     console.error("[webhooks] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
       provider,
       bookingId: booking.id,

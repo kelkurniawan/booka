@@ -98,7 +98,7 @@ export async function handleOrderWebhook(
   try {
     verified =
       provider === "MIDTRANS"
-        ? await verifyMidtransPayment(event.reference, credential.credential, deps.fetch)
+        ? await verifyMidtransPayment(event.reference, credential.credential, deps.fetch, credential.environment)
         : await verifyXenditPayment({ kind: "invoice", id: event.transactionId ?? "" }, credential.credential, deps.fetch);
   } catch (cause) {
     console.error("[webhooks/meja] BK107 pembayaran tidak bisa diverifikasi ke gateway", {
@@ -123,7 +123,7 @@ export async function handleOrderWebhook(
   }
 
   // Nominal diperiksa settle_order_payment terhadap baris pembayaran (BK102).
-  const settled = await deps.settle(payment.id, verified.amount, event.channel, event.transactionId);
+  const settled = await deps.settle(payment.id, verified.amount, event.channel, verified.transactionId);
   if (settled.error) {
     // BK102: mengulang tidak akan mengubah nominal; butuh pemeriksaan manual.
     if (settled.error.code === "BK102") {

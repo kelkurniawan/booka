@@ -69,7 +69,14 @@ function gatewayFetch(response: { status: number; body: unknown } | "offline", c
 
 const midtransStatus = (over: Record<string, unknown> = {}) => ({
   status: 200,
-  body: { status_code: "200", transaction_status: "settlement", order_id: REF, gross_amount: "93500.00", ...over },
+  body: {
+    status_code: "200",
+    transaction_status: "settlement",
+    order_id: REF,
+    gross_amount: "93500.00",
+    transaction_id: "trx-api",
+    ...over,
+  },
 });
 
 function deps(over: Partial<OrderWebhookDeps> = {}) {
@@ -91,10 +98,13 @@ function deps(over: Partial<OrderWebhookDeps> = {}) {
 const run = (d: OrderWebhookDeps, body = midtrans()) =>
   handleOrderWebhook("MIDTRANS", parseOrderWebhook("MIDTRANS", body)!, body, {}, d);
 
-test("lunas dengan signature sah memanggil pelunasan sekali", async () => {
-  const d = deps();
+test("lunas dengan signature sah memanggil pelunasan sekali, id transaksi dari API", async () => {
+  const calls: string[] = [];
+  const d = deps({ fetch: gatewayFetch(midtransStatus(), calls) });
   assert.equal((await run(d.value)).status, 200);
-  assert.deepEqual(d.settled, [["p1", 93500, "bank_transfer", "trx-1"]]);
+  assert.deepEqual(d.settled, [["p1", 93500, "bank_transfer", "trx-api"]]);
+  // Kredensial SANDBOX: host sandbox walau kunci tanpa SB-.
+  assert.deepEqual(calls, [`https://api.sandbox.midtrans.com/v2/${REF}/status`]);
 });
 
 test("signature palsu: 401 tanpa pelunasan", async () => {
@@ -150,7 +160,7 @@ test("verifikasi: pelunasan memakai nominal dari API, bukan dari notifikasi", as
   const d = deps({ fetch: gatewayFetch(midtransStatus({ gross_amount: "90000.00" })) });
   assert.equal((await run(d.value)).status, 200);
   // settle_order_payment yang menolak nominal beda (BK102).
-  assert.deepEqual(d.settled, [["p1", 90000, "bank_transfer", "trx-1"]]);
+  assert.deepEqual(d.settled, [["p1", 90000, "bank_transfer", "trx-api"]]);
 });
 
 test("verifikasi Xendit: invoice belum dibayar atau milik referensi lain -> tanpa pelunasan", async () => {

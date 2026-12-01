@@ -17,6 +17,13 @@ import type {
 const BASE_URL = "https://api.xendit.co";
 
 /**
+ * Versi QR Codes API yang dipakai membuat QR dan memverifikasi ulang
+ * pembayarannya. Callback versi ini berbentuk `{ event, data: { qr_id,
+ * reference_id, ... } }`; tanpa header ini akun bisa jatuh ke versi lama.
+ */
+export const XENDIT_QR_API_VERSION = "2022-07-31";
+
+/**
  * Xendit TIDAK punya base URL terpisah untuk sandbox/produksi seperti
  * Midtrans — environment ditentukan oleh PREFIKS Secret Key yang dipakai
  * (`xnd_development_...` vs `xnd_production_...`), bukan oleh URL API.
@@ -54,6 +61,7 @@ async function createQrisCharge(params: QrisChargeParams): Promise<QrisCharge> {
     headers: {
       "Content-Type": "application/json",
       Authorization: basicAuthHeader(params.credential),
+      "api-version": XENDIT_QR_API_VERSION,
     },
     body: JSON.stringify({
       reference_id: params.orderId,

@@ -291,7 +291,8 @@ test("verifikasi: notifikasi pending diputar ulang sebagai settlement, API bilan
   assert.equal(res.status, 200);
   assert.equal(updateCalls.length, 0);
   assert.deepEqual(paidNotifications, []);
-  assert.deepEqual(gatewayCalls, ["https://api.midtrans.com/v2/booking-1/status"]);
+  // Koneksi SANDBOX (kunci tanpa SB-): host mengikuti environment koneksi.
+  assert.deepEqual(gatewayCalls, ["https://api.sandbox.midtrans.com/v2/booking-1/status"]);
   assert.ok(logs.some((l) => l.includes("BK106")), logs.join("\n"));
 });
 
@@ -405,4 +406,27 @@ test("verifikasi Xendit: API bilang SUCCEEDED dengan jumlah dan referensi cocok 
 
   assert.equal((await handleWebhook("XENDIT", xenditBody(), {}, deps)).status, 200);
   assert.equal(updateCalls.length, 1);
+});
+
+test("verifikasi Xendit: callback bertoken sah tanpa qr_id -> 503 BK107, tanpa UPDATE dan tanpa panggilan API", async (t) => {
+  const logs = captureLogs(t);
+  const { deps, updateCalls, gatewayCalls } = makeDeps({ booking: pendingBooking(), credential: VALID_CREDENTIAL });
+  const body = { event: "qr.payment", data: { reference_id: "booking-1", status: "SUCCEEDED", amount: 100000 } };
+
+  const res = await handleWebhook("XENDIT", body, {}, deps);
+
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "BK107");
+  assert.equal(updateCalls.length, 0);
+  assert.equal(gatewayCalls.length, 0);
+  assert.ok(logs.some((l) => l.includes("BK107")));
+});
+
+test("verifikasi Midtrans: koneksi PRODUCTION memakai host produksi", async () => {
+  const { deps, gatewayCalls } = makeDeps({
+    booking: pendingBooking(),
+    credential: { ...VALID_CREDENTIAL, environment: "PRODUCTION" },
+  });
+  assert.equal((await handleWebhook("MIDTRANS", midtransSettlementBody, {}, deps)).status, 200);
+  assert.deepEqual(gatewayCalls, ["https://api.midtrans.com/v2/booking-1/status"]);
 });

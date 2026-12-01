@@ -1,7 +1,9 @@
 import "server-only";
 
+import type { PaymentEnvironment } from "@/types/database";
+
 import { getMidtransBaseUrl } from "./midtrans";
-import { getXenditBaseUrl } from "./xendit";
+import { getXenditBaseUrl, XENDIT_QR_API_VERSION } from "./xendit";
 
 /**
  * Status pembayaran menurut API gateway, bukan menurut isi notifikasi.
@@ -9,7 +11,13 @@ import { getXenditBaseUrl } from "./xendit";
  * `transaction_status`, Xendit tidak menandatangani apa pun (M1, M2 di
  * docs/superpowers/security/2026-12-01-code-review.md).
  */
-export type VerifiedPayment = { status: "PAID" | "PENDING" | "FAILED"; amount: number; reference: string };
+export type VerifiedPayment = {
+  status: "PAID" | "PENDING" | "FAILED";
+  amount: number;
+  reference: string;
+  /** Id transaksi menurut API gateway; null bila tidak ada. */
+  transactionId: string | null;
+};
 
 /**
  * BK107: gateway tidak bisa ditanya (jaringan, timeout, 5xx, kunci ditolak).
@@ -26,16 +34,25 @@ export class PaymentUnverifiableError extends Error {
 const TIMEOUT_MS = 8000;
 // Id dari body notifikasi masuk ke path URL: tolak apa pun selain karakter id biasa.
 const SAFE_ID = /^[\w-]+$/;
-const FAILED: VerifiedPayment = { status: "FAILED", amount: 0, reference: "" };
+const FAILED: VerifiedPayment = { status: "FAILED", amount: 0, reference: "", transactionId: null };
+
+/** Id dari notifikasi yang tidak terbaca: bentuk payload tak dikenal, bukan bukti tidak lunas (BK107, diulang). */
+function requireSafeId(id: string) {
+  if (!SAFE_ID.test(id)) throw new PaymentUnverifiableError("Id pembayaran di notifikasi kosong atau tidak terbaca");
+}
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 /** GET ber-Basic auth (kunci sebagai username). null bila 404: transaksi memang tidak ada. */
-async function getJson(url: string, secretKey: string, fetchImpl: typeof fetch) {
+async function getJson(url: string, secretKey: string, fetchImpl: typeof fetch, extraHeaders: Record<string, string> = {}) {
   let response: Response;
   try {
     response = await fetchImpl(url, {
-      headers: { Accept: "application/json", Authorization: `Basic ${Buffer.from(`${secretKey}:`).toString("base64")}` },
+      headers: {
+        Accept: "application/json",
+        Authorization: `Basic ${Buffer.from(`${secretKey}:`).toString("base64")}`,
+        ...extraHeaders,
+      },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (cause) {
@@ -59,10 +76,11 @@ export async function verifyMidtransPayment(
   orderId: string,
   serverKey: string,
   fetchImpl: typeof fetch = fetch,
+  environment?: PaymentEnvironment,
 ): Promise<VerifiedPayment> {
-  if (!SAFE_ID.test(orderId)) return FAILED;
-  // shortcut: lingkungan dibaca dari prefiks kunci (SB- = sandbox), sama dengan Task 3; kunci sandbox tanpa SB- akan ditanyakan ke produksi dan berakhir BK107.
-  const baseUrl = getMidtransBaseUrl(serverKey.startsWith("SB-") ? "SANDBOX" : "PRODUCTION");
+  requireSafeId(orderId);
+  // Host sama dengan saat charge dibuat: kolom environment koneksi (DECISIONS #3); prefiks SB- hanya cadangan.
+  const baseUrl = getMidtransBaseUrl(environment ?? (serverKey.startsWith("SB-") ? "SANDBOX" : "PRODUCTION"));
   const body = await getJson(`${baseUrl}/${orderId}/status`, serverKey, fetchImpl);
 
   const code = text(body?.status_code);
@@ -77,6 +95,7 @@ export async function verifyMidtransPayment(
     status: paid ? "PAID" : status === "pending" || fraud === "challenge" ? "PENDING" : "FAILED",
     amount: Math.round(Number(text(body.gross_amount))),
     reference: text(body.order_id),
+    transactionId: text(body.transaction_id) || null,
   };
 }
 
@@ -91,16 +110,23 @@ export async function verifyXenditPayment(
   secretKey: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<VerifiedPayment> {
-  if (!SAFE_ID.test(ref.id)) return FAILED;
+  requireSafeId(ref.id);
   const baseUrl = getXenditBaseUrl("PRODUCTION");
 
   if (ref.kind === "qr") {
-    const body = await getJson(`${baseUrl}/qr_codes/${ref.id}/payments`, secretKey, fetchImpl);
+    const body = await getJson(`${baseUrl}/qr_codes/${ref.id}/payments`, secretKey, fetchImpl, {
+      "api-version": XENDIT_QR_API_VERSION,
+    });
     if (!body) return FAILED;
     const payments = Array.isArray(body.data) ? (body.data as Record<string, unknown>[]) : [];
     const paid = payments.find((payment) => payment?.status === "SUCCEEDED");
-    if (!paid) return { status: "PENDING", amount: 0, reference: text(payments[0]?.reference_id) };
-    return { status: "PAID", amount: Number(paid.amount), reference: text(paid.reference_id) };
+    if (!paid) return { status: "PENDING", amount: 0, reference: text(payments[0]?.reference_id), transactionId: null };
+    return {
+      status: "PAID",
+      amount: Math.round(Number(paid.amount)),
+      reference: text(paid.reference_id),
+      transactionId: text(paid.id) || null,
+    };
   }
 
   const invoice = await getJson(`${baseUrl}/v2/invoices/${ref.id}`, secretKey, fetchImpl);
@@ -108,7 +134,8 @@ export async function verifyXenditPayment(
   const status = text(invoice.status);
   return {
     status: status === "PAID" || status === "SETTLED" ? "PAID" : status === "PENDING" ? "PENDING" : "FAILED",
-    amount: Number(invoice.amount),
+    amount: Math.round(Number(invoice.amount)),
     reference: text(invoice.external_id),
+    transactionId: text(invoice.id) || null,
   };
 }
