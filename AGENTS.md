@@ -162,6 +162,14 @@ Rute auth berbahasa Indonesia: `/masuk`, `/daftar`, `/lupa-password`,
 `/reset-password`. Email+password adalah jalur utama; Google dan Magic Link
 tetap tersedia.
 
+Perbaikan keamanan (tinjauan 2026-12-01, DECISIONS #47): Next 16.4.6 dan zod
+4.6.7, webhook memverifikasi ulang pembayaran ke API status gateway sebelum
+`PAID` (BK106, BK107), kunci dan koneksi sandbox ditolak di produksi (BK108),
+`sanitizeRedirect` memakai `URL`, INSERT `merchants` dibatasi per kolom,
+kedaluwarsa QR sama dengan masa tahan booking, cek voucher dan username gagal
+tertutup, dan CSP ber-nonce di `src/proxy.ts`. Migration
+`20261203000100` wajib diterapkan ke produksi SEBELUM deploy.
+
 ## Stack
 
 Next.js 16 (App Router) · Tailwind v4 · shadcn/ui (preset radix-nova) ·
@@ -263,6 +271,17 @@ Handler diuji lewat seam `handleX(deps)` yang diekspor (pola
 **Harga sewa lapangan punya dua sumber yang wajib identik**: `court_price`
 (SQL) dan `courtPrice()` (`src/lib/booking/court.ts`), dibulatkan sekali di
 akhir. Ubah keduanya bersama tabel kasus yang sama.
+
+**Webhook tidak pernah menandai lunas tanpa verifikasi ulang ke gateway.**
+Tanda tangan atau token callback saja tidak cukup: `verify-payment.ts` harus
+mengonfirmasi status PAID, referensi, dan nominal ke API status gateway
+sebelum booking atau pesanan meja berubah. Kegagalan verifikasi tidak boleh
+jatuh ke "anggap lunas".
+
+**Tidak ada halaman HTML yang di-cache.** Jangan memakai `force-static`,
+`revalidate`, atau `generateStaticParams` untuk halaman, karena CSP ber-nonce
+butuh HTML per request (root layout memanggil `connection()`). Setiap skrip
+inline wajib memakai nonce dari header `x-nonce`.
 
 ## Perintah
 
