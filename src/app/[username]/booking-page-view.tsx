@@ -58,6 +58,8 @@ export type BookingPageViewProps = {
   contacts?: { instagram: string | null; tiktok: string | null; whatsapp: string | null } | null;
   /** Masuk dari tautan iklan atau ?kode=; kosong di Storybook. */
   entry?: Entry;
+  /** Nonce CSP dari proxy (x-nonce) untuk skrip JSON-LD; kosong di Storybook. */
+  nonce?: string;
 };
 
 /**
@@ -80,6 +82,7 @@ export function BookingPageView({
   links = [],
   contacts = null,
   entry = NO_ENTRY,
+  nonce,
 }: BookingPageViewProps) {
   const name = merchant.full_name ?? merchant.username;
   // Staf dengan jam sendiri membuat halaman bisa menerima pesanan walau jam
@@ -156,6 +159,7 @@ export function BookingPageView({
       {faqs.length > 0 ? (
         <script
           type="application/ld+json"
+          nonce={nonce}
           // Isinya milik merchant sendiri dan panjangnya sudah dibatasi
           // constraint database. JSON.stringify menutup tanda kutip; kurung
           // sudut di-escape supaya string "</script>" di dalam jawaban tidak

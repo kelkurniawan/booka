@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 
 import { Toaster } from "@/components/ui/sonner";
 import { siteUrl } from "@/lib/site";
@@ -47,11 +48,14 @@ export const metadata: Metadata = {
     "Terima booking dan DP lewat satu tautan. Dana masuk langsung ke rekening Anda.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // CSP ber-nonce (src/proxy.ts) menuntut setiap halaman dirender per request:
+  // HTML statis hasil build tidak punya nonce, sehingga skripnya diblokir.
+  await connection();
   return (
     <html
       lang="id"

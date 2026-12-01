@@ -61,12 +61,13 @@ export async function handleCustomDomain(
 
   const route = routeCustomDomain(request.nextUrl.pathname, username);
 
-  if (route.type === "pass") return NextResponse.next();
+  // { request } meneruskan header nonce/CSP yang dipasang src/proxy.ts.
+  if (route.type === "pass") return NextResponse.next({ request });
 
   if (route.type === "rewrite") {
     const url = request.nextUrl.clone();
     url.pathname = route.pathname;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request });
   }
 
   // Origin dibangun dari host yang diminta pengunjung, bukan
