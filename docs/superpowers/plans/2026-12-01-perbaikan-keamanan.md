@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Menutup temuan H1, M1 sampai M4, L1, L3, L4 (sebagian), L6, dan I5 dari tinjauan keamanan 2026-12-01, lalu menjalankan pemindaian OWASP ZAP.
+**Goal:** Menutup temuan H1, M1 sampai M4, L1, L3, L4 (sebagian), L5 (CSP), L6, dan I5 dari tinjauan keamanan 2026-12-01, lalu menjalankan pemindaian OWASP ZAP.
 
 **Architecture:** Perbaikan kecil per jalur: upgrade dependensi, verifikasi ulang status pembayaran ke API gateway sebelum menandai lunas, penolakan kunci sandbox di produksi, pembersih redirect berbasis `URL`, grant kolom untuk `merchants`. Setiap perbaikan punya tes positif dan negatif.
 
 **Tech Stack:** Next.js 16.4.6, Supabase Postgres, node:test lewat `tsx`, Midtrans Core API, Xendit API, OWASP ZAP (Docker).
 
-**Spec:** `docs/superpowers/security/2026-12-01-code-review.md` (temuan, lokasi, skenario, perbaikan terkecil). Pemilik menyetujui "perbaiki semua termasuk upgrade Next" pada 2026-12-01; CSP `script-src` nonce (L5) di luar rencana ini.
+**Spec:** `docs/superpowers/security/2026-12-01-code-review.md` (temuan, lokasi, skenario, perbaikan terkecil). Pemilik menyetujui "perbaiki semua termasuk upgrade Next" pada 2026-12-01; CSP `script-src` (L5) ditambahkan atas permintaan pemilik 2026-12-01 (Task 6).
 
 ## Global Constraints
 
@@ -98,11 +98,28 @@
 - [ ] **Step 2: Tes gagal** unit: payload charge Midtrans dan Xendit memuat kedaluwarsa yang sama dengan `expires_at` booking (format sesuai dokumen masing-masing gateway; cek dokumen resmi); voucher/username check saat RPC batas laju error → 429; hash IP memakai `IP_HASH_SALT` bila ada.
 - [ ] **Step 3:** Implementasi → PASS. Commit `Batasi kolom insert merchants, samakan kedaluwarsa QR, dan perketat batas laju`.
 
-### Task 6: Dokumentasi
+### Task 6: CSP ber-nonce dengan `script-src` (L5, ZAP 10055)
+
+Pemilik meminta 2026-12-01 agar ini masuk cabang ini.
+
+**Files:**
+- Modify: `src/lib/security-headers.ts` (+ test), `src/proxy.ts` (nonce per request, pola resmi di `node_modules/next/dist/docs/` panduan Content Security Policy untuk versi Next terpasang), `next.config.*` bila header CSP pindah dari sana, komponen yang menyisipkan `<script>`: `src/components/booking-page/pixel-scripts.tsx` (atau nama sebenarnya), JSON-LD di landing dan FAQ, Sentry, skrip tema/`next-themes` bila ada
+- Test: `src/lib/security-headers.test.ts`
+
+**Interfaces:**
+- Produces: `buildCsp(nonce: string, opts: { dev: boolean }): string` dengan minimal `default-src 'self'`, `script-src 'self' 'nonce-<n>' 'strict-dynamic'` (plus `'unsafe-eval'` hanya saat dev), `style-src 'self' 'unsafe-inline'` (gaya inline React/Tailwind dan variabel tema; dicatat sebagai keputusan), `img-src 'self' data: blob: https:`, `font-src 'self' data:`, `connect-src` untuk Supabase (`NEXT_PUBLIC_SUPABASE_URL` http dan wss), Sentry (bila DSN ada), dan endpoint pixel (Meta, TikTok, GA4) yang benar-benar dipakai, `media-src 'self' blob: https:` (klip staf, galeri), `frame-src` hanya yang diperlukan (misalnya halaman bayar gateway bila disematkan; bila tidak, `'none'`), plus direktif yang sudah ada (`frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`) dan `upgrade-insecure-requests`. Nonce diteruskan ke Server Components lewat header request (`x-nonce`) sesuai dokumen Next, dan setiap `<script>` inline/eksternal milik app memakai nonce itu.
+- Halaman yang mengirim CSP lain (misalnya `/pesanan` dengan `no-referrer`) tetap memakai `buildCsp` yang sama.
+
+- [ ] **Step 1:** Baca panduan CSP Next untuk versi terpasang (nonce lewat proxy, dampak ke rendering statis, `strict-dynamic`). Inventaris semua `<script>`/`next/script`/`dangerouslySetInnerHTML` dan semua host eksternal yang dimuat (grep `https://` di `src/`, env `NEXT_PUBLIC_*`), tulis daftarnya di laporan.
+- [ ] **Step 2: Tes gagal** `security-headers.test.ts`: `buildCsp` memuat `script-src` dengan nonce dan `'strict-dynamic'`, tidak memuat `'unsafe-inline'` di `script-src`, `'unsafe-eval'` hanya bila `dev`, `default-src 'self'`, `connect-src` memuat host Supabase dari env, direktif lama tetap ada; nonce berbeda tiap panggilan proxy (uji seam proxy bila ada).
+- [ ] **Step 3:** Implementasi. Halaman yang jadi dinamis karena nonce dicatat di laporan (landing, `/untuk/*`, `/[username]`): ukur perubahan output `next build` (rute statis menjadi dinamis) dan sebutkan dampaknya; bila panduan Next menawarkan alternatif tanpa memaksa dinamis untuk halaman tanpa skrip inline, pakai dan jelaskan.
+- [ ] **Step 4:** Verifikasi di browser (`npm run build && npm start` dengan env lokal, Playwright bila ada): landing, `/masuk`, `/[username]` contoh dengan pixel uji, dashboard; konsol tanpa pelanggaran CSP (`Refused to execute`/`Refused to load`). Bila Supabase lokal tidak tersedia, minimal landing dan `/masuk` dan catat sisanya. `npm run test:unit`, `npm run check`, `npm run build-storybook`. Commit `Tambah CSP ber-nonce dengan script-src`.
+
+### Task 7: Dokumentasi
 
 - [ ] `docs/DECISIONS.md` #47 (verifikasi ulang gateway, BK106 sampai BK108, sandbox di produksi, redirect), `docs/ERROR-CODES.md`, `AGENTS.md` Status satu paragraf dan aturan baru "webhook tidak pernah menandai lunas tanpa verifikasi ulang ke gateway", `docs/SETUP.md` (`ALLOW_SANDBOX_PAYMENTS`, `IP_HASH_SALT`). `npm run test:unit`, `npm run check`, `npm run docker:test` FAIL 0. Commit `Dokumentasikan perbaikan keamanan`.
 
-### Task 7: Pemindaian OWASP ZAP
+### Task 8: Pemindaian OWASP ZAP
 
 - [ ] Produksi: `zap-baseline.py` pasif saja (tanpa serangan) ke `https://booka-azure.vercel.app`.
 - [ ] Lokal: stack Supabase lokal terisolasi (project id `markysec`, port 553xx) dengan semua migration, data uji, `npm run build && npm start` dengan env lokal; `zap-full-scan.py` aktif ke app lokal, termasuk area dashboard lewat sesi login uji.
