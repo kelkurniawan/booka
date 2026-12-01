@@ -42,6 +42,7 @@ function must<T extends { error: { message?: string } | null }>(label: string, r
  * Siapkan ulang akun demo: hapus lewat `reset_demo_merchant`, lalu tulis preset
  * sektornya dengan admin client. Setiap tulis memakai id akun demo; id pemilik
  * hanya dipakai untuk membaca koneksi dan kredensial sandbox-nya.
+ * Tidak transaksional: bila gagal di tengah, "Siapkan ulang" menghapus sisa lalu menyemai lagi.
  */
 export async function seedDemoMerchant(
   admin: SupabaseClient<Database>,
@@ -261,7 +262,32 @@ export async function seedDemoMerchant(
   }
 
   const bookings = sampleBookings(p, { merchantId, now, serviceIds, staffIds, courtIds, areaIds, tableIds });
-  must("bookings", await admin.from("bookings").insert(bookings));
+  // created_at tidak ada di tipe Insert; ditulis supaya analitik (lead time, pelanggan baru) masuk akal.
+  must("bookings", await raw.from("bookings").insert(bookings));
+
+  // Funnel seperti create_booking (BOOKED) dan record_paid_event (PAID), plus satu kunjungan
+  // per sesi supaya Booking dibuat tidak melebihi Kunjungan.
+  must(
+    "funnel_events",
+    await raw.from("funnel_events").insert(
+      bookings.flatMap((b) => {
+        const event = (kind: string, at: string) => ({
+          merchant_id: merchantId,
+          session_id: b.session_id,
+          kind,
+          service_id: b.service_id,
+          booking_id: kind === "VIEW" ? null : b.id,
+          created_at: at,
+        });
+        const viewedAt = new Date(new Date(b.created_at).getTime() - 10 * MINUTE).toISOString();
+        return [
+          event("VIEW", viewedAt),
+          event("BOOKED", b.created_at),
+          ...(b.status === "PAID" && b.paid_at ? [event("PAID", b.paid_at)] : []),
+        ];
+      }),
+    ),
+  );
 
   // Trigger invoice hanya berjalan saat UPDATE status; booking yang disisipkan lunas
   // diterbitkan di sini, urut jadwal, supaya nomor invoice mengikuti tanggal.
@@ -270,6 +296,15 @@ export async function seedDemoMerchant(
     .sort((a, b) => a.start_datetime.localeCompare(b.start_datetime));
   for (const b of billable) {
     must("invoice", await admin.rpc("issue_booking_invoice", { p_booking_id: b.id }));
+    // Tanggal invoice = saat dibayar, bukan saat penyemaian.
+    must(
+      "tanggal invoice",
+      await raw
+        .from("invoices")
+        .update({ issued_at: b.paid_at ?? b.paid_on_site_at })
+        .eq("merchant_id", merchantId)
+        .eq("booking_id", b.id),
+    );
   }
 
   return { sandboxCopied: copied.length > 0 };
@@ -322,7 +357,12 @@ async function copySandboxConnections(
 }
 
 type SeedBooking = Database["public"]["Tables"]["bookings"]["Insert"] &
-  Pick<Booking, "id" | "status" | "start_datetime" | "paid_on_site_at">;
+  Pick<Booking, "id" | "status" | "start_datetime" | "paid_at" | "paid_on_site_at" | "service_id" | "created_at"> & {
+    session_id: string;
+  };
+
+/** Pelanggan booking ke-i memakai pelanggan booking ke-(i mod 8): empat booking terakhir pelanggan kembali. */
+const REPEAT_AFTER = 8;
 
 /**
  * Booking contoh relatif terhadap hari ini (WIB). Tanggal yang jatuh di hari tutup
@@ -350,7 +390,8 @@ function sampleBookings(
   );
   const held: { key: string; start: number; end: number }[] = [];
 
-  return p.sampleBookings.map((b) => {
+  return p.sampleBookings.map((b, i) => {
+    const customer = p.sampleBookings[i % REPEAT_AFTER];
     const s = p.services[b.serviceIndex];
     const duration = b.durationMinutes ?? s.seat_duration_minutes ?? s.duration_minutes;
     const step = b.daysAgo > 0 ? -1 : 1;
@@ -379,7 +420,11 @@ function sampleBookings(
       ? courtPrice({ basePerHour: s.price, rules: courtRules, dateISO: date, startHHMM: hhmm, durationMinutes: duration, unitMinutes: p.courts.unit_minutes }).total
       : s.price;
     const { dueNow, dueOnSite } = computeAmounts({ ...s, price }, b.paymentMode);
-    const before = new Date(Math.min(start.getTime(), now.getTime()) - HOUR).toISOString();
+    // Dipesan 1 sampai 5 hari sebelumnya (deterministik), dibayar atau dibatalkan 30 menit
+    // kemudian: created_at <= paid_at <= now dan paid_at <= start.
+    const createdAt = new Date(Math.min(start.getTime(), now.getTime()) - (1 + (i % 5)) * 24 * HOUR);
+    const created = createdAt.toISOString();
+    const before = new Date(createdAt.getTime() + 30 * MINUTE).toISOString();
     // Booking yang sudah lewat dianggap datang dan sisa tagihannya lunas di tempat.
     const done = end <= now && (b.status === "PAID" || b.status === "CONFIRMED");
     const settledOnSite = done && dueOnSite > 0 ? end.toISOString() : null;
@@ -394,8 +439,8 @@ function sampleBookings(
       duration_minutes: duration,
       start_datetime: start.toISOString(),
       end_datetime: end.toISOString(),
-      customer_name: b.customerName,
-      customer_whatsapp: normalizeWhatsapp(b.customerPhone),
+      customer_name: customer.customerName,
+      customer_whatsapp: normalizeWhatsapp(customer.customerPhone),
       status: b.status,
       payment_mode: b.paymentMode,
       amount_due_now: dueNow,
@@ -419,7 +464,9 @@ function sampleBookings(
           ? expiresIn24h.toISOString()
           : b.status === "REQUESTED"
             ? new Date(Math.min(expiresIn24h.getTime(), start.getTime())).toISOString()
-            : before,
+            : created,
+      created_at: created,
+      session_id: crypto.randomUUID(),
       staff_id: b.staffIndex !== undefined ? ids.staffIds[b.staffIndex] : null,
       staff_name: b.staffIndex !== undefined ? p.staff![b.staffIndex].name : null,
       court_id: b.courtIndex !== undefined ? ids.courtIds[b.courtIndex] : null,

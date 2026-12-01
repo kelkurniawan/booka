@@ -154,7 +154,7 @@ describe("seedDemoMerchant", () => {
   });
 
   it("galat tulis melempar", async () => {
-    for (const fail of ["insert:services", "insert:bookings", "update:merchants", "rpc:issue_booking_invoice"]) {
+    for (const fail of ["insert:services", "insert:bookings", "update:merchants", "rpc:issue_booking_invoice", "insert:funnel_events", "update:invoices"]) {
       const r = recorder({ fail });
       await assert.rejects(seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector: "salon" }, credDeps().deps), fail);
     }
@@ -202,6 +202,61 @@ describe("seedDemoMerchant", () => {
         const keys = rowsOf(w).map((row) => Object.keys(row).sort().join());
         assert.equal(new Set(keys).size, 1, `${sector} ${w.table}`);
       }
+    }
+  });
+
+  it("waktu booking masuk akal: created_at <= dibayar/batal <= jadwal, created_at <= now; ada pelanggan kembali", async () => {
+    for (const sector of DEMO_SECTORS) {
+      const r = recorder();
+      await seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector }, credDeps().deps);
+      const rows = bookingsOf(r.writes);
+      for (const b of rows) {
+        const created = new Date(String(b.created_at));
+        const start = new Date(String(b.start_datetime));
+        assert.ok(created <= NOW && created < start, `${sector} created_at`);
+        for (const col of ["paid_at", "cancelled_at", "paid_on_site_at"]) {
+          if (b[col] == null) continue;
+          const at = new Date(String(b[col]));
+          assert.ok(created <= at && at <= NOW, `${sector} ${col}`);
+          if (col !== "paid_on_site_at") assert.ok(at <= start, `${sector} ${col} setelah jadwal`);
+        }
+      }
+      const phones = rows.map((b) => b.customer_whatsapp);
+      assert.ok(new Set(phones).size < phones.length, `${sector} tanpa pelanggan kembali`);
+    }
+  });
+
+  it("funnel: VIEW dan BOOKED per booking saat dibuat, PAID per booking lunas saat dibayar", async () => {
+    const r = recorder();
+    await seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector: "lapangan" }, credDeps().deps);
+    const events = r.writes.filter((w) => w.table === "funnel_events").flatMap(rowsOf);
+    for (const b of bookingsOf(r.writes)) {
+      const mine = events.filter((e) => e.session_id === b.session_id);
+      assert.ok(b.session_id);
+      assert.deepEqual(
+        mine.map((e) => e.kind),
+        b.status === "PAID" ? ["VIEW", "BOOKED", "PAID"] : ["VIEW", "BOOKED"],
+      );
+      const booked = mine.find((e) => e.kind === "BOOKED")!;
+      assert.equal(booked.booking_id, b.id);
+      assert.equal(booked.created_at, b.created_at);
+      const paid = mine.find((e) => e.kind === "PAID");
+      if (paid) assert.equal(paid.created_at, b.paid_at);
+      assert.ok(String(mine[0].created_at) < String(b.created_at));
+    }
+  });
+
+  it("tanggal invoice disetel ke waktu bayar, difilter akun demo", async () => {
+    const r = recorder();
+    await seedDemoMerchant(r.admin, { merchantId: DEMO, ownerId: OWNER, sector: "salon" }, credDeps().deps);
+    const byId = new Map(bookingsOf(r.writes).map((b) => [b.id, b]));
+    const updates = r.writes.filter((w) => w.table === "invoices");
+    assert.equal(updates.length, r.rpcs.filter((x) => x.name === "issue_booking_invoice").length);
+    for (const u of updates) {
+      const bookingId = u.filters.find(([c]) => c === "booking_id")![1];
+      const b = byId.get(bookingId)!;
+      assert.ok(u.filters.some(([c, v]) => c === "merchant_id" && v === DEMO));
+      assert.equal(rowsOf(u)[0].issued_at, b.paid_at ?? b.paid_on_site_at);
     }
   });
 
