@@ -8,6 +8,10 @@
  */
 
 export type SubscriptionTier = "STARTER" | "PRO" | "STUDIO";
+
+/** OWNER: pemilik yang boleh membuat dan masuk ke akun demo. DEMO: akun demo satu sektor. */
+export type DemoRole = "OWNER" | "DEMO";
+export type DemoSector = "salon" | "barbershop" | "restoran" | "lapangan" | "klinik" | "fotografer" | "kelas";
 export type BookingStatus = "PENDING" | "PAID" | "CANCELLED" | "CONFIRMED" | "REQUESTED";
 export type TableMode = "NONE" | "AREA" | "TABLE";
 export type DiningTableShape = "ROUND" | "RECT";
@@ -156,6 +160,10 @@ export type Merchant = {
   subscription_tier: SubscriptionTier;
   active_payment_provider: PaymentProvider | null;
   onboarded_at: string | null;
+  /** Hanya ditulis service_role. Anon membaca demo_role, tidak demo_sector. */
+  demo_role: DemoRole | null;
+  /** Terisi bila dan hanya bila demo_role = 'DEMO'. */
+  demo_sector: DemoSector | null;
   created_at: string;
   updated_at: string;
 };
@@ -1689,6 +1697,8 @@ export type Database = {
         Args: Record<string, never>;
         Returns: number;
       };
+      /** Hanya service_role. Hapus data operasional dan katalog akun demo; BK116 bila bukan DEMO. */
+      reset_demo_merchant: { Args: { p_merchant_id: string }; Returns: undefined };
       mark_order_paid_cashier: { Args: { p_order_id: string; p_channel: CashierChannel }; Returns: undefined };
       /**
        * Idempoten. Booking belum dibayar mengembalikan composite null, yang oleh
