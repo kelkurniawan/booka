@@ -69,6 +69,12 @@ export function rateLimitAllows(
 ): boolean {
   if (!result.error) return result.data === true;
   const { route, ...context } = log;
+  // Tunggu kunci habis (55P03) berarti banyak request untuk kunci yang sama sedang
+  // antre: tanda banjir, bukan gangguan. Selalu ditolak agar tidak jadi jalan pintas.
+  if ((result.error as { code?: unknown }).code === "55P03") {
+    console.warn(`[${route}] rate limit sibuk (55P03), menolak`, context);
+    return false;
+  }
   console.error(
     `[${route}] rate limit gagal, ${onError === "allow" ? "melanjutkan (fail-open)" : "menolak (fail-closed)"}`,
     { ...context, error: result.error },

@@ -130,3 +130,10 @@ test("rateLimitAllows: RPC error -> allow melanjutkan (fail-open), deny menolak 
   assert.match(String(logged[1][0]), /\[api\/vouchers\/check\].*fail-closed/);
   assert.deepEqual(logged[1][1], { merchantId: "m1", error: { code: "57014" } });
 });
+
+test("rateLimitAllows: 55P03 (tunggu kunci habis) selalu menolak, juga untuk fail-open", () => {
+  const busy = { data: null, error: { code: "55P03" } };
+  assert.equal(rateLimitAllows(busy, "allow", { route: "test" }), false);
+  assert.equal(rateLimitAllows(busy, "deny", { route: "test" }), false);
+  assert.equal(rateLimitAllows({ data: null, error: { code: "XX000" } }, "allow", { route: "test" }), true);
+});
