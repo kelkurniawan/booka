@@ -217,6 +217,12 @@ export async function enterDemoAccount(deps: DemoOwnerDeps, input: unknown): Pro
     const email = demoEmail(sector);
     const { data: found } = check("getUserById", await admin.auth.admin.getUserById(merchantId));
     if (found.user?.email !== email) throw new Error("email pengguna akun demo tidak sesuai");
+    // Kata sandi yang mungkin disetel sesi demo lewat auth.updateUser langsung (tidak bisa
+    // dicegah di lapisan data) mati setiap pemilik masuk, sama seperti saat Siapkan ulang.
+    check(
+      "updateUserById",
+      await admin.auth.admin.updateUserById(merchantId, { password: randomBytes(32).toString("base64url") }),
+    );
 
     const { data: link } = check("generateLink", await admin.auth.admin.generateLink({ type: "magiclink", email }));
     if (link.user?.id !== merchantId || !link.properties?.hashed_token) throw new Error("tautan masuk bukan untuk akun demo");

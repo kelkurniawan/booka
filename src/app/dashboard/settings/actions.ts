@@ -75,6 +75,10 @@ export async function updateSettings(
     .eq("id", user.id);
 
   if (error) {
+    // BK118 dari trigger reject_demo_username_change: lapis data penjaga di atas.
+    if (error.code === "BK118") {
+      return { status: "error", message: DEMO_LOCKED_MESSAGE, fieldErrors: { username: DEMO_LOCKED_MESSAGE } };
+    }
     // 23505 unique_violation -- username sudah dipakai merchant lain.
     if (error.code === "23505") {
       return {

@@ -9692,3 +9692,49 @@ select pg_temp.is79('t109c semua terhapus (booking:staf:lapangan:service_courts:
   '0:0:0:0:0:0:0:0:0');
 rollback;
 delete from auth.users where id = 'b9b9b9b9-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 110. Username akun demo dikunci di lapisan data (20261205000400)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('bababab0-0000-0000-0000-000000000001', 'demo110@example.com'),
+  ('bababab0-0000-0000-0000-000000000002', 'biasa110@example.com');
+update public.merchants set username = 'demo-kelas', demo_role = 'DEMO', demo_sector = 'kelas'
+ where id = 'bababab0-0000-0000-0000-000000000001';
+update public.merchants set username = 'biasa110' where id = 'bababab0-0000-0000-0000-000000000002';
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = 'bababab0-0000-0000-0000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set username = 'kelas-saya110' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  'BK118', 't110a sesi demo tidak bisa mengganti username lewat PostgREST');
+select pg_temp.expect_ok(
+  $q$update public.merchants set full_name = 'Kelas 110', username = 'demo-kelas' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  't110b sesi demo boleh menyimpan profil dengan username yang sama');
+reset role;
+-- Jalur SECURITY DEFINER (mis. complete_onboarding): current_user pemilik fungsi, peran dari JWT.
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set username = 'kelas-saya110' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  'BK118', 't110c JWT authenticated di dalam fungsi definer tetap ditolak');
+set local request.jwt.claim.role = 'service_role';
+set local role service_role;
+select pg_temp.expect_ok(
+  $q$update public.merchants set username = 'kelas-pulih110' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  't110d service_role boleh mengganti username demo');
+select pg_temp.expect_ok(
+  $q$update public.merchants set username = 'demo-kelas' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  't110e service_role mengembalikan username demo');
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = 'bababab0-0000-0000-0000-000000000002';
+set local request.jwt.claim.role = 'authenticated';
+select pg_temp.expect_ok(
+  $q$update public.merchants set username = 'biasa110-baru' where id = 'bababab0-0000-0000-0000-000000000002'$q$,
+  't110f merchant biasa tetap bisa mengganti username');
+reset role;
+select pg_temp.is79('t110g hasil akhir username',
+  (select string_agg(username, ',' order by id) from public.merchants where id::text like 'bababab0-%'),
+  'demo-kelas,biasa110-baru');
+rollback;
+delete from auth.users where id::text like 'bababab0-%';

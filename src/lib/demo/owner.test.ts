@@ -313,9 +313,9 @@ test("enterDemoAccount: verifyOtp menerima token_hash dari generateLink untuk em
     },
   });
   assert.deepEqual(await enterDemoAccount(f.deps, "salon"), { ok: true, sandboxCopied: null });
-  assert.deepEqual(f.authCalls.map((c) => c.name), ["getUserById", "generateLink"]);
+  assert.deepEqual(f.authCalls.map((c) => c.name), ["getUserById", "updateUserById", "generateLink"]);
   assert.equal(f.authCalls[0].arg, DEMO);
-  assert.deepEqual(f.authCalls[1].arg, { type: "magiclink", email: "demo-salon@demo.marky.invalid" });
+  assert.deepEqual(f.authCalls[2].arg, { type: "magiclink", email: "demo-salon@demo.marky.invalid" });
   assert.deepEqual(f.otpCalls, ["hash-abc"]);
 });
 
@@ -411,4 +411,30 @@ test("enterDemoAccount: verifyOtp gagal → tanpa signOutOthers; signOutOthers g
     signOutOthers: async () => ({ error: { message: "network" } }),
   });
   assert.deepEqual(await enterDemoAccount(signOutFails.deps, "salon"), { ok: true, sandboxCopied: null });
+});
+
+test("enterDemoAccount: kata sandi diputar dengan nilai acak baru sebelum generateLink", async () => {
+  const passwords: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    const f = fakeDeps({ answer: demoTarget("salon"), auth: enterAuth });
+    assert.equal((await enterDemoAccount(f.deps, "salon")).ok, true);
+    assert.ok(f.order.indexOf("updateUserById") < f.order.indexOf("generateLink"));
+    const call = f.authCalls.find((c) => c.name === "updateUserById")!.arg as Record<string, unknown>;
+    assert.equal(call.id, DEMO);
+    assert.match(String(call.password), /^[A-Za-z0-9_-]{43}$/);
+    passwords.push(String(call.password));
+  }
+  assert.notEqual(passwords[0], passwords[1]);
+});
+
+test("enterDemoAccount: pemutaran kata sandi gagal → BK117 tanpa generateLink atau verifyOtp", async (t) => {
+  quiet(t);
+  const f = fakeDeps({
+    answer: demoTarget("salon"),
+    auth: { ...enterAuth, updateUserById: () => ({ data: null, error: { message: "boom" } }) },
+  });
+  const r = await enterDemoAccount(f.deps, "salon");
+  assert.equal(!r.ok && r.error, "BK117");
+  assert.ok(!f.authCalls.some((c) => c.name === "generateLink"));
+  assert.equal(f.otpCalls.length, 0);
 });
