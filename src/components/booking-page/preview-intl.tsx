@@ -1,7 +1,11 @@
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 
-import { idVisitorMessages } from "../../../messages/id/visitor";
+import booking from "../../../messages/id/booking.json";
+import visitorCommon from "../../../messages/id/visitorCommon.json";
+
+// Hanya katalog yang dipakai komponen halaman booking, bukan seluruh katalog pengunjung (landing besar).
+const PREVIEW_MESSAGES = { booking, visitorCommon };
 
 /**
  * Pratinjau komponen halaman pengunjung di dashboard (halaman, tautan, promosi, staf). Bahasa
@@ -10,7 +14,7 @@ import { idVisitorMessages } from "../../../messages/id/visitor";
  */
 export function VisitorPreviewIntl({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider locale="id" messages={idVisitorMessages} timeZone="Asia/Jakarta">
+    <NextIntlClientProvider locale="id" messages={PREVIEW_MESSAGES} timeZone="Asia/Jakarta">
       {children}
     </NextIntlClientProvider>
   );

@@ -26,12 +26,17 @@ export function detectVisitorLocale(input: {
 
 /**
  * Bahasa pesan galat /api/* (di luar matcher proxy, jadi tanpa x-visitor-locale): `locale` dari body
- * bila id/en, lalu cookie NEXT_LOCALE, lalu Accept-Language, terakhir id. Negara tidak dipakai.
+ * bila id/en, lalu urutan yang sama dengan halaman (cookie NEXT_LOCALE, negara Vercel,
+ * Accept-Language, id), supaya galat tidak berbeda bahasa dengan halaman yang memanggilnya.
  */
 export function requestVisitorLocale(request: { headers: Headers }, bodyLocale?: unknown): VisitorLocale {
   if (isVisitorLocale(bodyLocale)) return bodyLocale;
   const cookie = new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]*)`).exec(request.headers.get("cookie") ?? "")?.[1];
-  return detectVisitorLocale({ cookie, acceptLanguage: request.headers.get("accept-language") });
+  return detectVisitorLocale({
+    cookie,
+    country: request.headers.get("x-vercel-ip-country"),
+    acceptLanguage: request.headers.get("accept-language"),
+  });
 }
 
 /** Bahasa pengunjung pertama yang didukung, diurutkan menurut bobot q. */
