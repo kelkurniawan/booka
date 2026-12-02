@@ -40,7 +40,13 @@ export function visitorErrorText(locale: VisitorLocale, message: string): string
  */
 export async function localizeResponse<T extends Response>(response: T, locale: VisitorLocale): Promise<T> {
   if (locale === "id" || !response.headers.get("content-type")?.includes("application/json")) return response;
-  const body: unknown = await response.clone().json();
+  let body: unknown;
+  try {
+    body = await response.clone().json();
+  } catch {
+    // Body rusak: kirim apa adanya, galat bahasa tidak boleh mengubah respons.
+    return response;
+  }
   if (!body || typeof body !== "object") return response;
   const fields = body as Record<string, unknown>;
   const next = { ...fields };

@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 
 import errorsId from "../../messages/id/errors.json";
 import { customerManageErrorMessage } from "./booking/customer-manage";
+import { COURT_API_ERRORS } from "./booking/court-loader";
 import { isKnownBookingError, mapPublicBookingError } from "./booking/errors";
 import { USERNAME_CHECK_MESSAGES } from "./marketing/username-check";
 import { GENERIC_ORDER_ERROR, mapOrderError } from "./orders/errors";
@@ -59,6 +60,7 @@ function visitorMessages(): string[] {
     GENERIC_ORDER_ERROR.message,
     ...[...CUSTOMER_MANAGE_CODES, undefined].map((code) => customerManageErrorMessage(code)),
     ...Object.values(USERNAME_CHECK_MESSAGES),
+    ...Object.values(COURT_API_ERRORS).map((e) => e.message),
     "Gagal memproses pembayaran, silakan coba lagi.",
     ...chargeTexts,
     ...chargeTexts.map(checkout),
@@ -115,4 +117,6 @@ test("localizeResponse: id tidak menyentuh respons; en menerjemahkan error/messa
   assert.equal(await localizeResponse(ok, "en"), ok);
   const plain = new NextResponse("teks", { status: 400 });
   assert.equal(await localizeResponse(plain, "en"), plain);
+  const broken = new NextResponse("{rusak", { status: 500, headers: { "content-type": "application/json" } });
+  assert.equal(await localizeResponse(broken, "en"), broken);
 });

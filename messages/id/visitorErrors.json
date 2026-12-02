@@ -40,6 +40,9 @@
   "voucherCheckFailed": "Pemeriksaan kode sedang gangguan. Coba lagi sebentar.",
   "voucherNotApplicable": "Voucher tidak berlaku untuk booking ini. Lepas voucher untuk melanjutkan.",
   "tableOrderRateLimited": "Terlalu banyak pesanan dari jaringan ini. Tunggu beberapa menit.",
+  "courtDurationRequired": "Lama main wajib dipilih untuk layanan sewa lapangan.",
+  "courtNearestUnsupported": "Layanan sewa lapangan tidak memakai jam terdekat. Pilih tanggal dan lama main.",
+  "courtLoadFailed": "Gagal memuat jadwal lapangan.",
   "manage": {
     "BK040": "Booking ini tidak bisa diubah lagi.",
     "BK041": "Merchant tidak mengizinkan ubah jadwal lewat halaman ini.",

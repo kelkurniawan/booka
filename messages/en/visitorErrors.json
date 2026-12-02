@@ -40,6 +40,9 @@
   "voucherCheckFailed": "Code checking is having problems. Try again in a moment.",
   "voucherNotApplicable": "The voucher does not apply to this booking. Remove the voucher to continue.",
   "tableOrderRateLimited": "Too many orders from this network. Wait a few minutes.",
+  "courtDurationRequired": "Please choose a play duration for court rental.",
+  "courtNearestUnsupported": "Court rental does not use the nearest time. Choose a date and play duration.",
+  "courtLoadFailed": "Could not load the court schedule.",
   "manage": {
     "BK040": "This booking can no longer be changed.",
     "BK041": "The business does not allow rescheduling from this page.",
