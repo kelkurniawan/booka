@@ -711,6 +711,7 @@ Spek: `docs/superpowers/specs/2026-11-30-jadwal-umum-dan-kode-pesanan-design.md`
 7. **`issue_booking_invoice` tidak memegang kunci advisory merchant,** karena berisiko deadlock dengan `move_booking_slot`. Kunci baris penghitung dan `unique(merchant_id, number)` sudah cukup.
 8. **BK103 dan BK104** sama-sama tampil sebagai halaman 404.
 9. **`@page` struk** memakai `{lebar}mm 297mm`, karena panjang diikuti `auto` bukan CSS yang sah.
+10. **Struk kasir hanya untuk merchant** (2026-12-02, permintaan pemilik). Halaman pelanggan `/pesanan/[token]/invoice` dan `/meja/status/[token]/invoice` selalu invoice A4, tanpa pilihan format; `?format=` diabaikan. Pilihan A4, struk 80 mm, dan 58 mm tetap di invoice dashboard.
 
 **Migration:** `20261201000100` (panduan halaman jadwal), `000200` (invoice booking), `000300` (`paid_at` dan pengerasan kepemilikan). Wajib diterapkan ke produksi SEBELUM deploy.
 
