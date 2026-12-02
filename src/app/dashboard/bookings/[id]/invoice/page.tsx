@@ -53,6 +53,8 @@ export default async function BookingInvoicePage({
   // BK103: bukan milik merchant ini atau tidak ada.
   if (!booking) notFound();
 
+  // Dokumen dalam bahasa pelanggan saat memesan (bookings.locale, null = id), bukan bahasa dashboard;
+  // bilah cetak di atasnya tetap bahasa merchant.
   const doc = await loadBookingInvoiceDoc(supabase, booking);
   // BK104: dibatalkan sebelum dibayar, tidak ada dokumen.
   if (!doc) notFound();

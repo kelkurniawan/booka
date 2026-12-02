@@ -10,14 +10,14 @@ import { cn } from "@/lib/utils";
 export function CopyCodeButton({
   code,
   className,
-  copyLabel = "Salin",
-  copiedLabel = "Tersalin",
+  copyLabel,
+  copiedLabel,
 }: {
   code: string;
   className?: string;
-  /** Halaman pengunjung memakai bawaan Indonesia; dashboard mengirim teks terjemahan. */
-  copyLabel?: string;
-  copiedLabel?: string;
+  /** Teks dari katalog pemanggil: `bookings` di dashboard, `order` di halaman pelanggan. */
+  copyLabel: string;
+  copiedLabel: string;
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

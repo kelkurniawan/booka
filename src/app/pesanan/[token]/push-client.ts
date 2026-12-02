@@ -5,7 +5,8 @@ import { ROUTES } from "@/lib/routes";
 // Modul browser murni: dipanggil dari komponen client, tanpa dependensi server.
 
 export type PushSupport = "unsupported" | "ios-needs-install" | "denied" | "available";
-type Result = { ok: true } | { ok: false; message: string };
+/** Gagal: `message` dari server bila ada (sudah dalam bahasa permintaan), selain itu komponen memilih teks dari `error`. */
+type Result = { ok: true } | { ok: false; error: "denied" | "enableFailed" | "disableFailed"; message?: string };
 
 export function pushSupport(): PushSupport {
   // iOS hanya punya PushManager di PWA yang sudah dipasang ke layar utama.
@@ -24,7 +25,7 @@ export async function subscribePush(token: string, vapidPublicKey: string): Prom
   try {
     // Izin diminta lebih dulu: WebKit mewajibkan gesture pengguna, yang hilang setelah await register().
     if ((await Notification.requestPermission()) !== "granted") {
-      return { ok: false, message: "Izin notifikasi ditolak. Ubah di pengaturan browser." };
+      return { ok: false, error: "denied" };
     }
     const registration = await navigator.serviceWorker.register(ROUTES.serviceWorker, { scope: "/pesanan/" });
     await navigator.serviceWorker.ready;
@@ -39,24 +40,22 @@ export async function subscribePush(token: string, vapidPublicKey: string): Prom
     });
     if (!res.ok) {
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      return { ok: false, message: data?.error ?? "Gagal mengaktifkan notifikasi." };
+      return { ok: false, error: "enableFailed", message: data?.error };
     }
     return { ok: true };
   } catch {
-    return { ok: false, message: "Gagal mengaktifkan notifikasi." };
+    return { ok: false, error: "enableFailed" };
   }
 }
 
 export async function unsubscribePush(token: string): Promise<Result> {
   try {
     const res = await fetch(ROUTES.bookingPushApi(token), { method: "DELETE" });
-    return res.ok ? { ok: true } : { ok: false, message: "Gagal mematikan notifikasi." };
+    return res.ok ? { ok: true } : { ok: false, error: "disableFailed" };
   } catch {
-    return { ok: false, message: "Gagal mematikan notifikasi." };
+    return { ok: false, error: "disableFailed" };
   }
 }
-
-export const IOS_INSTALL_HINT = 'Pakai iPhone? Ketuk Bagikan lalu "Tambah ke Layar Utama", buka dari ikon itu, lalu aktifkan lagi.';
 
 const noopSubscribe = () => () => {};
 

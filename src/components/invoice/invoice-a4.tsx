@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- logo dari Storage, harus ikut tercetak. */
+import type { VisitorLocale } from "@/i18n/locales";
+import { invoiceDocText } from "@/i18n/visitor-text";
 import { formatDate, formatRupiah, formatTime } from "@/lib/format";
 import type { InvoiceDoc } from "@/lib/invoice/doc";
 import { publicMediaUrl } from "@/lib/media/url";
 
-import { DOC_LABELS as L } from "./labels";
+import { STAMP_KEY, TITLE_KEY } from "./labels";
 
 const STAMP_CLASS: Record<NonNullable<InvoiceDoc["stamp"]>, string> = {
   Lunas: "text-[#17603d]",
@@ -12,7 +14,8 @@ const STAMP_CLASS: Record<NonNullable<InvoiceDoc["stamp"]>, string> = {
 };
 
 /** "19 Nov 2026, 14.08 WIB" */
-const when = (iso: string) => `${formatDate(iso)}, ${formatTime(iso).replace(":", ".")} WIB`;
+const when = (iso: string, locale: VisitorLocale) =>
+  `${formatDate(iso, locale)}, ${formatTime(iso).replace(":", ".")} WIB`;
 
 const label = "m-0 text-[13px] font-medium text-neutral-600";
 
@@ -22,6 +25,7 @@ const label = "m-0 text-[13px] font-medium text-neutral-600";
  */
 export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
   const { seller } = doc;
+  const t = invoiceDocText(doc.locale);
   return (
     <article
       data-invoice-a4
@@ -37,18 +41,18 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
             <strong className="text-[17px]">{seller.name}</strong>
             {seller.address ? <span className="text-neutral-600">{seller.address}</span> : null}
             {seller.contact ? <span className="text-neutral-600">{seller.contact}</span> : null}
-            {seller.tax_id ? <span className="text-neutral-600">{L.taxId} {seller.tax_id}</span> : null}
+            {seller.tax_id ? <span className="text-neutral-600">{t("taxId")} {seller.tax_id}</span> : null}
           </div>
         </div>
         <div className="flex flex-col gap-1 sm:items-end">
-          <h1 className="m-0 text-[26px] font-bold tracking-tight">{doc.title}</h1>
+          <h1 className="m-0 text-[26px] font-bold tracking-tight">{t(TITLE_KEY[doc.title])}</h1>
           {doc.number ? (
             <span>
-              {L.number} <span className="font-mono font-semibold tabular-nums">{doc.number}</span>
+              {t("number")} <span className="font-mono font-semibold tabular-nums">{doc.number}</span>
             </span>
           ) : null}
           <span className="text-neutral-600">
-            {doc.number ? L.issued : L.created} {when(doc.issuedAt)}
+            {doc.number ? t("issued") : t("created")} {when(doc.issuedAt, doc.locale)}
           </span>
         </div>
       </header>
@@ -59,31 +63,31 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
       >
         <div className="flex flex-col gap-1">
           <h2 id="inv-kode" className={label}>
-            {doc.kind === "booking" ? L.bookingCode : L.orderCode}
+            {doc.kind === "booking" ? t("bookingCode") : t("orderCode")}
           </h2>
           <span className="font-mono text-[40px] leading-[1.1] font-semibold tracking-wide tabular-nums">{doc.code}</span>
-          <span className="text-neutral-600">{L.showCode}</span>
+          <span className="text-neutral-600">{t("showCode")}</span>
         </div>
         {doc.stamp ? (
           <span
             className={`-rotate-6 rounded-[10px] border-[3px] border-current px-[18px] py-1.5 text-[22px] font-bold ${STAMP_CLASS[doc.stamp]}`}
           >
-            {doc.stamp}
+            {t(STAMP_KEY[doc.stamp])}
           </span>
         ) : null}
       </section>
 
       <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <h2 className={`${label} mb-1`}>{L.billedTo}</h2>
+          <h2 className={`${label} mb-1`}>{t("billedTo")}</h2>
           <strong className="text-[15px]">{doc.customer.name}</strong>
           {doc.customer.whatsapp ? <span>
-              {L.whatsapp} {doc.customer.whatsapp}
+              {t("whatsapp")} {doc.customer.whatsapp}
             </span> : null}
         </div>
         {doc.schedule ? (
           <div className="flex flex-col gap-1">
-            <h2 className={`${label} mb-1`}>{L.schedule}</h2>
+            <h2 className={`${label} mb-1`}>{t("schedule")}</h2>
             <strong className="text-[15px]">{doc.schedule.day}</strong>
             <span>{doc.schedule.time}</span>
             {doc.resource ? <span>{doc.resource}</span> : null}
@@ -95,10 +99,10 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
         <thead>
           <tr className="border-b border-neutral-950 text-xs text-neutral-600">
             <th scope="col" className="font-medium">
-              {L.details}
+              {t("details")}
             </th>
             <th scope="col" className="font-medium !text-right">
-              {L.amount}
+              {t("amount")}
             </th>
           </tr>
         </thead>
@@ -113,21 +117,21 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
             </tr>
           ))}
           <tr>
-            <td className="font-semibold">{L.total}</td>
+            <td className="font-semibold">{t("total")}</td>
             <td className="text-right font-mono font-semibold tabular-nums">{formatRupiah(doc.total)}</td>
           </tr>
           {doc.paid ? (
             <tr>
               <td>
                 {doc.paid.label}
-                {doc.paid.at ? `, ${when(doc.paid.at)}` : ""}
+                {doc.paid.at ? `, ${when(doc.paid.at, doc.locale)}` : ""}
               </td>
               <td className="text-right font-mono tabular-nums">{formatRupiah(doc.paid.amount)}</td>
             </tr>
           ) : null}
           {doc.stamp !== "Dibatalkan" ? (
             <tr className="border-t border-neutral-950">
-              <td className="font-semibold">{doc.paid ? L.restOnSite : L.unpaid}</td>
+              <td className="font-semibold">{doc.paid ? t("restOnSite") : t("unpaid")}</td>
               <td className="text-right font-mono font-semibold tabular-nums">{formatRupiah(doc.rest)}</td>
             </tr>
           ) : null}
@@ -138,13 +142,13 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-neutral-700">
           {doc.paymentRef ? (
             <>
-              <dt className="text-neutral-600">{L.paymentId}</dt>
+              <dt className="text-neutral-600">{t("paymentId")}</dt>
               <dd className="m-0 font-mono break-all">{doc.paymentRef}</dd>
             </>
           ) : null}
           {doc.statusUrl ? (
             <>
-              <dt className="text-neutral-600">{L.bookingPage}</dt>
+              <dt className="text-neutral-600">{t("bookingPage")}</dt>
               <dd className="m-0 break-all">{doc.statusUrl.replace(/^https?:\/\//, "")}</dd>
             </>
           ) : null}
@@ -153,7 +157,7 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
 
       <footer className="mt-auto flex flex-wrap justify-between gap-4 border-t border-neutral-200 pt-4 text-xs text-neutral-600">
         <span className="whitespace-pre-line">{doc.footer ?? ""}</span>
-        <span>{L.madeWith}</span>
+        <span>{t("madeWith")}</span>
       </footer>
     </article>
   );

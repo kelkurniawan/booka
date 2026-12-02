@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { formatRupiah, formatTime } from "@/lib/format";
@@ -11,10 +12,8 @@ import type { PaymentView } from "@/lib/payments/booking-payment";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-import { GROUP_TITLES, METHOD_SHORT, METHOD_SUB, shouldAutoStartQris } from "./method-ui";
+import { GROUP_ORDER, methodName, methodShort, shouldAutoStartQris } from "./method-ui";
 import { PaymentDisplayView } from "./payment-display";
-
-const FALLBACK_ERROR = "Gagal menyiapkan pembayaran, silakan coba lagi.";
 
 type Props = {
   token: string;
@@ -34,14 +33,16 @@ type Props = {
 };
 
 function Chip({ method }: { method: PaymentMethod }) {
+  const t = useTranslations("order");
   return (
     <span className="bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-md text-xs font-semibold">
-      {METHOD_SHORT[method]}
+      {methodShort(t, method)}
     </span>
   );
 }
 
 function MethodRow({ method, selected, isDefault, onPick }: { method: PaymentMethod; selected: boolean; isDefault: boolean; onPick: () => void }) {
+  const t = useTranslations("order");
   return (
     <button
       type="button"
@@ -55,10 +56,10 @@ function MethodRow({ method, selected, isDefault, onPick }: { method: PaymentMet
     >
       <Chip method={method} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium text-balance">{METHOD_INFO[method].label}</span>
-        <span className="text-muted-foreground text-sm">{METHOD_SUB[method]}</span>
+        <span className="font-medium text-balance">{methodName(t, method)}</span>
+        <span className="text-muted-foreground text-sm">{t(`method.sub.${method}`)}</span>
       </span>
-      {isDefault ? <span className="text-muted-foreground text-xs font-medium">Utama</span> : null}
+      {isDefault ? <span className="text-muted-foreground text-xs font-medium">{t("pay.default")}</span> : null}
       <span aria-hidden className={cn("size-5 shrink-0 rounded-full border-2", selected ? "border-primary border-[6px]" : "border-border")} />
     </button>
   );
@@ -72,6 +73,7 @@ function MethodRow({ method, selected, isDefault, onPick }: { method: PaymentMet
  */
 export function PaymentPanel({ token, merchantName, amount, amountOnSite, methods, defaultMethod, initial, paymentMode }: Props) {
   const router = useRouter();
+  const t = useTranslations("order");
   const onlyQris = methods.length === 1 && methods[0] === "qris";
   const autoStart = shouldAutoStartQris(methods, initial !== null, paymentMode);
   const [view, setView] = useState<PaymentView | null>(initial);
@@ -96,10 +98,10 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
         setChanging(false);
       } else {
         // Pesan dari rute ditampilkan apa adanya.
-        setError(body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : FALLBACK_ERROR);
+        setError(body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : t("pay.failed"));
       }
     } catch {
-      setError("Gagal menyiapkan pembayaran, periksa koneksi lalu coba lagi.");
+      setError(t("pay.offline"));
     }
     setBusy(false);
   }
@@ -119,7 +121,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
   }, []);
 
   if (view && !changing) {
-    const name = METHOD_INFO[view.method].label;
+    const name = methodName(t, view.method);
     return (
       <div className="flex flex-col items-center gap-4">
         <div className="flex w-full items-center justify-between gap-3">
@@ -130,20 +132,20 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
               <span className="text-muted-foreground text-sm">{merchantName}</span>
             </div>
           </div>
-          <span className="text-sm font-medium">Menunggu pembayaran</span>
+          <span className="text-sm font-medium">{t("pay.waiting")}</span>
         </div>
 
         <PaymentDisplayView display={view.display} method={view.method} amount={view.amount} />
 
         <div className="flex flex-col items-center">
-          <span className="text-muted-foreground text-sm">Total dibayar</span>
+          <span className="text-muted-foreground text-sm">{t("pay.totalPaid")}</span>
           <span className="text-2xl font-semibold">{formatRupiah(view.amount)}</span>
         </div>
-        <p className="text-muted-foreground text-center text-sm">Bayar sebelum {formatTime(view.expiresAt)} WIB</p>
+        <p className="text-muted-foreground text-center text-sm">{t("pay.payBefore", { time: formatTime(view.expiresAt) })}</p>
 
         <div className="flex w-full flex-col gap-2">
           <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => router.refresh()}>
-            Sudah bayar? Cek status
+            {t("pay.checkStatus")}
           </Button>
           {methods.length > 1 ? (
             <Button
@@ -157,7 +159,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
                 setChanging(true);
               }}
             >
-              Ganti metode pembayaran
+              {t("pay.changeMethod")}
             </Button>
           ) : null}
         </div>
@@ -171,7 +173,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
       <div className="flex w-full flex-col items-center gap-2">
         <Button type="button" className="min-h-11 w-full" disabled={busy} onClick={() => start("qris")}>
           {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
-          Bayar {formatRupiah(amount)}
+          {t("pay.payAmount", { amount: formatRupiah(amount) })}
         </Button>
         {error ? (
           <p role="alert" className="text-destructive text-sm text-pretty">
@@ -189,7 +191,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
         {busy ? (
           <p className="text-muted-foreground flex items-center gap-2 text-sm">
             <Loader2 className="size-4 animate-spin" aria-hidden />
-            Menyiapkan kode pembayaran...
+            {t("pay.preparing")}
           </p>
         ) : (
           <>
@@ -199,7 +201,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
               </p>
             ) : null}
             <Button type="button" className="min-h-11 w-full" onClick={() => start("qris")}>
-              Coba lagi
+              {t("pay.retry")}
             </Button>
           </>
         )}
@@ -210,45 +212,47 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
   if (methods.length === 0) {
     return (
       <p role="alert" className="text-sm text-pretty">
-        Metode pembayaran belum tersedia. Muat ulang halaman ini atau hubungi {merchantName}.
+        {t("pay.noMethods", { merchant: merchantName })}
       </p>
     );
   }
 
   const defaultOnly = !showAll && defaultMethod !== null && methods.includes(defaultMethod);
-  const payLabel = selected ? `Bayar ${formatRupiah(amount)} dengan ${METHOD_INFO[selected].label}` : "Pilih metode pembayaran";
+  const payLabel = selected
+    ? t("pay.payWith", { amount: formatRupiah(amount), method: methodName(t, selected) })
+    : t("pay.pickMethod");
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center">
-        <span className="text-muted-foreground text-sm">{amountOnSite > 0 ? "DP dibayar sekarang" : "Yang perlu dibayar"}</span>
+        <span className="text-muted-foreground text-sm">{amountOnSite > 0 ? t("pay.depositNow") : t("pay.dueNow")}</span>
         <span className="text-2xl font-semibold">{formatRupiah(amount)}</span>
         {amountOnSite > 0 ? (
-          <span className="text-muted-foreground text-sm">Sisa {formatRupiah(amountOnSite)} dibayar di tempat</span>
+          <span className="text-muted-foreground text-sm">{t("pay.restOnSite", { amount: formatRupiah(amountOnSite) })}</span>
         ) : null}
       </div>
-      <h2 className="font-medium">Metode pembayaran</h2>
+      <h2 className="font-medium">{t("pay.methods")}</h2>
       {changing ? (
-        <p className="text-muted-foreground text-sm text-pretty">Mengganti metode membatalkan kode pembayaran ini dan membuat yang baru.</p>
+        <p className="text-muted-foreground text-sm text-pretty">{t("pay.changeWarning")}</p>
       ) : null}
 
-      <div role="radiogroup" aria-label="Metode pembayaran" className="flex flex-col gap-4">
+      <div role="radiogroup" aria-label={t("pay.methods")} className="flex flex-col gap-4">
         {defaultOnly && defaultMethod ? (
           <div className="flex flex-col gap-2">
             <MethodRow method={defaultMethod} selected={selected === defaultMethod} isDefault={false} onPick={() => setSelected(defaultMethod)} />
-            <p className="text-muted-foreground text-sm text-pretty">Metode ini dipilih oleh {merchantName}. Anda tetap bisa memakai metode lain.</p>
+            <p className="text-muted-foreground text-sm text-pretty">{t("pay.chosenBy", { merchant: merchantName })}</p>
             {methods.length > 1 ? (
               <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => setShowAll(true)}>
-                Pilih metode lain ({methods.length - 1})
+                {t("pay.otherMethods", { count: methods.length - 1 })}
               </Button>
             ) : null}
           </div>
         ) : (
-          GROUP_TITLES.map(({ group, title }) => {
+          GROUP_ORDER.map((group) => {
             const items = methods.filter((m) => METHOD_INFO[m].group === group);
             if (items.length === 0) return null;
             return (
               <div key={group} className="flex flex-col gap-2">
-                <h3 className="text-muted-foreground text-sm font-medium">{title}</h3>
+                <h3 className="text-muted-foreground text-sm font-medium">{t(`method.group.${group}`)}</h3>
                 {items.map((m) => (
                   <MethodRow key={m} method={m} selected={selected === m} isDefault={m === defaultMethod} onPick={() => setSelected(m)} />
                 ))}
@@ -258,9 +262,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
         )}
       </div>
 
-      <p className="text-muted-foreground text-sm text-pretty">
-        Pembayaran langsung masuk ke akun {merchantName}. Tanpa biaya tambahan untuk Anda.
-      </p>
+      <p className="text-muted-foreground text-sm text-pretty">{t("pay.direct", { merchant: merchantName })}</p>
       {error ? (
         <p role="alert" className="text-destructive text-sm text-pretty">
           {error}
@@ -272,7 +274,7 @@ export function PaymentPanel({ token, merchantName, amount, amountOnSite, method
       </Button>
       {changing && view ? (
         <Button type="button" variant="ghost" className="min-h-11 w-full" onClick={() => setChanging(false)}>
-          Kembali ke kode pembayaran
+          {t("pay.backToCode")}
         </Button>
       ) : null}
     </div>

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { Button } from "@/components/ui/button";
+import { isVisitorLocale, type VisitorLocale } from "@/i18n/locales";
 import {
   bookingCode,
-  customerManageErrorMessage,
   DEFAULT_MANAGE_SETTINGS,
   manageState,
   type ManageSettings,
@@ -23,10 +24,10 @@ import { RescheduleForm } from "./reschedule-form";
 // Sama seperti halaman status: tidak boleh ter-cache, kuota dan jadwal berubah.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Ubah jadwal",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("order");
+  return { title: t("meta.reschedule"), robots: { index: false, follow: false } };
+}
 
 // access_token sengaja tidak dipilih: hanya dipakai sebagai filter WHERE.
 const BOOKING_COLUMNS =
@@ -42,11 +43,16 @@ type MerchantRow = {
 // Di luar komponen: react-hooks/purity melarang Date.now() saat render.
 const nowMs = () => Date.now();
 
-const REASON_ERROR = { OFF: "BK041", STATUS: "BK040", DEADLINE: "BK042", LIMIT: "BK043" } as const;
+/** Bahasa halaman pengunjung ini; selain id/en (tak mungkin di path pengunjung) jatuh ke id. */
+async function visitorLocale(): Promise<VisitorLocale> {
+  const locale = await getLocale();
+  return isVisitorLocale(locale) ? locale : "id";
+}
 
 export default async function RescheduleBookingPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!/^[0-9a-f]{48}$/.test(token)) notFound();
+  const [locale, t] = await Promise.all([visitorLocale(), getTranslations("order")]);
   const admin = createAdminClient();
 
   const { data: booking, error: bookingError } = await admin
@@ -96,14 +102,11 @@ export default async function RescheduleBookingPage({ params }: { params: Promis
     return (
       <BookingPageShell theme={theme} demo={merchant.is_demo}>
         <div className="flex flex-col gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            Jadwal booking ini tidak bisa diubah lewat halaman ini.
-          </h1>
-          <p className="text-muted-foreground text-sm text-pretty">
-            {customerManageErrorMessage(REASON_ERROR[reason])}
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("reschedule.notAllowed")}</h1>
+          {/* Teks sama dengan BK040-BK043 di rute ubah jadwal. */}
+          <p className="text-muted-foreground text-sm text-pretty">{t(`reschedule.reason.${reason}`)}</p>
           <Button asChild className="min-h-11 w-full">
-            <Link href={backHref}>Kembali ke booking</Link>
+            <Link href={backHref}>{t("common.backToBooking")}</Link>
           </Button>
         </div>
       </BookingPageShell>
@@ -116,6 +119,7 @@ export default async function RescheduleBookingPage({ params }: { params: Promis
   return (
     <BookingPageShell theme={theme} demo={merchant.is_demo}>
       <RescheduleForm
+        locale={locale}
         token={token}
         username={merchant.username}
         serviceId={booking.service_id}

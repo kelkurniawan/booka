@@ -3,11 +3,13 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { DateStrip } from "@/components/booking-page/date-strip";
 import { StickyActionBar } from "@/components/booking-page/sticky-action-bar";
 import { TimeSlotPicker, type TimeSlotState } from "@/components/booking-page/time-slot-picker";
 import { Button } from "@/components/ui/button";
+import type { VisitorLocale } from "@/i18n/locales";
 import { nextOpenDate, type DateStripDay } from "@/lib/booking/schedule";
 import { courtSlotsToFree, type CourtSlotDto } from "@/lib/booking/court-ui";
 import type { FreeSlot } from "@/lib/booking/slots";
@@ -15,9 +17,11 @@ import { formatDateTime, formatRupiah } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 
 export function RescheduleForm({
-  token, username, serviceId, staffId, partySize, durationMinutes = null, serviceName, code, currentStart,
+  locale = "id", token, username, serviceId, staffId, partySize, durationMinutes = null, serviceName, code, currentStart,
   earliestNewStart, left, max, paidAmount, strip,
 }: {
+  /** Bahasa halaman pengunjung; tanggal ikut bahasa ini. */
+  locale?: VisitorLocale;
   token: string;
   username: string;
   serviceId: string;
@@ -36,6 +40,7 @@ export function RescheduleForm({
   paidAmount: number | null;
   strip: DateStripDay[];
 }) {
+  const t = useTranslations("order");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<FreeSlot | null>(null);
   const [slotState, setSlotState] = useState<TimeSlotState>({ kind: "idle" });
@@ -96,7 +101,7 @@ export function RescheduleForm({
         setError(
           body && typeof body === "object" && "error" in body && typeof body.error === "string"
             ? body.error
-            : "Gagal menyimpan. Coba lagi.",
+            : t("common.saveFailed"),
         );
         // 409 (bentrok, terlalu dekat, sudah lewat): slot basi, muat ulang tanggal terpilih.
         if (response.status === 409 && selectedDate) {
@@ -105,7 +110,7 @@ export function RescheduleForm({
         }
       }
     } catch {
-      setError("Gagal menyimpan, periksa koneksi lalu coba lagi.");
+      setError(t("common.saveOffline"));
     }
     setBusy(false);
   }
@@ -113,12 +118,12 @@ export function RescheduleForm({
   if (doneStart) {
     return (
       <div role="status" className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Jadwal sudah diubah</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("reschedule.done")}</h1>
         <p className="text-muted-foreground text-sm text-pretty">
-          Sekarang {formatDateTime(doneStart)}. Pengingat ikut pindah.
+          {t("reschedule.doneHint", { when: formatDateTime(doneStart, locale) })}
         </p>
         <Button asChild className="min-h-11 w-full">
-          <Link href={ROUTES.bookingStatus(token)}>Lihat booking</Link>
+          <Link href={ROUTES.bookingStatus(token)}>{t("reschedule.viewBooking")}</Link>
         </Button>
       </div>
     );
@@ -129,31 +134,31 @@ export function RescheduleForm({
       <header className="flex flex-col gap-1">
         <Link
           href={ROUTES.bookingStatus(token)}
-          aria-label="Kembali ke booking Anda"
+          aria-label={t("common.backToYourBooking")}
           className="-ml-3 inline-flex size-11 items-center justify-center"
         >
           <ChevronLeft aria-hidden className="size-5" />
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Ubah jadwal</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("reschedule.title")}</h1>
         <p className="text-muted-foreground text-sm">{`${serviceName}, ${code}`}</p>
         <p className="text-sm text-pretty">
-          {paidAmount === null ? "Gratis." : `Gratis, pembayaran ${formatRupiah(paidAmount)} tetap berlaku.`}{" "}
-          {left === 1 ? "Ini kesempatan ubah terakhir Anda." : `Sisa ${left} dari ${max} kali ubah jadwal.`}
+          {paidAmount === null ? t("reschedule.free") : t("reschedule.freePaid", { amount: formatRupiah(paidAmount) })}{" "}
+          {left === 1 ? t("reschedule.lastChance") : t("reschedule.left", { left, max })}
         </p>
       </header>
 
       <section className="bg-card border-border flex flex-col gap-1 border p-4" style={{ borderRadius: "var(--radius)" }}>
-        <h2 className="text-muted-foreground text-sm">Jadwal sekarang</h2>
-        <p className="font-medium">{formatDateTime(currentStart)}</p>
+        <h2 className="text-muted-foreground text-sm">{t("reschedule.current")}</h2>
+        <p className="font-medium">{formatDateTime(currentStart, locale)}</p>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Tanggal baru</h2>
+        <h2 className="text-lg font-semibold">{t("reschedule.newDate")}</h2>
         <DateStrip days={strip} selected={selectedDate} onSelect={handleSelectDate} />
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Jam baru</h2>
+        <h2 className="text-lg font-semibold">{t("reschedule.newTime")}</h2>
         <TimeSlotPicker
           state={slotState}
           selected={selectedSlot?.startUtc ?? null}
@@ -166,12 +171,12 @@ export function RescheduleForm({
       {selectedSlot ? (
         <dl className="flex flex-col gap-1 text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-muted-foreground">Dari</dt>
-            <dd className="font-medium">{formatDateTime(currentStart)}</dd>
+            <dt className="text-muted-foreground">{t("reschedule.from")}</dt>
+            <dd className="font-medium">{formatDateTime(currentStart, locale)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-muted-foreground">Menjadi</dt>
-            <dd className="font-medium">{formatDateTime(selectedSlot.startUtc)}</dd>
+            <dt className="text-muted-foreground">{t("reschedule.to")}</dt>
+            <dd className="font-medium">{formatDateTime(selectedSlot.startUtc, locale)}</dd>
           </div>
         </dl>
       ) : null}
@@ -182,8 +187,8 @@ export function RescheduleForm({
         </p>
       ) : null}
       <StickyActionBar
-        summary={selectedSlot ? formatDateTime(selectedSlot.startUtc) : "Pilih jam baru"}
-        actionLabel="Simpan jadwal baru"
+        summary={selectedSlot ? formatDateTime(selectedSlot.startUtc, locale) : t("reschedule.pickTime")}
+        actionLabel={t("reschedule.save")}
         disabled={!selectedSlot}
         busy={busy}
         onAction={save}

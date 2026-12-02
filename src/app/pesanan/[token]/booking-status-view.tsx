@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CalendarClock, CheckCircle2, Clock, FileText, XCircle } from "lucide-react";
 
 import { AddToCalendarButton } from "@/components/booking-page/add-to-calendar-button";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { CopyCodeButton } from "@/components/booking/copy-code-button";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
+import type { VisitorLocale } from "@/i18n/locales";
 import { buildBookingIcs } from "@/lib/booking/calendar";
 import { contactWhatsappText } from "@/lib/booking/contact";
 import { CUSTOMER_CANCEL_REASON, type ManageState } from "@/lib/booking/customer-manage";
@@ -79,6 +82,8 @@ export type PayInfo = {
 };
 
 type ViewProps = {
+  /** Bahasa halaman pengunjung; tanggal dan pesan WhatsApp ikut bahasa ini. */
+  locale?: VisitorLocale;
   /** Token akses dari URL; dipakai tombol bayar untuk permintaan yang disetujui. */
   token: string;
   booking: BookingPageRow;
@@ -107,6 +112,7 @@ const ACTION_CLASS = "min-h-11 flex-1";
 
 /** Tampilan murni /pesanan/[token]: tanpa query, supaya bisa dipakai Storybook. */
 export function BookingStatusView({
+  locale = "id",
   token,
   booking,
   merchantName,
@@ -123,11 +129,13 @@ export function BookingStatusView({
   pay = null,
   grace = false,
 }: ViewProps) {
+  const t = useTranslations("order");
   const whatsappText = contactWhatsappText({
     merchantName,
     customerName: booking.customer_name,
     code,
     startISO: booking.start_datetime,
+    locale,
   });
   const contactButton = hasContact(contact) ? (
     <ContactButton merchantName={merchantName} whatsappText={whatsappText} contact={contact} className="min-h-11 w-full" />
@@ -135,12 +143,14 @@ export function BookingStatusView({
   return (
     <BookingPageShell theme={theme} demo={isDemo}>
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Booking Anda</h1>
+        <LanguageSwitcher current={locale} className="self-end" />
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("view.title")}</h1>
         <p className="text-muted-foreground text-sm">{merchantName}</p>
       </header>
 
       {booking.status === "PAID" || booking.status === "CONFIRMED" ? (
         <Booked
+          locale={locale}
           token={token}
           booking={booking}
           merchantName={merchantName}
@@ -162,11 +172,12 @@ export function BookingStatusView({
           isExpiredPending={isExpiredPending}
         />
       ) : booking.status === "REQUESTED" ? (
-        <Requested booking={booking} merchantName={merchantName} contactButton={contactButton}>
+        <Requested locale={locale} booking={booking} merchantName={merchantName} contactButton={contactButton}>
           {manage.cancel.allowed ? <CancelBookingButton token={token} policy={policy} /> : null}
         </Requested>
       ) : (
         <Pending
+          locale={locale}
           token={token}
           booking={booking}
           merchantName={merchantName}
@@ -182,7 +193,7 @@ export function BookingStatusView({
         <Button asChild variant="outline" className={ACTION_CLASS}>
           <Link href={ROUTES.bookingInvoice(token)}>
             <FileText aria-hidden />
-            Invoice
+            {t("common.invoice")}
           </Link>
         </Button>
       ) : null}
@@ -201,29 +212,31 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /** Jumlah tamu, meja, dan catatan; hanya untuk booking yang menyimpannya. */
 function ReservationRows({ booking }: { booking: BookingPageRow }) {
+  const t = useTranslations("order.view");
   return (
     <>
-      {booking.court_name ? <Row label="Lapangan">{booking.court_name}</Row> : null}
+      {booking.court_name ? <Row label={t("court")}>{booking.court_name}</Row> : null}
       {booking.party_size ? (
-        <Row label="Tamu">
+        <Row label={t("guests")}>
           {booking.capacity_mode !== "NONE"
-            ? `Meja untuk ${booking.party_size} orang`
-            : `${booking.party_size} orang`}
+            ? t("tableFor", { count: booking.party_size })
+            : t("people", { count: booking.party_size })}
         </Row>
       ) : null}
-      {booking.table_label ? <Row label="Meja">{`Meja ${booking.table_label}`}</Row> : null}
-      {booking.customer_note ? <Row label="Catatan">{booking.customer_note}</Row> : null}
+      {booking.table_label ? <Row label={t("table")}>{t("tableLabel", { label: booking.table_label })}</Row> : null}
+      {booking.customer_note ? <Row label={t("note")}>{booking.customer_note}</Row> : null}
     </>
   );
 }
 
 /** Harga asli dan potongan voucher; hanya muncul bila ada diskon. */
 function VoucherRows({ booking }: { booking: BookingPageRow }) {
+  const t = useTranslations("order.view");
   if (!(booking.discount_amount > 0)) return null;
   return (
     <>
-      <Row label="Harga layanan">{formatRupiah(Number(booking.service_price))}</Row>
-      <Row label={`Voucher ${booking.voucher_code ?? ""}`.trim()}>
+      <Row label={t("servicePrice")}>{formatRupiah(Number(booking.service_price))}</Row>
+      <Row label={booking.voucher_code ? t("voucher", { code: booking.voucher_code }) : t("voucherNoCode")}>
         {"\u2212"}{formatRupiah(Number(booking.discount_amount))}
       </Row>
     </>
@@ -231,6 +244,7 @@ function VoucherRows({ booking }: { booking: BookingPageRow }) {
 }
 
 function Booked({
+  locale,
   token,
   booking,
   merchantName,
@@ -243,6 +257,7 @@ function Booked({
   reminders,
   pushPrompt,
 }: {
+  locale: VisitorLocale;
   token: string;
   booking: BookingPageRow;
   merchantName: string;
@@ -255,11 +270,12 @@ function Booked({
   reminders: ReminderView | null;
   pushPrompt?: React.ReactNode;
 }) {
+  const t = useTranslations("order");
   const confirmed = booking.status === "CONFIRMED";
-  const { month, day } = formatDayBlock(booking.start_datetime);
+  const { month, day } = formatDayBlock(booking.start_datetime, locale);
   const ics = buildBookingIcs({
     uid: booking.id,
-    title: `${booking.service_name} di ${merchantName}`,
+    title: t("view.icsTitle", { service: booking.service_name, merchant: merchantName }),
     startUtc: booking.start_datetime,
     endUtc: booking.end_datetime,
     location: merchantName,
@@ -276,26 +292,24 @@ function Booked({
     <div className="flex flex-col gap-6">
       {/* Kartu terbalik (latar = warna teks tema) supaya menonjol dan kontras tetap dari token. */}
       <section aria-labelledby="kode-h" className="bg-foreground text-background flex flex-col gap-2.5 rounded-[var(--radius)] p-4">
-        <h2 id="kode-h" className="text-sm font-medium opacity-80">Kode booking</h2>
+        <h2 id="kode-h" className="text-sm font-medium opacity-80">{t("view.code")}</h2>
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-3xl font-medium tracking-wider">{code}</span>
           <CopyCodeButton
             code={code}
+            copyLabel={t("common.copy")}
+            copiedLabel={t("common.copied")}
             className="border-background/50 text-background hover:bg-background/15 hover:text-background focus-visible:border-background focus-visible:ring-background/60 bg-transparent"
           />
         </div>
-        <p className="text-sm text-pretty opacity-80">
-          Sebutkan kode ini saat datang atau saat menghubungi {merchantName}. Kode yang sama ada di invoice Anda.
-        </p>
+        <p className="text-sm text-pretty opacity-80">{t("view.codeHint", { merchant: merchantName })}</p>
       </section>
       {confirmed ? (
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">
-            {booking.capacity_mode !== "NONE" ? "Meja sudah dipesan" : "Jadwal sudah dipesan"}
+            {booking.capacity_mode !== "NONE" ? t("view.tableBooked") : t("view.slotBooked")}
           </h2>
-          <p className="text-muted-foreground text-sm">
-            Sampai jumpa, {booking.customer_name.split(" ")[0]}.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("view.seeYou", { name: booking.customer_name.split(" ")[0] })}</p>
         </div>
       ) : null}
       <div className="border-border bg-card flex items-center gap-4 rounded-[var(--radius)] border p-4">
@@ -306,19 +320,19 @@ function Booked({
         <div className="flex min-w-0 flex-col gap-1">
           <span className="font-medium text-balance">{booking.service_name}</span>
           <span className="text-muted-foreground text-sm text-pretty">
-            {formatSchedule(booking.start_datetime, booking.end_datetime)}
+            {formatSchedule(booking.start_datetime, booking.end_datetime, locale)}
           </span>
         </div>
       </div>
 
       <dl className="flex flex-col gap-3 text-sm">
-        <Row label="Atas nama">{booking.customer_name}</Row>
+        <Row label={t("view.name")}>{booking.customer_name}</Row>
         <ReservationRows booking={booking} />
         <VoucherRows booking={booking} />
-        <Row label="Status">
+        <Row label={t("view.status")}>
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="size-4" aria-hidden />
-            Terkonfirmasi
+            {t("view.confirmed")}
           </span>
         </Row>
       </dl>
@@ -328,47 +342,47 @@ function Booked({
           <Button asChild variant="outline" className={ACTION_CLASS}>
             <Link href={ROUTES.bookingReschedule(token)}>
               <CalendarClock aria-hidden />
-              Ubah jadwal
+              {t("view.reschedule")}
             </Link>
           </Button>
         ) : null}
         {hasContact(contact) ? (
           <ContactButton merchantName={merchantName} whatsappText={whatsappText} contact={contact} className={ACTION_CLASS} />
         ) : null}
-        <AddToCalendarButton ics={ics} fileName="booking.ics" label="Kalender" className={ACTION_CLASS} />
+        <AddToCalendarButton ics={ics} fileName="booking.ics" label={t("view.calendar")} className={ACTION_CLASS} />
         <Button asChild variant="outline" className={ACTION_CLASS}>
           <Link href={ROUTES.bookingInvoice(token)}>
             <FileText aria-hidden />
-            Invoice
+            {t("common.invoice")}
           </Link>
         </Button>
       </div>
 
       {pay ? (
         <section aria-labelledby="bayar-h" className="border-border bg-card flex flex-col gap-2 rounded-[var(--radius)] border p-4 text-sm">
-          <h2 id="bayar-h" className="font-medium">Pembayaran</h2>
-          <Row label={booking.status === "PAID" && !booking.paid_on_site_at ? "Dibayar lewat QRIS" : "Dibayar"}>
+          <h2 id="bayar-h" className="font-medium">{t("view.payment")}</h2>
+          <Row label={booking.status === "PAID" && !booking.paid_on_site_at ? t("view.paidQris") : t("view.paid")}>
             {formatRupiah(pay.paid)}
           </Row>
           {booking.payment_reference ? (
-            <Row label="ID pembayaran">
+            <Row label={t("view.paymentId")}>
               <span className="text-muted-foreground font-mono text-xs break-all">{booking.payment_reference}</span>
             </Row>
           ) : null}
-          <Row label="Sisa di tempat">
+          <Row label={t("view.restOnSite")}>
             {formatRupiah(pay.rest)}
             {confirmed && pay.rest > 0 ? (
-              <span className="text-muted-foreground block text-xs font-normal">Dibayar saat layanan</span>
+              <span className="text-muted-foreground block text-xs font-normal">{t("view.paidAtService")}</span>
             ) : null}
           </Row>
         </section>
       ) : null}
 
       {pushPrompt ?? null}
-      {reminders ? <ReminderSummary token={token} startISO={booking.start_datetime} reminders={reminders} /> : null}
+      {reminders ? <ReminderSummary locale={locale} token={token} startISO={booking.start_datetime} reminders={reminders} /> : null}
 
       <section className="border-border bg-card flex flex-col gap-2 rounded-[var(--radius)] border p-4">
-        <h2 className="font-medium">Kebijakan {merchantName}</h2>
+        <h2 className="font-medium">{t("view.policy", { merchant: merchantName })}</h2>
         {policy.map((line) => (
           <p key={line} className="text-muted-foreground text-sm text-pretty">
             {line}
@@ -386,14 +400,12 @@ function Booked({
             href={ROUTES.merchantPage(merchantUsername)}
             className="text-muted-foreground hover:text-foreground text-center text-sm underline underline-offset-4"
           >
-            Kembali ke halaman {merchantName}
+            {t("view.backToMerchant", { merchant: merchantName })}
           </a>
         ) : null}
       </div>
 
-      <p className="text-muted-foreground text-sm text-pretty">
-        Simpan halaman ini. Tautannya bisa dibuka lagi kapan saja.
-      </p>
+      <p className="text-muted-foreground text-sm text-pretty">{t("view.keepPage")}</p>
     </div>
   );
 }
@@ -420,25 +432,26 @@ function ExpiredOrCancelled({
     (booking.status === "REQUESTED" && isExpiredPending);
   const byCustomer = booking.status === "CANCELLED" && booking.cancel_reason === CUSTOMER_CANCEL_REASON;
   const isRequestEnd = rejected || unanswered || byCustomer;
+  const t = useTranslations("order.view");
+  const tOrder = useTranslations("order");
   return (
     <div className="border-border bg-card flex flex-col items-center gap-3 rounded-[var(--radius)] border p-6 text-center">
       <XCircle className="text-destructive size-10" aria-hidden />
       <div className="flex flex-col gap-1">
         <span className="font-medium">
           {rejected
-            ? "Permintaan ditolak"
+            ? t("rejected")
             : unanswered
-              ? "Permintaan tidak dijawab"
+              ? t("unanswered")
               : byCustomer
-                ? "Anda membatalkan booking ini"
+                ? t("cancelledByYou")
                 : booking.status === "CANCELLED"
-                ? "Booking dibatalkan"
-                : "Waktu pembayaran habis"}
+                ? t("cancelled")
+                : t("expired")}
         </span>
         <p className="text-muted-foreground text-sm text-pretty">
-          Slot ini sudah dilepas kembali.
-          {booking.cancel_reason && !isRequestEnd ? ` ${booking.cancel_reason}.` : ""} Silakan
-          pesan ulang untuk memilih jadwal baru.
+          {/* Alasan batal ditulis merchant atau sistem, tampil apa adanya. */}
+          {t("released", { reason: booking.cancel_reason && !isRequestEnd ? ` ${booking.cancel_reason}.` : "" })}
         </p>
       </div>
 
@@ -446,13 +459,13 @@ function ExpiredOrCancelled({
         <Button asChild variant="outline" className="min-h-11">
           <Link href={ROUTES.bookingInvoice(token)}>
             <FileText aria-hidden />
-            Invoice
+            {tOrder("common.invoice")}
           </Link>
         </Button>
       ) : null}
       {merchantUsername ? (
         <Button asChild variant="outline">
-          <a href={ROUTES.merchantPage(merchantUsername)}>Pesan ulang di {merchantName}</a>
+          <a href={ROUTES.merchantPage(merchantUsername)}>{t("rebook", { merchant: merchantName })}</a>
         </Button>
       ) : null}
     </div>
@@ -460,6 +473,7 @@ function ExpiredOrCancelled({
 }
 
 function Pending({
+  locale,
   token,
   booking,
   merchantName,
@@ -468,6 +482,7 @@ function Pending({
   approved,
   contactButton,
 }: {
+  locale: VisitorLocale;
   token: string;
   booking: BookingPageRow;
   merchantName: string;
@@ -476,6 +491,7 @@ function Pending({
   approved: boolean;
   contactButton: React.ReactNode;
 }) {
+  const t = useTranslations("order.view");
   const amountNow = Number(booking.amount_due_now);
   return (
     <div className="flex flex-col gap-6">
@@ -483,9 +499,9 @@ function Pending({
         <div className="border-border bg-card flex flex-col items-center gap-3 rounded-[var(--radius)] border p-6 text-center">
           <CheckCircle2 className="size-10" aria-hidden />
           <div className="flex flex-col gap-1">
-            <h2 className="font-medium">Permintaan disetujui</h2>
+            <h2 className="font-medium">{t("approved")}</h2>
             <p className="text-muted-foreground text-sm text-pretty">
-              Bayar {formatRupiah(amountNow)} sebelum {formatTime(booking.expires_at)} WIB untuk mengunci jadwal.
+              {t("approvedHint", { amount: formatRupiah(amountNow), time: formatTime(booking.expires_at) })}
             </p>
           </div>
         </div>
@@ -498,11 +514,8 @@ function Pending({
         {grace ? (
           <div className="border-border bg-card flex flex-col items-center gap-2 rounded-[var(--radius)] border p-6 text-center">
             <Clock className="size-10" aria-hidden />
-            <h2 className="font-medium">Menunggu konfirmasi pembayaran</h2>
-            <p className="text-muted-foreground text-sm text-pretty">
-              Waktu bayar sudah lewat, tetapi pembayaran yang baru Anda kirim masih bisa masuk. Halaman ini berubah otomatis setelah
-              pembayaran terkonfirmasi.
-            </p>
+            <h2 className="font-medium">{t("grace")}</h2>
+            <p className="text-muted-foreground text-sm text-pretty">{t("graceHint")}</p>
           </div>
         ) : (
           <PaymentPanel
@@ -519,9 +532,9 @@ function Pending({
       </BookingLiveStatus>
 
       <dl className="border-border flex flex-col gap-3 border-t pt-4 text-sm">
-        <Row label="Layanan">{booking.service_name}</Row>
-        <Row label="Jadwal">{formatSchedule(booking.start_datetime, booking.end_datetime)}</Row>
-        <Row label="Atas nama">{booking.customer_name}</Row>
+        <Row label={t("service")}>{booking.service_name}</Row>
+        <Row label={t("schedule")}>{formatSchedule(booking.start_datetime, booking.end_datetime, locale)}</Row>
+        <Row label={t("name")}>{booking.customer_name}</Row>
         <ReservationRows booking={booking} />
         <VoucherRows booking={booking} />
       </dl>
@@ -530,48 +543,51 @@ function Pending({
   );
 }
 
-function Summary({ booking }: { booking: BookingPageRow }) {
+function Summary({ locale, booking }: { locale: VisitorLocale; booking: BookingPageRow }) {
+  const t = useTranslations("order.view");
   return (
     <dl className="border-border flex flex-col gap-3 border-t pt-4 text-sm">
-      <Row label="Layanan">{booking.service_name}</Row>
-      <Row label="Jadwal">{formatSchedule(booking.start_datetime, booking.end_datetime)}</Row>
-      <Row label="Atas nama">{booking.customer_name}</Row>
+      <Row label={t("service")}>{booking.service_name}</Row>
+      <Row label={t("schedule")}>{formatSchedule(booking.start_datetime, booking.end_datetime, locale)}</Row>
+      <Row label={t("name")}>{booking.customer_name}</Row>
       <ReservationRows booking={booking} />
         <VoucherRows booking={booking} />
       {booking.amount_due_now > 0 ? (
-        <Row label="Dibayar setelah disetujui">{formatRupiah(Number(booking.amount_due_now))}</Row>
+        <Row label={t("payAfterApproval")}>{formatRupiah(Number(booking.amount_due_now))}</Row>
       ) : null}
       {booking.amount_due_on_site > 0 ? (
-        <Row label="Bayar di tempat">{formatRupiah(Number(booking.amount_due_on_site))}</Row>
+        <Row label={t("payOnSite")}>{formatRupiah(Number(booking.amount_due_on_site))}</Row>
       ) : null}
     </dl>
   );
 }
 
 function Requested({
+  locale,
   booking,
   merchantName,
   contactButton,
   children,
 }: {
+  locale: VisitorLocale;
   booking: BookingPageRow;
   merchantName: string;
   contactButton: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("order.view");
   return (
     <div className="flex flex-col gap-6">
       <div className="border-border bg-card flex flex-col items-center gap-3 rounded-[var(--radius)] border p-6 text-center">
         <Clock className="size-10" aria-hidden />
         <div className="flex flex-col gap-1">
-          <h2 className="font-medium">Permintaan terkirim</h2>
+          <h2 className="font-medium">{t("requestSent")}</h2>
           <p className="text-muted-foreground text-sm text-pretty">
-            {merchantName} akan menjawab sebelum {formatDateTime(booking.expires_at)} WIB. Buka lagi
-            halaman ini untuk melihat jawabannya.
+            {t("requestSentHint", { merchant: merchantName, time: formatDateTime(booking.expires_at, locale) })}
           </p>
         </div>
       </div>
-      <Summary booking={booking} />
+      <Summary locale={locale} booking={booking} />
       {contactButton}
       {children}
     </div>

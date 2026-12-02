@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
 
@@ -9,9 +11,10 @@ import { ROUTES } from "@/lib/routes";
  * pushState. Tidak ada yang disimpan di storage.
  */
 export function FinishButton({ username, eventId }: { username: string; eventId: string }) {
+  const t = useTranslations("order.view");
   return (
     <Button className="min-h-11 w-full" onClick={() => window.location.assign(ROUTES.thankYou(username, eventId))}>
-      Selesai
+      {t("finish")}
     </Button>
   );
 }

@@ -1,7 +1,8 @@
+import { invoiceDocText } from "@/i18n/visitor-text";
 import { formatRupiah, toJakartaWallClock } from "@/lib/format";
 import type { InvoiceDoc } from "@/lib/invoice/doc";
 
-import { DOC_LABELS as L } from "./labels";
+import { STAMP_KEY, TITLE_KEY } from "./labels";
 
 const num = (v: number) => v.toLocaleString("id-ID");
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -29,9 +30,11 @@ const Rule = () => <hr className="my-2 border-0 border-t border-dashed border-ne
  */
 export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
   const subtotal = doc.lines.reduce((sum, l) => sum + l.amount, 0);
+  const t = invoiceDocText(doc.locale);
+  const title = t(TITLE_KEY[doc.title]);
   return (
     <article
-      aria-label={doc.title}
+      aria-label={title}
       data-receipt
       className={`mx-auto flex flex-col self-start bg-white font-mono leading-normal text-neutral-950 ${
         width === 80 ? "w-[302px] px-3.5 py-4 text-xs" : "w-[219px] px-2.5 py-3.5 text-[11px]"
@@ -44,17 +47,17 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
         {doc.seller.address ? <span>{doc.seller.address}</span> : null}
         {doc.seller.contact ? <span>{doc.seller.contact}</span> : null}
         {doc.seller.tax_id ? <span>
-            {L.taxId} {doc.seller.tax_id}
+            {t("taxId")} {doc.seller.tax_id}
           </span> : null}
       </div>
       <Rule />
-      {doc.number ? <Line left={L.rcNo} right={doc.number} /> : <p className="text-center font-semibold">{doc.title}</p>}
-      <Line left={L.rcDate} right={shortDateTime(doc.issuedAt)} />
-      <Line left={L.rcCode} right={doc.code} />
+      {doc.number ? <Line left={t("receipt.no")} right={doc.number} /> : <p className="text-center font-semibold">{title}</p>}
+      <Line left={t("receipt.date")} right={shortDateTime(doc.issuedAt)} />
+      <Line left={t("receipt.code")} right={doc.code} />
       {doc.resource ? (
-        doc.kind === "order" ? <Line left={L.rcTable} right={doc.resource} /> : <p>{doc.resource}</p>
+        doc.kind === "order" ? <Line left={t("receipt.table")} right={doc.resource} /> : <p>{doc.resource}</p>
       ) : null}
-      <Line left={L.rcCustomer} right={doc.customer.name} />
+      <Line left={t("receipt.customer")} right={doc.customer.name} />
       <Rule />
       {doc.lines.map((l, i) =>
         l.detail ? (
@@ -69,26 +72,26 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
       <Rule />
       {doc.tax ? (
         <>
-          <Line left={L.rcSubtotal} right={num(subtotal)} />
+          <Line left={t("receipt.subtotal")} right={num(subtotal)} />
           <Line left={doc.tax.label} right={num(doc.tax.amount)} />
         </>
       ) : null}
-      <Line left={L.total} right={formatRupiah(doc.total)} strong />
+      <Line left={t("total")} right={formatRupiah(doc.total)} strong />
       {doc.kind === "booking" ? (
         <>
-          {doc.paid ? <Line left={L.rcPaid} right={num(doc.paid.amount)} /> : null}
+          {doc.paid ? <Line left={t("receipt.paid")} right={num(doc.paid.amount)} /> : null}
           {doc.stamp !== "Dibatalkan" ? (
-            <Line left={doc.paid ? L.rcRestOnSite : L.unpaid} right={num(doc.rest)} />
+            <Line left={doc.paid ? t("receipt.restOnSite") : t("unpaid")} right={num(doc.rest)} />
           ) : null}
         </>
       ) : null}
       <Rule />
-      {doc.paid ? <Line left={L.rcPay} right={doc.paid.method} /> : null}
-      <Line left={L.rcStatus} right={doc.stamp ?? L.unpaid} />
+      {doc.paid ? <Line left={t("receipt.pay")} right={doc.paid.method} /> : null}
+      <Line left={t("receipt.status")} right={doc.stamp ? t(STAMP_KEY[doc.stamp]) : t("unpaid")} />
       <Rule />
       <div className="flex flex-col gap-0.5 text-center">
-        <span className="whitespace-pre-line">{doc.footer ?? L.rcThanks}</span>
-        <span>{L.madeWith}</span>
+        <span className="whitespace-pre-line">{doc.footer ?? t("receipt.thanks")}</span>
+        <span>{t("madeWith")}</span>
       </div>
     </article>
   );

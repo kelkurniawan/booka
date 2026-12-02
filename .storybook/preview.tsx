@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { idMessages } from "../messages/id";
+import { idVisitorMessages } from "../messages/id/visitor";
 
 // Token Tailwind + shadcn yang sama persis dengan aplikasi.
 import "../src/app/globals.css";
@@ -16,9 +17,9 @@ const geistMono = Geist_Mono({
 
 const preview: Preview = {
   decorators: [
-    // Stories dashboard memakai useTranslations: semua namespace merchant, locale id.
+    // Stories memakai useTranslations: semua namespace merchant dan pengunjung, locale id.
     (Story) => (
-      <NextIntlClientProvider locale="id" messages={idMessages}>
+      <NextIntlClientProvider locale="id" messages={{ ...idMessages, ...idVisitorMessages }}>
         <div className={`${geistSans.variable} ${geistMono.variable} font-sans`}>
           <Story />
         </div>

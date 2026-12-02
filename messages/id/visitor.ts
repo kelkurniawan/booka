@@ -1,5 +1,7 @@
 import auth from "./auth.json";
 import customerNotify from "./customerNotify.json";
+import invoiceDoc from "./invoiceDoc.json";
+import order from "./order.json";
 import table from "./table.json";
 import visitorCommon from "./visitorCommon.json";
 import visitorErrors from "./visitorErrors.json";
@@ -10,4 +12,4 @@ import visitorErrors from "./visitorErrors.json";
  * (src/i18n/locales.ts). Namespace baru: satu import dan satu properti di sini, plus berkas JSON yang
  * sama di en. Tidak pernah ada versi zh atau ja (messages.test.ts).
  */
-export const idVisitorMessages = { auth, customerNotify, table, visitorCommon, visitorErrors };
+export const idVisitorMessages = { auth, customerNotify, invoiceDoc, order, table, visitorCommon, visitorErrors };

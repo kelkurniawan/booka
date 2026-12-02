@@ -1,7 +1,17 @@
-// Teks tampilan metode bayar di /pesanan (papan desain docs/design/pembayaran/Main.dc.html).
-import type { MethodGroup, PaymentMethod } from "@/lib/payments/methods";
+// Tampilan metode bayar di /pesanan (papan desain docs/design/pembayaran/Main.dc.html). Teksnya di
+// katalog `order.method`; nama merek dan bank di sini tidak diterjemahkan.
+import { METHOD_INFO, type MethodGroup, type PaymentMethod } from "@/lib/payments/methods";
 
-export const METHOD_SHORT: Record<PaymentMethod, string> = {
+/** Cukup t() namespace `order` untuk dua kunci kartu. */
+type CardT = (key: "method.cardName" | "method.cardShort") => string;
+
+/** Nama metode untuk pelanggan; hanya kartu yang diterjemahkan, sisanya nama merek. */
+export const methodName = (t: CardT, m: PaymentMethod) => (m === "card" ? t("method.cardName") : METHOD_INFO[m].label);
+
+export const methodShort = (t: CardT, m: PaymentMethod) => (m === "card" ? t("method.cardShort") : METHOD_SHORT[m]);
+
+/** Singkatan di chip metode; kartu tidak di sini karena diterjemahkan (`order.method.cardShort`). */
+export const METHOD_SHORT: Record<Exclude<PaymentMethod, "card">, string> = {
   qris: "QRIS",
   va_bca: "BCA",
   va_bni: "BNI",
@@ -12,34 +22,12 @@ export const METHOD_SHORT: Record<PaymentMethod, string> = {
   shopeepay: "SPay",
   dana: "DANA",
   ovo: "OVO",
-  card: "KARTU",
   alfamart: "ALFA",
   indomaret: "INDO",
 };
 
-export const METHOD_SUB: Record<PaymentMethod, string> = {
-  qris: "Semua e-wallet dan m-banking",
-  va_bca: "Dicek otomatis",
-  va_bni: "Dicek otomatis",
-  va_bri: "Dicek otomatis",
-  va_mandiri: "Dicek otomatis",
-  va_permata: "Dicek otomatis",
-  gopay: "Buka aplikasi GoPay",
-  shopeepay: "Buka aplikasi Shopee",
-  dana: "Buka aplikasi DANA",
-  ovo: "Buka aplikasi OVO",
-  card: "Visa, Mastercard, JCB",
-  alfamart: "Bayar tunai di kasir",
-  indomaret: "Bayar tunai di kasir",
-};
-
-/** Urutan dan judul kelompok pada daftar metode. */
-export const GROUP_TITLES: { group: MethodGroup; title: string }[] = [
-  { group: "QRIS", title: "QRIS" },
-  { group: "VA", title: "Transfer Virtual Account" },
-  { group: "EWALLET", title: "Dompet digital" },
-  { group: "HOSTED", title: "Kartu dan gerai" },
-];
+/** Urutan kelompok pada daftar metode; judulnya `order.method.group.<kelompok>`. */
+export const GROUP_ORDER: MethodGroup[] = ["QRIS", "VA", "EWALLET", "HOSTED"];
 
 /** Hanya skema yang aman dibuka dari tautan gateway; `javascript:` dan sejenisnya ditolak. */
 export function isSafeLink(url: string | null | undefined, opts: { webOnly?: boolean } = {}): url is string {

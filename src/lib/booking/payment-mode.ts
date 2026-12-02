@@ -3,7 +3,7 @@
 // aturan no-show (deposit_after_no_show) hanya ada di server, jadi modul ini
 // tidak memegang data riwayat pelanggan.
 
-import type { BookingStatus, MerchantSettings, OnSitePaymentMethod, PaymentMode, Service } from "@/types/database";
+import type { BookingStatus, MerchantSettings, PaymentMode, Service } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 
 /** Nominal QRIS terkecil (Rupiah), batas minimum QR Xendit. Sama dengan konstanta 1500 di create_booking. */
@@ -112,12 +112,6 @@ export const PAYMENT_MODE_OPTIONS: { value: PaymentMode }[] = [
   { value: "ON_SITE" },
   { value: "REQUEST" },
 ];
-
-export const ON_SITE_METHOD_LABEL: Record<OnSitePaymentMethod, string> = {
-  CASH: "Tunai",
-  QRIS: "QRIS",
-  TRANSFER: "Transfer",
-};
 
 // Harus sama persis dengan teks di SQL (Task 1 dan Task 3); dicocokkan lewat string.
 export const REQUEST_REJECT_REASON = "Permintaan ditolak merchant";
