@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { requireMerchant } from "@/lib/auth/session";
 import { voucherStatus } from "@/lib/booking/voucher";
@@ -7,7 +8,10 @@ import { createClient } from "@/lib/supabase/server";
 import { PromoUpsell } from "../promo-upsell";
 import { VoucherList, type VoucherRow } from "./voucher-list";
 
-export const metadata: Metadata = { title: "Voucher" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("promo.meta");
+  return { title: t("voucher") };
+}
 
 // Di luar komponen supaya lint kemurnian tidak menandai Date.now().
 const currentMs = () => Date.now();
@@ -34,13 +38,14 @@ export default async function VoucherPage() {
   ]);
 
   if (vouchersResult.error || statsResult.error || servicesResult.error) {
+    const t = await getTranslations("promo.loadError");
     console.error("[promosi/voucher] gagal memuat voucher", {
       userId: user.id,
       error: vouchersResult.error ?? statsResult.error ?? servicesResult.error,
     });
     return (
       <p role="alert" className="text-muted-foreground text-sm">
-        Voucher belum bisa dimuat. Muat ulang halaman sebentar lagi.
+        {t("voucher")}
       </p>
     );
   }

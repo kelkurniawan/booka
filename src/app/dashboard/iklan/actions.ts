@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -14,12 +15,11 @@ export type SimpleResult = { ok: true } | { ok: false; message: string };
 export type TrackingErrors = Partial<Record<"metaPixelId" | "tiktokPixelId" | "ga4MeasurementId", string>>;
 export type SaveTrackingResult = { ok: true } | { ok: false; message: string; fieldErrors?: TrackingErrors };
 
-const GENERIC = "Perubahan gagal disimpan. Coba lagi sebentar lagi.";
-
 export async function createAdLink(input: unknown): Promise<CreateAdLinkResult> {
   const { user } = await requireMerchant();
+  const t = await getTranslations("ads.actions");
   const parsed = adLinkSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Periksa kembali isian Anda" };
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? t("checkInput") };
   const { name, channel, serviceId, voucherCode } = parsed.data;
 
   const supabase = await createClient();
@@ -33,16 +33,16 @@ export async function createAdLink(input: unknown): Promise<CreateAdLinkResult> 
       .maybeSingle();
     if (voucherError) {
       console.error("[iklan] gagal memeriksa voucher", voucherError);
-      return { ok: false, message: GENERIC };
+      return { ok: false, message: t("generic") };
     }
-    if (!voucher) return { ok: false, message: "Voucher tidak ditemukan. Pilih voucher dari daftar Anda." };
+    if (!voucher) return { ok: false, message: t("voucherNotFound") };
   }
   // Dua kali coba: pembuatan serentak bisa merebut slug yang sama (unik per merchant).
   for (let attempt = 0; attempt < 2; attempt++) {
     const { data: rows, error: readError } = await supabase.from("ad_links").select("slug").eq("merchant_id", user.id);
     if (readError) {
       console.error("[iklan] gagal membaca slug", readError);
-      return { ok: false, message: GENERIC };
+      return { ok: false, message: t("generic") };
     }
     const slug = uniqueSlug(slugifyAdLink(name, channel), new Set((rows ?? []).map((r) => r.slug)));
     const { error } = await supabase
@@ -54,15 +54,16 @@ export async function createAdLink(input: unknown): Promise<CreateAdLinkResult> 
     }
     if (error.code !== "23505") {
       console.error("[iklan] gagal membuat tautan", error);
-      return { ok: false, message: GENERIC };
+      return { ok: false, message: t("generic") };
     }
   }
-  return { ok: false, message: GENERIC };
+  return { ok: false, message: t("generic") };
 }
 
 export async function archiveAdLink(id: string): Promise<SimpleResult> {
   const { user } = await requireMerchant();
-  if (!z.string().uuid().safeParse(id).success) return { ok: false, message: GENERIC };
+  const t = await getTranslations("ads.actions");
+  if (!z.string().uuid().safeParse(id).success) return { ok: false, message: t("generic") };
   const supabase = await createClient();
   const { error } = await supabase
     .from("ad_links")
@@ -71,7 +72,7 @@ export async function archiveAdLink(id: string): Promise<SimpleResult> {
     .eq("merchant_id", user.id);
   if (error) {
     console.error("[iklan] gagal mengarsipkan", error);
-    return { ok: false, message: GENERIC };
+    return { ok: false, message: t("generic") };
   }
   revalidatePath(ROUTES.ads);
   return { ok: true };
@@ -79,6 +80,7 @@ export async function archiveAdLink(id: string): Promise<SimpleResult> {
 
 export async function saveTracking(input: unknown): Promise<SaveTrackingResult> {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("ads.actions");
   const parsed = trackingSchema.safeParse(input);
   if (!parsed.success) {
     const fieldErrors: TrackingErrors = {};
@@ -86,7 +88,7 @@ export async function saveTracking(input: unknown): Promise<SaveTrackingResult> 
       const k = i.path[0] as keyof TrackingErrors;
       if (k && !fieldErrors[k]) fieldErrors[k] = i.message;
     }
-    return { ok: false, message: "Periksa kembali isian Anda", fieldErrors };
+    return { ok: false, message: t("checkInput"), fieldErrors };
   }
   const v = parsed.data;
   const row = {
@@ -111,7 +113,7 @@ export async function saveTracking(input: unknown): Promise<SaveTrackingResult> 
   }
   if (failure) {
     console.error("[iklan] gagal menyimpan pixel", failure);
-    return { ok: false, message: GENERIC };
+    return { ok: false, message: t("generic") };
   }
   if (merchant.username) revalidatePath(ROUTES.merchantPage(merchant.username));
   revalidatePath(ROUTES.ads);

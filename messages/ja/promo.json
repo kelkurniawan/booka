@@ -1,0 +1,186 @@
+{
+  "layout": {
+    "title": "プロモーション"
+  },
+  "tabs": {
+    "nav": "プロモーション",
+    "banner": "バナー",
+    "voucher": "バウチャー"
+  },
+  "meta": {
+    "banner": "バナー",
+    "voucher": "バウチャー"
+  },
+  "upsell": {
+    "title": "Proプランの機能",
+    "description": "ProまたはStudioプランで、予約ページにプロモバナーや割引バウチャーを設置できます。",
+    "early": " 早期期間中は、すべての機能が無料です。",
+    "cta": "プランを見る"
+  },
+  "loadError": {
+    "banner": "バナーを読み込めませんでした。しばらくしてからページを再読み込みしてください。",
+    "voucher": "バウチャーを読み込めませんでした。しばらくしてからページを再読み込みしてください。"
+  },
+  "bannerActions": {
+    "checkInput": "入力内容をもう一度ご確認ください",
+    "maxLive": "同時に公開できるバナーは最大3件です。スケジュールを調整するか、下書きとして保存するか、他のバナーを先に終了してください。",
+    "voucherNotFound": "バウチャーは公開されていて、ご自身のものである必要があります。",
+    "serviceNotFound": "サービスが見つかりません。",
+    "saveFailed": "バナーを保存できませんでした。もう一度お試しください。",
+    "updated": "バナーを更新しました",
+    "created": "バナーを作成しました",
+    "deleteFailed": "バナーを削除できませんでした。もう一度お試しください。"
+  },
+  "bannerStatus": {
+    "Tayang": "公開中",
+    "Terjadwal": "予約済み",
+    "Selesai": "終了",
+    "Draf": "下書き"
+  },
+  "validity": {
+    "unlimited": "期限なし",
+    "sameMonth": "{start}〜{end}",
+    "range": "{start}〜{end}",
+    "from": "{date}から",
+    "until": "{date}まで"
+  },
+  "bannerList": {
+    "heading": "プロモバナーの管理",
+    "hint": "サービス一覧の上に表示されます。同時に公開できるバナーは最大 {max} 件です。",
+    "new": "新しいバナー",
+    "empty": "まだバナーがありません。最初のバナーを作成して、予約ページでプロモーションをお知らせしましょう。",
+    "order": "表示順",
+    "defaultLabel": "バナー",
+    "edit": "バナー「{label}」を編集",
+    "moveUp": "「{label}」を上へ",
+    "moveDown": "「{label}」を下へ",
+    "moveFailed": "バナーの順序を変更できませんでした。もう一度お試しください。",
+    "endedNote": "バナーは終了日を過ぎると自動的に非表示になります。",
+    "sheetEdit": "バナーを編集",
+    "sheetDescription": "予約ページのサービス一覧の上に表示されます。"
+  },
+  "bannerForm": {
+    "colors": {
+      "ACCENT": "テーマのアクセント",
+      "DARK": "ダーク",
+      "SOFT": "ソフト"
+    },
+    "targets": {
+      "NONE": "ボタンなし",
+      "VOUCHER": "公開バウチャー",
+      "SERVICE": "サービス",
+      "URL": "その他のリンク"
+    },
+    "uploadFailed": "画像をアップロードできませんでした。",
+    "previewTitleFallback": "バナーのタイトル",
+    "fromTemplate": "テンプレートから",
+    "uploadImage": "画像をアップロード",
+    "tag": "小さなラベル",
+    "title": "タイトル",
+    "body": "説明",
+    "color": "色",
+    "colorHint": "ページのテーマから取得しているため、文字のコントラストは確保されています。",
+    "image": "バナー画像",
+    "chosen": "選択済み：{name}",
+    "imageHint": "比率は3:1、1200 x 400 px以上。JPG、PNG、WebP に対応。",
+    "alt": "代替テキスト",
+    "altHint": "必須です。スクリーンリーダー向けに、画像内の文字を書いてください。",
+    "buttonTo": "ボタンのリンク先",
+    "cta": "ボタンのテキスト",
+    "voucher": "バウチャー",
+    "chooseVoucher": "バウチャーを選択",
+    "voucherOption": "バウチャー {code}",
+    "noPublicVoucher": "公開バウチャーはまだありません。",
+    "service": "サービス",
+    "chooseService": "サービスを選択",
+    "serviceOption": "サービス：{name}",
+    "link": "リンク",
+    "start": "公開開始日",
+    "end": "終了日",
+    "previewPhone": "スマートフォンでのプレビュー",
+    "pickImage": "画像を選択するとプレビューが表示されます。",
+    "saveDraft": "下書きを保存",
+    "saveSchedule": "保存してスケジュール",
+    "delete": "削除",
+    "deleted": "バナーを削除しました",
+    "deleteFailed": "バナーを削除できませんでした。",
+    "deleteTitle": "このバナーを削除しますか？",
+    "deleteDescription": "バナーは予約ページからすぐに消え、元に戻せません。",
+    "cancel": "キャンセル",
+    "deleteConfirm": "バナーを削除"
+  },
+  "voucherActions": {
+    "checkInput": "入力内容をもう一度ご確認ください",
+    "serviceMissing": "見つからないサービスがあります。",
+    "codeTaken": "このコードは他のバウチャーですでに使われています。",
+    "saveFailed": "バウチャーを保存できませんでした。もう一度お試しください。",
+    "updated": "バウチャーを更新しました",
+    "created": "バウチャーを作成しました",
+    "deleteFailed": "バウチャーを削除できませんでした。もう一度お試しください。"
+  },
+  "voucherStatus": {
+    "Aktif": "有効",
+    "Terjadwal": "予約済み",
+    "Berakhir": "期限切れ",
+    "Habis": "使い切り"
+  },
+  "voucherSummary": {
+    "percent": "{value}% 割引",
+    "maxDiscount": "、最大 {amount}",
+    "fixed": "{amount} 引き",
+    "minSpend": "、最低 {amount}"
+  },
+  "voucherList": {
+    "heading": "すべてのバウチャー",
+    "description": "お客様が予約時に入力する割引コードです。",
+    "monthStats": "今月は {count} 件のバウチャー利用予約で、合計 {amount} を割引しました。",
+    "create": "バウチャーを作成",
+    "empty": "まだバウチャーがありません。お客様向けの最初の割引コードを作成しましょう。",
+    "colCode": "コード",
+    "colDiscount": "割引",
+    "colUsed": "利用数",
+    "colValid": "有効期間",
+    "colStatus": "ステータス",
+    "edit": "バウチャー {code} を編集",
+    "usedOf": "{used} / {quota}",
+    "public": "ページに表示",
+    "secret": "シークレットコード",
+    "sheetEdit": "バウチャーを編集"
+  },
+  "voucherForm": {
+    "scopeMin": "サービスを1つ以上選択してください",
+    "example": "例：{name} {price} が {final} になります（{saved} お得）。",
+    "code": "コード",
+    "random": "ランダム",
+    "codeHint": "4〜16文字の英数字。大文字と小文字は区別されません。",
+    "kind": "割引の種類",
+    "percent": "パーセント",
+    "fixed": "定額",
+    "valuePercent": "パーセント",
+    "valueFixed": "金額（Rp）",
+    "maxDiscount": "最大割引額",
+    "noLimit": "上限なし",
+    "minSpend": "最低利用額",
+    "noMin": "最低額なし",
+    "appliesTo": "対象",
+    "allServices": "すべてのサービス",
+    "someServices": "一部を選択…",
+    "noActiveServices": "有効なサービスはまだありません。",
+    "quota": "利用上限",
+    "start": "開始日",
+    "end": "終了日",
+    "onePerPhone": "WhatsApp番号ごとに1回まで",
+    "newOnly": "新規のお客様のみ",
+    "showOnPage": "予約ページに表示",
+    "publicHint": "お客様は予約の最後のステップでこのバウチャーを確認できます。",
+    "secretHint": "シークレットコード：コードを入力したお客様だけがこのバウチャーを使えます。6文字以上です。",
+    "payNote": "前金のサービス：前金は割引後の価格から計算されます。現地払い：割引は予約に記録されるため、スタッフが正しい金額を請求できます。",
+    "save": "バウチャーを保存",
+    "cancel": "キャンセル",
+    "delete": "バウチャーを削除",
+    "deleted": "バウチャーを削除しました",
+    "deleteFailed": "バウチャーを削除できませんでした。",
+    "deleteTitle": "バウチャー {code} を削除しますか？",
+    "deleteDescription": "お客様はこのバウチャーを使えなくなります。過去の予約には割引がそのまま残ります。"
+  }
+}

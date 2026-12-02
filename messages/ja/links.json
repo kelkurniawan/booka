@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "リンクとSNS"
+  },
+  "header": {
+    "title": "リンクとSNS",
+    "description": "InstagramとTikTokのプロフィール用のワンページ：大切なリンクが予約ボタンの上に表示されます。"
+  },
+  "loadError": "リンクを読み込めませんでした。しばらくしてからページを再読み込みしてください。",
+  "actions": {
+    "checkInput": "入力内容をもう一度ご確認ください",
+    "saveFailed": "変更を保存できませんでした。しばらくしてからもう一度お試しください。"
+  },
+  "editor": {
+    "urlError": "アドレスは完全な形で https:// から始めてください。例：https://maps.app.goo.gl/...",
+    "placement": {
+      "BEFORE_SERVICES": "サービス一覧の上",
+      "AFTER_SERVICES": "サービス一覧の下",
+      "END": "一番下（FAQの後）"
+    },
+    "checkInput": "入力内容をもう一度ご確認ください",
+    "saved": "リンクを保存しました",
+    "hiddenNotice": "リンクセクションは現在「外観」で非表示になっています。",
+    "hiddenAction": "外観で設定",
+    "heading": "リンク",
+    "count": "{count} / {max}",
+    "empty": "まだリンクがありません。ポートフォリオ、料金表、スタジオの場所などを追加すると、プロフィールから来たお客様がすぐに見つけられます。",
+    "moveUp": "「{label}」を上へ",
+    "moveDown": "「{label}」を下へ",
+    "linkText": "リンクのテキスト {n}",
+    "linkUrl": "リンクのアドレス {n}",
+    "labelRequired": "ボタン名を入力してください",
+    "show": "表示",
+    "delete": "削除",
+    "deleteLabel": "「{label}」を削除",
+    "newLabel": "新しいリンク",
+    "add": "リンクを追加",
+    "iconHint": "アイコンはアドレスから自動的に選ばれます：Instagram、TikTok、WhatsApp、Google Maps、Google Drive、または通常のリンクアイコン。",
+    "socialTitle": "店名の下のSNSアイコン",
+    "showSocial": "InstagramとTikTokのアイコンを表示",
+    "showWhatsapp": "予約ページにWhatsAppアイコンを表示",
+    "whatsappNote": "ページを開いた人なら誰でも、あなたのWhatsApp番号を見られるようになります。",
+    "contactFrom": "設定の連絡先から取得：{contacts}。",
+    "contactNone": "表示できる連絡先はまだありません。",
+    "changeInSettings": "設定で変更",
+    "placementTitle": "リンクの位置",
+    "orderNote": "すべてのセクションの順序は<link>外観</link>でも設定できます。",
+    "previewAria": "ページのプレビュー",
+    "preview": "プレビュー",
+    "servicesPlaceholder": "サービス一覧"
+  }
+}

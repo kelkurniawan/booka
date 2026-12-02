@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -16,7 +17,9 @@ const FIELDS = new Set<string>([
   "starts_on", "ends_on", "one_per_phone", "new_customer_only", "is_public",
 ]);
 
-function toFieldErrors(error: z.ZodError): VoucherFormState {
+type T = Awaited<ReturnType<typeof getTranslations<"promo.voucherActions">>>;
+
+function toFieldErrors(error: z.ZodError, t: T): VoucherFormState {
   const fieldErrors: NonNullable<VoucherFormState["fieldErrors"]> = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -24,10 +27,11 @@ function toFieldErrors(error: z.ZodError): VoucherFormState {
       fieldErrors[key as keyof VoucherFormInput] ??= issue.message;
     }
   }
-  return { status: "error", message: "Periksa kembali isian Anda", fieldErrors };
+  return { status: "error", message: t("checkInput"), fieldErrors };
 }
 
 export async function saveVoucher(_prev: VoucherFormState, formData: FormData): Promise<VoucherFormState> {
+  const t = await getTranslations("promo.voucherActions");
   const parsed = voucherFormSchema.safeParse({
     code: formData.get("code") ?? "",
     kind: formData.get("kind"),
@@ -43,7 +47,7 @@ export async function saveVoucher(_prev: VoucherFormState, formData: FormData): 
     new_customer_only: formData.get("new_customer_only"),
     is_public: formData.get("is_public"),
   });
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const { user } = await requireMerchant();
   const supabase = await createClient();
@@ -58,8 +62,8 @@ export async function saveVoucher(_prev: VoucherFormState, formData: FormData): 
     if ((owned ?? []).length !== parsed.data.service_ids.length) {
       return {
         status: "error",
-        message: "Periksa kembali isian Anda",
-        fieldErrors: { service_ids: "Ada layanan yang tidak ditemukan." },
+        message: t("checkInput"),
+        fieldErrors: { service_ids: t("serviceMissing") },
       };
     }
   }
@@ -74,8 +78,8 @@ export async function saveVoucher(_prev: VoucherFormState, formData: FormData): 
     if (error.code === "23505") {
       return {
         status: "error",
-        message: "Periksa kembali isian Anda",
-        fieldErrors: { code: "Kode ini sudah dipakai voucher lain." },
+        message: t("checkInput"),
+        fieldErrors: { code: t("codeTaken") },
       };
     }
     // P0001: trigger enforce_promo_tier (paket Starter).
@@ -83,20 +87,21 @@ export async function saveVoucher(_prev: VoucherFormState, formData: FormData): 
     // BK058: voucher masih menjadi target banner, tidak boleh dijadikan rahasia.
     if (error.code === "BK058") return { status: "error", message: mapBookingError(error.code).message };
     console.error("[promosi/voucher] gagal menyimpan voucher", { userId: user.id, error });
-    return { status: "error", message: "Gagal menyimpan voucher. Coba lagi." };
+    return { status: "error", message: t("saveFailed") };
   }
 
   revalidatePath(ROUTES.promoVouchers);
-  return { status: "success", message: id ? "Voucher diperbarui" : "Voucher dibuat" };
+  return { status: "success", message: id ? t("updated") : t("created") };
 }
 
 export async function deleteVoucher(id: string): Promise<{ ok: boolean; message?: string }> {
   const { user } = await requireMerchant();
+  const t = await getTranslations("promo.voucherActions");
   const supabase = await createClient();
   const { error } = await supabase.from("vouchers").delete().eq("id", id).eq("merchant_id", user.id);
   if (error) {
     console.error("[promosi/voucher] gagal menghapus voucher", { userId: user.id, error });
-    return { ok: false, message: "Gagal menghapus voucher. Coba lagi." };
+    return { ok: false, message: t("deleteFailed") };
   }
   revalidatePath(ROUTES.promoVouchers);
   return { ok: true };

@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "链接与社交媒体"
+  },
+  "header": {
+    "title": "链接与社交媒体",
+    "description": "一个页面搞定 Instagram 和 TikTok 简介：您的重要链接会显示在预约按钮上方。"
+  },
+  "loadError": "暂时无法加载链接。请稍后刷新页面。",
+  "actions": {
+    "checkInput": "请重新检查您填写的内容",
+    "saveFailed": "更改保存失败。请稍后再试。"
+  },
+  "editor": {
+    "urlError": "地址必须完整并以 https:// 开头，例如 https://maps.app.goo.gl/...",
+    "placement": {
+      "BEFORE_SERVICES": "服务列表上方",
+      "AFTER_SERVICES": "服务列表下方",
+      "END": "最底部，位于常见问题之后"
+    },
+    "checkInput": "请重新检查您填写的内容",
+    "saved": "链接已保存",
+    "hiddenNotice": "链接部分目前在“外观”中被隐藏。",
+    "hiddenAction": "前往“外观”设置",
+    "heading": "链接",
+    "count": "{count} / {max}",
+    "empty": "还没有链接。添加作品集、价目表或工作室位置，让从简介进来的客户一眼就能找到。",
+    "moveUp": "上移 {label}",
+    "moveDown": "下移 {label}",
+    "linkText": "链接文字 {n}",
+    "linkUrl": "链接地址 {n}",
+    "labelRequired": "请填写按钮名称",
+    "show": "显示",
+    "delete": "删除",
+    "deleteLabel": "删除 {label}",
+    "newLabel": "新链接",
+    "add": "添加链接",
+    "iconHint": "图标会根据地址自动选择：Instagram、TikTok、WhatsApp、Google Maps、Google Drive，或普通链接图标。",
+    "socialTitle": "业务名称下方的社交媒体图标",
+    "showSocial": "显示 Instagram 和 TikTok 图标",
+    "showWhatsapp": "在预约页面显示 WhatsApp 图标",
+    "whatsappNote": "任何打开该页面的人都能看到您的 WhatsApp 号码。",
+    "contactFrom": "取自“设置”中的联系方式：{contacts}。",
+    "contactNone": "暂无可显示的联系方式。",
+    "changeInSettings": "前往“设置”修改",
+    "placementTitle": "链接位置",
+    "orderNote": "所有部分的顺序也可以在<link>“外观”</link>中设置。",
+    "previewAria": "页面预览",
+    "preview": "预览",
+    "servicesPlaceholder": "服务列表"
+  }
+}

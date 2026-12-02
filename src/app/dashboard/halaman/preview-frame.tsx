@@ -80,8 +80,9 @@ export function AppearancePreview({
               <div key={key} className="contents">
           {services.length > 0 ? (
             <section className="flex flex-col gap-4">
+              {/* Preview halaman publik: tetap Indonesia sampai rilis 2. */}
               <h2 className="text-sm font-medium">
-                Layanan
+                {/* i18n-ignore */}Layanan
               </h2>
               <div className="flex flex-col gap-3">
                 {services.map((service, index) => (
@@ -97,12 +98,12 @@ export function AppearancePreview({
                 ))}
               </div>
               <Button type="button" tabIndex={-1} aria-hidden className={CTA_BUTTON_CLASS}>
-                Pilih jadwal
+                {/* i18n-ignore */}Pilih jadwal
               </Button>
             </section>
           ) : (
             <p className="text-muted-foreground text-center text-sm">
-              Belum ada layanan aktif untuk ditampilkan.
+              {/* i18n-ignore */}Belum ada layanan aktif untuk ditampilkan.
             </p>
           )}
               </div>
@@ -111,7 +112,7 @@ export function AppearancePreview({
 
           {showWatermark ? (
             <span className="text-muted-foreground mt-auto self-center text-xs">
-              Dibuat dengan Marky
+              {/* i18n-ignore */}Dibuat dengan Marky
             </span>
           ) : null}
         </BookingPageShell>

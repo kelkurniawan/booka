@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { requireMerchant } from "@/lib/auth/session";
 import { linksErrorMessage } from "@/lib/funnel/links-errors";
@@ -20,8 +21,9 @@ export type SaveLinksResult = { ok: true } | { ok: false; message: string };
 
 export async function saveMerchantLinks(input: SaveLinksInput): Promise<SaveLinksResult> {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("links.actions");
   const parsed = saveLinksInputSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Periksa kembali isian Anda" };
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? t("checkInput") };
 
   const supabase = await createClient();
   const { data: theme, error: themeError } = await supabase
@@ -31,7 +33,7 @@ export async function saveMerchantLinks(input: SaveLinksInput): Promise<SaveLink
     .maybeSingle();
   if (themeError) {
     console.error("[tautan] gagal memuat urutan bagian", themeError);
-    return { ok: false, message: "Perubahan gagal disimpan. Coba lagi sebentar lagi." };
+    return { ok: false, message: t("saveFailed") };
   }
 
   const { error } = await supabase.rpc("save_merchant_links", {

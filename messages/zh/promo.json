@@ -1,0 +1,186 @@
+{
+  "layout": {
+    "title": "促销"
+  },
+  "tabs": {
+    "nav": "促销",
+    "banner": "横幅",
+    "voucher": "优惠券"
+  },
+  "meta": {
+    "banner": "横幅",
+    "voucher": "优惠券"
+  },
+  "upsell": {
+    "title": "Pro 套餐功能",
+    "description": "使用 Pro 或 Studio 套餐，即可在预约页面添加促销横幅和折扣优惠券。",
+    "early": " 在早期阶段，所有功能均免费。",
+    "cta": "查看套餐"
+  },
+  "loadError": {
+    "banner": "暂时无法加载横幅。请稍后刷新页面。",
+    "voucher": "暂时无法加载优惠券。请稍后刷新页面。"
+  },
+  "bannerActions": {
+    "checkInput": "请重新检查您填写的内容",
+    "maxLive": "同时最多只能展示 3 个横幅。请调整排期、保存为草稿，或先结束其他横幅。",
+    "voucherNotFound": "优惠券必须是公开的，且属于您。",
+    "serviceNotFound": "未找到该服务。",
+    "saveFailed": "横幅保存失败。请重试。",
+    "updated": "横幅已更新",
+    "created": "横幅已创建",
+    "deleteFailed": "横幅删除失败。请重试。"
+  },
+  "bannerStatus": {
+    "Tayang": "展示中",
+    "Terjadwal": "已排期",
+    "Selesai": "已结束",
+    "Draf": "草稿"
+  },
+  "validity": {
+    "unlimited": "不限",
+    "sameMonth": "{start}至{end}",
+    "range": "{start}至{end}",
+    "from": "自{date}起",
+    "until": "至{date}"
+  },
+  "bannerList": {
+    "heading": "管理促销横幅",
+    "hint": "显示在服务列表上方。同时最多展示 {max} 个横幅。",
+    "new": "新建横幅",
+    "empty": "还没有横幅。创建第一个横幅，在预约页面宣传促销活动。",
+    "order": "展示顺序",
+    "defaultLabel": "横幅",
+    "edit": "编辑横幅 {label}",
+    "moveUp": "上移 {label}",
+    "moveDown": "下移 {label}",
+    "moveFailed": "暂时无法更改横幅顺序。请重试。",
+    "endedNote": "横幅在结束日期之后会自动隐藏。",
+    "sheetEdit": "编辑横幅",
+    "sheetDescription": "显示在预约页面服务列表的上方。"
+  },
+  "bannerForm": {
+    "colors": {
+      "ACCENT": "主题强调色",
+      "DARK": "深色",
+      "SOFT": "柔和"
+    },
+    "targets": {
+      "NONE": "无按钮",
+      "VOUCHER": "公开优惠券",
+      "SERVICE": "服务",
+      "URL": "其他链接"
+    },
+    "uploadFailed": "图片上传失败。",
+    "previewTitleFallback": "横幅标题",
+    "fromTemplate": "使用模板",
+    "uploadImage": "上传图片",
+    "tag": "小标签",
+    "title": "标题",
+    "body": "说明",
+    "color": "颜色",
+    "colorHint": "取自您的页面主题，文字对比度已确保可读。",
+    "image": "横幅图片",
+    "chosen": "已选择：{name}",
+    "imageHint": "3:1 比例，至少 1200 x 400 像素。JPG、PNG 或 WebP。",
+    "alt": "替代文字",
+    "altHint": "必填。请写出图片中的文字内容，供读屏软件使用。",
+    "buttonTo": "按钮跳转到",
+    "cta": "按钮文字",
+    "voucher": "优惠券",
+    "chooseVoucher": "选择优惠券",
+    "voucherOption": "优惠券 {code}",
+    "noPublicVoucher": "还没有公开优惠券。",
+    "service": "服务",
+    "chooseService": "选择服务",
+    "serviceOption": "服务：{name}",
+    "link": "链接",
+    "start": "开始展示",
+    "end": "结束",
+    "previewPhone": "手机预览",
+    "pickImage": "选择图片即可查看预览。",
+    "saveDraft": "保存草稿",
+    "saveSchedule": "保存并排期",
+    "delete": "删除",
+    "deleted": "横幅已删除",
+    "deleteFailed": "横幅删除失败。",
+    "deleteTitle": "删除此横幅？",
+    "deleteDescription": "横幅会立即从预约页面消失，且无法恢复。",
+    "cancel": "取消",
+    "deleteConfirm": "删除横幅"
+  },
+  "voucherActions": {
+    "checkInput": "请重新检查您填写的内容",
+    "serviceMissing": "有些服务未找到。",
+    "codeTaken": "此代码已被其他优惠券使用。",
+    "saveFailed": "优惠券保存失败。请重试。",
+    "updated": "优惠券已更新",
+    "created": "优惠券已创建",
+    "deleteFailed": "优惠券删除失败。请重试。"
+  },
+  "voucherStatus": {
+    "Aktif": "有效",
+    "Terjadwal": "已排期",
+    "Berakhir": "已过期",
+    "Habis": "已用完"
+  },
+  "voucherSummary": {
+    "percent": "{value}% 折扣",
+    "maxDiscount": "，最高 {amount}",
+    "fixed": "减 {amount}",
+    "minSpend": "，满 {amount}"
+  },
+  "voucherList": {
+    "heading": "全部优惠券",
+    "description": "客户在预约时输入的折扣代码。",
+    "monthStats": "本月已发放 {amount} 折扣，来自 {count} 个使用了优惠券的预约。",
+    "create": "创建优惠券",
+    "empty": "还没有优惠券。为您的客户创建第一个折扣代码吧。",
+    "colCode": "代码",
+    "colDiscount": "优惠",
+    "colUsed": "已使用",
+    "colValid": "有效期",
+    "colStatus": "状态",
+    "edit": "编辑优惠券 {code}",
+    "usedOf": "{used} / {quota}",
+    "public": "显示在页面上",
+    "secret": "保密代码",
+    "sheetEdit": "编辑优惠券"
+  },
+  "voucherForm": {
+    "scopeMin": "请至少选择一项服务",
+    "example": "示例：{name} {price} 变为 {final}（节省 {saved}）。",
+    "code": "代码",
+    "random": "随机生成",
+    "codeHint": "4 至 16 个字母或数字，不区分大小写。",
+    "kind": "优惠类型",
+    "percent": "百分比",
+    "fixed": "固定金额",
+    "valuePercent": "百分比",
+    "valueFixed": "金额（Rp）",
+    "maxDiscount": "最高优惠",
+    "noLimit": "不限",
+    "minSpend": "最低消费",
+    "noMin": "无最低额",
+    "appliesTo": "适用于",
+    "allServices": "全部服务",
+    "someServices": "选择部分…",
+    "noActiveServices": "还没有启用的服务。",
+    "quota": "总名额",
+    "start": "开始",
+    "end": "结束",
+    "onePerPhone": "每个 WhatsApp 号码限用一次",
+    "newOnly": "仅限新客户",
+    "showOnPage": "显示在预约页面",
+    "publicHint": "客户会在预约的最后一步看到此优惠券。",
+    "secretHint": "保密代码：只有输入该代码的客户才能使用此优惠券。至少 6 个字符。",
+    "payNote": "定金服务：定金按折扣后的价格计算。到店支付：折扣会记录在预约中，以便员工收取正确的价格。",
+    "save": "保存优惠券",
+    "cancel": "取消",
+    "delete": "删除优惠券",
+    "deleted": "优惠券已删除",
+    "deleteFailed": "优惠券删除失败。",
+    "deleteTitle": "删除优惠券 {code}？",
+    "deleteDescription": "客户将无法再使用它。过往预约仍保留其折扣。"
+  }
+}

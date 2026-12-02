@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "Tautan dan sosmed"
+  },
+  "header": {
+    "title": "Tautan dan sosmed",
+    "description": "Satu halaman untuk bio Instagram dan TikTok: tautan penting Anda tampil di atas tombol booking."
+  },
+  "loadError": "Tautan belum bisa dimuat. Muat ulang halaman sebentar lagi.",
+  "actions": {
+    "checkInput": "Periksa kembali isian Anda",
+    "saveFailed": "Perubahan gagal disimpan. Coba lagi sebentar lagi."
+  },
+  "editor": {
+    "urlError": "Alamat harus lengkap dan diawali https://, misalnya https://maps.app.goo.gl/...",
+    "placement": {
+      "BEFORE_SERVICES": "Di atas daftar layanan",
+      "AFTER_SERVICES": "Di bawah daftar layanan",
+      "END": "Paling bawah, setelah FAQ"
+    },
+    "checkInput": "Periksa kembali isian Anda",
+    "saved": "Tautan tersimpan",
+    "hiddenNotice": "Bagian Tautan sedang disembunyikan di Tampilan.",
+    "hiddenAction": "Atur di Tampilan",
+    "heading": "Tautan",
+    "count": "{count} dari {max}",
+    "empty": "Belum ada tautan. Tambahkan portofolio, daftar harga, atau lokasi studio supaya pelanggan dari bio langsung menemukannya.",
+    "moveUp": "Naikkan {label}",
+    "moveDown": "Turunkan {label}",
+    "linkText": "Teks tautan {n}",
+    "linkUrl": "Alamat tautan {n}",
+    "labelRequired": "Isi nama tombol",
+    "show": "Tampil",
+    "delete": "Hapus",
+    "deleteLabel": "Hapus {label}",
+    "newLabel": "Tautan baru",
+    "add": "Tambah tautan",
+    "iconHint": "Ikon dipilih otomatis dari alamatnya: Instagram, TikTok, WhatsApp, Google Maps, Google Drive, atau ikon tautan biasa.",
+    "socialTitle": "Ikon sosmed di bawah nama usaha",
+    "showSocial": "Tampilkan ikon Instagram dan TikTok",
+    "showWhatsapp": "Tampilkan ikon WhatsApp di halaman booking",
+    "whatsappNote": "Nomor WhatsApp Anda jadi terlihat oleh siapa pun yang membuka halaman.",
+    "contactFrom": "Diambil dari kontak di Pengaturan: {contacts}. ",
+    "contactNone": "Belum ada kontak yang bisa ditampilkan. ",
+    "changeInSettings": "Ubah di Pengaturan",
+    "placementTitle": "Letak tautan",
+    "orderNote": "Urutan semua bagian juga bisa diatur di <link>Tampilan</link>.",
+    "previewAria": "Pratinjau halaman",
+    "preview": "Pratinjau",
+    "servicesPlaceholder": "Daftar layanan"
+  }
+}

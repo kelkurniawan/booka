@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -17,10 +18,9 @@ const FIELDS = new Set<string>([
   "target_voucher_id", "target_service_id", "target_url", "starts_on", "ends_on", "published",
 ]);
 
-const PESAN_BATAS_TAYANG =
-  "Maksimal 3 banner tayang bersamaan. Atur jadwalnya, simpan sebagai draf, atau selesaikan banner lain dulu.";
+type T = Awaited<ReturnType<typeof getTranslations<"promo.bannerActions">>>;
 
-function toFieldErrors(error: z.ZodError): BannerFormState {
+function toFieldErrors(error: z.ZodError, t: T): BannerFormState {
   const fieldErrors: NonNullable<BannerFormState["fieldErrors"]> = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -28,18 +28,19 @@ function toFieldErrors(error: z.ZodError): BannerFormState {
       fieldErrors[key as keyof BannerFormInput] ??= issue.message;
     }
   }
-  return { status: "error", message: "Periksa kembali isian Anda", fieldErrors };
+  return { status: "error", message: t("checkInput"), fieldErrors };
 }
 
-const fieldError = (field: keyof BannerFormInput, message: string): BannerFormState => ({
+const fieldError = (field: keyof BannerFormInput, message: string, t: T): BannerFormState => ({
   status: "error",
-  message: "Periksa kembali isian Anda",
+  message: t("checkInput"),
   fieldErrors: { [field]: message },
 });
 
 export async function saveBanner(_prev: BannerFormState, formData: FormData): Promise<BannerFormState> {
+  const t = await getTranslations("promo.bannerActions");
   const parsed = bannerFormSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const { user } = await requireMerchant();
   const supabase = await createClient();
@@ -61,7 +62,7 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
       .eq("merchant_id", user.id)
       .eq("visibility", "PUBLIC")
       .maybeSingle();
-    if (!data) return fieldError("target_voucher_id", "Voucher harus publik dan milik Anda.");
+    if (!data) return fieldError("target_voucher_id", t("voucherNotFound"), t);
   }
   if (input.target_service_id) {
     const { data } = await supabase
@@ -70,7 +71,7 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
       .eq("id", input.target_service_id)
       .eq("merchant_id", user.id)
       .maybeSingle();
-    if (!data) return fieldError("target_service_id", "Layanan tidak ditemukan.");
+    if (!data) return fieldError("target_service_id", t("serviceNotFound"), t);
   }
 
   const row = bannerFormToRow(input);
@@ -93,17 +94,17 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
   }
 
   if (error) {
-    if (error.code === "PR001") return { status: "error", message: PESAN_BATAS_TAYANG };
+    if (error.code === "PR001") return { status: "error", message: t("maxLive") };
     // P0001: trigger enforce_promo_tier (paket Starter).
     if (error.code === "P0001") return { status: "error", message: error.message };
     if (error.code === "BK057") return { status: "error", message: mapBookingError(error.code).message };
     if (error.code === "23514" && error.message.includes("merchant_banners_image_path")) return { status: "error", message: PESAN_PATH_TIDAK_VALID };
     console.error("[promosi/banner] gagal menyimpan banner", { userId: user.id, error });
-    return { status: "error", message: "Gagal menyimpan banner. Coba lagi." };
+    return { status: "error", message: t("saveFailed") };
   }
 
   revalidatePath(ROUTES.promoBanners);
-  return { status: "success", message: id ? "Banner diperbarui" : "Banner dibuat" };
+  return { status: "success", message: id ? t("updated") : t("created") };
 }
 
 /** Mengembalikan `imagePath` supaya klien menghapus berkasnya dari Storage setelah baris terhapus. */
@@ -111,6 +112,7 @@ export async function deleteBanner(
   id: string,
 ): Promise<{ ok: boolean; message?: string; imagePath?: string | null }> {
   const { user } = await requireMerchant();
+  const t = await getTranslations("promo.bannerActions");
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("merchant_banners")
@@ -121,7 +123,7 @@ export async function deleteBanner(
   const { error } = await supabase.from("merchant_banners").delete().eq("id", id).eq("merchant_id", user.id);
   if (error) {
     console.error("[promosi/banner] gagal menghapus banner", { userId: user.id, error });
-    return { ok: false, message: "Gagal menghapus banner. Coba lagi." };
+    return { ok: false, message: t("deleteFailed") };
   }
   revalidatePath(ROUTES.promoBanners);
   return { ok: true, imagePath: existing?.image_path ?? null };

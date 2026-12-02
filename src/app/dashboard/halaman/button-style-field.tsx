@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,11 +11,7 @@ import { buttonContrastMessage } from "@/lib/theme/contrast";
 import type { ResolvedTheme } from "@/lib/theme/types";
 import type { ButtonStyle } from "@/types/database";
 
-const GAYA: { nilai: ButtonStyle; label: string }[] = [
-  { nilai: "FILLED", label: "Penuh" },
-  { nilai: "OUTLINE", label: "Garis" },
-  { nilai: "SOFT", label: "Lembut" },
-];
+const GAYA: ButtonStyle[] = ["FILLED", "OUTLINE", "SOFT"];
 
 export function ButtonStyleField({
   value,
@@ -27,15 +24,17 @@ export function ButtonStyleField({
   theme: ResolvedTheme;
   onChange: (value: ButtonStyle) => void;
 }) {
+  const t = useTranslations("page.buttonStyle");
+  const tp = useTranslations("page");
   return (
     <section className="flex flex-col gap-2">
       <h2 className="flex items-center gap-2 text-sm font-medium">
-        Gaya tombol
+        {t("title")}
         {locked ? (
           <Link href={ROUTES.billing} className="inline-flex items-center gap-1">
             <Badge variant="secondary" className="gap-1">
               <Lock className="size-3" />
-              Pro
+              {tp("pro")}
             </Badge>
           </Link>
         ) : null}
@@ -43,15 +42,15 @@ export function ButtonStyleField({
       <div className="flex gap-2">
         {GAYA.map((gaya) => (
           <Button
-            key={gaya.nilai}
+            key={gaya}
             type="button"
             className="min-h-11"
-            variant={value === gaya.nilai ? "default" : "outline"}
-            aria-pressed={value === gaya.nilai}
-            disabled={locked && gaya.nilai !== "FILLED"}
-            onClick={() => onChange(gaya.nilai)}
+            variant={value === gaya ? "default" : "outline"}
+            aria-pressed={value === gaya}
+            disabled={locked && gaya !== "FILLED"}
+            onClick={() => onChange(gaya)}
           >
-            {gaya.label}
+            {t(gaya)}
           </Button>
         ))}
       </div>

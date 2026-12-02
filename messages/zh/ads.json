@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "title": "广告"
+  },
+  "header": {
+    "title": "广告",
+    "descriptionPixel": "安装像素，让 Meta、TikTok 和 Google 知道哪些广告带来了预约。",
+    "descriptionLinks": "每个广告或渠道一个链接，让您知道哪些带来了预约。"
+  },
+  "tabs": {
+    "nav": "广告",
+    "links": "广告链接",
+    "pixel": "像素"
+  },
+  "loadError": "暂时无法加载{what}。请稍后刷新页面。",
+  "loadWhat": {
+    "pixel": "像素设置",
+    "links": "广告链接"
+  },
+  "voucherPercent": "{code}，{value}% 折扣",
+  "voucherFixed": "{code}，减 {amount}",
+  "channels": {
+    "IG_BIO": "Instagram 简介",
+    "META_ADS": "Instagram 或 Facebook 广告",
+    "TIKTOK_ADS": "TikTok 广告",
+    "WA_STATUS": "WhatsApp 状态",
+    "OTHER": "其他"
+  },
+  "actions": {
+    "generic": "更改保存失败。请稍后再试。",
+    "checkInput": "请重新检查您填写的内容",
+    "voucherNotFound": "未找到该优惠券。请从您的列表中选择优惠券。"
+  },
+  "form": {
+    "title": "创建链接",
+    "name": "链接名称",
+    "nameHint": "（仅您可见）",
+    "namePlaceholder": "12 月毕业季 TikTok 广告",
+    "placedOn": "投放渠道",
+    "destination": "访客直接前往",
+    "home": "主页面",
+    "serviceOption": "服务：{name}",
+    "voucher": "附带优惠券",
+    "optional": "（可选）",
+    "noVoucher": "不附带优惠券",
+    "urlLabel": "待投放的链接",
+    "copied": "已复制",
+    "copy": "复制",
+    "fullLink": "带 UTM 的完整链接，用于 Ads Manager",
+    "cancel": "取消",
+    "save": "保存链接",
+    "saved": "链接已保存",
+    "copyFailed": "无法复制链接。请从上方的框中手动复制。",
+    "qrTitle": "用于打印的二维码",
+    "qrAria": "此链接的二维码",
+    "scanTo": "扫码直接前往{dest}。",
+    "scanToVoucher": "扫码直接前往{dest}，并自动附带优惠券。",
+    "destHome": "主页面",
+    "scanUnsaved": "请先保存链接，才能下载二维码。如果名称已被使用，最终地址可能会不同。"
+  },
+  "qr": {
+    "png": "下载 PNG",
+    "svg": "下载 SVG"
+  },
+  "table": {
+    "copied": "链接已复制",
+    "copyFailed": "无法复制链接",
+    "archived": "链接已归档",
+    "title": "已保存的链接",
+    "last30": "最近 30 天",
+    "empty": "还没有链接。先为您的 Instagram 简介创建一个，然后为每个广告再各创建一个。",
+    "colName": "名称",
+    "colPlaced": "投放渠道",
+    "colViews": "访问量",
+    "colBookings": "预约",
+    "colPaid": "已付款",
+    "colRevenue": "已付款营业额",
+    "colActions": "操作",
+    "copy": "复制",
+    "copyAria": "复制链接 {name}",
+    "qr": "二维码",
+    "qrAria": "查看 {name} 的二维码",
+    "archive": "归档",
+    "archiveAria": "归档 {name}",
+    "qrDialog": "{name} 的二维码",
+    "qrFor": "{name} 的二维码"
+  },
+  "pixel": {
+    "saved": "像素设置已保存",
+    "save": "保存",
+    "saving": "正在保存...",
+    "enable": "启用 {title} 像素",
+    "cards": {
+      "meta": {
+        "title": "Meta（Instagram 和 Facebook）",
+        "placeholder": "15 或 16 位数字",
+        "where": "位于 Events Manager 的 Data sources 部分。"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "placeholder": "20 位字母和数字",
+        "where": "位于 TikTok Events Manager 的 Web events 部分。"
+      },
+      "ga4": {
+        "title": "Google Analytics 4",
+        "placeholder": "G-XXXXXXXXXX",
+        "where": "位于“管理”中的“数据流”，选择网站数据流即可。"
+      }
+    },
+    "pixelId": "Pixel ID",
+    "measurementId": "Measurement ID",
+    "eventsTitle": "发送的事件",
+    "eventsNote": "Marky 发送标准事件名称，因此您可以直接将它们用作广告转化目标。",
+    "colPage": "在预约页面",
+    "colGa": "Google Analytics 4",
+    "events": {
+      "view": {
+        "what": "打开页面",
+        "note": "每次访问"
+      },
+      "service": {
+        "what": "选择服务",
+        "note": "包含服务名称和价格"
+      },
+      "checkout": {
+        "what": "继续填写个人信息",
+        "note": "已选择时间"
+      },
+      "booked": {
+        "what": "预约已创建",
+        "note": "包括到店支付的预约"
+      },
+      "paid": {
+        "what": "QRIS 付款成功",
+        "note": "包含以印尼盾计的金额"
+      }
+    },
+    "privacyTitle": "发送给广告平台的内容",
+    "privacyBody": "像素会加载在您的预约页面和付款页面上，不会加载在仪表盘中。Marky 只发送事件类型、服务名称和预约金额，不会发送客户的姓名、WhatsApp 号码和备注。如果您的广告账户启用了自动匹配，平台的脚本可能会读取表单内容。请在 Meta Events Manager 和 TikTok Events Manager 中关闭 Automatic Advanced Matching。请勿在已安装像素的 ?kode= 链接中放入保密优惠券代码，因为页面地址也会被发送给平台。",
+    "testTitle": "检查像素是否正常运行",
+    "testBody": "打开您的预约页面，然后查看 Meta Events Manager 或 TikTok Events Manager 中的 Test events 菜单。事件会在几秒内出现。",
+    "openPage": "打开我的预约页面",
+    "soon": "即将推出",
+    "soonBody": "从服务器发送事件（Conversions API），即使访客使用广告拦截器，事件也能被记录。"
+  }
+}

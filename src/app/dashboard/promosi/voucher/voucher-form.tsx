@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ export function VoucherForm({
   services: ServiceOption[];
   onDone: () => void;
 }) {
+  const t = useTranslations("promo.voucherForm");
   const [state, formAction, pending] = useActionState<VoucherFormState, FormData>(
     async (prev, formData) => {
       const result = await saveVoucher(prev, formData);
@@ -98,7 +100,12 @@ export function VoucherForm({
             service_ids: null,
           };
           const discount = computeDiscount(terms, Number(sample.price));
-          return `Contoh: ${sample.name} ${rp(Number(sample.price))} menjadi ${rp(Number(sample.price) - discount)} (hemat ${rp(discount)}).`;
+          return t("example", {
+            name: sample.name,
+            price: rp(Number(sample.price)),
+            final: rp(Number(sample.price) - discount),
+            saved: rp(discount),
+          });
         })()
       : null;
 
@@ -123,7 +130,7 @@ export function VoucherForm({
         onSubmit={(e) => {
           if (!scopeAll && serviceIds.length === 0) {
             e.preventDefault();
-            setScopeError("Pilih minimal satu layanan");
+            setScopeError(t("scopeMin"));
           }
         }}
         className="flex flex-col gap-5 px-4 pb-4">
@@ -140,7 +147,7 @@ export function VoucherForm({
         ) : null}
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="voucher-code">Kode</Label>
+          <Label htmlFor="voucher-code">{t("code")}</Label>
           <div className="flex gap-2">
             <Input
               id="voucher-code"
@@ -153,24 +160,24 @@ export function VoucherForm({
               className="min-h-11 font-mono"
             />
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setCode(randomVoucherCode())}>
-              Acak
+              {t("random")}
             </Button>
           </div>
-          <p className="text-muted-foreground text-sm">4 sampai 16 huruf atau angka. Tidak membedakan huruf besar kecil.</p>
+          <p className="text-muted-foreground text-sm">{t("codeHint")}</p>
           <FieldError message={errors.code} />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Jenis potongan</Label>
+          <Label>{t("kind")}</Label>
           <div className="flex gap-2">
-            {segment("PERCENT", "Persen")}
-            {segment("FIXED", "Nominal")}
+            {segment("PERCENT", t("percent"))}
+            {segment("FIXED", t("fixed"))}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="voucher-value">{kind === "PERCENT" ? "Persen" : "Nominal (Rp)"}</Label>
+            <Label htmlFor="voucher-value">{kind === "PERCENT" ? t("valuePercent") : t("valueFixed")}</Label>
             <Input
               id="voucher-value"
               name="value"
@@ -187,14 +194,14 @@ export function VoucherForm({
           </div>
           {kind === "PERCENT" ? (
             <div className="flex flex-col gap-2">
-              <Label htmlFor="voucher-max">Maks potongan</Label>
+              <Label htmlFor="voucher-max">{t("maxDiscount")}</Label>
               <Input
                 id="voucher-max"
                 name="max_discount"
                 type="number"
                 inputMode="numeric"
                 min={1}
-                placeholder="Tanpa batas"
+                placeholder={t("noLimit")}
                 value={maxDiscount}
                 onChange={(e) => setMaxDiscount(e.target.value)}
                 aria-invalid={!!errors.max_discount}
@@ -206,14 +213,14 @@ export function VoucherForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="voucher-min">Min transaksi</Label>
+          <Label htmlFor="voucher-min">{t("minSpend")}</Label>
           <Input
             id="voucher-min"
             name="min_spend"
             type="number"
             inputMode="numeric"
             min={1}
-            placeholder="Tanpa minimal"
+            placeholder={t("noMin")}
             value={minSpend}
             onChange={(e) => setMinSpend(e.target.value)}
             aria-invalid={!!errors.min_spend}
@@ -223,14 +230,14 @@ export function VoucherForm({
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Berlaku untuk</legend>
+          <legend className="mb-2 text-sm font-medium">{t("appliesTo")}</legend>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="radio" name="scope-choice" checked={scopeAll} onChange={() => { setScopeAll(true); setScopeError(undefined); }} />
-            Semua layanan
+            {t("allServices")}
           </label>
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="radio" name="scope-choice" checked={!scopeAll} onChange={() => setScopeAll(false)} />
-            Pilih beberapa…
+            {t("someServices")}
           </label>
           {!scopeAll ? (
             <div className="flex flex-col gap-1 pl-6">
@@ -250,7 +257,7 @@ export function VoucherForm({
                 </label>
               ))}
               {services.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Belum ada layanan aktif.</p>
+                <p className="text-muted-foreground text-sm">{t("noActiveServices")}</p>
               ) : null}
             </div>
           ) : null}
@@ -260,14 +267,14 @@ export function VoucherForm({
         {example ? <p className="text-muted-foreground text-sm">{example}</p> : null}
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="voucher-quota">Total kuota</Label>
+          <Label htmlFor="voucher-quota">{t("quota")}</Label>
           <Input
             id="voucher-quota"
             name="quota"
             type="number"
             inputMode="numeric"
             min={1}
-            placeholder="Tanpa batas"
+            placeholder={t("noLimit")}
             value={quota}
             onChange={(e) => setQuota(e.target.value)}
             aria-invalid={!!errors.quota}
@@ -278,7 +285,7 @@ export function VoucherForm({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="voucher-start">Mulai</Label>
+            <Label htmlFor="voucher-start">{t("start")}</Label>
             <Input
               id="voucher-start"
               name="starts_on"
@@ -291,7 +298,7 @@ export function VoucherForm({
             <FieldError message={errors.starts_on} />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="voucher-end">Selesai</Label>
+            <Label htmlFor="voucher-end">{t("end")}</Label>
             <Input
               id="voucher-end"
               name="ends_on"
@@ -307,42 +314,39 @@ export function VoucherForm({
 
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" name="one_per_phone" checked={onePerPhone} onChange={(e) => setOnePerPhone(e.target.checked)} />
-          Satu kali per nomor WhatsApp
+          {t("onePerPhone")}
         </label>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" name="new_customer_only" checked={newCustomerOnly} onChange={(e) => setNewCustomerOnly(e.target.checked)} />
-          Hanya untuk pelanggan baru
+          {t("newOnly")}
         </label>
 
         <div className="flex flex-col gap-1">
           <div className="flex min-h-11 items-center justify-between gap-3">
-            <Label htmlFor="voucher-public">Tampilkan di halaman booking</Label>
+            <Label htmlFor="voucher-public">{t("showOnPage")}</Label>
             <Switch id="voucher-public" checked={isPublic} onCheckedChange={setIsPublic} />
           </div>
           <p className="text-muted-foreground text-sm">
-            {isPublic
-              ? "Pelanggan melihat voucher ini di langkah terakhir booking."
-              : "Kode rahasia: hanya pelanggan yang mengetik kodenya yang bisa memakai voucher ini. Minimal 6 karakter."}
+            {isPublic ? t("publicHint") : t("secretHint")}
           </p>
           <FieldError message={errors.is_public} />
         </div>
 
         <p className="text-muted-foreground text-sm">
-          Layanan DP: DP dihitung dari harga setelah diskon. Bayar di tempat: diskon tercatat di booking agar staf
-          menagih harga yang benar.
+          {t("payNote")}
         </p>
 
         <div className="flex flex-col gap-2">
           <Button type="submit" disabled={pending} className="min-h-11">
             {pending ? <Spinner /> : null}
-            Simpan voucher
+            {t("save")}
           </Button>
           <Button type="button" variant="outline" onClick={onDone} className="min-h-11">
-            Batal
+            {t("cancel")}
           </Button>
           {voucher ? (
             <Button type="button" variant="destructive" onClick={() => setConfirmDelete(true)} className="min-h-11">
-              Hapus voucher
+              {t("delete")}
             </Button>
           ) : null}
         </div>
@@ -371,16 +375,17 @@ function DeleteDialog({
   onOpenChange: (open: boolean) => void;
   onDeleted: () => void;
 }) {
+  const t = useTranslations("promo.voucherForm");
   const [pending, startTransition] = useTransition();
 
   function handleDelete() {
     startTransition(async () => {
       const result = await deleteVoucher(voucher.id);
       if (result.ok) {
-        toast.success("Voucher dihapus");
+        toast.success(t("deleted"));
         onDeleted();
       } else {
-        toast.error(result.message ?? "Gagal menghapus voucher.");
+        toast.error(result.message ?? t("deleteFailed"));
       }
     });
   }
@@ -389,18 +394,18 @@ function DeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Hapus voucher {voucher.code}?</DialogTitle>
+          <DialogTitle>{t("deleteTitle", { code: voucher.code })}</DialogTitle>
           <DialogDescription>
-            Pelanggan tidak bisa memakainya lagi. Booking lama tetap menyimpan diskonnya.
+            {t("deleteDescription")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-            Batal
+            {t("cancel")}
           </Button>
           <Button variant="destructive" onClick={handleDelete} disabled={pending}>
             {pending ? <Spinner /> : null}
-            Hapus voucher
+            {t("delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

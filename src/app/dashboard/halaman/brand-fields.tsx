@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ImageUp, Loader2, Lock, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -57,14 +58,11 @@ export function BrandFields({
   onUpload: (kind: Jenis, file: File) => void;
   onRemove: (kind: Jenis) => void;
 }) {
+  const t = useTranslations("page.brand");
+  const tp = useTranslations("page");
   const baris: { kind: Jenis; judul: string; hint: string; url: string | null }[] = [
-    { kind: "logo", judul: "Logo", hint: "PNG, JPG, atau WebP. Dipotong persegi.", url: logoUrl },
-    {
-      kind: "cover",
-      judul: "Foto sampul",
-      hint: "Dipotong ke rasio 3:1, 1200 x 400 px.",
-      url: coverUrl,
-    },
+    { kind: "logo", judul: t("logo"), hint: t("logoHint"), url: logoUrl },
+    { kind: "cover", judul: t("cover"), hint: t("coverHint"), url: coverUrl },
   ];
   return (
     <div className="flex flex-col gap-5">
@@ -78,7 +76,7 @@ export function BrandFields({
                 <Link href={ROUTES.billing} className="inline-flex items-center gap-1">
                   <Badge variant="secondary" className="gap-1">
                     <Lock className="size-3" />
-                    Pro
+                    {tp("pro")}
                   </Badge>
                 </Link>
               ) : null}
@@ -98,7 +96,7 @@ export function BrandFields({
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Unggah
-                  label={url ? "Ganti" : "Unggah"}
+                  label={url ? t("replace") : t("upload")}
                   sibuk={busy === kind}
                   nonaktif={busy !== null || terkunci}
                   onFile={(file) => onUpload(kind, file)}
@@ -112,7 +110,7 @@ export function BrandFields({
                     onClick={() => onRemove(kind)}
                   >
                     <Trash2 className="size-4" />
-                    Hapus
+                    {t("remove")}
                   </Button>
                 ) : null}
               </div>

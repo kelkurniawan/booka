@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "Links and social"
+  },
+  "header": {
+    "title": "Links and social",
+    "description": "One page for your Instagram and TikTok bio: your important links appear above the booking button."
+  },
+  "loadError": "Links could not be loaded. Please reload the page in a moment.",
+  "actions": {
+    "checkInput": "Please check your entries again",
+    "saveFailed": "Changes could not be saved. Please try again in a moment."
+  },
+  "editor": {
+    "urlError": "The address must be complete and start with https://, for example https://maps.app.goo.gl/...",
+    "placement": {
+      "BEFORE_SERVICES": "Above the service list",
+      "AFTER_SERVICES": "Below the service list",
+      "END": "At the very bottom, after the FAQ"
+    },
+    "checkInput": "Please check your entries again",
+    "saved": "Links saved",
+    "hiddenNotice": "The Links section is currently hidden in Appearance.",
+    "hiddenAction": "Change in Appearance",
+    "heading": "Links",
+    "count": "{count} of {max}",
+    "empty": "No links yet. Add your portfolio, price list, or studio location so customers coming from your bio can find them right away.",
+    "moveUp": "Move {label} up",
+    "moveDown": "Move {label} down",
+    "linkText": "Link text {n}",
+    "linkUrl": "Link address {n}",
+    "labelRequired": "Enter the button name",
+    "show": "Show",
+    "delete": "Delete",
+    "deleteLabel": "Delete {label}",
+    "newLabel": "New link",
+    "add": "Add link",
+    "iconHint": "The icon is chosen automatically from the address: Instagram, TikTok, WhatsApp, Google Maps, Google Drive, or a regular link icon.",
+    "socialTitle": "Social icons below the business name",
+    "showSocial": "Show Instagram and TikTok icons",
+    "showWhatsapp": "Show the WhatsApp icon on the booking page",
+    "whatsappNote": "Your WhatsApp number becomes visible to anyone who opens the page.",
+    "contactFrom": "Taken from the contacts in Settings: {contacts}. ",
+    "contactNone": "There are no contacts to show yet. ",
+    "changeInSettings": "Change in Settings",
+    "placementTitle": "Link position",
+    "orderNote": "The order of all sections can also be set in <link>Appearance</link>.",
+    "previewAria": "Page preview",
+    "preview": "Preview",
+    "servicesPlaceholder": "Service list"
+  }
+}

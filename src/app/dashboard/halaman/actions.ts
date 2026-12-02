@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { requireMerchant } from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env/client";
@@ -18,10 +19,11 @@ import { replacedMediaPaths, THEME_MEDIA_KEYS } from "./theme-media";
  * berbahasa Indonesia dan sudah menyebut paket Pro, jadi pesannya diteruskan
  * apa adanya ketimbang ditulis ulang di sini dan berisiko berbeda.
  */
-function pesanDariError(error: { code?: string; message: string }): string {
-  return error.code === "P0001"
-    ? error.message
-    : "Perubahan gagal disimpan. Coba lagi sebentar lagi.";
+function pesanDariError(
+  error: { code?: string; message: string },
+  t: Awaited<ReturnType<typeof getTranslations<"page.actions">>>,
+): string {
+  return error.code === "P0001" ? error.message : t("saveFailed");
 }
 
 /**
@@ -40,6 +42,7 @@ export async function updateTheme(
   formData: FormData,
 ): Promise<AppearanceFormState> {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("page.actions");
 
   const parsed = themeSchema.safeParse({
     preset: formData.get("preset"),
@@ -103,7 +106,7 @@ export async function updateTheme(
     .upsert({ merchant_id: user.id, ...parsed.data }, { onConflict: "merchant_id" });
 
   if (error) {
-    return { status: "error", message: pesanDariError(error) };
+    return { status: "error", message: pesanDariError(error, t) };
   }
 
   // Dihapus hanya setelah simpan berhasil, supaya halaman publik tidak pernah
@@ -122,7 +125,7 @@ export async function updateTheme(
   }
 
   segarkan(merchant.username);
-  return { status: "success", message: "Tampilan tersimpan" };
+  return { status: "success", message: t("themeSaved") };
 }
 
 /**
@@ -135,6 +138,7 @@ export async function updateProfileMedia(
   formData: FormData,
 ): Promise<AppearanceFormState> {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("page.actions");
 
   const avatarUrl = String(formData.get("avatar_url") ?? "").trim();
 
@@ -183,11 +187,11 @@ export async function updateProfileMedia(
     .eq("id", user.id);
 
   if (error) {
-    return { status: "error", message: "Foto profil gagal disimpan." };
+    return { status: "error", message: t("profileSaveFailed") };
   }
 
   segarkan(merchant.username);
-  return { status: "success", message: "Foto profil tersimpan" };
+  return { status: "success", message: t("profileSaved") };
 }
 
 export async function saveFaqs(
@@ -195,12 +199,13 @@ export async function saveFaqs(
   formData: FormData,
 ): Promise<AppearanceFormState> {
   const { merchant } = await requireMerchant();
+  const t = await getTranslations("page.actions");
 
   let mentah: unknown;
   try {
     mentah = JSON.parse(String(formData.get("faqs") ?? "[]"));
   } catch {
-    return { status: "error", message: "Data FAQ tidak terbaca." };
+    return { status: "error", message: t("faqUnreadable") };
   }
 
   const parsed = faqListSchema.safeParse(mentah);
@@ -225,9 +230,9 @@ export async function saveFaqs(
   });
 
   if (error) {
-    return { status: "error", message: pesanDariError(error) };
+    return { status: "error", message: pesanDariError(error, t) };
   }
 
   segarkan(merchant.username);
-  return { status: "success", message: "FAQ tersimpan" };
+  return { status: "success", message: t("faqSaved") };
 }

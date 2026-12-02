@@ -1,6 +1,7 @@
 "use client";
 
 import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,8 @@ export type FaqDraft = { id: string; question: string; answer: string };
 
 export type FaqErrors = Record<string, { question?: string; answer?: string }>;
 
+type FaqT = ReturnType<typeof useTranslations<"page.faq">>;
+
 /**
  * Validasi per baris, dengan aturan yang sama seperti faqSchema.
  *
@@ -19,17 +22,17 @@ export type FaqErrors = Record<string, { question?: string; answer?: string }>;
  * satu kalimat "Pertanyaan minimal 3 karakter" tanpa tahu baris mana yang
  * dimaksud.
  */
-export function validasiFaqs(faqs: FaqDraft[]): FaqErrors {
+export function validasiFaqs(faqs: FaqDraft[], t: FaqT): FaqErrors {
   const errors: FaqErrors = {};
   for (const faq of faqs) {
     const baris: { question?: string; answer?: string } = {};
     const q = faq.question.trim();
     const a = faq.answer.trim();
 
-    if (q.length === 0) baris.question = "Pertanyaan belum diisi";
-    else if (q.length < 3) baris.question = "Pertanyaan minimal 3 karakter";
+    if (q.length === 0) baris.question = t("questionEmpty");
+    else if (q.length < 3) baris.question = t("questionShort");
 
-    if (a.length === 0) baris.answer = "Jawaban belum diisi";
+    if (a.length === 0) baris.answer = t("answerEmpty");
 
     if (baris.question || baris.answer) errors[faq.id] = baris;
   }
@@ -52,6 +55,7 @@ export function FaqEditor({
   errors: FaqErrors;
   onChange: (faqs: FaqDraft[]) => void;
 }) {
+  const t = useTranslations("page.faq");
   const penuh = faqs.length >= MEDIA_LIMITS.maxFaqs;
 
   const ubah = (id: string, bagian: Partial<FaqDraft>) =>
@@ -71,8 +75,7 @@ export function FaqEditor({
     <div className="flex flex-col gap-3">
       {faqs.length === 0 ? (
         <p className="text-muted-foreground border-border border border-dashed p-4 text-sm text-pretty">
-          Belum ada pertanyaan. Selama kosong, bagian FAQ tidak muncul sama sekali di
-          halaman Anda.
+          {t("empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -92,9 +95,9 @@ export function FaqEditor({
                 <Input
                   value={faq.question}
                   onChange={(e) => ubah(faq.id, { question: e.target.value })}
-                  placeholder="Apakah bisa reschedule?"
+                  placeholder={t("questionPlaceholder")}
                   maxLength={200}
-                  aria-label={`Pertanyaan ${index + 1}`}
+                  aria-label={t("questionLabel", { n: index + 1 })}
                   aria-invalid={Boolean(galat?.question)}
                 />
                 <Button
@@ -102,7 +105,7 @@ export function FaqEditor({
                   variant="ghost"
                   size="icon"
                   onClick={() => hapus(faq.id)}
-                  aria-label={`Hapus pertanyaan ${index + 1}`}
+                  aria-label={t("deleteLabel", { n: index + 1 })}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -113,10 +116,10 @@ export function FaqEditor({
               <Textarea
                 value={faq.answer}
                 onChange={(e) => ubah(faq.id, { answer: e.target.value })}
-                placeholder="Bisa, hubungi kami lewat WhatsApp maksimal H-2."
+                placeholder={t("answerPlaceholder")}
                 maxLength={1000}
                 rows={3}
-                aria-label={`Jawaban ${index + 1}`}
+                aria-label={t("answerLabel", { n: index + 1 })}
                 aria-invalid={Boolean(galat?.answer)}
               />
               {galat?.answer ? (
@@ -130,7 +133,7 @@ export function FaqEditor({
                   onClick={() => geser(index, -1)}
                   disabled={index === 0}
                 >
-                  Naik
+                  {t("up")}
                 </Button>
                 <Button
                   type="button"
@@ -139,7 +142,7 @@ export function FaqEditor({
                   onClick={() => geser(index, 1)}
                   disabled={index === faqs.length - 1}
                 >
-                  Turun
+                  {t("down")}
                 </Button>
               </div>
             </li>
@@ -162,11 +165,11 @@ export function FaqEditor({
           }
         >
           <Plus className="size-4" />
-          Tambah pertanyaan
+          {t("add")}
         </Button>
         {penuh ? (
           <span className="text-muted-foreground text-xs">
-            Maksimal {MEDIA_LIMITS.maxFaqs} pertanyaan
+            {t("max", { max: MEDIA_LIMITS.maxFaqs })}
           </span>
         ) : null}
       </div>

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { validityLabel } from "./voucher/voucher-list";
 export type BannerRow = { banner: MerchantBanner; status: BannerStatus };
 
 function StatusBadge({ status }: { status: BannerStatus }) {
+  const t = useTranslations("promo.bannerStatus");
   return (
     <span
       className={cn(
@@ -28,7 +30,7 @@ function StatusBadge({ status }: { status: BannerStatus }) {
         status === "Tayang" ? "bg-primary text-primary-foreground border-primary" : "text-muted-foreground",
       )}
     >
-      {status}
+      {t(status)}
     </span>
   );
 }
@@ -57,6 +59,9 @@ export function BannerList({
   merchantId: string;
   merchantName: string;
 }) {
+  const t = useTranslations("promo.bannerList");
+  const tv = useTranslations("promo.validity");
+  const locale = useLocale();
   const isMobile = useIsMobile();
   const [pending, startTransition] = useTransition();
   // undefined = tertutup, null = banner baru, objek = ubah.
@@ -66,7 +71,7 @@ export function BannerList({
   function move(id: string, direction: "up" | "down") {
     startTransition(async () => {
       const result = await moveBanner(id, direction);
-      if (!result.ok) toast.error("Urutan banner belum bisa diubah. Coba lagi.");
+      if (!result.ok) toast.error(t("moveFailed"));
     });
   }
 
@@ -74,46 +79,46 @@ export function BannerList({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold">Kelola banner promosi</h2>
+          <h2 className="text-lg font-semibold">{t("heading")}</h2>
           <p className="text-muted-foreground text-sm">
-            Tampil di atas daftar layanan. Maksimal {MAX_LIVE_BANNERS} banner tayang bersamaan.
+            {t("hint", { max: MAX_LIVE_BANNERS })}
           </p>
         </div>
         <Button onClick={() => setEditing(null)} className="min-h-11">
-          <Plus /> Banner baru
+          <Plus /> {t("new")}
         </Button>
       </div>
 
       {rows.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-lg border p-6">
           <p className="text-muted-foreground text-sm">
-            Belum ada banner. Buat banner pertama untuk mengumumkan promo di halaman booking Anda.
+            {t("empty")}
           </p>
           <Button variant="outline" onClick={() => setEditing(null)} className="min-h-11">
-            Banner baru
+            {t("new")}
           </Button>
         </div>
       ) : (
         <section aria-labelledby="urutan-tayang" className="flex flex-col gap-3">
           <h3 id="urutan-tayang" className="text-sm font-medium">
-            Urutan tayang
+            {t("order")}
           </h3>
           <ul className="flex flex-col gap-2">
             {rows.map(({ banner, status }, index) => {
-              const label = banner.title ?? banner.alt_text ?? "Banner";
+              const label = banner.title ?? banner.alt_text ?? t("defaultLabel");
               return (
                 <li key={banner.id} className="flex items-center gap-2 rounded-lg border p-2">
                   <button
                     type="button"
                     onClick={() => setEditing(banner)}
-                    aria-label={`Ubah banner ${label}`}
+                    aria-label={t("edit", { label })}
                     className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
                   >
                     <Thumb banner={banner} theme={theme} />
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="truncate text-sm font-medium">{label}</span>
                       <span className="text-muted-foreground text-xs">
-                        {validityLabel(banner.starts_at, banner.ends_at)}
+                        {validityLabel(banner.starts_at, banner.ends_at, tv, locale)}
                       </span>
                     </span>
                     <StatusBadge status={status} />
@@ -124,7 +129,7 @@ export function BannerList({
                       size="icon"
                       className="size-11"
                       disabled={pending || index === 0}
-                      aria-label={`Naikkan ${label}`}
+                      aria-label={t("moveUp", { label })}
                       onClick={() => move(banner.id, "up")}
                     >
                       <ArrowUp />
@@ -134,7 +139,7 @@ export function BannerList({
                       size="icon"
                       className="size-11"
                       disabled={pending || index === rows.length - 1}
-                      aria-label={`Turunkan ${label}`}
+                      aria-label={t("moveDown", { label })}
                       onClick={() => move(banner.id, "down")}
                     >
                       <ArrowDown />
@@ -144,7 +149,7 @@ export function BannerList({
               );
             })}
           </ul>
-          <p className="text-muted-foreground text-sm">Banner selesai otomatis disembunyikan setelah tanggal berakhir.</p>
+          <p className="text-muted-foreground text-sm">{t("endedNote")}</p>
         </section>
       )}
 
@@ -154,8 +159,8 @@ export function BannerList({
           className="max-h-[90dvh] overflow-y-auto data-[side=right]:sm:max-w-md"
         >
           <SheetHeader>
-            <SheetTitle>{editing ? "Ubah banner" : "Banner baru"}</SheetTitle>
-            <SheetDescription>Tampil di atas daftar layanan di halaman booking.</SheetDescription>
+            <SheetTitle>{editing ? t("sheetEdit") : t("new")}</SheetTitle>
+            <SheetDescription>{t("sheetDescription")}</SheetDescription>
           </SheetHeader>
           {open ? (
             <BannerForm

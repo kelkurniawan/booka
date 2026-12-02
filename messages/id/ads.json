@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "title": "Iklan"
+  },
+  "header": {
+    "title": "Iklan",
+    "descriptionPixel": "Pasang pixel supaya Meta, TikTok, dan Google tahu iklan mana yang menghasilkan booking.",
+    "descriptionLinks": "Satu tautan per iklan atau kanal, supaya Anda tahu mana yang menghasilkan booking."
+  },
+  "tabs": {
+    "nav": "Iklan",
+    "links": "Tautan iklan",
+    "pixel": "Pixel"
+  },
+  "loadError": "{what} belum bisa dimuat. Muat ulang halaman sebentar lagi.",
+  "loadWhat": {
+    "pixel": "Pengaturan pixel",
+    "links": "Tautan iklan"
+  },
+  "voucherPercent": "{code}, diskon {value}%",
+  "voucherFixed": "{code}, diskon {amount}",
+  "channels": {
+    "IG_BIO": "Bio Instagram",
+    "META_ADS": "Iklan Instagram atau Facebook",
+    "TIKTOK_ADS": "Iklan TikTok",
+    "WA_STATUS": "Status WhatsApp",
+    "OTHER": "Lainnya"
+  },
+  "actions": {
+    "generic": "Perubahan gagal disimpan. Coba lagi sebentar lagi.",
+    "checkInput": "Periksa kembali isian Anda",
+    "voucherNotFound": "Voucher tidak ditemukan. Pilih voucher dari daftar Anda."
+  },
+  "form": {
+    "title": "Buat tautan",
+    "name": "Nama tautan",
+    "nameHint": "(hanya terlihat oleh Anda)",
+    "namePlaceholder": "Iklan TikTok wisuda Desember",
+    "placedOn": "Dipasang di",
+    "destination": "Pengunjung langsung ke",
+    "home": "Halaman utama",
+    "serviceOption": "Layanan: {name}",
+    "voucher": "Voucher terpasang",
+    "optional": "(opsional)",
+    "noVoucher": "Tanpa voucher",
+    "urlLabel": "Tautan untuk dipasang",
+    "copied": "Tersalin",
+    "copy": "Salin",
+    "fullLink": "Tautan lengkap dengan UTM, untuk Ads Manager",
+    "cancel": "Batal",
+    "save": "Simpan tautan",
+    "saved": "Tautan tersimpan",
+    "copyFailed": "Tautan belum bisa disalin. Salin manual dari kotak di atas.",
+    "qrTitle": "QR untuk dicetak",
+    "qrAria": "QR untuk tautan ini",
+    "scanTo": "Pindai untuk langsung ke {dest}.",
+    "scanToVoucher": "Pindai untuk langsung ke {dest} dengan voucher terpasang.",
+    "destHome": "halaman utama",
+    "scanUnsaved": "Simpan tautan dulu agar QR bisa diunduh. Alamat final bisa berbeda bila namanya sudah dipakai."
+  },
+  "qr": {
+    "png": "Unduh PNG",
+    "svg": "Unduh SVG"
+  },
+  "table": {
+    "copied": "Tautan tersalin",
+    "copyFailed": "Tautan belum bisa disalin",
+    "archived": "Tautan diarsipkan",
+    "title": "Tautan tersimpan",
+    "last30": "30 hari terakhir",
+    "empty": "Belum ada tautan. Buat satu untuk bio Instagram Anda dulu, lalu satu lagi untuk setiap iklan.",
+    "colName": "Nama",
+    "colPlaced": "Dipasang di",
+    "colViews": "Kunjungan",
+    "colBookings": "Booking",
+    "colPaid": "Dibayar",
+    "colRevenue": "Omzet dibayar",
+    "colActions": "Aksi",
+    "copy": "Salin",
+    "copyAria": "Salin tautan {name}",
+    "qr": "QR",
+    "qrAria": "Lihat QR {name}",
+    "archive": "Arsipkan",
+    "archiveAria": "Arsipkan {name}",
+    "qrDialog": "QR {name}",
+    "qrFor": "QR untuk {name}"
+  },
+  "pixel": {
+    "saved": "Pengaturan pixel tersimpan",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "enable": "Aktifkan pixel {title}",
+    "cards": {
+      "meta": {
+        "title": "Meta (Instagram dan Facebook)",
+        "placeholder": "15 atau 16 angka",
+        "where": "Ada di Events Manager, bagian Data sources."
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "placeholder": "20 huruf dan angka",
+        "where": "Ada di TikTok Events Manager, bagian Web events."
+      },
+      "ga4": {
+        "title": "Google Analytics 4",
+        "placeholder": "G-XXXXXXXXXX",
+        "where": "Ada di Admin, Data streams, lalu pilih stream web."
+      }
+    },
+    "pixelId": "Pixel ID",
+    "measurementId": "Measurement ID",
+    "eventsTitle": "Kejadian yang dikirim",
+    "eventsNote": "Marky mengirim nama kejadian standar, jadi Anda bisa langsung memakainya sebagai tujuan konversi iklan.",
+    "colPage": "Di halaman booking",
+    "colGa": "Google Analytics 4",
+    "events": {
+      "view": {
+        "what": "Membuka halaman",
+        "note": "Setiap kunjungan"
+      },
+      "service": {
+        "what": "Memilih layanan",
+        "note": "Membawa nama dan harga layanan"
+      },
+      "checkout": {
+        "what": "Lanjut ke data diri",
+        "note": "Jadwal sudah dipilih"
+      },
+      "booked": {
+        "what": "Booking dibuat",
+        "note": "Termasuk booking bayar di tempat"
+      },
+      "paid": {
+        "what": "Pembayaran QRIS berhasil",
+        "note": "Membawa nilai dalam rupiah"
+      }
+    },
+    "privacyTitle": "Yang dikirim ke platform iklan",
+    "privacyBody": "Pixel dimuat di halaman booking dan halaman pembayaran Anda, tidak di dashboard. Marky hanya mengirim jenis kejadian, nama layanan, dan nilai booking. Nama, nomor WhatsApp, dan catatan pelanggan tidak dikirim Marky. Skrip platform dapat membaca isian formulir bila pencocokan otomatis aktif di akun iklan Anda. Matikan Automatic Advanced Matching di Meta Events Manager dan TikTok Events Manager. Jangan taruh kode voucher rahasia di tautan ?kode= yang dipasangi pixel, karena alamat halamannya ikut terkirim ke platform.",
+    "testTitle": "Cek pixel sudah jalan",
+    "testBody": "Buka halaman booking Anda, lalu lihat menu Test events di Meta Events Manager atau TikTok Events Manager. Kejadian muncul dalam beberapa detik.",
+    "openPage": "Buka halaman booking saya",
+    "soon": "Segera hadir",
+    "soonBody": "Kirim kejadian dari server (Conversions API) agar tetap tercatat walau pengunjung memakai pemblokir iklan."
+  }
+}

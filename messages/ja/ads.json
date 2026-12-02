@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "title": "広告"
+  },
+  "header": {
+    "title": "広告",
+    "descriptionPixel": "ピクセルを設置すると、どの広告が予約につながったかをMeta、TikTok、Googleが把握できます。",
+    "descriptionLinks": "広告やチャネルごとに1つのリンクを作ると、どれが予約につながったかが分かります。"
+  },
+  "tabs": {
+    "nav": "広告",
+    "links": "広告リンク",
+    "pixel": "ピクセル"
+  },
+  "loadError": "{what}を読み込めませんでした。しばらくしてからページを再読み込みしてください。",
+  "loadWhat": {
+    "pixel": "ピクセルの設定",
+    "links": "広告リンク"
+  },
+  "voucherPercent": "{code}、{value}% 割引",
+  "voucherFixed": "{code}、{amount} 引き",
+  "channels": {
+    "IG_BIO": "Instagramプロフィール",
+    "META_ADS": "InstagramまたはFacebookの広告",
+    "TIKTOK_ADS": "TikTok広告",
+    "WA_STATUS": "WhatsAppステータス",
+    "OTHER": "その他"
+  },
+  "actions": {
+    "generic": "変更を保存できませんでした。しばらくしてからもう一度お試しください。",
+    "checkInput": "入力内容をもう一度ご確認ください",
+    "voucherNotFound": "バウチャーが見つかりません。ご自身の一覧から選択してください。"
+  },
+  "form": {
+    "title": "リンクを作成",
+    "name": "リンク名",
+    "nameHint": "（あなただけに表示されます）",
+    "namePlaceholder": "12月の卒業式向けTikTok広告",
+    "placedOn": "設置先",
+    "destination": "訪問者の移動先",
+    "home": "メインページ",
+    "serviceOption": "サービス：{name}",
+    "voucher": "付与するバウチャー",
+    "optional": "（任意）",
+    "noVoucher": "バウチャーなし",
+    "urlLabel": "設置するリンク",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "fullLink": "UTM付きの完全なリンク（広告マネージャー用）",
+    "cancel": "キャンセル",
+    "save": "リンクを保存",
+    "saved": "リンクを保存しました",
+    "copyFailed": "リンクをコピーできませんでした。上のボックスから手動でコピーしてください。",
+    "qrTitle": "印刷用QRコード",
+    "qrAria": "このリンクのQRコード",
+    "scanTo": "スキャンすると {dest} に直接移動します。",
+    "scanToVoucher": "スキャンすると、バウチャー付きで {dest} に直接移動します。",
+    "destHome": "メインページ",
+    "scanUnsaved": "QRコードをダウンロードするには、先にリンクを保存してください。名前がすでに使われている場合、最終的なアドレスは異なることがあります。"
+  },
+  "qr": {
+    "png": "PNGをダウンロード",
+    "svg": "SVGをダウンロード"
+  },
+  "table": {
+    "copied": "リンクをコピーしました",
+    "copyFailed": "リンクをコピーできませんでした",
+    "archived": "リンクをアーカイブしました",
+    "title": "保存済みのリンク",
+    "last30": "過去30日間",
+    "empty": "まだリンクがありません。まずInstagramのプロフィール用に1つ作り、その後は広告ごとに1つずつ作成しましょう。",
+    "colName": "名前",
+    "colPlaced": "設置先",
+    "colViews": "訪問数",
+    "colBookings": "予約",
+    "colPaid": "支払い済み",
+    "colRevenue": "支払い済み売上",
+    "colActions": "操作",
+    "copy": "コピー",
+    "copyAria": "リンク「{name}」をコピー",
+    "qr": "QR",
+    "qrAria": "「{name}」のQRコードを表示",
+    "archive": "アーカイブ",
+    "archiveAria": "「{name}」をアーカイブ",
+    "qrDialog": "{name} のQRコード",
+    "qrFor": "{name} のQRコード"
+  },
+  "pixel": {
+    "saved": "ピクセルの設定を保存しました",
+    "save": "保存",
+    "saving": "保存中...",
+    "enable": "{title} のピクセルを有効にする",
+    "cards": {
+      "meta": {
+        "title": "Meta（InstagramとFacebook）",
+        "placeholder": "15桁または16桁の数字",
+        "where": "Events Managerの「データソース」にあります。"
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "placeholder": "英数字20文字",
+        "where": "TikTok Events Managerの「Webイベント」にあります。"
+      },
+      "ga4": {
+        "title": "Google Analytics 4",
+        "placeholder": "G-XXXXXXXXXX",
+        "where": "「管理」の「データストリーム」で、ウェブストリームを選ぶと見つかります。"
+      }
+    },
+    "pixelId": "ピクセルID",
+    "measurementId": "測定ID",
+    "eventsTitle": "送信されるイベント",
+    "eventsNote": "Markyは標準のイベント名を送信するため、そのまま広告のコンバージョン目標として使えます。",
+    "colPage": "予約ページでの操作",
+    "colGa": "Google Analytics 4",
+    "events": {
+      "view": {
+        "what": "ページを開く",
+        "note": "訪問ごと"
+      },
+      "service": {
+        "what": "サービスを選ぶ",
+        "note": "サービス名と価格を含みます"
+      },
+      "checkout": {
+        "what": "お客様情報の入力へ進む",
+        "note": "日時が選択済み"
+      },
+      "booked": {
+        "what": "予約が作成された",
+        "note": "現地払いの予約を含みます"
+      },
+      "paid": {
+        "what": "QRIS決済が成功",
+        "note": "ルピア建ての金額を含みます"
+      }
+    },
+    "privacyTitle": "広告プラットフォームに送信される内容",
+    "privacyBody": "ピクセルは、ダッシュボードではなく、予約ページと支払いページに読み込まれます。Markyが送信するのは、イベントの種類、サービス名、予約金額だけです。お客様の名前、WhatsApp番号、メモはMarkyから送信されません。広告アカウントで自動マッチングが有効な場合、プラットフォームのスクリプトがフォームの入力内容を読み取ることがあります。Meta Events ManagerとTikTok Events ManagerでAutomatic Advanced Matchingをオフにしてください。ピクセルを設置した ?kode= リンクにシークレットバウチャーのコードを入れないでください。ページのアドレスもプラットフォームに送信されます。",
+    "testTitle": "ピクセルが動作しているか確認",
+    "testBody": "予約ページを開き、Meta Events ManagerまたはTikTok Events Managerの「テストイベント」メニューを確認してください。イベントは数秒で表示されます。",
+    "openPage": "予約ページを開く",
+    "soon": "近日公開",
+    "soonBody": "サーバーからイベントを送信（Conversions API）すると、訪問者が広告ブロッカーを使っていても記録されます。"
+  }
+}
