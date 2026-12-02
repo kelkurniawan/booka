@@ -1,0 +1,48 @@
+{
+  "header": {
+    "title": "控制台"
+  },
+  "loadingPage": "页面加载中…",
+  "nav": {
+    "main": "主导航",
+    "groups": {
+      "setup": "店铺设置",
+      "page": "预约页面",
+      "account": "账户"
+    },
+    "today": "今天",
+    "bookings": "预约",
+    "schedule": "日程",
+    "analytics": "数据分析",
+    "services": "服务",
+    "hours": "营业时间",
+    "floorPlan": "桌位图",
+    "tableOrders": "桌边点单",
+    "staff": "员工",
+    "payments": "收款",
+    "appearance": "外观",
+    "links": "链接与社交媒体",
+    "promo": "促销",
+    "ads": "广告",
+    "domain": "域名",
+    "billing": "订阅",
+    "settings": "设置",
+    "courts": "场地",
+    "demo": "演示账号",
+    "viewPage": "查看预约页面",
+    "more": "更多",
+    "addBooking": "手动添加预约",
+    "needsAction": "待处理"
+  },
+  "starterCard": {
+    "badge": "Starter 套餐",
+    "text": "每月限 10 笔交易和 1 项服务。升级即可解锁全部功能。"
+  },
+  "user": {
+    "settings": "设置",
+    "signOut": "退出登录"
+  },
+  "phase": {
+    "scheduled": "计划于{phase}推出。"
+  }
+}

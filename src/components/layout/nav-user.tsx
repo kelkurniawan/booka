@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,6 +31,7 @@ export function NavUser({
   email: string;
   avatarUrl: string | null;
 }) {
+  const t = useTranslations("shell.user");
   const { isMobile } = useSidebar();
   const initials = name.trim().slice(0, 2).toUpperCase() || "??";
 
@@ -68,7 +70,7 @@ export function NavUser({
               <DropdownMenuItem asChild>
                 <Link href={ROUTES.settings}>
                   <Settings />
-                  Pengaturan
+                  {t("settings")}
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -78,7 +80,7 @@ export function NavUser({
               <DropdownMenuItem asChild variant="destructive">
                 <button type="submit" className="w-full">
                   <LogOut />
-                  Keluar
+                  {t("signOut")}
                 </button>
               </DropdownMenuItem>
             </form>

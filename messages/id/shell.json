@@ -1,0 +1,48 @@
+{
+  "header": {
+    "title": "Dashboard"
+  },
+  "loadingPage": "Memuat halaman…",
+  "nav": {
+    "main": "Navigasi utama",
+    "groups": {
+      "setup": "Atur usaha",
+      "page": "Halaman booking",
+      "account": "Akun"
+    },
+    "today": "Hari ini",
+    "bookings": "Booking",
+    "schedule": "Jadwal",
+    "analytics": "Analitik",
+    "services": "Layanan",
+    "hours": "Jam buka",
+    "floorPlan": "Denah meja",
+    "tableOrders": "Pesanan meja",
+    "staff": "Staf",
+    "payments": "Pembayaran",
+    "appearance": "Tampilan",
+    "links": "Tautan dan sosmed",
+    "promo": "Promosi",
+    "ads": "Iklan",
+    "domain": "Domain",
+    "billing": "Langganan",
+    "settings": "Pengaturan",
+    "courts": "Lapangan",
+    "demo": "Akun demo",
+    "viewPage": "Lihat halaman booking",
+    "more": "Lainnya",
+    "addBooking": "Tambah booking manual",
+    "needsAction": "perlu tindakan"
+  },
+  "starterCard": {
+    "badge": "Paket Starter",
+    "text": "Batas 10 transaksi/bulan dan 1 layanan. Upgrade untuk membuka semuanya."
+  },
+  "user": {
+    "settings": "Pengaturan",
+    "signOut": "Keluar"
+  },
+  "phase": {
+    "scheduled": "Dijadwalkan pada {phase}."
+  }
+}

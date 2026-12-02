@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { getOnboardingState, getTabCounts, hasCourts } from "@/app/dashboard/queries";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -34,12 +34,13 @@ export default async function DashboardLayout({
   // belum-onboarding untuk /dashboard/* (lihat komentar di proxy.ts), tapi
   // layout tetap memeriksa sendiri agar sidebar tidak pernah dirender tanpa
   // merchant yang valid.
-  const [{ user, merchant }, counts, onboarding, showCourts, locale] = await Promise.all([
+  const [{ user, merchant }, counts, onboarding, showCourts, locale, t] = await Promise.all([
     requireMerchant(),
     getTabCounts(),
     getOnboardingState(),
     hasCourts(),
     getLocale(),
+    getTranslations("shell"),
   ]);
   const messages = await loadMessages(locale, MERCHANT_NAMESPACES);
   const actionCount = counts?.action ?? null;
@@ -76,7 +77,7 @@ export default async function DashboardLayout({
               <header data-print="hidden" className="hidden h-14 shrink-0 items-center md:flex gap-2 border-b px-4">
                 <SidebarTrigger className="-ml-1" />
                 <Separator orientation="vertical" className="mr-2 h-4" />
-                <span className="text-sm font-medium">Dashboard</span>
+                <span className="text-sm font-medium">{t("header.title")}</span>
               </header>
               <div className="flex flex-1 flex-col gap-6 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6 print:p-0">
                 {children}

@@ -1,0 +1,23 @@
+{
+  "page": {
+    "title": "Akun demo",
+    "description": "Satu akun contoh per jenis usaha untuk mendemokan Marky ke calon merchant.",
+    "loadFailedTitle": "Daftar akun demo gagal dimuat",
+    "loadFailedBody": "Muat ulang halaman ini sebentar lagi."
+  },
+  "bar": {
+    "mode": "Mode demo: {label}",
+    "leave": "Kembali ke akun utama"
+  },
+  "panel": {
+    "ready": "Siap",
+    "notCreated": "Belum dibuat",
+    "enter": "Masuk",
+    "reset": "Siapkan ulang",
+    "create": "Buat",
+    "created": "Akun demo dibuat.",
+    "resetDone": "Data demo disiapkan ulang.",
+    "actionFailed": "Gagal menjalankan aksi demo. Coba lagi.",
+    "noSandbox": "Pasang kunci sandbox di akun utama dulu. Data demo sudah disiapkan, tetapi pembayaran di akun ini belum bisa dicoba sampai kunci sandbox terpasang, lalu tekan Siapkan ulang."
+  }
+}

@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -7,9 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
  * Hari ini punya <Suspense> dan skeleton sendiri di page.tsx.
  */
 export default function DashboardLoading() {
+  const t = useTranslations("shell");
   return (
     <>
-      <span className="sr-only">Memuat halaman…</span>
+      <span className="sr-only">{t("loadingPage")}</span>
       <div aria-hidden="true" className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <Skeleton className="h-8 w-40" />

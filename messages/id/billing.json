@@ -1,0 +1,19 @@
+{
+  "title": "Langganan",
+  "description": "Paket sewa sistem Marky. Terpisah dari pembayaran DP pelanggan Anda.",
+  "earlyAccess": "Saat ini Anda memakai semua fitur tanpa biaya. {detail}",
+  "usage": {
+    "title": "Pemakaian bulan ini",
+    "unlimited": "Paket Anda tidak membatasi jumlah transaksi.",
+    "resets": "Kuota dihitung ulang setiap awal bulan.",
+    "count": "{used} transaksi",
+    "countOfQuota": "{used} / {quota} transaksi",
+    "full": "Kuota sudah habis. Halaman booking Anda menolak pesanan baru sampai bulan depan."
+  },
+  "currentPlan": "Paket Anda",
+  "change": {
+    "title": "Mau upgrade atau downgrade paket?",
+    "description": "Perubahan paket masih ditangani manual oleh tim kami, bukan lewat pembayaran otomatis. Hubungi kami lewat WhatsApp dan kami bantu prosesnya.",
+    "contact": "Hubungi kami di WhatsApp"
+  }
+}

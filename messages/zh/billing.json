@@ -1,0 +1,19 @@
+{
+  "title": "订阅",
+  "description": "Marky 系统的订阅套餐，与客户支付的定金无关。",
+  "earlyAccess": "目前您可免费使用所有功能。{detail}",
+  "usage": {
+    "title": "本月用量",
+    "unlimited": "您的套餐不限制交易笔数。",
+    "resets": "额度会在每月月初重新计算。",
+    "count": "{used} 笔交易",
+    "countOfQuota": "{used} / {quota} 笔交易",
+    "full": "额度已用完。在下个月之前，您的预约页面将拒绝新订单。"
+  },
+  "currentPlan": "当前套餐",
+  "change": {
+    "title": "想升级或降级套餐吗？",
+    "description": "套餐变更目前由我们的团队手动处理，暂不支持自动付款。请通过 WhatsApp 联系我们，我们会协助您办理。",
+    "contact": "通过 WhatsApp 联系我们"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "title": "今天",
+  "viewPage": "查看页面",
+  "manualBooking": "手动预约",
+  "copyLink": "复制预约页面链接",
+  "linkCopied": "链接已复制",
+  "linkCopyFailed": "复制链接失败。",
+  "actionList": {
+    "title": "待处理",
+    "viewAll": "查看全部",
+    "empty": "没有需要跟进的事项。",
+    "pastUnmarked": "{count} 个预约尚未标记到场",
+    "pastUnmarkedHint": "请及时标记，以保证未到场报表和收入准确",
+    "markNow": "立即标记",
+    "viewBooking": "查看预约",
+    "kindRequest": "申请",
+    "kindUnpaid": "未付款",
+    "autoReject": "，将于 {time} 自动拒绝",
+    "payNow": "。请在 {time} 前支付 {amount}",
+    "confirmReject": "确定拒绝？",
+    "reject": "拒绝",
+    "approveAndBill": "同意并发送账单",
+    "approve": "同意",
+    "remindWhatsapp": "通过 WhatsApp 提醒"
+  },
+  "agenda": {
+    "title": "今日日程",
+    "count": "{count} 个预约",
+    "empty": "今天还没有预约。",
+    "addManual": "手动记录预约",
+    "now": "现在 {time}",
+    "attended": "已到场",
+    "noShow": "未到场",
+    "markAttended": "标记到场"
+  },
+  "gettingStarted": {
+    "hide": "隐藏",
+    "shortTitle": "新手指南",
+    "progress": "已完成 {done}/{total}",
+    "title": "Marky 新手指南",
+    "progressHint": "已完成 {done}/{total}。可以慢慢来。",
+    "tour": "控制台导览",
+    "progressLabel": "新手指南进度",
+    "allDone": "所有步骤已完成。您的页面已可接受预约。",
+    "doneSr": "已完成：",
+    "done": "已完成",
+    "markDone": "标记为完成"
+  },
+  "sections": {
+    "loadError": "无法加载{name}。请重新加载页面。",
+    "names": {
+      "guide": "新手指南",
+      "actions": "待办列表",
+      "agenda": "日程",
+      "onSite": "现场收款",
+      "week": "近 7 天汇总"
+    }
+  },
+  "side": {
+    "onSiteTitle": "今日现场收款",
+    "onSiteEmpty": "今天没有现场收款。",
+    "onSiteSummary": "{count} 个预约，{amount} 已标记为已付款",
+    "weekTitle": "近 7 天",
+    "weekBookings": "预约",
+    "weekQris": "QRIS 收款",
+    "weekOnSite": "现场付款",
+    "weekNoShow": "未到场",
+    "openAnalytics": "打开数据分析"
+  },
+  "setupAlerts": {
+    "quotaFullTitle": "本月 {limit} 笔交易额度已用完",
+    "quotaFullBody": "在下个月之前，您的预约页面将拒绝新订单。<link>升级到 Pro 套餐</link>即可不限量接单。",
+    "notReadyTitle": "您的预约页面还不能接收订单"
+  },
+  "profileNudge": {
+    "title": "更深入地了解您的店铺",
+    "description": "帮助我们为您的店铺调整 Marky。只需回答几个简短的问题，全部为选填。",
+    "fillNow": "现在填写",
+    "dialogTitle": "马上就好",
+    "dialogDescription": "随时都可以跳过。",
+    "later": "以后再说",
+    "categoryIntro": "继续之前，请先告诉我们您的经营类型。"
+  }
+}

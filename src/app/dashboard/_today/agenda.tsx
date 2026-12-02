@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
@@ -25,19 +26,20 @@ export function Agenda({
   nowMs: number;
   onAttend: (id: string, attended: boolean) => Promise<ActionResult>;
 }) {
+  const t = useTranslations("today.agenda");
   const lineAt = nowLineIndex(rows, nowMs);
   return (
     <section aria-labelledby="today-agenda" className="rounded-xl border">
       <header className="border-b px-4 py-3">
         <h2 id="today-agenda" className="text-base font-semibold">
-          Agenda hari ini <span className="text-muted-foreground font-normal">{rows.length} booking</span>
+          {t("title")} <span className="text-muted-foreground font-normal">{t("count", { count: rows.length })}</span>
         </h2>
       </header>
       {rows.length === 0 ? (
         <div className="space-y-2 px-4 py-6 text-sm">
-          <p className="text-muted-foreground">Belum ada booking hari ini.</p>
+          <p className="text-muted-foreground">{t("empty")}</p>
           <Link href={ROUTES.newBooking} className="inline-flex min-h-11 items-center underline underline-offset-4">
-            Catat booking manual
+            {t("addManual")}
           </Link>
         </div>
       ) : (
@@ -62,6 +64,8 @@ function AgendaItem({
   showLine: boolean;
   onAttend: (id: string, attended: boolean) => Promise<ActionResult>;
 }) {
+  const t = useTranslations("today.agenda");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -72,16 +76,16 @@ function AgendaItem({
     start(async () => {
       const result = await onAttend(b.id, true);
       if (result.ok) router.refresh();
-      else setError(result.message ?? "Gagal menyimpan. Coba lagi.");
+      else setError(result.message ?? tc("errors.saveFailed"));
     });
   }
 
   return (
     <>
       {showLine ? (
-        <li aria-label={`Sekarang ${formatTime(new Date(nowMs))}`} className="flex items-center gap-2 px-4 py-1 text-xs font-medium">
+        <li aria-label={t("now", { time: formatTime(new Date(nowMs)) })} className="flex items-center gap-2 px-4 py-1 text-xs font-medium">
           <span className="h-px flex-1 bg-foreground" />
-          Sekarang {formatTime(new Date(nowMs))}
+          {t("now", { time: formatTime(new Date(nowMs)) })}
           <span className="h-px flex-1 bg-foreground" />
         </li>
       ) : null}
@@ -104,14 +108,14 @@ function AgendaItem({
             {b.attended_at ? (
               <span className="inline-flex items-center gap-1 text-sm font-medium">
                 <Check className="size-4" aria-hidden="true" />
-                Hadir
+                {t("attended")}
               </span>
             ) : b.no_show_at ? (
-              <span className="text-muted-foreground text-sm">Tidak datang</span>
+              <span className="text-muted-foreground text-sm">{t("noShow")}</span>
             ) : canAttend ? (
               <Button variant="outline" className="h-11 w-full sm:w-auto" disabled={pending} onClick={attend}>
                 {pending ? <Spinner /> : null}
-                Tandai hadir
+                {t("markAttended")}
               </Button>
             ) : null}
           </div>

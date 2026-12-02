@@ -1,0 +1,19 @@
+{
+  "title": "Subscription",
+  "description": "Your Marky subscription plan. Separate from the deposits your customers pay.",
+  "earlyAccess": "You are currently using every feature at no cost. {detail}",
+  "usage": {
+    "title": "Usage this month",
+    "unlimited": "Your plan has no limit on the number of transactions.",
+    "resets": "The quota resets at the start of every month.",
+    "count": "{used} transactions",
+    "countOfQuota": "{used} / {quota} transactions",
+    "full": "You have used up your quota. Your booking page will turn away new orders until next month."
+  },
+  "currentPlan": "Your plan",
+  "change": {
+    "title": "Want to upgrade or downgrade your plan?",
+    "description": "Plan changes are still handled manually by our team, not through automatic payment. Contact us on WhatsApp and we will help you with the process.",
+    "contact": "Contact us on WhatsApp"
+  }
+}

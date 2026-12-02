@@ -1,5 +1,6 @@
 import "server-only";
 
+import { useTranslations } from "next-intl";
 import { cache } from "react";
 
 import {
@@ -32,13 +33,14 @@ import { OnSiteCard, WeekSummary } from "./side-cards";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function LoadError({ name }: { name: string }) {
+function LoadError({ name }: { name: "guide" | "actions" | "agenda" | "onSite" | "week" }) {
+  const t = useTranslations("today.sections");
   return (
     <p
       role="alert"
       className="text-muted-foreground rounded-xl border p-4 text-sm"
     >
-      Gagal memuat {name}. Muat ulang halaman.
+      {t("loadError", { name: t(`names.${name}`) })}
     </p>
   );
 }
@@ -65,7 +67,7 @@ export async function GettingStartedSection() {
     getOnboardingState(),
     requireMerchant(),
   ]);
-  if (!state) return <LoadError name="panduan memulai" />;
+  if (!state) return <LoadError name="guide" />;
   if (state.checklistDismissedAt !== null)
     return <AutoStartTour page="today" />;
   return (
@@ -152,7 +154,7 @@ const getTodayRows = cache(
 export async function ActionSection() {
   const { user } = await requireMerchant();
   const [rows, refundRows] = await Promise.all([getActionRows(user.id), getRefundRows(user.id)]);
-  if (!rows) return <LoadError name="daftar tindakan" />;
+  if (!rows) return <LoadError name="actions" />;
   const isPast = (b: BookingListItem) => actionKind(b) === "ATTENDANCE";
   const inTab = new Set(rows.map((b) => b.id));
   const refunds = refundRows.filter((r) => refundNotice(r) && !inTab.has(r.id));
@@ -178,7 +180,7 @@ export async function AgendaSection() {
 export async function OnSiteSection() {
   const { user } = await requireMerchant();
   const rows = await getTodayRows(user.id);
-  if (!rows) return <LoadError name="tagihan di tempat" />;
+  if (!rows) return <LoadError name="onSite" />;
   return <OnSiteCard totals={onSiteTotals(rows)} />;
 }
 
@@ -197,7 +199,7 @@ export async function WeekSection() {
       merchantId: user.id,
     });
   if (error || !row) {
-    return <LoadError name="ringkasan 7 hari" />;
+    return <LoadError name="week" />;
   }
   return (
     <WeekSummary

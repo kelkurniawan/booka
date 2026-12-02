@@ -1,0 +1,23 @@
+{
+  "page": {
+    "title": "演示账号",
+    "description": "每种业态一个示例账号，用于向潜在商家演示 Marky。",
+    "loadFailedTitle": "演示账号列表加载失败",
+    "loadFailedBody": "请稍后重新加载此页面。"
+  },
+  "bar": {
+    "mode": "演示模式：{label}",
+    "leave": "返回主账号"
+  },
+  "panel": {
+    "ready": "就绪",
+    "notCreated": "尚未创建",
+    "enter": "进入",
+    "reset": "重新准备",
+    "create": "创建",
+    "created": "演示账号已创建。",
+    "resetDone": "演示数据已重新准备。",
+    "actionFailed": "演示操作失败，请重试。",
+    "noSandbox": "请先在主账号中配置沙盒密钥。演示数据已准备好，但在配置沙盒密钥之前，此账号无法试用支付功能。配置完成后请点击“重新准备”。"
+  }
+}

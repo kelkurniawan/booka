@@ -1,0 +1,48 @@
+{
+  "header": {
+    "title": "Dashboard"
+  },
+  "loadingPage": "Loading page…",
+  "nav": {
+    "main": "Main navigation",
+    "groups": {
+      "setup": "Set up your business",
+      "page": "Booking page",
+      "account": "Account"
+    },
+    "today": "Today",
+    "bookings": "Bookings",
+    "schedule": "Schedule",
+    "analytics": "Analytics",
+    "services": "Services",
+    "hours": "Opening hours",
+    "floorPlan": "Floor plan",
+    "tableOrders": "Table orders",
+    "staff": "Staff",
+    "payments": "Payments",
+    "appearance": "Appearance",
+    "links": "Links and social media",
+    "promo": "Promotions",
+    "ads": "Ads",
+    "domain": "Domain",
+    "billing": "Subscription",
+    "settings": "Settings",
+    "courts": "Courts",
+    "demo": "Demo accounts",
+    "viewPage": "View booking page",
+    "more": "More",
+    "addBooking": "Add manual booking",
+    "needsAction": "needs action"
+  },
+  "starterCard": {
+    "badge": "Starter plan",
+    "text": "Limit of 10 transactions per month and 1 service. Upgrade to unlock everything."
+  },
+  "user": {
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "phase": {
+    "scheduled": "Scheduled for {phase}."
+  }
+}

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,7 +14,11 @@ import { getOnboardingState, getQuotaUsage } from "./queries";
  * menggandakannya; aturannya sama (buildChecklist).
  */
 export async function SetupAlerts() {
-  const [quota, state] = await Promise.all([getQuotaUsage(), getOnboardingState()]);
+  const [quota, state, t] = await Promise.all([
+    getQuotaUsage(),
+    getOnboardingState(),
+    getTranslations("today.setupAlerts"),
+  ]);
 
   const { used, limit } = quota;
   const quotaFull = limit !== null && used >= limit;
@@ -30,20 +35,22 @@ export async function SetupAlerts() {
       {/* Momen upgrade paling kuat: merchant sedang kehilangan pesanan. */}
       {quotaFull ? (
         <Alert variant="destructive">
-          <AlertTitle>Kuota {limit} transaksi bulan ini sudah habis</AlertTitle>
+          <AlertTitle>{t("quotaFullTitle", { limit: limit ?? 0 })}</AlertTitle>
           <AlertDescription>
-            Halaman booking Anda menolak pesanan baru sampai bulan depan.{" "}
-            <Link href={ROUTES.billing} className="underline underline-offset-4">
-              Naik ke paket Pro
-            </Link>{" "}
-            untuk menerima pesanan tanpa batas.
+            {t.rich("quotaFullBody", {
+              link: (chunks) => (
+                <Link href={ROUTES.billing} className="underline underline-offset-4">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </AlertDescription>
         </Alert>
       ) : null}
 
       {pendingSteps.length > 0 ? (
         <Alert>
-          <AlertTitle>Halaman booking Anda belum siap menerima pesanan</AlertTitle>
+          <AlertTitle>{t("notReadyTitle")}</AlertTitle>
           <AlertDescription>
             <ul className="space-y-1">
               {pendingSteps.map((step) => (
