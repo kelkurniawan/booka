@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
-import { ALL_DAYS, DAY_LABELS } from "@/app/dashboard/availability/availability-state";
+import { ALL_DAYS, DAY_KEYS } from "@/app/dashboard/availability/availability-state";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { OptionCheckCard } from "@/components/ui/option-check-card";
 import { hoursStepSchema } from "@/lib/validations/onboarding";
 import type { DayOfWeek } from "@/types/database";
 
+import { catalogKey, loose } from "../catalog-text";
 import { matchHoursPreset } from "../wizard-payload";
 import { HOURS_PRESETS, type WizardAnswers, type WizardHoursAnswer } from "../wizard-state";
 
@@ -33,6 +35,8 @@ export function StepJam({
   onBack: () => void;
   onDone: (hours: WizardHoursAnswer) => void;
 }) {
+  const t = useTranslations("onboarding");
+  const tDays = useTranslations("availability");
   const presetTersimpan = matchHoursPreset(answers.hours);
 
   const [pilihan, setPilihan] = useState<string | null>(() =>
@@ -84,7 +88,7 @@ export function StepJam({
 
   return (
     <div className="flex flex-col gap-8">
-      <OptionCardGroup aria-label="Jam buka" className="lg:grid-cols-2">
+      <OptionCardGroup aria-label={t("jam.presetsAria")} className="lg:grid-cols-2">
         {HOURS_PRESETS.map((preset) => (
           <OptionCard
             key={preset.id}
@@ -92,8 +96,8 @@ export function StepJam({
             value={preset.id}
             checked={pilihan === preset.id}
             onSelect={pilih}
-            label={preset.label}
-            description={preset.description}
+            label={loose(t)(`jam.presets.${catalogKey(preset.id)}.label`)}
+            description={loose(t)(`jam.presets.${catalogKey(preset.id)}.description`)}
           />
         ))}
         <OptionCard
@@ -101,15 +105,15 @@ export function StepJam({
           value={SENDIRI}
           checked={pilihan === SENDIRI}
           onSelect={pilih}
-          label="Atur sendiri"
-          description="Pilih hari dan jamnya"
+          label={t("jam.customLabel")}
+          description={t("jam.customDescription")}
         />
       </OptionCardGroup>
 
       {pilihan === SENDIRI ? (
         <section className="flex flex-col gap-6">
           <Field data-invalid={Boolean(errors.days)}>
-            <FieldLabel>Hari buka</FieldLabel>
+            <FieldLabel>{t("jam.daysLabel")}</FieldLabel>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {ALL_DAYS.map((day) => (
                 <OptionCheckCard
@@ -118,7 +122,7 @@ export function StepJam({
                   value={String(day)}
                   checked={days.includes(day)}
                   onToggle={toggleDay}
-                  label={DAY_LABELS[day]}
+                  label={tDays(`days.${DAY_KEYS[day]}`)}
                 />
               ))}
             </div>
@@ -127,7 +131,7 @@ export function StepJam({
 
           <div className="grid gap-6 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="wizard_start_time">Jam mulai</FieldLabel>
+              <FieldLabel htmlFor="wizard_start_time">{t("jam.startLabel")}</FieldLabel>
               <Input
                 id="wizard_start_time"
                 type="time"
@@ -138,7 +142,7 @@ export function StepJam({
             </Field>
 
             <Field data-invalid={Boolean(errors.end_time)}>
-              <FieldLabel htmlFor="wizard_end_time">Jam selesai</FieldLabel>
+              <FieldLabel htmlFor="wizard_end_time">{t("jam.endLabel")}</FieldLabel>
               <Input
                 id="wizard_end_time"
                 type="time"
@@ -150,7 +154,7 @@ export function StepJam({
               {errors.end_time ? (
                 <FieldError>{errors.end_time}</FieldError>
               ) : (
-                <FieldDescription>Berlaku untuk semua hari terpilih.</FieldDescription>
+                <FieldDescription>{t("jam.endHint")}</FieldDescription>
               )}
             </Field>
           </div>
@@ -159,7 +163,7 @@ export function StepJam({
 
       <div className="flex items-center justify-between gap-3">
         <Button type="button" variant="ghost" onClick={onBack} className="min-h-11">
-          Kembali
+          {t("back")}
         </Button>
         {pilihan === SENDIRI ? (
           <Button
@@ -171,7 +175,7 @@ export function StepJam({
               onDone({ days: [...days], startTime, endTime });
             }}
           >
-            Lanjut
+            {t("next")}
           </Button>
         ) : null}
       </div>

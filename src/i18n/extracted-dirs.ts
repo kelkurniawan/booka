@@ -29,4 +29,7 @@ export const EXTRACTED_DIRS: string[] = [
   "src/app/dashboard/promosi/voucher",
   "src/app/dashboard/tautan",
   "src/app/dashboard/iklan",
+  "src/app/onboarding",
+  "src/app/onboarding/steps",
+  "src/components/onboarding",
 ];

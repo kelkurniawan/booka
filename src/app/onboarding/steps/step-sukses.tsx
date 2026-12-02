@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight, Check, Copy, PartyPopper } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ export function StepSukses({
   username: string;
   onContinue: () => void;
 }) {
+  const t = useTranslations("onboarding");
   const url = `${appUrl.replace(/\/$/, "")}/${username}`;
 
   // navigator.clipboard tidak ada di origin non-aman (http di luar localhost)
@@ -70,7 +72,7 @@ export function StepSukses({
       // Berhasil berarti skipOptionalProfile() melakukan redirect ke dashboard
       // dan baris di bawah tidak pernah tercapai.
       const hasil = await skipOptionalProfile();
-      setError(hasil.message ?? "Gagal menyimpan. Coba lagi.");
+      setError(hasil.message ?? t("saveFailed"));
     });
   }
 
@@ -81,7 +83,7 @@ export function StepSukses({
           <PartyPopper className="size-6" aria-hidden />
         </span>
         <p className="text-muted-foreground text-sm">
-          Halaman booking Anda sudah aktif. Bagikan tautan ini ke pelanggan.
+          {t("sukses.intro")}
         </p>
       </div>
 
@@ -96,15 +98,14 @@ export function StepSukses({
             className="min-h-11 shrink-0"
           >
             {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied ? "Tersalin" : "Salin"}
+            {copied ? t("sukses.copied") : t("sukses.copy")}
           </Button>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-3">
         <p className="text-sm">
-          Mau bantu kami menyesuaikan Marky untuk usaha Anda? Lima pertanyaan
-          singkat, tidak wajib.
+          {t("sukses.ask")}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Button
@@ -115,7 +116,7 @@ export function StepSukses({
             disabled={skipping}
             className="min-h-11 w-full"
           >
-            Lanjut, 30 detik
+            {t("sukses.continue")}
             <ArrowRight aria-hidden />
           </Button>
           <Button
@@ -127,7 +128,7 @@ export function StepSukses({
             className="min-h-11 w-full"
           >
             {skipping ? <Spinner /> : null}
-            Lewati
+            {t("skip")}
           </Button>
         </div>
         {error ? (

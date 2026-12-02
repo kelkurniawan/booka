@@ -1,53 +1,11 @@
-import type {
-  AcquisitionSource,
-  BookingChannel,
-  IdProvince,
-  MerchantGoal,
-  TeamSize,
-} from "@/types/database";
+import type { IdProvince } from "@/types/database";
 
 /**
- * Label Indonesia untuk setiap nilai enum blok opsional kuesioner onboarding.
+ * Nama provinsi untuk kuesioner onboarding. Nama diri, sama di semua bahasa, jadi tidak masuk
+ * katalog pesan. Label ukuran tim, kanal, kendala, dan sumber ada di katalog `onboarding`.
  *
- * Modul MURNI (tidak mengimpor React) supaya dipakai bersama oleh langkah
- * wizard (`app/onboarding/steps/*`) dan `ProfileNudge` di dashboard tanpa
- * menulis label yang sama dua kali. Label kategori usaha TIDAK diulang di
- * sini -- sudah ada di `BUSINESS_CATEGORIES` (`src/lib/business/catalog.ts`).
+ * Modul MURNI (tidak mengimpor React).
  */
-
-export const TEAM_SIZE_LABELS: Record<TeamSize, string> = {
-  SENDIRI: "Saya sendiri",
-  KECIL_2_5: "2-5 orang",
-  MENENGAH_6_15: "6-15 orang",
-  BESAR_15_PLUS: "Lebih dari 15 orang",
-};
-
-export const BOOKING_CHANNEL_LABELS: Record<BookingChannel, string> = {
-  WHATSAPP: "Chat WhatsApp",
-  INSTAGRAM_DM: "DM Instagram",
-  TELEPON: "Telepon",
-  DATANG_LANGSUNG: "Datang langsung",
-  APLIKASI_LAIN: "Aplikasi atau website lain",
-  BELUM_ADA: "Belum menerima pesanan",
-};
-
-export const MERCHANT_GOAL_LABELS: Record<MerchantGoal, string> = {
-  NO_SHOW: "Pelanggan batal atau tidak datang",
-  DP_SULIT: "Susah meminta DP di depan",
-  JADWAL_BENTROK: "Jadwal bentrok atau dobel",
-  CHAT_BERULANG: "Capek membalas pertanyaan yang sama",
-  HALAMAN_RAPI: "Belum punya halaman rapi untuk dibagikan",
-  LAPORAN_PEMASUKAN: "Sulit melihat pemasukan",
-};
-
-export const ACQUISITION_SOURCE_LABELS: Record<AcquisitionSource, string> = {
-  INSTAGRAM: "Instagram",
-  TIKTOK: "TikTok",
-  TEMAN: "Teman atau rekomendasi",
-  GOOGLE: "Pencarian Google",
-  KOMUNITAS: "Komunitas atau grup",
-  LAINNYA: "Lainnya",
-};
 
 /**
  * Label 38 provinsi. Tipe `Record<IdProvince, string>` (BUKAN `Partial`)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -13,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { ID_PROVINCE_LABELS, TEAM_SIZE_LABELS } from "@/lib/business/labels";
+import { ID_PROVINCE_LABELS } from "@/lib/business/labels";
 import { ID_PROVINCE_VALUES, TEAM_SIZE_VALUES } from "@/lib/validations/onboarding";
 import type { IdProvince, TeamSize } from "@/types/database";
 
@@ -45,6 +46,7 @@ export function StepProfil({
   onChange: (next: { teamSize: TeamSize | null; province: IdProvince | null }) => void;
   onNext: () => void;
 }) {
+  const t = useTranslations("onboarding");
   const [error, setError] = useState<string | null>(null);
   const [skipping, startSkipping] = useTransition();
 
@@ -54,13 +56,13 @@ export function StepProfil({
       // Berhasil berarti skipOptionalProfile() redirect ke dashboard dan baris
       // di bawah tidak pernah tercapai -- sama seperti pola di step-sukses.tsx.
       const hasil = await skipOptionalProfile();
-      setError(hasil.message ?? "Gagal menyimpan. Coba lagi.");
+      setError(hasil.message ?? t("saveFailed"));
     });
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <OptionCardGroup aria-label="Ukuran tim">
+      <OptionCardGroup aria-label={t("profil.teamSizeAria")}>
         {TEAM_SIZE_VALUES.map((value) => (
           <OptionCard
             key={value}
@@ -68,19 +70,19 @@ export function StepProfil({
             value={value}
             checked={teamSize === value}
             onSelect={() => onChange({ teamSize: value, province })}
-            label={TEAM_SIZE_LABELS[value]}
+            label={t(`profil.teamSize.${value}`)}
           />
         ))}
       </OptionCardGroup>
 
       <Field>
-        <FieldLabel htmlFor="profil_province">Provinsi</FieldLabel>
+        <FieldLabel htmlFor="profil_province">{t("profil.provinceLabel")}</FieldLabel>
         <Select
           value={province ?? undefined}
           onValueChange={(value) => onChange({ teamSize, province: value as IdProvince })}
         >
           <SelectTrigger id="profil_province" className="min-h-11 w-full">
-            <SelectValue placeholder="Pilih provinsi" />
+            <SelectValue placeholder={t("profil.provincePlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             {PROVINCES_SORTED.map((value) => (
@@ -102,7 +104,7 @@ export function StepProfil({
             disabled={skipping}
             className="min-h-11 w-full"
           >
-            Lanjut
+            {t("next")}
           </Button>
           <Button
             type="button"
@@ -113,7 +115,7 @@ export function StepProfil({
             className="min-h-11 w-full"
           >
             {skipping ? <Spinner /> : null}
-            Lewati
+            {t("skip")}
           </Button>
         </div>
         {error ? (

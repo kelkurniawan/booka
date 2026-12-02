@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { createTranslator } from "use-intl/core";
+
 import type { CompleteOnboardingValues } from "@/lib/validations/onboarding";
 
+import { idMessages } from "../../../messages/id";
+
 import { saveOnboarding } from "./save-onboarding";
+
+const t = createTranslator({ locale: "id", messages: idMessages, namespace: "onboarding" });
 
 type RpcResult = { error: { code?: string; message?: string } | null };
 
@@ -39,7 +45,7 @@ const SALON = {
 
 test("sewa: satu RPC membawa sport dari katalog dan angka sewa", async () => {
   const { client, calls } = fake();
-  assert.equal(await saveOnboarding(client, BASE), null);
+  assert.equal(await saveOnboarding(client, BASE, t), null);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].name, "complete_onboarding");
   assert.equal(calls[0].args.p_court_sport, "PADEL");
@@ -50,13 +56,13 @@ test("sewa: satu RPC membawa sport dari katalog dan angka sewa", async () => {
 
 test("salon: argumen sewa tidak dikirim sama sekali", async () => {
   const { client, calls } = fake();
-  assert.equal(await saveOnboarding(client, SALON), null);
+  assert.equal(await saveOnboarding(client, SALON, t), null);
   assert.equal("p_court_sport" in calls[0].args, false);
 });
 
 test("court dari klien tanpa sport di katalog tidak mengirim argumen sewa", async () => {
   const { client, calls } = fake();
-  await saveOnboarding(client, { ...SALON, court: BASE.court } as CompleteOnboardingValues);
+  await saveOnboarding(client, { ...SALON, court: BASE.court } as CompleteOnboardingValues, t);
   assert.equal("p_court_sport" in calls[0].args, false);
 });
 
@@ -70,7 +76,7 @@ const gagal = [
 for (const [code, message, field] of gagal) {
   test(`error ${code} dipetakan ke pesan dan field tertentu`, async () => {
     const { client } = fake({ error: { code, message: "raw postgres text" } });
-    const state = await saveOnboarding(client, BASE);
+    const state = await saveOnboarding(client, BASE, t);
     assert.deepEqual(state?.status, "error");
     assert.equal(state?.message, message);
     assert.ok(state?.fieldErrors?.[field]);
@@ -80,7 +86,7 @@ for (const [code, message, field] of gagal) {
 
 test("42501 meminta sesi baru, tanpa field", async () => {
   const { client } = fake({ error: { code: "42501", message: "raw" } });
-  const state = await saveOnboarding(client, BASE);
+  const state = await saveOnboarding(client, BASE, t);
   assert.equal(state?.message, "Sesi berakhir. Muat ulang halaman lalu masuk lagi.");
   assert.equal(state?.fieldErrors, undefined);
 });
@@ -90,7 +96,7 @@ test("error tak dikenal: pesan umum tanpa teks mentah", async () => {
   const orig = console.error;
   console.error = () => {};
   try {
-    const state = await saveOnboarding(client, BASE);
+    const state = await saveOnboarding(client, BASE, t);
     assert.equal(state?.message, "Gagal menyimpan data. Coba lagi.");
     assert.doesNotMatch(JSON.stringify(state), /raw secret/);
   } finally {

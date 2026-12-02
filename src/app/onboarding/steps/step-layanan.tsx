@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -9,7 +10,11 @@ import { OptionCard, OptionCardGroup } from "@/components/ui/option-card";
 import { findBusinessType, type ServiceTemplate } from "@/lib/business/catalog";
 import { wizardServiceSchema } from "@/lib/validations/onboarding";
 
+import { priceHintText, templateName } from "../catalog-text";
 import type { WizardAnswers, WizardServiceAnswer } from "../wizard-state";
+
+/** Template katalog dengan `name` sesuai bahasa merchant dan `value` = nama katalog sebagai kunci. */
+type TemplateOption = ServiceTemplate & { value: string };
 
 /** Nilai OptionCard untuk kartu "Tulis sendiri" -- bukan nama template mana pun. */
 const SENDIRI = "sendiri";
@@ -30,8 +35,16 @@ export function StepLayanan({
   onBack: () => void;
   onDone: (service: WizardServiceAnswer) => void;
 }) {
-  const templates = answers.typeSlug
-    ? (findBusinessType(answers.typeSlug)?.templates ?? [])
+  const t = useTranslations("onboarding");
+  const typeSlug = answers.typeSlug;
+  // Nama layanan template mengikuti bahasa merchant: itu data layanannya sendiri.
+  // `value` tetap nama katalog (kunci stabil), `name` yang tampil dan tersimpan.
+  const templates: TemplateOption[] = typeSlug
+    ? (findBusinessType(typeSlug)?.templates ?? []).map((template, index) => ({
+        ...template,
+        value: template.name,
+        name: templateName(t, typeSlug, index, template),
+      }))
     : [];
 
   const [pilihan, setPilihan] = useState<string | null>(() =>
@@ -47,7 +60,7 @@ export function StepLayanan({
 
   const templateTerpilih =
     pilihan && pilihan !== SENDIRI
-      ? (templates.find((template) => template.name === pilihan) ?? null)
+      ? (templates.find((template) => template.value === pilihan) ?? null)
       : null;
   // Template sewa: durasi = lama main minimum, ditetapkan template, bukan isian.
   const court = templateTerpilih?.court ?? null;
@@ -67,7 +80,7 @@ export function StepLayanan({
       setDuration("");
       return;
     }
-    const template = templates.find((item) => item.name === value);
+    const template = templates.find((item) => item.value === value);
     if (!template) return;
     setName(template.name);
     setDuration(String(template.durationMinutes));
@@ -90,20 +103,20 @@ export function StepLayanan({
     <div className="flex flex-col gap-8">
       {templates.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">Pilih layanan atau tulis sendiri</h2>
-          <OptionCardGroup aria-label="Template layanan">
+          <h2 className="text-sm font-medium">{t("layanan.pickHeading")}</h2>
+          <OptionCardGroup aria-label={t("layanan.templatesAria")}>
             {templates.map((template) => (
               <OptionCard
-                key={template.name}
+                key={template.value}
                 name="service_template"
-                value={template.name}
-                checked={pilihan === template.name}
+                value={template.value}
+                checked={pilihan === template.value}
                 onSelect={pilihTemplate}
                 label={template.name}
                 description={
                   template.court
-                    ? "Dua lapangan contoh langsung disiapkan"
-                    : `${template.durationMinutes} menit`
+                    ? t("layanan.courtDescription")
+                    : t("layanan.minutes", { count: template.durationMinutes })
                 }
               />
             ))}
@@ -112,8 +125,8 @@ export function StepLayanan({
               value={SENDIRI}
               checked={pilihan === SENDIRI}
               onSelect={pilihTemplate}
-              label="Tulis sendiri"
-              description="Layanan Anda tidak ada di daftar"
+              label={t("layanan.customLabel")}
+              description={t("layanan.customDescription")}
             />
           </OptionCardGroup>
         </section>
@@ -121,24 +134,24 @@ export function StepLayanan({
 
       <div className="flex flex-col gap-6">
         <Field data-invalid={Boolean(errors.name && name.length > 0)}>
-          <FieldLabel htmlFor="wizard_service_name">Nama layanan</FieldLabel>
+          <FieldLabel htmlFor="wizard_service_name">{t("layanan.nameLabel")}</FieldLabel>
           <Input
             id="wizard_service_name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Potong rambut"
+            placeholder={t("layanan.namePlaceholder")}
             maxLength={80}
             aria-invalid={Boolean(errors.name && name.length > 0)}
           />
           {errors.name && name.length > 0 ? (
             <FieldError>{errors.name}</FieldError>
           ) : (
-            <FieldDescription>Bisa ditambah layanan lain nanti.</FieldDescription>
+            <FieldDescription>{t("layanan.nameHint")}</FieldDescription>
           )}
         </Field>
 
         <Field data-invalid={Boolean(errors.duration_minutes && duration.length > 0)}>
-          <FieldLabel htmlFor="wizard_service_duration">Durasi (menit)</FieldLabel>
+          <FieldLabel htmlFor="wizard_service_duration">{t("layanan.durationLabel")}</FieldLabel>
           <Input
             id="wizard_service_duration"
             type="number"
@@ -154,17 +167,15 @@ export function StepLayanan({
           {errors.duration_minutes && duration.length > 0 ? (
             <FieldError>{errors.duration_minutes}</FieldError>
           ) : court ? (
-            <FieldDescription>
-              Lama main minimum. Pelanggan bisa memilih sampai {court.maxMinutes} menit.
-            </FieldDescription>
+            <FieldDescription>{t("layanan.courtDurationHint", { max: court.maxMinutes })}</FieldDescription>
           ) : (
-            <FieldDescription>Antara 5 dan 480 menit.</FieldDescription>
+            <FieldDescription>{t("layanan.durationHint")}</FieldDescription>
           )}
         </Field>
 
         <Field data-invalid={Boolean(errors.price && price.length > 0)}>
           <FieldLabel htmlFor="wizard_service_price">
-            {court ? "Harga per jam (Rp)" : "Harga (Rp)"}
+            {court ? t("layanan.priceLabelCourt") : t("layanan.priceLabel")}
           </FieldLabel>
           <Input
             id="wizard_service_price"
@@ -180,7 +191,9 @@ export function StepLayanan({
             <FieldError>{errors.price}</FieldError>
           ) : (
             <FieldDescription>
-              {templateTerpilih?.priceHint ?? "Bisa diubah kapan saja di Layanan."}
+              {templateTerpilih
+                ? priceHintText(t, templateTerpilih.priceHint)
+                : t("layanan.priceDefaultHint")}
             </FieldDescription>
           )}
         </Field>
@@ -188,7 +201,7 @@ export function StepLayanan({
 
       <div className="flex items-center justify-between gap-3">
         <Button type="button" variant="ghost" onClick={onBack} className="min-h-11">
-          Kembali
+          {t("back")}
         </Button>
         <Button
           type="button"
@@ -196,7 +209,7 @@ export function StepLayanan({
           disabled={!hasil.success}
           className="min-h-11"
         >
-          Lanjut
+          {t("next")}
         </Button>
       </div>
     </div>
@@ -209,16 +222,17 @@ export function StepLayanan({
  * disunting sampai tidak cocok lagi, itu memang layanan tulisan sendiri.
  */
 function tebakPilihan(
-  templates: readonly ServiceTemplate[],
+  templates: readonly TemplateOption[],
   service: WizardServiceAnswer | null,
 ): string | null {
   if (!service) return null;
+  // Nama tersimpan bisa nama terjemahan (bahasa merchant) atau nama katalog Indonesia (cadangan lama).
   const cocok = templates.find(
     (template) =>
-      template.name === service.name &&
+      (template.name === service.name || template.value === service.name) &&
       template.durationMinutes === service.durationMinutes,
   );
-  return cocok?.name ?? SENDIRI;
+  return cocok?.value ?? SENDIRI;
 }
 
 function ambilErrors(

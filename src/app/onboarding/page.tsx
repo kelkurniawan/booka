@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { serverEnv } from "@/lib/env/server";
 import { ROUTES } from "@/lib/routes";
@@ -8,9 +9,10 @@ import { usernameSchema } from "@/lib/validations/merchant";
 
 import { OnboardingWizard } from "./wizard";
 
-export const metadata: Metadata = {
-  title: "Lengkapi profil",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("onboarding");
+  return { title: t("pageTitle") };
+}
 
 export const dynamic = "force-dynamic";
 

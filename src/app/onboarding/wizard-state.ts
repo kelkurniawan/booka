@@ -61,34 +61,27 @@ export const EMPTY_ANSWERS: WizardAnswers = {
 
 export type HoursPresetId = "kerja" | "senin-sabtu" | "setiap-hari";
 
+/** Teks preset (nama dan rentang jam yang tampil) ada di katalog `onboarding.jam.presets`. */
 export const HOURS_PRESETS: readonly {
   id: HoursPresetId;
-  label: string;
-  description: string;
   days: DayOfWeek[];
   startTime: string;
   endTime: string;
 }[] = [
   {
     id: "kerja",
-    label: "Senin - Jumat",
-    description: "09.00 - 17.00",
     days: [1, 2, 3, 4, 5],
     startTime: "09:00",
     endTime: "17:00",
   },
   {
     id: "senin-sabtu",
-    label: "Senin - Sabtu",
-    description: "09.00 - 18.00",
     days: [1, 2, 3, 4, 5, 6],
     startTime: "09:00",
     endTime: "18:00",
   },
   {
     id: "setiap-hari",
-    label: "Setiap hari",
-    description: "10.00 - 20.00",
     days: [1, 2, 3, 4, 5, 6, 7],
     startTime: "10:00",
     endTime: "20:00",

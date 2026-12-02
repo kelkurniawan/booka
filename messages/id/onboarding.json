@@ -1,0 +1,567 @@
+{
+  "pageTitle": "Lengkapi profil",
+  "titles": {
+    "usaha": {
+      "title": "Usaha Anda bergerak di bidang apa?",
+      "description": "Dipakai untuk menyiapkan contoh layanan yang sesuai."
+    },
+    "layanan": {
+      "title": "Layanan pertama Anda",
+      "description": "Satu saja cukup untuk mulai. Layanan lain bisa ditambah kapan saja."
+    },
+    "jam": {
+      "title": "Kapan Anda melayani?",
+      "description": "Bisa diatur lebih detail per hari nanti di Ketersediaan."
+    },
+    "identitas": {
+      "title": "Tautan booking Anda",
+      "description": "Pelanggan cukup membuka tautan ini untuk memesan jadwal dan membayar DP."
+    },
+    "sukses": {
+      "title": "Selamat, Marky Anda siap"
+    },
+    "profil": {
+      "title": "Sedikit lagi",
+      "description": "Lima pertanyaan singkat, semuanya boleh dilewati."
+    },
+    "kebutuhan": {
+      "title": "Sedikit lagi",
+      "description": "Lima pertanyaan singkat, semuanya boleh dilewati."
+    }
+  },
+  "back": "Kembali",
+  "next": "Lanjut",
+  "skip": "Lewati",
+  "save": "Simpan",
+  "saveFailed": "Gagal menyimpan. Coba lagi.",
+  "progress": {
+    "ariaLabel": "Kemajuan pengaturan awal",
+    "step": "Langkah {current} dari {total}"
+  },
+  "usaha": {
+    "categoriesAria": "Bidang usaha",
+    "typeHeading": "Jenis usaha yang paling mendekati",
+    "typesAria": "Jenis usaha"
+  },
+  "layanan": {
+    "pickHeading": "Pilih layanan atau tulis sendiri",
+    "templatesAria": "Template layanan",
+    "courtDescription": "Dua lapangan contoh langsung disiapkan",
+    "minutes": "{count} menit",
+    "customLabel": "Tulis sendiri",
+    "customDescription": "Layanan Anda tidak ada di daftar",
+    "nameLabel": "Nama layanan",
+    "namePlaceholder": "Potong rambut",
+    "nameHint": "Bisa ditambah layanan lain nanti.",
+    "durationLabel": "Durasi (menit)",
+    "courtDurationHint": "Lama main minimum. Pelanggan bisa memilih sampai {max} menit.",
+    "durationHint": "Antara 5 dan 480 menit.",
+    "priceLabel": "Harga (Rp)",
+    "priceLabelCourt": "Harga per jam (Rp)",
+    "priceDefaultHint": "Bisa diubah kapan saja di Layanan."
+  },
+  "jam": {
+    "presetsAria": "Jam buka",
+    "presets": {
+      "kerja": {
+        "label": "Senin - Jumat",
+        "description": "09.00 - 17.00"
+      },
+      "seninSabtu": {
+        "label": "Senin - Sabtu",
+        "description": "09.00 - 18.00"
+      },
+      "setiapHari": {
+        "label": "Setiap hari",
+        "description": "10.00 - 20.00"
+      }
+    },
+    "customLabel": "Atur sendiri",
+    "customDescription": "Pilih hari dan jamnya",
+    "daysLabel": "Hari buka",
+    "startLabel": "Jam mulai",
+    "endLabel": "Jam selesai",
+    "endHint": "Berlaku untuk semua hari terpilih."
+  },
+  "identitas": {
+    "fullNameLabel": "Nama usaha",
+    "fullNamePlaceholder": "Studio Mawar",
+    "fullNameHint": "Nama yang dilihat pelanggan di halaman booking.",
+    "usernameLabel": "Alamat halaman booking",
+    "usernamePlaceholder": "studio-mawar",
+    "usernameHint": "3 sampai 30 karakter. Huruf kecil, angka, dan tanda hubung. Bisa diubah nanti di Pengaturan.",
+    "whatsappLabel": "Nomor WhatsApp",
+    "whatsappHint": "Dipakai untuk notifikasi booking masuk. Tidak ditampilkan ke publik.",
+    "serviceFixTitle": "Layanan perlu diperbaiki",
+    "serviceFixButton": "Perbaiki layanan",
+    "hoursFixTitle": "Jam kerja perlu diperbaiki",
+    "hoursFixButton": "Perbaiki jam kerja",
+    "submit": "Selesai",
+    "submitting": "Menyiapkan halaman booking Anda"
+  },
+  "sukses": {
+    "intro": "Halaman booking Anda sudah aktif. Bagikan tautan ini ke pelanggan.",
+    "copied": "Tersalin",
+    "copy": "Salin",
+    "ask": "Mau bantu kami menyesuaikan Marky untuk usaha Anda? Lima pertanyaan singkat, tidak wajib.",
+    "continue": "Lanjut, 30 detik"
+  },
+  "profil": {
+    "teamSizeAria": "Ukuran tim",
+    "teamSize": {
+      "SENDIRI": "Saya sendiri",
+      "KECIL_2_5": "2-5 orang",
+      "MENENGAH_6_15": "6-15 orang",
+      "BESAR_15_PLUS": "Lebih dari 15 orang"
+    },
+    "provinceLabel": "Provinsi",
+    "provincePlaceholder": "Pilih provinsi"
+  },
+  "kebutuhan": {
+    "channelHeading": "Sekarang pelanggan memesan lewat apa?",
+    "channelAria": "Kanal pemesanan saat ini",
+    "channels": {
+      "WHATSAPP": "Chat WhatsApp",
+      "INSTAGRAM_DM": "DM Instagram",
+      "TELEPON": "Telepon",
+      "DATANG_LANGSUNG": "Datang langsung",
+      "APLIKASI_LAIN": "Aplikasi atau website lain",
+      "BELUM_ADA": "Belum menerima pesanan"
+    },
+    "goalsHeading": "Apa yang paling ingin Anda selesaikan? (maksimal {max})",
+    "goalsAria": "Kendala utama",
+    "goals": {
+      "NO_SHOW": "Pelanggan batal atau tidak datang",
+      "DP_SULIT": "Susah meminta DP di depan",
+      "JADWAL_BENTROK": "Jadwal bentrok atau dobel",
+      "CHAT_BERULANG": "Capek membalas pertanyaan yang sama",
+      "HALAMAN_RAPI": "Belum punya halaman rapi untuk dibagikan",
+      "LAPORAN_PEMASUKAN": "Sulit melihat pemasukan"
+    },
+    "sourceHeading": "Tahu Marky dari mana?",
+    "sourceAria": "Sumber tahu Marky",
+    "sources": {
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TEMAN": "Teman atau rekomendasi",
+      "GOOGLE": "Pencarian Google",
+      "KOMUNITAS": "Komunitas atau grup",
+      "LAINNYA": "Lainnya"
+    }
+  },
+  "actions": {
+    "invalidUsername": "Tidak valid",
+    "sessionExpiredReload": "Sesi berakhir. Muat ulang halaman.",
+    "usernameReserved": "Username ini dipakai sistem",
+    "usernameTaken": "Username sudah dipakai merchant lain",
+    "checkAgain": "Periksa kembali isian Anda",
+    "checkChoices": "Periksa kembali pilihan Anda",
+    "missingProfile": "Profil usaha belum lengkap. Lengkapi bidang usaha dulu.",
+    "pickCategory": "Pilih bidang usaha Anda",
+    "usernameJustTaken": "Username baru saja diambil orang lain. Coba yang lain.",
+    "usernameTakenShort": "Username sudah dipakai",
+    "usernameUnusable": "Username tidak dapat digunakan.",
+    "hoursOverlap": "Jam kerja yang dipilih tumpang tindih. Periksa kembali.",
+    "hoursOverlapShort": "Jam kerja tumpang tindih",
+    "courtInvalid": "Pengaturan sewa lapangan tidak valid. Periksa kembali.",
+    "courtInvalidShort": "Pengaturan sewa tidak valid",
+    "sessionExpiredLogin": "Sesi berakhir. Muat ulang halaman lalu masuk lagi.",
+    "saveDataFailed": "Gagal menyimpan data. Coba lagi."
+  },
+  "catalog": {
+    "priceHint": {
+      "typical": "Umumnya {range}",
+      "perHour": "Harga per jam. Umumnya {range}"
+    },
+    "categories": {
+      "KECANTIKAN": "Kecantikan & Perawatan",
+      "KESEHATAN": "Kesehatan & Kebugaran",
+      "FOTOGRAFI": "Fotografi & Videografi",
+      "ACARA": "Perias & Jasa Acara",
+      "PENDIDIKAN": "Pendidikan & Kursus",
+      "HEWAN": "Perawatan Hewan",
+      "OTOMOTIF": "Otomotif",
+      "SERVIS": "Servis & Perbaikan",
+      "KONSULTASI": "Konsultasi Profesional",
+      "OLAHRAGA": "Olahraga & Sewa Lapangan",
+      "LAINNYA": "Lainnya"
+    },
+    "types": {
+      "salonRambut": "Salon rambut",
+      "barbershop": "Barbershop",
+      "nailArt": "Nail art",
+      "eyelashAlis": "Eyelash & alis",
+      "facialSkincare": "Facial & skincare",
+      "spaPijat": "Spa & pijat",
+      "klinik": "Klinik & praktik dokter",
+      "fisioterapi": "Fisioterapi",
+      "pijatTerapi": "Pijat terapi",
+      "personalTrainer": "Personal trainer",
+      "yogaPilates": "Studio yoga/pilates",
+      "konsultasiGizi": "Konsultasi gizi",
+      "studioFoto": "Studio foto",
+      "prewedding": "Prewedding",
+      "dokumentasiAcara": "Dokumentasi acara",
+      "fotoProduk": "Foto produk",
+      "videografi": "Videografi",
+      "mua": "Perias (MUA)",
+      "dekorasi": "Dekorasi",
+      "weddingOrganizer": "Wedding organizer",
+      "sewaBusana": "Sewa busana",
+      "katering": "Katering",
+      "hiburanMusik": "Hiburan & musik",
+      "lesAkademik": "Les privat akademik",
+      "kursusMusik": "Kursus musik",
+      "kursusBahasa": "Kursus bahasa",
+      "mengaji": "Mengaji",
+      "kursusKeterampilan": "Kursus keterampilan",
+      "bimbinganKarier": "Bimbingan karier",
+      "groomingHewan": "Grooming",
+      "klinikHewan": "Klinik hewan",
+      "penitipanHewan": "Penitipan",
+      "pelatihanHewan": "Pelatihan",
+      "bengkelMobil": "Bengkel mobil",
+      "bengkelMotor": "Bengkel motor",
+      "salonDetailing": "Salon & detailing",
+      "cuciKendaraan": "Cuci kendaraan",
+      "servisAcMobil": "Servis AC mobil",
+      "servisAc": "Servis AC",
+      "servisElektronik": "Servis elektronik",
+      "servisGadget": "Servis gadget",
+      "laundry": "Laundry",
+      "kebersihanRumah": "Kebersihan rumah",
+      "tukangRenovasi": "Tukang & renovasi",
+      "psikologKonseling": "Psikolog & konseling",
+      "konsultanBisnis": "Konsultan bisnis",
+      "konsultanPajak": "Konsultan pajak",
+      "notarisHukum": "Notaris & hukum",
+      "desainKreatif": "Desain & kreatif",
+      "padel": "Padel",
+      "futsal": "Futsal",
+      "miniSoccer": "Mini soccer",
+      "badminton": "Badminton",
+      "tenis": "Tenis"
+    },
+    "templates": {
+      "salonRambut": {
+        "1": "Potong rambut",
+        "2": "Cuci & blow",
+        "3": "Pewarnaan",
+        "4": "Smoothing",
+        "5": "Creambath"
+      },
+      "barbershop": {
+        "1": "Potong rambut",
+        "2": "Potong + keramas",
+        "3": "Cukur jenggot",
+        "4": "Pewarnaan"
+      },
+      "nailArt": {
+        "1": "Manicure",
+        "2": "Pedicure",
+        "3": "Nail art gel",
+        "4": "Sambung kuku (nail extension)",
+        "5": "Lepas gel/acrylic"
+      },
+      "eyelashAlis": {
+        "1": "Sulam alis",
+        "2": "Extension bulu mata",
+        "3": "Lash lift",
+        "4": "Threading alis",
+        "5": "Tinting alis"
+      },
+      "facialSkincare": {
+        "1": "Facial wajah dasar",
+        "2": "Chemical peeling",
+        "3": "Microdermabrasi",
+        "4": "Ekstraksi komedo",
+        "5": "Masker skincare"
+      },
+      "spaPijat": {
+        "1": "Pijat relaksasi",
+        "2": "Lulur badan",
+        "3": "Spa refleksi kaki",
+        "4": "Totok wajah",
+        "5": "Paket spa pasangan"
+      },
+      "klinik": {
+        "1": "Konsultasi dokter umum",
+        "2": "Pemeriksaan kesehatan rutin",
+        "3": "Vaksinasi",
+        "4": "Medical check-up dasar",
+        "5": "Konsultasi dokter spesialis"
+      },
+      "fisioterapi": {
+        "1": "Evaluasi awal fisioterapi",
+        "2": "Terapi fisik cedera olahraga",
+        "3": "Terapi pasca stroke",
+        "4": "Terapi nyeri punggung",
+        "5": "Terapi tumbuh kembang anak"
+      },
+      "pijatTerapi": {
+        "1": "Pijat urut tradisional",
+        "2": "Pijat cedera olahraga",
+        "3": "Bekam",
+        "4": "Refleksi kaki",
+        "5": "Pijat ibu hamil"
+      },
+      "personalTrainer": {
+        "1": "Sesi latihan personal",
+        "2": "Program penurunan berat badan",
+        "3": "Latihan pembentukan otot",
+        "4": "Konsultasi program latihan"
+      },
+      "yogaPilates": {
+        "1": "Kelas yoga grup",
+        "2": "Kelas pilates grup",
+        "3": "Sesi privat yoga",
+        "4": "Yoga prenatal"
+      },
+      "konsultasiGizi": {
+        "1": "Konsultasi gizi awal",
+        "2": "Penyusunan program diet",
+        "3": "Konsultasi gizi lanjutan",
+        "4": "Evaluasi pola makan"
+      },
+      "studioFoto": {
+        "1": "Sesi foto studio individu",
+        "2": "Sesi foto keluarga",
+        "3": "Sesi foto konsep/tema",
+        "4": "Cetak & edit foto tambahan"
+      },
+      "prewedding": {
+        "1": "Paket prewedding indoor",
+        "2": "Paket prewedding outdoor",
+        "3": "Paket prewedding konsep khusus",
+        "4": "Sesi foto engagement"
+      },
+      "dokumentasiAcara": {
+        "1": "Dokumentasi pernikahan (half day)",
+        "2": "Dokumentasi ulang tahun",
+        "3": "Dokumentasi acara korporat",
+        "4": "Dokumentasi wisuda"
+      },
+      "fotoProduk": {
+        "1": "Foto produk katalog",
+        "2": "Foto produk untuk marketplace",
+        "3": "Foto produk dengan model",
+        "4": "Video singkat produk"
+      },
+      "videografi": {
+        "1": "Video pernikahan (highlight)",
+        "2": "Video profil bisnis",
+        "3": "Video dokumentasi acara",
+        "4": "Video konten media sosial"
+      },
+      "mua": {
+        "1": "Make up wisuda",
+        "2": "Make up pesta",
+        "3": "Make up pengantin",
+        "4": "Make up prewedding",
+        "5": "Touch up di lokasi"
+      },
+      "dekorasi": {
+        "1": "Dekorasi ulang tahun",
+        "2": "Dekorasi pernikahan",
+        "3": "Dekorasi balon",
+        "4": "Dekorasi backdrop foto"
+      },
+      "weddingOrganizer": {
+        "1": "Paket WO akad nikah",
+        "2": "Paket WO full wedding",
+        "3": "Konsultasi perencanaan acara",
+        "4": "Koordinasi hari-H"
+      },
+      "sewaBusana": {
+        "1": "Sewa gaun pesta",
+        "2": "Sewa jas pengantin",
+        "3": "Sewa kebaya",
+        "4": "Sewa busana anak"
+      },
+      "katering": {
+        "1": "Katering nasi kotak",
+        "2": "Katering prasmanan",
+        "3": "Katering snack box",
+        "4": "Katering tumpeng"
+      },
+      "hiburanMusik": {
+        "1": "Live music akustik",
+        "2": "Band pengiring acara",
+        "3": "MC acara",
+        "4": "DJ acara"
+      },
+      "lesAkademik": {
+        "1": "Les privat matematika",
+        "2": "Les privat semua mata pelajaran",
+        "3": "Les persiapan ujian masuk",
+        "4": "Les calistung anak"
+      },
+      "kursusMusik": {
+        "1": "Kursus piano",
+        "2": "Kursus gitar",
+        "3": "Kursus vokal",
+        "4": "Kursus drum"
+      },
+      "kursusBahasa": {
+        "1": "Kursus bahasa Inggris",
+        "2": "Kursus bahasa Mandarin",
+        "3": "Kursus persiapan TOEFL/IELTS",
+        "4": "Kursus bahasa untuk anak"
+      },
+      "mengaji": {
+        "1": "Les mengaji privat",
+        "2": "Tahsin Al-Quran",
+        "3": "Tahfidz Al-Quran",
+        "4": "Kelas mengaji anak"
+      },
+      "kursusKeterampilan": {
+        "1": "Kursus menjahit",
+        "2": "Kursus memasak",
+        "3": "Kursus melukis",
+        "4": "Kursus komputer dasar"
+      },
+      "bimbinganKarier": {
+        "1": "Konsultasi CV & LinkedIn",
+        "2": "Simulasi wawancara kerja",
+        "3": "Konsultasi perencanaan karier",
+        "4": "Pelatihan public speaking"
+      },
+      "groomingHewan": {
+        "1": "Mandi & sisir kucing",
+        "2": "Mandi & sisir anjing",
+        "3": "Potong kuku hewan",
+        "4": "Grooming lengkap (mandi, potong bulu, kuku)"
+      },
+      "klinikHewan": {
+        "1": "Konsultasi dokter hewan",
+        "2": "Vaksinasi hewan",
+        "3": "Sterilisasi (kebiri/steril)",
+        "4": "Pemeriksaan kesehatan hewan"
+      },
+      "penitipanHewan": {
+        "1": "Penitipan harian",
+        "2": "Penitipan menginap",
+        "3": "Penitipan dengan grooming",
+        "4": "Antar-jemput hewan"
+      },
+      "pelatihanHewan": {
+        "1": "Pelatihan dasar kepatuhan",
+        "2": "Pelatihan mengatasi masalah perilaku",
+        "3": "Sesi sosialisasi hewan",
+        "4": "Pelatihan lanjutan (trik & komando)"
+      },
+      "bengkelMobil": {
+        "1": "Servis berkala",
+        "2": "Ganti oli mesin",
+        "3": "Tune up mesin",
+        "4": "Servis rem",
+        "5": "Spooring & balancing"
+      },
+      "bengkelMotor": {
+        "1": "Servis berkala motor",
+        "2": "Ganti oli motor",
+        "3": "Ganti ban motor",
+        "4": "Servis kelistrikan motor"
+      },
+      "salonDetailing": {
+        "1": "Cuci detailing mobil",
+        "2": "Poles bodi mobil",
+        "3": "Coating mobil",
+        "4": "Cuci karpet & jok mobil"
+      },
+      "cuciKendaraan": {
+        "1": "Cuci mobil standar",
+        "2": "Cuci motor standar",
+        "3": "Cuci mobil + wax",
+        "4": "Semir ban"
+      },
+      "servisAcMobil": {
+        "1": "Servis AC mobil standar",
+        "2": "Isi freon AC mobil",
+        "3": "Ganti kompresor AC",
+        "4": "Cuci evaporator AC"
+      },
+      "servisAc": {
+        "1": "Cuci AC rumah",
+        "2": "Isi freon AC rumah",
+        "3": "Perbaikan AC",
+        "4": "Pasang AC baru"
+      },
+      "servisElektronik": {
+        "1": "Servis TV",
+        "2": "Servis kulkas",
+        "3": "Servis mesin cuci",
+        "4": "Servis kipas angin"
+      },
+      "servisGadget": {
+        "1": "Ganti layar HP",
+        "2": "Ganti baterai HP",
+        "3": "Servis laptop",
+        "4": "Instal ulang software"
+      },
+      "laundry": {
+        "1": "Cuci kiloan reguler",
+        "2": "Cuci kiloan express (same day)",
+        "3": "Cuci sepatu",
+        "4": "Cuci selimut/bed cover"
+      },
+      "kebersihanRumah": {
+        "1": "Bersih-bersih rumah reguler",
+        "2": "General cleaning",
+        "3": "Cuci sofa",
+        "4": "Cuci kasur/springbed"
+      },
+      "tukangRenovasi": {
+        "1": "Perbaikan ringan rumah",
+        "2": "Pengecatan ruangan",
+        "3": "Pasang keramik",
+        "4": "Perbaikan atap bocor"
+      },
+      "psikologKonseling": {
+        "1": "Konsultasi psikolog individu",
+        "2": "Konseling pasangan",
+        "3": "Konsultasi anak & remaja",
+        "4": "Terapi kelompok"
+      },
+      "konsultanBisnis": {
+        "1": "Konsultasi strategi bisnis",
+        "2": "Penyusunan rencana bisnis",
+        "3": "Konsultasi keuangan usaha",
+        "4": "Pendampingan startup"
+      },
+      "konsultanPajak": {
+        "1": "Konsultasi pajak pribadi",
+        "2": "Konsultasi pajak usaha",
+        "3": "Pelaporan SPT tahunan",
+        "4": "Pendampingan audit pajak"
+      },
+      "notarisHukum": {
+        "1": "Konsultasi hukum",
+        "2": "Pembuatan akta notaris",
+        "3": "Legalisasi dokumen",
+        "4": "Pendampingan penyusunan kontrak"
+      },
+      "desainKreatif": {
+        "1": "Desain logo",
+        "2": "Desain konten media sosial",
+        "3": "Desain kemasan produk",
+        "4": "Konsultasi branding"
+      },
+      "padel": {
+        "1": "Sewa lapangan Padel"
+      },
+      "futsal": {
+        "1": "Sewa lapangan Futsal"
+      },
+      "miniSoccer": {
+        "1": "Sewa lapangan Mini soccer"
+      },
+      "badminton": {
+        "1": "Sewa lapangan Badminton"
+      },
+      "tenis": {
+        "1": "Sewa lapangan Tenis"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 
@@ -8,11 +9,6 @@ import { Button } from "@/components/ui/button";
 import { OptionCard, OptionCardGroup } from "@/components/ui/option-card";
 import { OptionCheckCard } from "@/components/ui/option-check-card";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  ACQUISITION_SOURCE_LABELS,
-  BOOKING_CHANNEL_LABELS,
-  MERCHANT_GOAL_LABELS,
-} from "@/lib/business/labels";
 import { ROUTES } from "@/lib/routes";
 import {
   ACQUISITION_SOURCE_VALUES,
@@ -52,6 +48,7 @@ export function StepKebutuhan({
   teamSize: TeamSize | null;
   province: IdProvince | null;
 }) {
+  const t = useTranslations("onboarding");
   const router = useRouter();
   const [state, formAction] = useActionState(saveOptionalProfile, INITIAL_STATE);
 
@@ -90,7 +87,7 @@ export function StepKebutuhan({
     setSkipError(null);
     startSkipping(async () => {
       const hasil = await skipOptionalProfile();
-      setSkipError(hasil.message ?? "Gagal menyimpan. Coba lagi.");
+      setSkipError(hasil.message ?? t("saveFailed"));
     });
   }
 
@@ -106,8 +103,8 @@ export function StepKebutuhan({
       <input type="hidden" name="province" value={province ?? ""} />
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Sekarang pelanggan memesan lewat apa?</h2>
-        <OptionCardGroup aria-label="Kanal pemesanan saat ini">
+        <h2 className="text-sm font-medium">{t("kebutuhan.channelHeading")}</h2>
+        <OptionCardGroup aria-label={t("kebutuhan.channelAria")}>
           {BOOKING_CHANNEL_VALUES.map((value) => (
             <OptionCheckCard
               key={value}
@@ -115,17 +112,15 @@ export function StepKebutuhan({
               value={value}
               checked={channels.includes(value)}
               onToggle={toggleChannel}
-              label={BOOKING_CHANNEL_LABELS[value]}
+              label={t(`kebutuhan.channels.${value}`)}
             />
           ))}
         </OptionCardGroup>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">
-          Apa yang paling ingin Anda selesaikan? (maksimal {MAX_GOALS})
-        </h2>
-        <OptionCardGroup aria-label="Kendala utama">
+        <h2 className="text-sm font-medium">{t("kebutuhan.goalsHeading", { max: MAX_GOALS })}</h2>
+        <OptionCardGroup aria-label={t("kebutuhan.goalsAria")}>
           {MERCHANT_GOAL_VALUES.map((value) => {
             const checked = goals.includes(value);
             return (
@@ -136,7 +131,7 @@ export function StepKebutuhan({
                 checked={checked}
                 onToggle={toggleGoal}
                 disabled={!checked && goalLimitReached}
-                label={MERCHANT_GOAL_LABELS[value]}
+                label={t(`kebutuhan.goals.${value}`)}
               />
             );
           })}
@@ -144,8 +139,8 @@ export function StepKebutuhan({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Tahu Marky dari mana?</h2>
-        <OptionCardGroup aria-label="Sumber tahu Marky">
+        <h2 className="text-sm font-medium">{t("kebutuhan.sourceHeading")}</h2>
+        <OptionCardGroup aria-label={t("kebutuhan.sourceAria")}>
           {ACQUISITION_SOURCE_VALUES.map((value) => (
             <OptionCard
               key={value}
@@ -153,7 +148,7 @@ export function StepKebutuhan({
               value={value}
               checked={acquisition === value}
               onSelect={() => setAcquisition(value)}
-              label={ACQUISITION_SOURCE_LABELS[value]}
+              label={t(`kebutuhan.sources.${value}`)}
             />
           ))}
         </OptionCardGroup>
@@ -177,7 +172,7 @@ export function StepKebutuhan({
             className="min-h-11 w-full"
           >
             {skipping ? <Spinner /> : null}
-            Lewati
+            {t("skip")}
           </Button>
         </div>
         {skipError ? (
@@ -191,6 +186,7 @@ export function StepKebutuhan({
 }
 
 function SubmitButton({ disabled }: { disabled: boolean }) {
+  const t = useTranslations("onboarding");
   const { pending } = useFormStatus();
 
   return (
@@ -202,7 +198,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
       className="min-h-11 w-full"
     >
       {pending ? <Spinner /> : null}
-      Simpan
+      {t("save")}
     </Button>
   );
 }

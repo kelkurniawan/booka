@@ -45,14 +45,3 @@ export const DAY_KEYS: Record<DayOfWeek, "mon" | "tue" | "wed" | "thu" | "fri" |
   6: "sat",
   7: "sun",
 };
-
-/** Label Indonesia tetap, masih dipakai onboarding sampai area itu diterjemahkan. */
-export const DAY_LABELS: Record<DayOfWeek, string> = {
-  1: "Senin",
-  2: "Selasa",
-  3: "Rabu",
-  4: "Kamis",
-  5: "Jumat",
-  6: "Sabtu",
-  7: "Minggu",
-};

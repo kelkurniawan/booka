@@ -1,0 +1,567 @@
+{
+  "pageTitle": "完善资料",
+  "titles": {
+    "usaha": {
+      "title": "您的业务属于哪个领域？",
+      "description": "用于为您准备合适的示例服务。"
+    },
+    "layanan": {
+      "title": "您的第一项服务",
+      "description": "先添加一项就够了，之后随时可以添加更多服务。"
+    },
+    "jam": {
+      "title": "您什么时候营业？",
+      "description": "之后可以在“营业时间”中按天进行更详细的设置。"
+    },
+    "identitas": {
+      "title": "您的预约链接",
+      "description": "客户只需打开此链接即可预约时间并支付定金。"
+    },
+    "sukses": {
+      "title": "恭喜，您的 Marky 已准备就绪"
+    },
+    "profil": {
+      "title": "快完成了",
+      "description": "五个简短的问题，全部都可以跳过。"
+    },
+    "kebutuhan": {
+      "title": "快完成了",
+      "description": "五个简短的问题，全部都可以跳过。"
+    }
+  },
+  "back": "返回",
+  "next": "继续",
+  "skip": "跳过",
+  "save": "保存",
+  "saveFailed": "保存失败，请重试。",
+  "progress": {
+    "ariaLabel": "初始设置进度",
+    "step": "第 {current} 步，共 {total} 步"
+  },
+  "usaha": {
+    "categoriesAria": "业务领域",
+    "typeHeading": "最接近的业务类型",
+    "typesAria": "业务类型"
+  },
+  "layanan": {
+    "pickHeading": "选择一项服务，或自己填写",
+    "templatesAria": "服务模板",
+    "courtDescription": "将立即为您准备两个示例场地",
+    "minutes": "{count} 分钟",
+    "customLabel": "自己填写",
+    "customDescription": "列表中没有您的服务",
+    "nameLabel": "服务名称",
+    "namePlaceholder": "剪发",
+    "nameHint": "之后可以添加其他服务。",
+    "durationLabel": "时长（分钟）",
+    "courtDurationHint": "最短使用时长。客户最多可选择 {max} 分钟。",
+    "durationHint": "5 至 480 分钟之间。",
+    "priceLabel": "价格（Rp）",
+    "priceLabelCourt": "每小时价格（Rp）",
+    "priceDefaultHint": "之后可随时在“服务”中修改。"
+  },
+  "jam": {
+    "presetsAria": "营业时间",
+    "presets": {
+      "kerja": {
+        "label": "周一至周五",
+        "description": "09:00 - 17:00"
+      },
+      "seninSabtu": {
+        "label": "周一至周六",
+        "description": "09:00 - 18:00"
+      },
+      "setiapHari": {
+        "label": "每天",
+        "description": "10:00 - 20:00"
+      }
+    },
+    "customLabel": "自行设置",
+    "customDescription": "选择营业日和时间",
+    "daysLabel": "营业日",
+    "startLabel": "开始时间",
+    "endLabel": "结束时间",
+    "endHint": "适用于所有已选的日期。"
+  },
+  "identitas": {
+    "fullNameLabel": "商家名称",
+    "fullNamePlaceholder": "玫瑰工作室",
+    "fullNameHint": "客户在预约页面上看到的名称。",
+    "usernameLabel": "预约页面地址",
+    "usernamePlaceholder": "rose-studio",
+    "usernameHint": "3 至 30 个字符，可使用小写字母、数字和连字符。之后可在“设置”中修改。",
+    "whatsappLabel": "WhatsApp 号码",
+    "whatsappHint": "用于接收新预约通知，不会公开显示。",
+    "serviceFixTitle": "服务需要修改",
+    "serviceFixButton": "修改服务",
+    "hoursFixTitle": "营业时间需要修改",
+    "hoursFixButton": "修改营业时间",
+    "submit": "完成",
+    "submitting": "正在为您准备预约页面"
+  },
+  "sukses": {
+    "intro": "您的预约页面已上线，请将此链接分享给客户。",
+    "copied": "已复制",
+    "copy": "复制",
+    "ask": "愿意帮助我们为您的业务定制 Marky 吗？只有五个简短的问题，非必填。",
+    "continue": "继续，只需 30 秒"
+  },
+  "profil": {
+    "teamSizeAria": "团队规模",
+    "teamSize": {
+      "SENDIRI": "我一个人",
+      "KECIL_2_5": "2-5 人",
+      "MENENGAH_6_15": "6-15 人",
+      "BESAR_15_PLUS": "超过 15 人"
+    },
+    "provinceLabel": "省份",
+    "provincePlaceholder": "选择省份"
+  },
+  "kebutuhan": {
+    "channelHeading": "目前客户通过什么方式预约？",
+    "channelAria": "当前的预约渠道",
+    "channels": {
+      "WHATSAPP": "WhatsApp 聊天",
+      "INSTAGRAM_DM": "Instagram 私信",
+      "TELEPON": "电话",
+      "DATANG_LANGSUNG": "直接到店",
+      "APLIKASI_LAIN": "其他应用或网站",
+      "BELUM_ADA": "尚未接受预约"
+    },
+    "goalsHeading": "您最想解决什么问题？（最多 {max} 项）",
+    "goalsAria": "主要难题",
+    "goals": {
+      "NO_SHOW": "客户取消或爽约",
+      "DP_SULIT": "很难提前收取定金",
+      "JADWAL_BENTROK": "日程冲突或重复预约",
+      "CHAT_BERULANG": "厌倦了反复回答相同的问题",
+      "HALAMAN_RAPI": "还没有可以分享的整洁页面",
+      "LAPORAN_PEMASUKAN": "难以查看收入"
+    },
+    "sourceHeading": "您是从哪里知道 Marky 的？",
+    "sourceAria": "了解 Marky 的渠道",
+    "sources": {
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TEMAN": "朋友或他人推荐",
+      "GOOGLE": "谷歌搜索",
+      "KOMUNITAS": "社群或群组",
+      "LAINNYA": "其他"
+    }
+  },
+  "actions": {
+    "invalidUsername": "无效",
+    "sessionExpiredReload": "会话已过期，请刷新页面。",
+    "usernameReserved": "该用户名已被系统保留",
+    "usernameTaken": "该用户名已被其他商家使用",
+    "checkAgain": "请重新检查您填写的内容",
+    "checkChoices": "请重新检查您的选择",
+    "missingProfile": "商家资料尚不完整，请先填写业务领域。",
+    "pickCategory": "请选择您的业务领域",
+    "usernameJustTaken": "该用户名刚刚被他人占用，请换一个。",
+    "usernameTakenShort": "用户名已被使用",
+    "usernameUnusable": "无法使用该用户名。",
+    "hoursOverlap": "所选的营业时间有重叠，请重新检查。",
+    "hoursOverlapShort": "营业时间重叠",
+    "courtInvalid": "场地租赁设置无效，请重新检查。",
+    "courtInvalidShort": "租赁设置无效",
+    "sessionExpiredLogin": "会话已过期，请刷新页面后重新登录。",
+    "saveDataFailed": "数据保存失败，请重试。"
+  },
+  "catalog": {
+    "priceHint": {
+      "typical": "通常 {range}",
+      "perHour": "按小时计价，通常 {range}"
+    },
+    "categories": {
+      "KECANTIKAN": "美容与护理",
+      "KESEHATAN": "健康与健身",
+      "FOTOGRAFI": "摄影与摄像",
+      "ACARA": "化妆与活动服务",
+      "PENDIDIKAN": "教育与课程",
+      "HEWAN": "宠物护理",
+      "OTOMOTIF": "汽车服务",
+      "SERVIS": "维修与服务",
+      "KONSULTASI": "专业咨询",
+      "OLAHRAGA": "运动与场地租赁",
+      "LAINNYA": "其他"
+    },
+    "types": {
+      "salonRambut": "美发沙龙",
+      "barbershop": "理发店",
+      "nailArt": "美甲",
+      "eyelashAlis": "睫毛与眉毛",
+      "facialSkincare": "面部护理与护肤",
+      "spaPijat": "水疗与按摩",
+      "klinik": "诊所与医师门诊",
+      "fisioterapi": "物理治疗",
+      "pijatTerapi": "理疗按摩",
+      "personalTrainer": "私人教练",
+      "yogaPilates": "瑜伽/普拉提工作室",
+      "konsultasiGizi": "营养咨询",
+      "studioFoto": "摄影棚",
+      "prewedding": "婚前摄影",
+      "dokumentasiAcara": "活动摄影记录",
+      "fotoProduk": "产品摄影",
+      "videografi": "视频拍摄",
+      "mua": "化妆师（MUA）",
+      "dekorasi": "场地布置",
+      "weddingOrganizer": "婚礼策划",
+      "sewaBusana": "服装租赁",
+      "katering": "餐饮外卖",
+      "hiburanMusik": "娱乐与音乐",
+      "lesAkademik": "学科家教",
+      "kursusMusik": "音乐课程",
+      "kursusBahasa": "语言课程",
+      "mengaji": "古兰经诵读",
+      "kursusKeterampilan": "技能课程",
+      "bimbinganKarier": "职业指导",
+      "groomingHewan": "宠物美容",
+      "klinikHewan": "宠物诊所",
+      "penitipanHewan": "宠物寄养",
+      "pelatihanHewan": "宠物训练",
+      "bengkelMobil": "汽车维修店",
+      "bengkelMotor": "摩托车维修店",
+      "salonDetailing": "汽车美容与精洗",
+      "cuciKendaraan": "洗车",
+      "servisAcMobil": "汽车空调维修",
+      "servisAc": "空调维修",
+      "servisElektronik": "电器维修",
+      "servisGadget": "数码设备维修",
+      "laundry": "洗衣店",
+      "kebersihanRumah": "家政清洁",
+      "tukangRenovasi": "维修工与装修",
+      "psikologKonseling": "心理咨询与辅导",
+      "konsultanBisnis": "商业顾问",
+      "konsultanPajak": "税务顾问",
+      "notarisHukum": "公证与法律",
+      "desainKreatif": "设计与创意",
+      "padel": "帕德尔",
+      "futsal": "五人制足球",
+      "miniSoccer": "迷你足球",
+      "badminton": "羽毛球",
+      "tenis": "网球"
+    },
+    "templates": {
+      "salonRambut": {
+        "1": "剪发",
+        "2": "洗发吹整",
+        "3": "染发",
+        "4": "柔顺直发",
+        "5": "奶油焗油护理"
+      },
+      "barbershop": {
+        "1": "剪发",
+        "2": "剪发加洗发",
+        "3": "剃须修胡",
+        "4": "染发"
+      },
+      "nailArt": {
+        "1": "手部美甲",
+        "2": "足部美甲",
+        "3": "凝胶美甲",
+        "4": "接甲",
+        "5": "卸甲（凝胶/亚克力）"
+      },
+      "eyelashAlis": {
+        "1": "半永久绣眉",
+        "2": "接睫毛",
+        "3": "睫毛烫卷",
+        "4": "线绞眉",
+        "5": "染眉"
+      },
+      "facialSkincare": {
+        "1": "基础面部护理",
+        "2": "化学焕肤",
+        "3": "微晶磨皮",
+        "4": "粉刺清理",
+        "5": "护肤面膜"
+      },
+      "spaPijat": {
+        "1": "放松按摩",
+        "2": "身体磨砂",
+        "3": "足底反射疗法水疗",
+        "4": "面部穴位按压",
+        "5": "双人水疗套餐"
+      },
+      "klinik": {
+        "1": "全科医生问诊",
+        "2": "常规健康检查",
+        "3": "疫苗接种",
+        "4": "基础体检",
+        "5": "专科医生问诊"
+      },
+      "fisioterapi": {
+        "1": "物理治疗初步评估",
+        "2": "运动损伤治疗",
+        "3": "中风后康复治疗",
+        "4": "腰背痛治疗",
+        "5": "儿童发育治疗"
+      },
+      "pijatTerapi": {
+        "1": "传统推拿",
+        "2": "运动损伤按摩",
+        "3": "拔罐",
+        "4": "足底反射疗法",
+        "5": "孕妇按摩"
+      },
+      "personalTrainer": {
+        "1": "私人训练课",
+        "2": "减重计划",
+        "3": "增肌训练",
+        "4": "训练计划咨询"
+      },
+      "yogaPilates": {
+        "1": "瑜伽团体课",
+        "2": "普拉提团体课",
+        "3": "瑜伽私教课",
+        "4": "孕期瑜伽"
+      },
+      "konsultasiGizi": {
+        "1": "营养初诊咨询",
+        "2": "饮食计划制定",
+        "3": "营养复诊咨询",
+        "4": "饮食习惯评估"
+      },
+      "studioFoto": {
+        "1": "个人棚拍",
+        "2": "家庭合影",
+        "3": "主题概念拍摄",
+        "4": "加印与加修"
+      },
+      "prewedding": {
+        "1": "室内婚前摄影套餐",
+        "2": "户外婚前摄影套餐",
+        "3": "定制主题婚前摄影套餐",
+        "4": "订婚摄影"
+      },
+      "dokumentasiAcara": {
+        "1": "婚礼摄影记录（半天）",
+        "2": "生日派对摄影记录",
+        "3": "企业活动摄影记录",
+        "4": "毕业典礼摄影记录"
+      },
+      "fotoProduk": {
+        "1": "目录产品拍摄",
+        "2": "电商平台产品拍摄",
+        "3": "模特产品拍摄",
+        "4": "产品短视频"
+      },
+      "videografi": {
+        "1": "婚礼视频（精华版）",
+        "2": "企业形象视频",
+        "3": "活动纪录视频",
+        "4": "社交媒体内容视频"
+      },
+      "mua": {
+        "1": "毕业典礼妆造",
+        "2": "派对妆造",
+        "3": "新娘妆造",
+        "4": "婚前摄影妆造",
+        "5": "现场补妆"
+      },
+      "dekorasi": {
+        "1": "生日布置",
+        "2": "婚礼布置",
+        "3": "气球布置",
+        "4": "拍照背景布置"
+      },
+      "weddingOrganizer": {
+        "1": "婚礼仪式策划套餐",
+        "2": "全程婚礼策划套餐",
+        "3": "活动策划咨询",
+        "4": "婚礼当天统筹"
+      },
+      "sewaBusana": {
+        "1": "晚礼服租赁",
+        "2": "新郎礼服租赁",
+        "3": "克巴雅服装租赁",
+        "4": "儿童服装租赁"
+      },
+      "katering": {
+        "1": "盒饭餐饮",
+        "2": "自助餐饮",
+        "3": "点心盒餐饮",
+        "4": "金字塔饭（Tumpeng）餐饮"
+      },
+      "hiburanMusik": {
+        "1": "现场原声音乐",
+        "2": "活动伴奏乐队",
+        "3": "活动主持",
+        "4": "活动DJ"
+      },
+      "lesAkademik": {
+        "1": "数学家教",
+        "2": "全科家教",
+        "3": "入学考试备考辅导",
+        "4": "儿童读写算启蒙"
+      },
+      "kursusMusik": {
+        "1": "钢琴课",
+        "2": "吉他课",
+        "3": "声乐课",
+        "4": "架子鼓课"
+      },
+      "kursusBahasa": {
+        "1": "英语课程",
+        "2": "中文课程",
+        "3": "托福/雅思备考课程",
+        "4": "儿童语言课程"
+      },
+      "mengaji": {
+        "1": "古兰经诵读私教课",
+        "2": "古兰经诵读精进（Tahsin）",
+        "3": "古兰经背诵（Tahfidz）",
+        "4": "儿童古兰经诵读班"
+      },
+      "kursusKeterampilan": {
+        "1": "缝纫课程",
+        "2": "烹饪课程",
+        "3": "绘画课程",
+        "4": "基础电脑课程"
+      },
+      "bimbinganKarier": {
+        "1": "简历与领英咨询",
+        "2": "求职面试模拟",
+        "3": "职业规划咨询",
+        "4": "公众演讲培训"
+      },
+      "groomingHewan": {
+        "1": "猫咪洗澡梳毛",
+        "2": "狗狗洗澡梳毛",
+        "3": "宠物剪指甲",
+        "4": "全套美容（洗澡、修毛、剪指甲）"
+      },
+      "klinikHewan": {
+        "1": "兽医问诊",
+        "2": "宠物疫苗接种",
+        "3": "绝育手术",
+        "4": "宠物健康检查"
+      },
+      "penitipanHewan": {
+        "1": "日间托管",
+        "2": "过夜寄养",
+        "3": "寄养含美容",
+        "4": "宠物接送"
+      },
+      "pelatihanHewan": {
+        "1": "基础服从训练",
+        "2": "行为问题纠正训练",
+        "3": "宠物社交训练",
+        "4": "进阶训练（技巧与指令）"
+      },
+      "bengkelMobil": {
+        "1": "定期保养",
+        "2": "更换机油",
+        "3": "发动机调校",
+        "4": "刹车检修",
+        "5": "四轮定位与动平衡"
+      },
+      "bengkelMotor": {
+        "1": "摩托车定期保养",
+        "2": "摩托车更换机油",
+        "3": "摩托车更换轮胎",
+        "4": "摩托车电路检修"
+      },
+      "salonDetailing": {
+        "1": "汽车精洗",
+        "2": "车身抛光",
+        "3": "汽车镀膜",
+        "4": "车内地毯与座椅清洗"
+      },
+      "cuciKendaraan": {
+        "1": "标准洗车",
+        "2": "标准洗摩托车",
+        "3": "洗车加打蜡",
+        "4": "轮胎上光"
+      },
+      "servisAcMobil": {
+        "1": "标准汽车空调保养",
+        "2": "汽车空调加氟",
+        "3": "空调压缩机更换",
+        "4": "空调蒸发器清洗"
+      },
+      "servisAc": {
+        "1": "家用空调清洗",
+        "2": "家用空调加氟",
+        "3": "空调维修",
+        "4": "新空调安装"
+      },
+      "servisElektronik": {
+        "1": "电视维修",
+        "2": "冰箱维修",
+        "3": "洗衣机维修",
+        "4": "电风扇维修"
+      },
+      "servisGadget": {
+        "1": "手机换屏",
+        "2": "手机换电池",
+        "3": "笔记本电脑维修",
+        "4": "重装软件"
+      },
+      "laundry": {
+        "1": "按公斤常规洗涤",
+        "2": "按公斤快洗（当天取）",
+        "3": "洗鞋",
+        "4": "毛毯/床罩清洗"
+      },
+      "kebersihanRumah": {
+        "1": "日常家庭清洁",
+        "2": "大扫除",
+        "3": "沙发清洗",
+        "4": "床垫清洗"
+      },
+      "tukangRenovasi": {
+        "1": "房屋小修",
+        "2": "房间粉刷",
+        "3": "铺贴瓷砖",
+        "4": "屋顶漏水修补"
+      },
+      "psikologKonseling": {
+        "1": "个人心理咨询",
+        "2": "伴侣咨询",
+        "3": "儿童与青少年咨询",
+        "4": "团体治疗"
+      },
+      "konsultanBisnis": {
+        "1": "商业战略咨询",
+        "2": "商业计划书撰写",
+        "3": "企业财务咨询",
+        "4": "初创企业辅导"
+      },
+      "konsultanPajak": {
+        "1": "个人税务咨询",
+        "2": "企业税务咨询",
+        "3": "年度纳税申报",
+        "4": "税务稽查协助"
+      },
+      "notarisHukum": {
+        "1": "法律咨询",
+        "2": "公证文书制作",
+        "3": "文件认证",
+        "4": "合同起草协助"
+      },
+      "desainKreatif": {
+        "1": "标志设计",
+        "2": "社交媒体内容设计",
+        "3": "产品包装设计",
+        "4": "品牌咨询"
+      },
+      "padel": {
+        "1": "帕德尔球场租赁"
+      },
+      "futsal": {
+        "1": "五人制足球场租赁"
+      },
+      "miniSoccer": {
+        "1": "迷你足球场租赁"
+      },
+      "badminton": {
+        "1": "羽毛球场租赁"
+      },
+      "tenis": {
+        "1": "网球场租赁"
+      }
+    }
+  }
+}
