@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { LOCALES } from "./locales";
-import { loadMessages, MERCHANT_NAMESPACES } from "./messages";
+import { LOCALES, VISITOR_LOCALES } from "./locales";
+import { loadMessages, MERCHANT_NAMESPACES, VISITOR_NAMESPACES } from "./messages";
 
 /** Pasangan [kunci bertitik, nilai] untuk setiap daun katalog. */
 const leaves = (v: unknown, prefix = ""): [string, unknown][] =>
@@ -54,6 +54,34 @@ test("setiap namespace merchant punya kunci dan argumen identik di keempat bahas
       assert.deepEqual(argumentMismatches(reference, catalog), [], `${locale}/${namespace}`);
     }
   }
+});
+
+test("setiap namespace pengunjung punya kunci dan argumen identik di id dan en, tanpa zh dan ja", async () => {
+  assert.ok(VISITOR_NAMESPACES.length > 0);
+  for (const namespace of VISITOR_NAMESPACES) {
+    const reference = await loadMessages("id", [namespace]);
+    const expected = leaves(reference).map(([key]) => key).sort();
+    assert.ok(expected.length > 0, namespace);
+    for (const locale of VISITOR_LOCALES) {
+      const catalog = await loadMessages(locale, [namespace]);
+      const entries = leaves(catalog);
+      assert.deepEqual(entries.map(([key]) => key).sort(), expected, `${locale}/${namespace}`);
+      for (const [key, value] of entries) {
+        assert.ok(typeof value === "string" && value.trim() !== "", `${locale}/${namespace}: ${key}`);
+      }
+      assert.deepEqual(argumentMismatches(reference, catalog), [], `${locale}/${namespace}`);
+    }
+    // Halaman pengunjung hanya id/en: berkas zh/ja akan jadi terjemahan yang tidak pernah tampil.
+    for (const locale of LOCALES.filter((l) => !(VISITOR_LOCALES as readonly string[]).includes(l))) {
+      assert.equal(existsSync(join("messages", locale, `${namespace}.json`)), false, `${locale}/${namespace}`);
+    }
+  }
+});
+
+test("setiap berkas katalog id terdaftar tepat di satu barrel", () => {
+  const files = readdirSync("messages/id").filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  const registered = [...MERCHANT_NAMESPACES, ...VISITOR_NAMESPACES].sort();
+  assert.deepEqual(registered, files);
 });
 
 test("pemeriksa argumen menangkap nama argumen yang berbeda atau hilang", () => {

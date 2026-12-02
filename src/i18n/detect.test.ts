@@ -46,11 +46,20 @@ test("wilayah merchant hanya /dashboard dan /onboarding beserta turunannya", () 
   assert.equal(isMerchantPath("/pesanan/x"), false);
 });
 
-test("resolveRequestLocale: merchant memakai bahasa akun, pengunjung selalu id di rilis 1", () => {
+test("resolveRequestLocale: merchant memakai bahasa akun, pengunjung memakai bahasa pengunjung", () => {
   assert.equal(resolveRequestLocale({ pathname: "/dashboard/bookings", visitorLocale: "id", merchantLocale: "zh" }), "zh");
+  assert.equal(resolveRequestLocale({ pathname: "/dashboard", visitorLocale: "en", merchantLocale: "zh" }), "zh");
   assert.equal(resolveRequestLocale({ pathname: "/dashboard", visitorLocale: "en", merchantLocale: null }), "en");
   assert.equal(resolveRequestLocale({ pathname: "/onboarding", visitorLocale: "en", merchantLocale: null }), "en");
   assert.equal(resolveRequestLocale({ pathname: "/onboarding", visitorLocale: "en", merchantLocale: "ja" }), "ja");
-  assert.equal(resolveRequestLocale({ pathname: "/pesanan/x", visitorLocale: "en", merchantLocale: "zh" }), "id");
-  assert.equal(resolveRequestLocale({ pathname: "/", visitorLocale: "en", merchantLocale: null }), "id");
+  assert.equal(resolveRequestLocale({ pathname: "/pesanan/x", visitorLocale: "en", merchantLocale: "zh" }), "en");
+  assert.equal(resolveRequestLocale({ pathname: "/michael-kurniawan", visitorLocale: "id", merchantLocale: null }), "id");
+  assert.equal(resolveRequestLocale({ pathname: "/", visitorLocale: "en", merchantLocale: null }), "en");
+});
+
+test("resolveRequestLocale: awalan /en menang atas bahasa pengunjung", () => {
+  assert.equal(resolveRequestLocale({ pathname: "/en", visitorLocale: "id", merchantLocale: null }), "en");
+  assert.equal(resolveRequestLocale({ pathname: "/en/untuk/salon", visitorLocale: "id", merchantLocale: null }), "en");
+  // Hanya segmen utuh: username berawalan "en" tetap mengikuti pengunjung.
+  assert.equal(resolveRequestLocale({ pathname: "/enak-salon", visitorLocale: "id", merchantLocale: null }), "id");
 });

@@ -1,0 +1,9 @@
+import visitorCommon from "./visitorCommon.json";
+
+/**
+ * Satu-satunya daftar namespace wilayah pengunjung (halaman tanpa login). Kuncinya menjadi
+ * VISITOR_NAMESPACES (src/i18n/messages.ts) dan tipenya ikut memeriksa kunci t() lewat AppConfig
+ * (src/i18n/locales.ts). Namespace baru: satu import dan satu properti di sini, plus berkas JSON yang
+ * sama di en. Tidak pernah ada versi zh atau ja (messages.test.ts).
+ */
+export const idVisitorMessages = { visitorCommon };

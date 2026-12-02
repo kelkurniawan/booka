@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Order, OrderItem } from "@/types/database";
 
-export type OrderWithDetails = Omit<Order, "access_token" | "idempotency_key"> & {
+// locale: bahasa notifikasi tamu, belum di-SELECT ORDER_COLUMNS.
+export type OrderWithDetails = Omit<Order, "access_token" | "idempotency_key" | "locale"> & {
   items: OrderItem[];
   invoiceId: string | null;
   /** Ada uang masuk untuk pesanan yang sudah lunas atau batal. */

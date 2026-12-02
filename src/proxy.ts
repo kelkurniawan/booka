@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { LOCALE_COOKIE } from "@/i18n/cookie";
 import { detectVisitorLocale } from "@/i18n/detect";
 import { handleCustomDomain } from "@/lib/domains/proxy";
 import { isAppHost } from "@/lib/domains/routing";
@@ -28,7 +29,7 @@ export async function proxy(request: NextRequest) {
   request.headers.set(
     "x-visitor-locale",
     detectVisitorLocale({
-      cookie: request.cookies.get("NEXT_LOCALE")?.value,
+      cookie: request.cookies.get(LOCALE_COOKIE)?.value,
       country: request.headers.get("x-vercel-ip-country"),
       acceptLanguage: request.headers.get("accept-language"),
       userAgent: request.headers.get("user-agent"),

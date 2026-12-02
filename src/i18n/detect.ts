@@ -41,11 +41,20 @@ function fromAcceptLanguage(header: string): VisitorLocale | undefined {
 /** Wilayah merchant (bahasa akun) sama dengan rute yang butuh login: /dashboard dan /onboarding. */
 export const isMerchantPath = isProtectedPath;
 
-/** Wilayah merchant: bahasa akun, bila kosong bahasa pengunjung. Halaman pengunjung tetap id di rilis 1. */
+/** Landing English: `/en` dan turunannya, segmen utuh (username `enak-salon` bukan). */
+export function isEnglishPath(pathname: string): boolean {
+  return pathname === "/en" || pathname.startsWith("/en/");
+}
+
+/**
+ * Wilayah merchant: bahasa akun, bila kosong bahasa pengunjung. Wilayah pengunjung: awalan `/en`
+ * selalu en, path lain bahasa pengunjung dari proxy.
+ */
 export function resolveRequestLocale(input: {
   pathname: string;
   visitorLocale: VisitorLocale;
   merchantLocale: Locale | null;
 }): Locale {
-  return isMerchantPath(input.pathname) ? (input.merchantLocale ?? input.visitorLocale) : "id";
+  if (isMerchantPath(input.pathname)) return input.merchantLocale ?? input.visitorLocale;
+  return isEnglishPath(input.pathname) ? "en" : input.visitorLocale;
 }
