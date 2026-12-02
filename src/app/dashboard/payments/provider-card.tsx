@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { AlertTriangle, Copy, KeyRound, Link2, ShieldCheck, Unlink } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -32,15 +33,16 @@ import { disconnectProvider } from "./actions";
 import { ManualKeyDialog } from "./manual-key-dialog";
 import { PROVIDER_META } from "./payment-state";
 
-const CONNECTION_MODE_LABEL: Record<PaymentConnection["connection_mode"], string> = {
-  MANUAL_KEY: "Server Key manual",
-  OAUTH: "OAuth Connect",
-};
+// Kunci katalog `payments.provider.*` untuk label jalur koneksi dan environment.
+const CONNECTION_MODE_KEY = { MANUAL_KEY: "modeManual", OAUTH: "modeOauth" } as const satisfies Record<
+  PaymentConnection["connection_mode"],
+  string
+>;
 
-const ENVIRONMENT_LABEL: Record<PaymentConnection["environment"], string> = {
-  SANDBOX: "Sandbox",
-  PRODUCTION: "Production",
-};
+const ENVIRONMENT_KEY = { SANDBOX: "envSandbox", PRODUCTION: "envProduction" } as const satisfies Record<
+  PaymentConnection["environment"],
+  string
+>;
 
 export function ProviderCard({
   provider,
@@ -74,6 +76,9 @@ export function ProviderCard({
   /** URL webhook Marky untuk provider ini, lihat src/lib/payments/webhook-url.ts. */
   webhookUrl: string;
 }) {
+  const t = useTranslations("payments.provider");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   const meta = PROVIDER_META[provider];
   const isActive = connection?.status === "ACTIVE";
   const isTestMode = isActive && connection?.environment === "SANDBOX";
@@ -103,9 +108,9 @@ export function ProviderCard({
   async function copyWebhookUrl() {
     try {
       await navigator.clipboard.writeText(webhookUrl);
-      toast.success("URL notifikasi disalin");
+      toast.success(t("webhookCopied"));
     } catch {
-      toast("Gagal menyalin. Salin URL secara manual.");
+      toast(t("webhookCopyFailed"));
     }
   }
 
@@ -113,10 +118,10 @@ export function ProviderCard({
     startDisconnect(async () => {
       const result = await disconnectProvider(provider);
       if (result.ok) {
-        toast.success(`Koneksi ${meta.name} diputuskan`);
+        toast.success(t("disconnected", { name: meta.name }));
         setDisconnectOpen(false);
       } else {
-        toast.error(result.message ?? "Gagal memutuskan koneksi.");
+        toast.error(result.message ?? t("disconnectFailed"));
       }
     });
   }
@@ -126,28 +131,28 @@ export function ProviderCard({
       <Card>
         <CardHeader>
           <CardTitle>{meta.name}</CardTitle>
-          <CardDescription>{meta.description}</CardDescription>
+          <CardDescription>{t("description", { name: meta.name })}</CardDescription>
           <CardAction className="flex flex-col items-end gap-1">
             {sandboxBlocked ? (
               <Badge variant="destructive">
-                <AlertTriangle /> Diblokir: kunci uji
+                <AlertTriangle /> {t("badgeBlocked")}
               </Badge>
             ) : isActive && chargeFailing ? (
               <Badge variant="destructive">
-                <AlertTriangle /> Pembayaran gagal
+                <AlertTriangle /> {t("badgeFailing")}
               </Badge>
             ) : isActive ? (
               <Badge variant="secondary">
-                <ShieldCheck /> Terhubung
+                <ShieldCheck /> {t("badgeConnected")}
               </Badge>
             ) : connection ? (
-              <Badge variant="destructive">Terputus</Badge>
+              <Badge variant="destructive">{t("badgeDisconnected")}</Badge>
             ) : (
-              <Badge variant="outline">Belum terhubung</Badge>
+              <Badge variant="outline">{t("badgeNotConnected")}</Badge>
             )}
-            {isTestMode && !liveOnly ? <Badge variant="outline">Mode uji</Badge> : null}
+            {isTestMode && !liveOnly ? <Badge variant="outline">{t("badgeTestMode")}</Badge> : null}
             {isActive && isUsedForBooking ? (
-              <Badge variant="default">Dipakai untuk booking baru</Badge>
+              <Badge variant="default">{t("badgeUsedForBooking")}</Badge>
             ) : null}
           </CardAction>
         </CardHeader>
@@ -156,88 +161,64 @@ export function ProviderCard({
           {sandboxBlocked ? (
             <Alert variant="destructive">
               <AlertTriangle />
-              <AlertTitle>Pembayaran online dimatikan: koneksi ini memakai kunci uji</AlertTitle>
+              <AlertTitle>{t("blockedTitle")}</AlertTitle>
               <AlertDescription>
-                <p>
-                  Halaman Anda sudah tayang, jadi kunci uji (sandbox) {meta.name} tidak dipakai
-                  untuk menagih pelanggan. Booking berbayar tidak bisa menampilkan QRIS sampai
-                  Anda mengganti kunci.
-                </p>
-                <p>
-                  Yang perlu dilakukan: putuskan koneksi ini, lalu hubungkan lagi dengan Server
-                  Key produksi dari dashboard {meta.name} dan pilih environment Production.
-                </p>
+                <p>{t("blockedBody1", { name: meta.name })}</p>
+                <p>{t("blockedBody2", { name: meta.name })}</p>
               </AlertDescription>
             </Alert>
           ) : null}
           {connection && chargeFailing && !sandboxBlocked ? (
             <Alert variant="destructive">
               <AlertTriangle />
-              <AlertTitle>Pembayaran sedang gagal. Pelanggan tidak bisa menyelesaikan booking</AlertTitle>
+              <AlertTitle>{t("failingTitle")}</AlertTitle>
               <AlertDescription>
-                <p>
-                  Setiap percobaan DP QRIS lewat {meta.name} ditolak gateway. Pelanggan Anda tidak
-                  bisa menyelesaikan booking baru sampai ini diperbaiki.
-                </p>
-                <p>
-                  Pesan dari {meta.name}: &ldquo;{connection.last_charge_error}&rdquo;
-                </p>
-                <p>Terakhir gagal: {formatDateTime(connection.last_charge_error_at!)}</p>
-                {connection.environment === "SANDBOX" ? (
-                  <p>
-                    Koneksi ini memakai environment Sandbox {meta.name}, environment untuk uji
-                    coba. Selama masih di Sandbox, pesanan pelanggan sungguhan tidak akan pernah
-                    menghasilkan pembayaran sungguhan, terlepas dari masalah di atas sudah
-                    diperbaiki atau belum.
-                  </p>
-                ) : null}
+                <p>{t("failingBody", { name: meta.name })}</p>
+                <p>{t("failingMessage", { name: meta.name, error: connection.last_charge_error ?? "" })}</p>
+                <p>{t("lastFailed", { time: formatDateTime(connection.last_charge_error_at!, locale) })}</p>
+                {connection.environment === "SANDBOX" ? <p>{t("sandboxNote", { name: meta.name })}</p> : null}
               </AlertDescription>
             </Alert>
           ) : null}
           {connection ? (
             <>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Jalur koneksi</span>
-                <span className="font-medium">{CONNECTION_MODE_LABEL[connection.connection_mode]}</span>
+                <span className="text-muted-foreground">{t("modeLabel")}</span>
+                <span className="font-medium">{t(CONNECTION_MODE_KEY[connection.connection_mode])}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Environment</span>
+                <span className="text-muted-foreground">{t("environment")}</span>
                 <Badge variant={connection.environment === "PRODUCTION" ? "default" : "outline"}>
-                  {ENVIRONMENT_LABEL[connection.environment]}
+                  {t(ENVIRONMENT_KEY[connection.environment])}
                 </Badge>
               </div>
               {maskedCredential ? (
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Server Key / token</span>
+                  <span className="text-muted-foreground">{t("credentialLabel")}</span>
                   <span className="font-mono">{maskedCredential}</span>
                 </div>
               ) : null}
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Terhubung sejak</span>
-                <span>{formatDateTime(connection.connected_at)}</span>
+                <span className="text-muted-foreground">{t("connectedSince")}</span>
+                <span>{formatDateTime(connection.connected_at, locale)}</span>
               </div>
             </>
           ) : (
-            <p className="text-muted-foreground">
-              Belum ada akun {meta.name} yang terhubung. DP pelanggan akan langsung masuk ke
-              akun ini, tidak pernah ditahan Marky.
-            </p>
+            <p className="text-muted-foreground">{t("notConnectedBody", { name: meta.name })}</p>
           )}
           <div className="mt-2 flex flex-col gap-1.5 border-t pt-3">
-            <span className="text-muted-foreground">URL notifikasi pembayaran</span>
+            <span className="text-muted-foreground">{t("webhookLabel")}</span>
             <div className="flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">
                 {webhookUrl}
               </code>
               <Button variant="outline" size="icon" onClick={copyWebhookUrl}>
                 <Copy aria-hidden="true" />
-                <span className="sr-only">Salin URL notifikasi {meta.name}</span>
+                <span className="sr-only">{t("copyWebhookAria", { name: meta.name })}</span>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              {provider === "XENDIT"
-                ? "Wajib: tempel URL ini di dashboard Xendit, menu Settings lalu Webhooks, pada baris QR code, dan juga pada baris Invoices paid bila Anda memakai bayar online pesanan meja. Tanpa ini pembayaran tidak tercatat lunas dan otomatis dibatalkan."
-                : "Marky mengirim URL ini otomatis di setiap transaksi QRIS. Tempel juga di dashboard Midtrans pada kolom Payment Notification URL; ini wajib bila Anda memakai bayar online pesanan meja."}
+              {provider === "XENDIT" ? t("webhookHelpXendit") : t("webhookHelpMidtrans")}
             </p>
           </div>
         </CardContent>
@@ -245,17 +226,17 @@ export function ProviderCard({
         <CardFooter className="flex flex-wrap gap-2">
           {isActive ? (
             <Button variant="outline" onClick={() => setDisconnectOpen(true)}>
-              <Unlink /> Putuskan koneksi
+              <Unlink /> {t("disconnect")}
             </Button>
           ) : (
             <>
               <Button variant="outline" onClick={() => setManualKeyOpen(true)}>
-                <KeyRound /> Server Key manual
+                <KeyRound /> {t("manualKey")}
               </Button>
               {oauthAvailable ? (
                 <Button variant="secondary" asChild>
                   <a href={`/api/payments/${provider.toLowerCase()}/connect`}>
-                    <Link2 /> Hubungkan via OAuth
+                    <Link2 /> {t("connectOauth")}
                   </a>
                 </Button>
               ) : null}
@@ -274,11 +255,8 @@ export function ProviderCard({
       <Dialog open={disconnectOpen} onOpenChange={setDisconnectOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Putuskan koneksi {meta.name}?</DialogTitle>
-            <DialogDescription>
-              Halaman booking Anda tidak akan bisa menerima DP QRIS lewat {meta.name} lagi
-              sampai Anda menghubungkannya ulang. Kredensial yang tersimpan akan dihapus.
-            </DialogDescription>
+            <DialogTitle>{t("disconnectTitle", { name: meta.name })}</DialogTitle>
+            <DialogDescription>{t("disconnectBody", { name: meta.name })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
@@ -286,11 +264,11 @@ export function ProviderCard({
               onClick={() => setDisconnectOpen(false)}
               disabled={disconnectPending}
             >
-              Batal
+              {tc("actions.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleDisconnect} disabled={disconnectPending}>
               {disconnectPending ? <Spinner /> : null}
-              Putuskan koneksi
+              {t("disconnect")}
             </Button>
           </DialogFooter>
         </DialogContent>

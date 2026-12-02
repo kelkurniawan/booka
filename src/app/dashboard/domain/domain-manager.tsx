@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +41,7 @@ export function DomainManager({
   records: DnsRecord[];
   username: string;
 }) {
+  const t = useTranslations("domain.manager");
   const [input, setInput] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -47,11 +49,8 @@ export function DomainManager({
     return (
       <Card className="max-w-2xl">
         <CardHeader>
-          <CardTitle>Pasang domain</CardTitle>
-          <CardDescription>
-            Anda butuh domain yang sudah dibeli (mis. di Niagahoster, Rumahweb, atau Cloudflare)
-            dan akses ke pengaturan DNS-nya. Subdomain seperti booking.salonanda.id paling mudah.
-          </CardDescription>
+          <CardTitle>{t("installTitle")}</CardTitle>
+          <CardDescription>{t("installDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -65,13 +64,13 @@ export function DomainManager({
             <Input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="booking.salonanda.id"
-              aria-label="Nama domain"
+              placeholder={t("placeholder")}
+              aria-label={t("inputAria")}
               autoCapitalize="none"
               spellCheck={false}
             />
             <Button type="submit" disabled={pending || input.trim().length === 0}>
-              {pending ? <Spinner /> : null} Pasang
+              {pending ? <Spinner /> : null} {t("install")}
             </Button>
           </form>
         </CardContent>
@@ -84,12 +83,12 @@ export function DomainManager({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {domain}
-          {status === "ACTIVE" ? <Badge>Aktif</Badge> : <Badge variant="outline">Menunggu DNS</Badge>}
+          {status === "ACTIVE" ? <Badge>{t("active")}</Badge> : <Badge variant="outline">{t("pendingDns")}</Badge>}
         </CardTitle>
         <CardDescription>
           {status === "ACTIVE"
-            ? `Halaman /${username} kini juga terbuka di https://${domain}.`
-            : "Pasang kedua record berikut di pengaturan DNS domain Anda, lalu tekan Periksa."}
+            ? t("activeBody", { username, domain })
+            : t("dnsInstruction")}
         </CardDescription>
       </CardHeader>
       {status === "ACTIVE" ? null : (
@@ -97,9 +96,9 @@ export function DomainManager({
           <table className="w-full text-left text-sm">
             <thead className="text-muted-foreground text-xs">
               <tr>
-                <th className="pb-2 font-normal">Tipe</th>
-                <th className="pb-2 font-normal">Nama</th>
-                <th className="pb-2 font-normal">Nilai</th>
+                <th className="pb-2 font-normal">{t("colType")}</th>
+                <th className="pb-2 font-normal">{t("colName")}</th>
+                <th className="pb-2 font-normal">{t("colValue")}</th>
               </tr>
             </thead>
             <tbody className="font-mono text-xs">
@@ -112,10 +111,7 @@ export function DomainManager({
               ))}
             </tbody>
           </table>
-          <p className="text-muted-foreground mt-3 text-xs">
-            Record TXT membuktikan domain ini milik Anda. Perubahan DNS bisa butuh beberapa menit
-            sampai beberapa jam.
-          </p>
+          <p className="text-muted-foreground mt-3 text-xs">{t("txtNote")}</p>
         </CardContent>
       )}
       <CardFooter className="flex gap-2">
@@ -124,7 +120,7 @@ export function DomainManager({
             disabled={pending}
             onClick={() => startTransition(async () => report(await checkDomain()))}
           >
-            {pending ? <Spinner /> : null} Periksa
+            {pending ? <Spinner /> : null} {t("check")}
           </Button>
         )}
         <Button
@@ -132,7 +128,7 @@ export function DomainManager({
           disabled={pending}
           onClick={() => startTransition(async () => report(await removeDomain()))}
         >
-          Lepas domain
+          {t("release")}
         </Button>
       </CardFooter>
     </Card>

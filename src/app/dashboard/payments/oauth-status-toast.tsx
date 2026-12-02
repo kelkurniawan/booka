@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  not_configured: "OAuth Connect belum aktif: kredensial partner belum dikonfigurasi.",
-  denied: "Anda membatalkan proses menghubungkan akun.",
-  invalid_state: "Sesi OAuth kedaluwarsa atau tidak valid. Silakan coba hubungkan lagi.",
-  token_exchange_failed: "Gagal menukar kode OAuth dengan token. Coba lagi.",
-  save_failed: "Gagal menyimpan koneksi. Coba lagi.",
-};
+// Nilai query `oauth_error` -> kunci katalog `payments.oauth.*`.
+const OAUTH_ERROR_KEYS = {
+  not_configured: "notConfigured",
+  denied: "denied",
+  invalid_state: "invalidState",
+  token_exchange_failed: "tokenExchangeFailed",
+  save_failed: "saveFailed",
+} as const;
 
 const PROVIDER_LABELS: Record<string, string> = {
   MIDTRANS: "Midtrans",
@@ -31,16 +33,18 @@ export function OAuthStatusToast({
   oauthError?: string;
   provider?: string;
 }) {
+  const t = useTranslations("payments.oauth");
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (connected) {
-      toast.success(`${PROVIDER_LABELS[connected] ?? connected} terhubung.`);
+      toast.success(t("connected", { provider: PROVIDER_LABELS[connected] ?? connected }));
       router.replace(pathname);
     } else if (oauthError) {
-      const message = OAUTH_ERROR_MESSAGES[oauthError] ?? "Gagal menghubungkan akun. Coba lagi.";
-      toast.error(provider ? `${PROVIDER_LABELS[provider] ?? provider}: ${message}` : message);
+      const key = OAUTH_ERROR_KEYS[oauthError as keyof typeof OAUTH_ERROR_KEYS];
+      const message = key ? t(key) : t("generic");
+      toast.error(provider ? t("withProvider", { provider: PROVIDER_LABELS[provider] ?? provider, message }) : message);
       router.replace(pathname);
     }
     // Sengaja hanya jalan sekali saat query param dari redirect awal muncul.

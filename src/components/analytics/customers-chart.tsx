@@ -1,35 +1,38 @@
 import type { Period } from "@/lib/analytics/params";
 import type { Timing } from "@/lib/analytics/types";
-import { bucketLabel, num } from "@/lib/analytics/view";
+import { bucketLabel, bucketUnit, num } from "@/lib/analytics/view";
 
 import { Swatch } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 /** Kolom bertumpuk HTML: pelanggan baru (bawah) dan kembali (atas) per minggu atau bulan. */
 export function CustomersChart({ customers, period }: { customers: Timing["customers"]; period: Period }) {
+  const ax = useAx();
+  const { t } = ax;
   const unit = period > 90 ? "month" : "week";
-  const name = unit === "month" ? "bulan" : "minggu";
+  const u = bucketUnit(unit, ax);
   const max = Math.max(0, ...customers.map((c) => c.new + c.returning));
   const neu = customers.reduce((a, c) => a + c.new, 0);
   const ret = customers.reduce((a, c) => a + c.returning, 0);
-  const rows = customers.map((c) => ({ ...c, ...bucketLabel(c.start, unit) }));
+  const rows = customers.map((c) => ({ ...c, ...bucketLabel(c.start, unit, ax) }));
   return (
     <SectionCard
       id="analitik-pelanggan"
-      title="Pelanggan baru dan kembali"
-      sub={`Per ${name}, dihitung dari nomor WhatsApp`}
+      title={t("titles.customers")}
+      sub={t("customers.sub", { unit: u.name })}
       aside={
         <span className="flex gap-3 text-xs">
-          <span className="inline-flex items-center gap-1.5"><Swatch color={2} />Baru</span>
-          <span className="inline-flex items-center gap-1.5"><Swatch color={4} />Kembali</span>
+          <span className="inline-flex items-center gap-1.5"><Swatch color={2} />{t("customers.legendNew")}</span>
+          <span className="inline-flex items-center gap-1.5"><Swatch color={4} />{t("customers.legendReturning")}</span>
         </span>
       }
-      empty={max === 0 ? "Belum ada booking terkonfirmasi di rentang ini." : undefined}
+      empty={max === 0 ? t("customers.empty") : undefined}
     >
       <div
         role="img"
-        aria-label={`Pelanggan per ${name}, ${customers.length} ${name} terakhir: ${num(neu)} baru, ${num(ret)} kembali`}
+        aria-label={t("customers.aria", { unit: u.name, units: u.plural, count: customers.length, newCount: num(neu, ax), returning: num(ret, ax) })}
         className="flex h-32 items-end gap-1.5"
       >
         {rows.map((c) => (
@@ -43,9 +46,9 @@ export function CustomersChart({ customers, period }: { customers: Timing["custo
         ))}
       </div>
       <DataTable
-        caption={`Pelanggan baru dan kembali per ${name}`}
-        head={[name[0].toUpperCase() + name.slice(1), "Baru", "Kembali"]}
-        rows={rows.map((c) => [c.full, num(c.new), num(c.returning)])}
+        caption={t("customers.caption", { unit: u.name })}
+        head={[u.head, t("customers.headNew"), t("customers.headReturning")]}
+        rows={rows.map((c) => [c.full, num(c.new, ax), num(c.returning, ax)])}
       />
     </SectionCard>
   );

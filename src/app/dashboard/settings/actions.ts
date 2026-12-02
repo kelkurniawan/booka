@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 
@@ -12,7 +13,7 @@ import { settingsSchema } from "@/lib/validations/merchant";
 import { writeLocale, type LocaleResult } from "./save-locale";
 import type { SettingsFormState } from "./settings-state";
 
-function toFieldErrors(error: z.ZodError): SettingsFormState {
+function toFieldErrors(error: z.ZodError, summary: string): SettingsFormState {
   const fieldErrors: SettingsFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -25,7 +26,7 @@ function toFieldErrors(error: z.ZodError): SettingsFormState {
       fieldErrors[key] ??= issue.message;
     }
   }
-  return { status: "error", message: "Periksa kembali isian Anda", fieldErrors };
+  return { status: "error", message: summary, fieldErrors };
 }
 
 /**
@@ -40,13 +41,14 @@ export async function updateSettings(
   _prevState: SettingsFormState,
   formData: FormData,
 ): Promise<SettingsFormState> {
+  const t = await getTranslations("settings.actions");
   const parsed = settingsSchema.safeParse({
     full_name: formData.get("full_name"),
     bio: formData.get("bio") ?? "",
     whatsapp_number: formData.get("whatsapp_number"),
     username: formData.get("username"),
   });
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t("validationSummary"));
 
   const supabase = await createClient();
   const {
@@ -60,7 +62,7 @@ export async function updateSettings(
   if (lock === "BK118") {
     return { status: "error", message: DEMO_LOCKED_MESSAGE, fieldErrors: { username: DEMO_LOCKED_MESSAGE } };
   }
-  if (lock) return { status: "error", message: "Gagal menyimpan perubahan. Coba lagi." };
+  if (lock) return { status: "error", message: t("saveProfileFailed") };
 
   const { error } = await supabase
     .from("merchants")
@@ -84,8 +86,8 @@ export async function updateSettings(
     if (error.code === "23505") {
       return {
         status: "error",
-        message: "Username sudah dipakai orang lain. Coba yang lain.",
-        fieldErrors: { username: "Username sudah dipakai" },
+        message: t("usernameTaken"),
+        fieldErrors: { username: t("usernameTakenField") },
       };
     }
     // 23514 check_violation -- dipakai trigger reject_reserved_username
@@ -94,11 +96,11 @@ export async function updateSettings(
     if (error.code === "23514") {
       return {
         status: "error",
-        message: "Username tidak dapat digunakan.",
-        fieldErrors: { username: "Username ini dipakai sistem" },
+        message: t("usernameUnusable"),
+        fieldErrors: { username: t("usernameReserved") },
       };
     }
-    return { status: "error", message: "Gagal menyimpan perubahan. Coba lagi." };
+    return { status: "error", message: t("saveProfileFailed") };
   }
 
   revalidatePath(ROUTES.settings);

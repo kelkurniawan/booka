@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { merchantIsDemo } from "@/lib/demo/role";
@@ -19,7 +20,9 @@ export async function saveManualKey(
   _prevState: ManualKeyFormState,
   formData: FormData,
 ): Promise<ManualKeyFormState> {
+  const t = await getTranslations("payments.actions");
   return handleSaveManualKey(formData, {
+    t: (key) => t(key as never),
     async getUser() {
       const { data } = await (await createClient()).auth.getUser();
       return data.user;
@@ -57,7 +60,7 @@ export async function disconnectProvider(
     .eq("provider", provider);
 
   if (error) {
-    return { ok: false, message: "Gagal memutuskan koneksi. Coba lagi." };
+    return { ok: false, message: (await getTranslations("payments.actions"))("disconnectFailed") };
   }
 
   revalidatePath(ROUTES.payments);
@@ -91,7 +94,8 @@ export async function savePaymentMethods(input: {
     .select("unavailable_methods")
     .eq("merchant_id", user.id)
     .maybeSingle();
-  if (readError || !row) return { ok: false, message: "Gagal menyimpan. Coba lagi." };
+  const saveFailed = (await getTranslations("common.errors"))("saveFailed");
+  if (readError || !row) return { ok: false, message: saveFailed };
 
   const { methods, defaultMethod, reenabled } = parsed.data;
   const { error } = await supabase
@@ -102,7 +106,7 @@ export async function savePaymentMethods(input: {
       unavailable_methods: row.unavailable_methods.filter((m) => !reenabled.includes(m as never)),
     })
     .eq("merchant_id", user.id);
-  if (error) return { ok: false, message: "Gagal menyimpan. Coba lagi." };
+  if (error) return { ok: false, message: saveFailed };
 
   revalidatePath(ROUTES.payments);
   return { ok: true };

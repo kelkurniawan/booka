@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { requireMerchant } from "@/lib/auth/session";
@@ -20,7 +21,9 @@ import { LanguageForm } from "./language-form";
 import { SettingsForm } from "./settings-form";
 
 
-export const metadata: Metadata = { title: "Pengaturan" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("settings.page"))("title") };
+}
 
 export default async function SettingsPage() {
   // requireMerchant() dibungkus cache() -- dashboard/layout.tsx sudah
@@ -29,7 +32,7 @@ export default async function SettingsPage() {
   // bio dan whatsapp_number TIDAK ada di SessionMerchant (kolom itu cuma
   // dibutuhkan halaman ini), jadi masih perlu satu query tambahan khusus
   // untuk keduanya -- bukan query merchants penuh seperti sebelumnya.
-  const { user, merchant } = await requireMerchant();
+  const [{ user, merchant }, t] = await Promise.all([requireMerchant(), getTranslations("settings.page")]);
   const supabase = await createClient();
 
   const { data: profile } = await supabase
@@ -56,10 +59,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Pengaturan"
-        description="Profil publik dan identitas halaman booking Anda."
-      />
+      <PageHeader title={t("title")} description={t("description")} />
       <SettingsForm
         appUrl={serverEnv().appUrl}
         defaultFullName={merchant.full_name ?? ""}

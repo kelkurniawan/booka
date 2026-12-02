@@ -4,23 +4,26 @@ import { cn } from "@/lib/utils";
 
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 /** Kolom per hari (HTML): persentase booking yang ditandai tidak datang. */
 export function NoShowBars({ loss }: { loss: Loss }) {
-  const rows = noShowRows(loss);
+  const ax = useAx();
+  const { t } = ax;
+  const rows = noShowRows(loss, ax);
   const marked = rows.reduce((a, r) => a + r.marked, 0);
   const max = Math.max(...rows.map((r) => r.ratio));
   return (
     <SectionCard
       id="analitik-tidak-datang"
-      title="Tidak datang per hari"
-      sub="Persentase booking yang ditandai tidak datang"
-      empty={marked === 0 ? "Tandai kehadiran di Booking setelah jadwal lewat supaya angka ini terisi." : undefined}
-      note={insightNoShow(loss)}
+      title={t("titles.noShow")}
+      sub={t("noShow.sub")}
+      empty={marked === 0 ? t("noShow.empty") : undefined}
+      note={insightNoShow(loss, ax)}
     >
       <div
         role="img"
-        aria-label={`Tidak datang: ${rows.map((r) => `${r.long} ${r.full}`).join(", ")}`}
+        aria-label={t("noShow.aria", { list: rows.map((r) => `${r.long} ${r.full}`).join(t("format.listSeparator")) })}
         className="grid h-32 grid-cols-7 items-end gap-1.5"
       >
         {rows.map((r) => (
@@ -35,9 +38,9 @@ export function NoShowBars({ loss }: { loss: Loss }) {
         ))}
       </div>
       <DataTable
-        caption="Tidak datang per hari"
-        head={["Hari", "Ditandai", "Tidak datang", "Persen"]}
-        rows={rows.map((r) => [r.long, num(r.marked), num(r.no_show), r.full])}
+        caption={t("noShow.caption")}
+        head={[t("noShow.headDay"), t("noShow.headMarked"), t("noShow.headNoShow"), t("noShow.headPercent")]}
+        rows={rows.map((r) => [r.long, num(r.marked, ax), num(r.no_show, ax), r.full])}
       />
     </SectionCard>
   );

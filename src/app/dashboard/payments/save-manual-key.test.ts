@@ -2,6 +2,10 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 
+import { createTranslator } from "use-intl/core";
+
+import { idMessages } from "../../../../messages/id";
+
 import type * as Mod from "./save-manual-key";
 
 process.env.NEXT_PUBLIC_SUPABASE_URL ??= "http://localhost:54321";
@@ -21,7 +25,10 @@ function setup(isDemo: boolean, env: Record<string, string | undefined>) {
       update: () => ({ eq: async () => ({ error: null }) }),
     }),
   };
+  // Pesan galat dibaca dari katalog id (use-intl/core, karena next-intl gagal di bawah kondisi react-server).
+  const t = createTranslator({ locale: "id", messages: idMessages, namespace: "payments.actions" });
   const deps = {
+    t: (key: string) => t(key as never),
     getUser: async () => ({ id: "m1" }),
     createAdminClient: () => admin,
     isDemoMerchant: async (id: string) => isDemo && id === "m1",

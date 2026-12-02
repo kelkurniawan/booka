@@ -1,0 +1,48 @@
+{
+  "page": {
+    "title": "域名",
+    "description": "使用您自己的地址访问预约页面，例如 booking.salonanda.id。",
+    "lockedDescription": "使用您自己的地址访问预约页面。",
+    "studioTitle": "Studio 套餐功能",
+    "studioBody": "为您的预约页面使用类似 booking.salonanda.id 的地址，前面不再带有 Marky 链接。",
+    "viewStudio": "查看 Studio 套餐",
+    "notEnabledTitle": "尚未启用",
+    "notEnabledBody": "此功能需要 Marky 管理员进行配置（VERCEL_API_TOKEN 和 VERCEL_PROJECT_ID）。如果您看到此消息，请联系我们。"
+  },
+  "manager": {
+    "installTitle": "设置域名",
+    "installDescription": "您需要一个已购买的域名（例如在 Niagahoster、Rumahweb 或 Cloudflare 购买），并有权访问其 DNS 设置。使用 booking.salonanda.id 这样的子域名最简单。",
+    "placeholder": "booking.salonanda.id",
+    "inputAria": "域名",
+    "install": "设置",
+    "active": "已启用",
+    "pendingDns": "等待 DNS",
+    "activeBody": "/{username} 页面现在也可以通过 https://{domain} 打开。",
+    "dnsInstruction": "请在您域名的 DNS 设置中添加以下两条记录，然后点击“检查”。",
+    "colType": "类型",
+    "colName": "名称",
+    "colValue": "值",
+    "txtNote": "TXT 记录用于证明该域名属于您。DNS 更改可能需要几分钟到几小时才能生效。",
+    "check": "检查",
+    "release": "移除域名"
+  },
+  "actions": {
+    "notConfigured": "Marky 管理员尚未启用自定义域名功能。",
+    "marky": "该域名属于 Marky，无法使用。",
+    "usedElsewhere": "该域名已被其他预约页面使用。",
+    "releaseFirst": "设置新域名之前，请先移除旧域名。",
+    "studioOnly": "自定义域名仅限 Studio 套餐。",
+    "registerFailed": "无法注册域名。请重试。",
+    "vercelRejected": "Vercel 拒绝了此域名。请检查拼写或重试。",
+    "noDomain": "尚未注册任何域名。",
+    "alreadyActive": "域名已启用。",
+    "txtMissing": "尚未找到验证用的 TXT 记录。DNS 更改可能需要几个小时。",
+    "statusFailed": "无法检查域名状态。请重试。",
+    "misconfigured": "CNAME/A 记录尚未指向 Marky。DNS 更改可能需要几个小时。",
+    "verifying": "Vercel 仍在验证此域名。请几分钟后重试。",
+    "activeElsewhere": "该域名已为其他商家启用。",
+    "activateFailed": "无法启用域名。请重试。",
+    "activated": "域名已启用。现在可以通过该域名打开您的预约页面。",
+    "releaseFailed": "无法移除域名。请重试。"
+  }
+}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BarChart3 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
 import { CopyLinkButton } from "@/app/dashboard/_today/copy-link-button";
 import { CardSkeleton } from "@/components/analytics/card-skeleton";
@@ -43,20 +45,41 @@ import {
   VoucherSection,
 } from "./sections";
 
-export const metadata: Metadata = { title: "Analitik" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("analytics.page"))("title") };
+}
 
-const DESCRIPTION = "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti.";
+// Id aman untuk anchor error per bagian (tetap sama di semua bahasa, tidak diturunkan dari judul terjemahan).
+const PART_SLUG = {
+  payment: "cara-pelanggan-membayar",
+  funnel: "dari-kunjungan-sampai-bayar",
+  noShow: "tidak-datang-per-hari",
+  revenue: "uang-masuk",
+  cancel: "kenapa-booking-batal",
+  heatmap: "jam-ramai",
+  services: "layanan-teratas",
+  utilization: "terisi",
+  customers: "pelanggan-baru-dan-kembali",
+  lead: "seberapa-jauh-hari-mereka-memesan",
+  channel: "kanal",
+  links: "klik-tautan-di-halaman-bio",
+  voucher: "voucher",
+  orders: "pesan-dari-meja",
+  notif: "pesan-otomatis-terkirim",
+} as const;
 
-type PartProps = { className: string; title: string; retry: string; tall?: boolean; tour?: string; children: ReactNode };
+type PartProps = { className: string; name: keyof typeof PART_SLUG; retry: string; tall?: boolean; tour?: string; children: ReactNode };
 
 /**
  * Satu kartu dalam baris flex-wrap; kosong (bagian mengembalikan null) = disembunyikan.
  * Batas error per kartu dikunci URL supaya reset saat periode atau saringan berubah.
  */
-function Part({ className, title, retry, tall, tour, children }: PartProps) {
+function Part({ className, name, retry, tall, tour, children }: PartProps) {
+  const t = useTranslations("analytics.titles");
+  const title = t(name);
   return (
     <div className={cn("grid min-w-0 empty:hidden", className)} data-tour={tour}>
-      <PartBoundary key={retry} id={`analitik-gagal-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`} title={title} retryHref={retry}>
+      <PartBoundary key={retry} id={`analitik-gagal-${PART_SLUG[name]}`} title={title} retryHref={retry}>
         <Suspense fallback={<CardSkeleton tall={tall} />}>{children}</Suspense>
       </PartBoundary>
     </div>
@@ -71,26 +94,23 @@ export default async function AnalyticsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { user, merchant } = await requireMerchant();
+  const [{ user, merchant }, t] = await Promise.all([requireMerchant(), getTranslations("analytics")]);
 
   if (merchant.subscription_tier !== "STUDIO") {
     return (
       <>
-        <PageHeader title="Analitik" description="Pendapatan, tingkat bayar, dan layanan terlaris." />
+        <PageHeader title={t("page.title")} description={t("page.lockedDescription")} />
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <BarChart3 />
             </EmptyMedia>
-            <EmptyTitle>Fitur paket Studio</EmptyTitle>
-            <EmptyDescription>
-              Lihat pendapatan per minggu, layanan terlaris, hari tersibuk, dan pelanggan yang
-              kembali, lengkap per staf.
-            </EmptyDescription>
+            <EmptyTitle>{t("page.studioTitle")}</EmptyTitle>
+            <EmptyDescription>{t("page.studioBody")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href={ROUTES.billing}>Lihat paket Studio</Link>
+              <Link href={ROUTES.billing}>{t("page.viewStudio")}</Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -115,11 +135,11 @@ export default async function AnalyticsPage({
   if (service?.error) console.error("[analitik] gagal memuat nama layanan", { userId: user.id, error: service.error });
   // Gagal memeriksa = anggap bukan usaha baru; bagian-bagian di bawah menangani gagalnya sendiri.
   const isNew = !firstBooking.error && !firstOrder.error && firstBooking.data.length === 0 && firstOrder.data.length === 0;
-  const serviceName = params.serviceId ? (service?.data?.name ?? "tidak ditemukan") : null;
+  const serviceName = params.serviceId ? (service?.data?.name ?? t("page.serviceNotFound")) : null;
 
   const header = (
     <>
-      <PageHeader title="Analitik" description={DESCRIPTION} action={<HeaderControls params={params} />} />
+      <PageHeader title={t("page.title")} description={t("page.description")} action={<HeaderControls params={params} />} />
       <FilterLine params={params} serviceName={serviceName} />
     </>
   );
@@ -137,23 +157,20 @@ export default async function AnalyticsPage({
             <rect x="96" y="10" width="14" height="54" rx="3" className="fill-chart-4" />
           </svg>
           <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1.5">
-            <h2 id="analitik-baru" className="text-lg font-semibold">Grafik muncul setelah booking pertama</h2>
-            <p className="text-muted-foreground">
-              Setiap booking, pembayaran, dan kunjungan ke halaman Anda tercatat di sini. Bagikan tautan halaman
-              booking supaya pelanggan mulai memesan.
-            </p>
+            <h2 id="analitik-baru" className="text-lg font-semibold">{t("page.newTitle")}</h2>
+            <p className="text-muted-foreground">{t("page.newBody")}</p>
             <div className="mt-1 flex flex-wrap gap-2">
-              <CopyLinkButton path={ROUTES.merchantPage(merchant.username)} label="Salin tautan halaman" />
+              <CopyLinkButton path={ROUTES.merchantPage(merchant.username)} label={t("page.copyLink")} />
               <Button asChild variant="outline" className="h-11">
-                <Link href={ROUTES.newBooking}>Buat booking manual</Link>
+                <Link href={ROUTES.newBooking}>{t("page.manualBooking")}</Link>
               </Button>
             </div>
           </div>
         </section>
         <Row>
-          <Part className="flex-[1_1_300px]" title="Cara pelanggan membayar" retry={retry}><PaymentSection params={params} /></Part>
-          <Part className="flex-[1_1_300px]" title="Dari kunjungan sampai bayar" retry={retry}><FunnelSection params={params} /></Part>
-          <Part className="flex-[1_1_300px]" title="Tidak datang per hari" retry={retry}><NoShowSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" name="payment" retry={retry}><PaymentSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" name="funnel" retry={retry}><FunnelSection params={params} /></Part>
+          <Part className="flex-[1_1_300px]" name="noShow" retry={retry}><NoShowSection params={params} /></Part>
         </Row>
       </>
     );
@@ -164,52 +181,49 @@ export default async function AnalyticsPage({
       {header}
 
       <div data-tour="analytics-summary">
-        <PartBoundary key={retry} id="analitik-gagal-ringkasan" title="Ringkasan" retryHref={retry}>
+        <PartBoundary key={retry} id="analitik-gagal-ringkasan" title={t("titles.summary")} retryHref={retry}>
           <Suspense fallback={<KpiSkeleton />}>
             <KpiSection params={params} />
           </Suspense>
         </PartBoundary>
       </div>
 
-      <h2 className="sr-only">Uang masuk dan cara bayar</h2>
+      <h2 className="sr-only">{t("page.groupMoney")}</h2>
       <Row>
-        <Part className="flex-[2_1_560px]" tall tour="analytics-revenue" title="Uang masuk" retry={retry}><RevenueSection params={params} /></Part>
-        <Part className="flex-[1_1_300px]" tall title="Cara pelanggan membayar" retry={retry}><PaymentSection params={params} /></Part>
+        <Part className="flex-[2_1_560px]" tall tour="analytics-revenue" name="revenue" retry={retry}><RevenueSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" tall name="payment" retry={retry}><PaymentSection params={params} /></Part>
       </Row>
 
-      <Group>Di mana pelanggan berhenti</Group>
+      <Group>{t("page.groupDrop")}</Group>
       <Row>
-        <Part className="flex-[2_1_460px]" title="Dari kunjungan sampai bayar" retry={retry}><FunnelSection params={params} /></Part>
-        <Part className="flex-[1_1_280px]" title="Kenapa booking batal" retry={retry}><CancelSection params={params} /></Part>
-        <Part className="flex-[1_1_260px]" title="Tidak datang per hari" retry={retry}><NoShowSection params={params} /></Part>
+        <Part className="flex-[2_1_460px]" name="funnel" retry={retry}><FunnelSection params={params} /></Part>
+        <Part className="flex-[1_1_280px]" name="cancel" retry={retry}><CancelSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" name="noShow" retry={retry}><NoShowSection params={params} /></Part>
       </Row>
 
-      <Group>Kapan dan apa yang laku</Group>
+      <Group>{t("page.groupWhen")}</Group>
       <Row>
-        <Part className="flex-[2_1_520px]" tall title="Jam ramai" retry={retry}><HeatmapSection params={params} /></Part>
-        <Part className="flex-[1_1_380px]" tour="analytics-services" title="Layanan teratas" retry={retry}><ServicesSection params={params} /></Part>
+        <Part className="flex-[2_1_520px]" tall name="heatmap" retry={retry}><HeatmapSection params={params} /></Part>
+        <Part className="flex-[1_1_380px]" tour="analytics-services" name="services" retry={retry}><ServicesSection params={params} /></Part>
       </Row>
       <Row>
-        <Part className="flex-[1_1_340px]" title="Terisi" retry={retry}><UtilizationSection params={params} /></Part>
-        <Part className="flex-[1_1_340px]" title="Pelanggan baru dan kembali" retry={retry}><CustomersSection params={params} /></Part>
-        <Part className="flex-[1_1_280px]" title="Seberapa jauh hari mereka memesan" retry={retry}><LeadSection params={params} /></Part>
-      </Row>
-
-      <Group>Dari mana pelanggan datang</Group>
-      <Row>
-        <Part className="flex-[2_1_520px]" title="Kanal" retry={retry}><ChannelSection params={params} /></Part>
-        <Part className="flex-[1_1_260px]" title="Klik tautan di halaman bio" retry={retry}><LinksSection params={params} /></Part>
-      </Row>
-      <Row>
-        <Part className="flex-[1_1_300px]" title="Voucher" retry={retry}><VoucherSection params={params} /></Part>
-        <Part className="flex-[1_1_300px]" title="Pesan dari meja" retry={retry}><OrdersSection params={params} /></Part>
-        <Part className="flex-[1_1_260px]" title="Pesan otomatis terkirim" retry={retry}><NotifSection params={params} /></Part>
+        <Part className="flex-[1_1_340px]" name="utilization" retry={retry}><UtilizationSection params={params} /></Part>
+        <Part className="flex-[1_1_340px]" name="customers" retry={retry}><CustomersSection params={params} /></Part>
+        <Part className="flex-[1_1_280px]" name="lead" retry={retry}><LeadSection params={params} /></Part>
       </Row>
 
-      <p className="text-muted-foreground text-xs">
-        Uang masuk menghitung pembayaran yang sudah lunas: QRIS online, DP, dan bayar di tempat yang sudah ditandai.
-        Kunjungan dihitung per sesi browser tanpa cookie pelacak.
-      </p>
+      <Group>{t("page.groupSource")}</Group>
+      <Row>
+        <Part className="flex-[2_1_520px]" name="channel" retry={retry}><ChannelSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" name="links" retry={retry}><LinksSection params={params} /></Part>
+      </Row>
+      <Row>
+        <Part className="flex-[1_1_300px]" name="voucher" retry={retry}><VoucherSection params={params} /></Part>
+        <Part className="flex-[1_1_300px]" name="orders" retry={retry}><OrdersSection params={params} /></Part>
+        <Part className="flex-[1_1_260px]" name="notif" retry={retry}><NotifSection params={params} /></Part>
+      </Row>
+
+      <p className="text-muted-foreground text-xs">{t("page.footnote")}</p>
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { purgeMerchantMedia } from "@/lib/media/purge";
@@ -25,6 +26,7 @@ export async function deleteAccount(
   _prev: DeleteAccountState,
   formData: FormData,
 ): Promise<DeleteAccountState> {
+  const t = await getTranslations("settings.actions");
   const supabase = await createClient();
   const {
     data: { user },
@@ -39,7 +41,7 @@ export async function deleteAccount(
 
   const confirmation = String(formData.get("confirmation") ?? "").trim().toLowerCase();
   if (!merchant?.username || confirmation !== merchant.username) {
-    return { status: "error", message: "Ketik username Anda persis untuk konfirmasi." };
+    return { status: "error", message: t("confirmMismatch") };
   }
 
   const nowISO = new Date().toISOString();
@@ -61,8 +63,7 @@ export async function deleteAccount(
   if ((upcomingPaid ?? 0) > 0 || (livePending ?? 0) > 0) {
     return {
       status: "error",
-      message:
-        "Masih ada booking yang belum selesai atau sedang menunggu pembayaran. Selesaikan atau batalkan dulu dari halaman Booking masuk.",
+      message: t("openBookings"),
     };
   }
 
@@ -72,13 +73,13 @@ export async function deleteAccount(
     await purgeMerchantMedia(admin, user.id);
   } catch (error) {
     console.error("[hapus-akun] gagal menghapus berkas", { userId: user.id, error });
-    return { status: "error", message: "Gagal menghapus berkas Anda. Coba lagi." };
+    return { status: "error", message: t("purgeFailed") };
   }
 
   const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
   if (deleteError) {
     console.error("[hapus-akun] gagal menghapus user", { userId: user.id, error: deleteError });
-    return { status: "error", message: "Gagal menghapus akun. Coba lagi." };
+    return { status: "error", message: t("deleteFailed") };
   }
 
   // Sesi di cookie masih menunjuk user yang sudah tidak ada; dibersihkan

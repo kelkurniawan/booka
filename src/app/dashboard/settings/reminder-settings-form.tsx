@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -20,14 +21,11 @@ type Settings = Pick<
 
 const INITIAL: BookingSettingsState = { status: "idle" };
 
+// Label dan petunjuk dibaca dari katalog lewat kunci; "WhatsApp" dan "Email" nama merek/umum yang sama di semua bahasa.
 const CHANNELS = [
-  { name: "reminder_whatsapp", label: "WhatsApp", hint: "Paling sering dibaca." },
-  { name: "reminder_email", label: "Email", hint: "Dengan file kalender .ics." },
-  {
-    name: "reminder_push",
-    label: "Notifikasi HP",
-    hint: "Gratis, tanpa aplikasi. Di iPhone pelanggan perlu menambah halaman ke Layar Utama.",
-  },
+  { name: "reminder_whatsapp", label: "WhatsApp", hintKey: "whatsappHint" },
+  { name: "reminder_email", label: "Email", hintKey: "emailHint" },
+  { name: "reminder_push", labelKey: "pushLabel", hintKey: "pushHint" },
 ] as const;
 
 export function ReminderSettingsForm({
@@ -39,6 +37,7 @@ export function ReminderSettingsForm({
   tier: SubscriptionTier;
   action?: SettingsAction;
 }) {
+  const t = useTranslations("settings.reminders");
   const [state, formAction] = useActionState(action, INITIAL);
   const [dayBefore, setDayBefore] = useState(settings.reminder_day_before);
   const [sameDay, setSameDay] = useState(settings.reminder_same_day);
@@ -47,18 +46,16 @@ export function ReminderSettingsForm({
   return (
     <Card className="max-w-lg" data-tour="settings-reminders">
       <CardHeader>
-        <CardTitle>Pengingat untuk pelanggan</CardTitle>
-        <CardDescription>
-          Kanal yang Anda nyalakan bisa dipilih pelanggan. Pelanggan tetap bisa mematikannya sendiri.
-        </CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-5">
           {!allowed ? (
             <p className="text-muted-foreground text-sm">
-              Pengingat untuk pelanggan tersedia di paket Pro dan Studio.{" "}
+              {t("tierNote")}{" "}
               <Link href={ROUTES.billing} className="text-foreground underline underline-offset-4">
-                Lihat paket
+                {t("viewPlans")}
               </Link>
             </p>
           ) : null}
@@ -66,18 +63,18 @@ export function ReminderSettingsForm({
           {CHANNELS.map((c) => (
             <div key={c.name} className="flex min-h-11 items-start justify-between gap-4">
               <label htmlFor={c.name} className="flex flex-col gap-0.5 text-sm">
-                <span className="font-medium">{c.label}</span>
-                <span className="text-muted-foreground">{c.hint}</span>
+                <span className="font-medium">{"label" in c ? c.label : t(c.labelKey)}</span>
+                <span className="text-muted-foreground">{t(c.hintKey)}</span>
               </label>
               <Switch id={c.name} name={c.name} defaultChecked={settings[c.name]} disabled={!allowed} />
             </div>
           ))}
 
           <fieldset className="flex flex-col gap-2" disabled={!allowed}>
-            <legend className="text-sm font-medium">Jadwal bawaan</legend>
+            <legend className="text-sm font-medium">{t("scheduleLegend")}</legend>
             <div className="flex flex-wrap gap-2">
-              <Toggle name="reminder_day_before" label="H-1 sekitar pukul 08.00" on={dayBefore} onChange={setDayBefore} />
-              <Toggle name="reminder_same_day" label="Pagi hari jadwal" on={sameDay} onChange={setSameDay} />
+              <Toggle name="reminder_day_before" label={t("dayBefore")} on={dayBefore} onChange={setDayBefore} />
+              <Toggle name="reminder_same_day" label={t("sameDay")} on={sameDay} onChange={setSameDay} />
             </div>
           </fieldset>
 

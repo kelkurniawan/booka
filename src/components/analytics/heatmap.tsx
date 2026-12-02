@@ -4,12 +4,13 @@ import { useState } from "react";
 
 import type { Period } from "@/lib/analytics/params";
 import type { Timing } from "@/lib/analytics/types";
-import { DAY_LONG, heatGrid, num, PART_LABELS, periodPhrase } from "@/lib/analytics/view";
+import { dayLong, heatGrid, partLabels, periodPhrase } from "@/lib/analytics/view";
 import { cn } from "@/lib/utils";
 
 import { FOCUS } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 // Skala panas Sunkist: terang menggelap ke ramai, dan sebaliknya di mode gelap (redup ke terang).
 const HEAT = [
@@ -21,34 +22,36 @@ const HEAT = [
 ];
 
 export function Heatmap({ heat, hours, period }: { heat: Timing["heat"]; hours: Timing["hours"]; period: Period }) {
-  const g = heatGrid({ heat, hours });
+  const ax = useAx();
+  const { t } = ax;
+  const g = heatGrid({ heat, hours }, ax);
   const [cell, setCell] = useState<{ dow: number; hour: number } | null>(null);
   const picked = cell && g.days[cell.dow - 1].cells.find((c) => c.hour === cell.hour);
-  const text = picked ? `${picked.label}: ${num(picked.n)} booking dalam ${periodPhrase(period)}` : g.peakText;
+  const text = picked ? t("heatmap.picked", { label: picked.label, count: picked.n, period: periodPhrase(period, ax) }) : g.peakText;
   const cols = { gridTemplateColumns: `2.25rem repeat(${g.hours.length}, minmax(0, 1fr))` };
 
   return (
     <SectionCard
       id="analitik-jam-ramai"
-      title="Jam ramai"
+      title={t("titles.heatmap")}
       sub={
         <>
-          <span className="hidden md:inline">Jumlah booking per jam mulai. Klik kotak untuk detail.</span>
-          <span className="md:hidden">Dikelompokkan per bagian hari</span>
+          <span className="hidden md:inline">{t("heatmap.subDesktop")}</span>
+          <span className="md:hidden">{t("heatmap.subMobile")}</span>
         </>
       }
       aside={
         <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px]">
-          Sepi
+          {t("heatmap.quiet")}
           {HEAT.map((c) => (
             <span key={c} aria-hidden="true" className={cn("inline-block h-2.5 w-3.5 rounded-[3px]", c)} />
           ))}
-          Ramai
+          {t("heatmap.busy")}
         </span>
       }
-      empty={g.max === 0 ? "Belum ada booking di rentang ini." : undefined}
+      empty={g.max === 0 ? t("heatmap.empty") : undefined}
     >
-      <div role="group" aria-label="Jam ramai per hari dan jam mulai" className="hidden gap-1 md:grid" style={cols}>
+      <div role="group" aria-label={t("heatmap.groupAria")} className="hidden gap-1 md:grid" style={cols}>
         <span />
         {g.hours.map((h) => (
           <span key={h} className="text-muted-foreground text-center text-[10px] tabular-nums">{h}</span>
@@ -74,7 +77,7 @@ export function Heatmap({ heat, hours, period }: { heat: Timing["heat"]; hours: 
       </div>
       <div className="grid grid-cols-[2.25rem_repeat(4,minmax(0,1fr))] gap-1 md:hidden">
         <span />
-        {PART_LABELS.map((p) => (
+        {partLabels(ax).map((p) => (
           <span key={p} className="text-muted-foreground text-center text-[11px]">{p}</span>
         ))}
         {g.parts.map((d) => (
@@ -88,9 +91,9 @@ export function Heatmap({ heat, hours, period }: { heat: Timing["heat"]; hours: 
       </div>
       <p aria-live="polite" className="text-sm">{text}</p>
       <DataTable
-        caption="Jumlah booking per hari dan jam mulai"
-        head={["Hari", ...g.hours.map((h) => `${h}.00`)]}
-        rows={g.days.map((d) => [DAY_LONG[d.dow - 1], ...d.cells.map((c) => c.n)])}
+        caption={t("heatmap.caption")}
+        head={[t("heatmap.headDay"), ...g.hours.map((h) => t("heatmap.hour", { hour: h }))]}
+        rows={g.days.map((d) => [dayLong(d.dow, ax), ...d.cells.map((c) => c.n)])}
       />
     </SectionCard>
   );

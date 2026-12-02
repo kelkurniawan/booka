@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -19,7 +20,9 @@ import { OAuthStatusToast } from "./oauth-status-toast";
 import { PaymentMethodsCard } from "./payment-methods-card";
 import { ProviderCard } from "./provider-card";
 
-export const metadata: Metadata = { title: "Pembayaran" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("payments.page"))("title") };
+}
 
 const PROVIDERS: PaymentProvider[] = ["MIDTRANS", "XENDIT"];
 
@@ -35,7 +38,7 @@ export default async function PaymentsPage({
   // (cuma active_payment_provider, yang tidak ada di sana), jadi
   // getSessionUser() saja cukup -- query merchants di bawah tetap perlu
   // jalan sendiri untuk kolom itu.
-  const user = await getSessionUser();
+  const [user, t] = await Promise.all([getSessionUser(), getTranslations("payments.page")]);
   if (!user) {
     redirect(ROUTES.login);
   }
@@ -110,10 +113,7 @@ export default async function PaymentsPage({
 
   return (
     <>
-      <PageHeader
-        title="Pembayaran"
-        description="Hubungkan akun payment gateway Anda. DP pelanggan masuk langsung ke akun tersebut, bukan ke Marky."
-      />
+      <PageHeader title={t("title")} description={t("description")} />
       <OAuthStatusToast connected={connected} oauthError={oauthError} provider={errorProvider} />
 
       <div className="mb-4 grid gap-4 md:grid-cols-2" id="payment-providers" data-tour="payment-providers">

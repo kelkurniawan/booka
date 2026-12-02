@@ -4,16 +4,19 @@ import { leadRows, num } from "@/lib/analytics/view";
 import { Bar } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 export function LeadTime({ lead }: { lead: Timing["lead"] }) {
-  const rows = leadRows({ lead });
+  const ax = useAx();
+  const { t } = ax;
+  const rows = leadRows({ lead }, ax);
   const total = rows.reduce((a, r) => a + r.n, 0);
   return (
     <SectionCard
       id="analitik-jarak-pesan"
-      title="Seberapa jauh hari mereka memesan"
-      sub="Jarak antara booking dibuat dan jadwalnya"
-      empty={total === 0 ? "Belum ada booking terkonfirmasi di rentang ini." : undefined}
+      title={t("titles.lead")}
+      sub={t("lead.sub")}
+      empty={total === 0 ? t("lead.empty") : undefined}
     >
       <ul className="flex flex-col gap-2">
         {rows.map((r) => (
@@ -24,7 +27,11 @@ export function LeadTime({ lead }: { lead: Timing["lead"] }) {
           </li>
         ))}
       </ul>
-      <DataTable caption="Jarak booking dibuat sampai jadwal" head={["Jarak", "Booking", "Bagian"]} rows={rows.map((r) => [r.label, num(r.n), r.pct])} />
+      <DataTable
+        caption={t("lead.caption")}
+        head={[t("lead.headDistance"), t("lead.headBookings"), t("lead.headShare")]}
+        rows={rows.map((r) => [r.label, num(r.n, ax), r.pct])}
+      />
     </SectionCard>
   );
 }

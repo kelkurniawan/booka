@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -58,101 +59,89 @@ function ManualKeyForm({
   liveOnly: boolean;
   onSuccess: () => void;
 }) {
+  const t = useTranslations("payments.manualKey");
   const [state, formAction] = useActionState(saveManualKey, INITIAL_MANUAL_KEY_FORM_STATE);
   const providerName = PROVIDER_META[provider].name;
 
   useEffect(() => {
     if (state.status === "success") {
-      toast.success(`${providerName} terhubung`);
+      toast.success(t("connected", { name: providerName }));
       onSuccess();
     }
     // onSuccess sengaja tidak masuk dependency -- identitasnya berubah
     // setiap render karena dibuat inline di pemanggil.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, providerName]);
+  }, [state, providerName, t]);
 
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <DialogHeader>
-        <DialogTitle>Hubungkan {providerName} dengan Server Key</DialogTitle>
-        <DialogDescription>
-          Ambil Server Key dari dashboard {providerName} Anda. Server Key disimpan
-          terenkripsi dan tidak pernah ditampilkan penuh lagi setelah disimpan.
-        </DialogDescription>
+        <DialogTitle>{t("title", { name: providerName })}</DialogTitle>
+        <DialogDescription>{t("description", { name: providerName })}</DialogDescription>
       </DialogHeader>
 
       <input type="hidden" name="provider" value={provider} />
 
       <Field data-invalid={Boolean(state.fieldErrors?.environment)}>
-        <FieldLabel htmlFor="environment">Environment</FieldLabel>
+        <FieldLabel htmlFor="environment">{t("envLabel")}</FieldLabel>
         <Select name="environment" defaultValue={liveOnly ? "PRODUCTION" : "SANDBOX"}>
           <SelectTrigger id="environment" className="w-full" aria-invalid={Boolean(state.fieldErrors?.environment)}>
-            <SelectValue placeholder="Pilih environment" />
+            <SelectValue placeholder={t("envPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
-            {liveOnly ? null : <SelectItem value="SANDBOX">Sandbox (untuk uji coba)</SelectItem>}
-            <SelectItem value="PRODUCTION">Production (transaksi sungguhan)</SelectItem>
+            {liveOnly ? null : <SelectItem value="SANDBOX">{t("envSandbox")}</SelectItem>}
+            <SelectItem value="PRODUCTION">{t("envProduction")}</SelectItem>
           </SelectContent>
         </Select>
         {state.fieldErrors?.environment ? (
           <FieldError>{state.fieldErrors.environment}</FieldError>
         ) : (
           <FieldDescription>
-            {liveOnly
-              ? "Halaman sudah tayang: hanya kunci produksi yang diterima."
-              : "Pakai Sandbox dulu untuk uji coba sebelum menerima pembayaran sungguhan."}
+            {liveOnly ? t("envHintLive") : t("envHintTest")}
           </FieldDescription>
         )}
       </Field>
 
       <Field data-invalid={Boolean(state.fieldErrors?.serverKey)}>
-        <FieldLabel htmlFor="serverKey">Server Key</FieldLabel>
+        <FieldLabel htmlFor="serverKey">{t("keyLabel")}</FieldLabel>
         <Input
           id="serverKey"
           name="serverKey"
           type="password"
           autoComplete="off"
-          placeholder="SB-Mid-server-..."
+          placeholder={t("keyPlaceholder")}
           required
           aria-invalid={Boolean(state.fieldErrors?.serverKey)}
         />
         {state.fieldErrors?.serverKey ? (
           <FieldError>{state.fieldErrors.serverKey}</FieldError>
         ) : (
-          <FieldDescription>
-            Hanya 4 karakter terakhir yang akan ditampilkan lagi setelah ini disimpan.
-          </FieldDescription>
+          <FieldDescription>{t("keyHint")}</FieldDescription>
         )}
       </Field>
 
       {provider === "XENDIT" ? (
         <Field data-invalid={Boolean(state.fieldErrors?.webhookToken)}>
-          <FieldLabel htmlFor="webhookToken">Callback Token (opsional)</FieldLabel>
+          <FieldLabel htmlFor="webhookToken">{t("tokenLabel")}</FieldLabel>
           <Input
             id="webhookToken"
             name="webhookToken"
             type="password"
             autoComplete="off"
-            placeholder="Callback Token dari dashboard Xendit"
+            placeholder={t("tokenPlaceholder")}
             aria-invalid={Boolean(state.fieldErrors?.webhookToken)}
           />
           {state.fieldErrors?.webhookToken ? (
             <FieldError>{state.fieldErrors.webhookToken}</FieldError>
           ) : (
-            <FieldDescription>
-              Ambil dari dashboard Xendit → Settings → Webhooks. Ini BUKAN Secret
-              Key di atas. Token ini hanya dipakai untuk memverifikasi webhook
-              pembayaran, bukan membuat kode QRIS. Kalau dikosongkan, webhook
-              Xendit untuk merchant ini tidak akan bisa memverifikasi
-              pembayaran sampai diisi lewat form ini lagi.
-            </FieldDescription>
+            <FieldDescription>{t("tokenHint")}</FieldDescription>
           )}
         </Field>
       ) : null}
 
       {state.status === "error" && !state.fieldErrors ? (
         <Alert variant="destructive">
-          <AlertTitle>Gagal menghubungkan</AlertTitle>
+          <AlertTitle>{t("failedTitle")}</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}
@@ -165,12 +154,13 @@ function ManualKeyForm({
 }
 
 function SubmitButton() {
+  const t = useTranslations("payments.manualKey");
   const { pending } = useFormStatus();
 
   return (
     <Button type="submit" disabled={pending}>
       {pending ? <Spinner /> : null}
-      Simpan & hubungkan
+      {t("submit")}
     </Button>
   );
 }

@@ -1,0 +1,48 @@
+{
+  "page": {
+    "title": "Domain",
+    "description": "Halaman booking Anda di alamat sendiri, mis. booking.salonanda.id.",
+    "lockedDescription": "Halaman booking di alamat Anda sendiri.",
+    "studioTitle": "Fitur paket Studio",
+    "studioBody": "Pakai alamat seperti booking.salonanda.id untuk halaman booking Anda, tanpa tautan Marky di depannya.",
+    "viewStudio": "Lihat paket Studio",
+    "notEnabledTitle": "Belum diaktifkan",
+    "notEnabledBody": "Fitur ini butuh konfigurasi dari admin Marky (VERCEL_API_TOKEN dan VERCEL_PROJECT_ID). Hubungi kami bila Anda melihat pesan ini."
+  },
+  "manager": {
+    "installTitle": "Pasang domain",
+    "installDescription": "Anda butuh domain yang sudah dibeli (mis. di Niagahoster, Rumahweb, atau Cloudflare) dan akses ke pengaturan DNS-nya. Subdomain seperti booking.salonanda.id paling mudah.",
+    "placeholder": "booking.salonanda.id",
+    "inputAria": "Nama domain",
+    "install": "Pasang",
+    "active": "Aktif",
+    "pendingDns": "Menunggu DNS",
+    "activeBody": "Halaman /{username} kini juga terbuka di https://{domain}.",
+    "dnsInstruction": "Pasang kedua record berikut di pengaturan DNS domain Anda, lalu tekan Periksa.",
+    "colType": "Tipe",
+    "colName": "Nama",
+    "colValue": "Nilai",
+    "txtNote": "Record TXT membuktikan domain ini milik Anda. Perubahan DNS bisa butuh beberapa menit sampai beberapa jam.",
+    "check": "Periksa",
+    "release": "Lepas domain"
+  },
+  "actions": {
+    "notConfigured": "Fitur domain sendiri belum diaktifkan oleh admin Marky.",
+    "marky": "Domain ini milik Marky dan tidak bisa dipakai.",
+    "usedElsewhere": "Domain ini sudah dipakai halaman booking lain.",
+    "releaseFirst": "Lepas dulu domain lama sebelum memasang yang baru.",
+    "studioOnly": "Domain sendiri khusus paket Studio.",
+    "registerFailed": "Gagal mendaftarkan domain. Coba lagi.",
+    "vercelRejected": "Vercel menolak domain ini. Periksa ejaannya atau coba lagi.",
+    "noDomain": "Belum ada domain yang didaftarkan.",
+    "alreadyActive": "Domain sudah aktif.",
+    "txtMissing": "Record TXT verifikasi belum ditemukan. Perubahan DNS bisa butuh beberapa jam.",
+    "statusFailed": "Gagal memeriksa status domain. Coba lagi.",
+    "misconfigured": "Record CNAME/A belum mengarah ke Marky. Perubahan DNS bisa butuh beberapa jam.",
+    "verifying": "Vercel masih memverifikasi domain ini. Coba lagi beberapa menit lagi.",
+    "activeElsewhere": "Domain ini sudah aktif untuk merchant lain.",
+    "activateFailed": "Gagal mengaktifkan domain. Coba lagi.",
+    "activated": "Domain aktif. Halaman booking Anda kini bisa dibuka lewat domain ini.",
+    "releaseFailed": "Gagal melepas domain. Coba lagi."
+  }
+}

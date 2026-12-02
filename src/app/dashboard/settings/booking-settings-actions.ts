@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -26,6 +27,7 @@ export async function updateBookingSettings(
   _prev: BookingSettingsState,
   formData: FormData,
 ): Promise<BookingSettingsState> {
+  const t = await getTranslations("settings.actions");
   const parsed = bookingSettingsSchema.safeParse({
     allow_pay_on_site: formData.get("allow_pay_on_site"),
     auto_confirm_on_site: formData.get("auto_confirm_on_site"),
@@ -50,7 +52,7 @@ export async function updateBookingSettings(
     .select("merchant_id");
 
   if (error || !data?.length) {
-    return { status: "error", message: "Gagal menyimpan pengaturan. Coba lagi." };
+    return { status: "error", message: t("saveSettingsFailed") };
   }
 
   revalidatePath(ROUTES.settings);
@@ -59,6 +61,7 @@ export async function updateBookingSettings(
 }
 
 async function saveSettings(patch: MerchantSettingsUpdate): Promise<BookingSettingsState> {
+  const t = await getTranslations("settings.actions");
   const supabase = await createClient();
   const {
     data: { user },
@@ -71,7 +74,7 @@ async function saveSettings(patch: MerchantSettingsUpdate): Promise<BookingSetti
     .eq("merchant_id", user.id)
     .select("merchant_id");
   if (error || !data?.length) {
-    return { status: "error", message: "Gagal menyimpan pengaturan. Coba lagi." };
+    return { status: "error", message: t("saveSettingsFailed") };
   }
   revalidatePath(ROUTES.settings);
   return { status: "success" };
@@ -104,7 +107,7 @@ export async function updateReminderSettings(
   // Paket di luar REMINDER_TIERS tidak boleh mengubah; kontrol di UI juga nonaktif.
   const { merchant } = await requireMerchant();
   if (!REMINDER_TIERS.includes(merchant.subscription_tier)) {
-    return { status: "error", message: "Pengingat untuk pelanggan tersedia di paket Pro dan Studio." };
+    return { status: "error", message: (await getTranslations("settings.actions"))("reminderTier") };
   }
   return saveSettings(parsed.data);
 }

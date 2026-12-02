@@ -1,8 +1,9 @@
-import { NOT_ENOUGH, type Trend } from "@/lib/analytics/format";
+import type { Trend } from "@/lib/analytics/format";
 import type { Color } from "@/lib/analytics/view";
 import { cn } from "@/lib/utils";
 
 import { FG, FOCUS, Swatch } from "./bar";
+import { useAx } from "./use-ax";
 
 const TONE: Record<Trend["tone"], string> = {
   good: "text-trend-good",
@@ -40,6 +41,8 @@ export function KpiCard({
   /** Teks tautan yang tampil bila `href` ada, misalnya "Lihat 3 booking sisa belum ditagih". */
   action?: string;
 }) {
+  const { t } = useAx();
+  const notEnough = t("format.notEnough");
   const s = spark.length > 1 ? sparkPath(spark) : null;
   const body = (
     <>
@@ -55,7 +58,7 @@ export function KpiCard({
           <path d={s.line} fill="none" stroke="currentColor" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
         </svg>
       ) : null}
-      {/* Nilai sudah "Data belum cukup": jangan ulangi teks yang sama di baris perubahan. */}
+      {/* Nilai sudah berupa teks "data belum cukup": jangan ulangi teks yang sama di baris perubahan. */}
       {trend && trend.text !== value ? (
         <span className={cn("text-xs font-medium", TONE[trend.tone])}>
           {trend.arrow ? <span aria-hidden="true">{trend.arrow} </span> : null}
@@ -63,7 +66,7 @@ export function KpiCard({
         </span>
       ) : null}
       {/* Di HP catatan disembunyikan, kecuali nilainya "Data belum cukup": angka mentah tetap tampil. */}
-      <span className={cn("text-muted-foreground text-xs md:block", value !== NOT_ENOUGH && "hidden")}>{note}</span>
+      <span className={cn("text-muted-foreground text-xs md:block", value !== notEnough && "hidden")}>{note}</span>
       {href && action ? <span className="text-xs font-medium underline underline-offset-4">{action}</span> : null}
     </>
   );

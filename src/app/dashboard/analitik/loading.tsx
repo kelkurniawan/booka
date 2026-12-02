@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { CardSkeleton } from "@/components/analytics/card-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -5,6 +7,7 @@ import { KpiSkeleton } from "./sections";
 
 /** Papan Kosong, keadaan Memuat: enam kartu ringkasan, grafik uang masuk, dan donut. */
 export default function AnalyticsLoading() {
+  const t = useTranslations("analytics.page");
   return (
     <div aria-busy="true" className="flex flex-col gap-3">
       <div aria-hidden="true" className="space-y-1">
@@ -20,7 +23,7 @@ export default function AnalyticsLoading() {
           <CardSkeleton tall />
         </div>
       </div>
-      <p className="text-muted-foreground text-sm">Memuat analitik...</p>
+      <p className="text-muted-foreground text-sm">{t("loading")}</p>
     </div>
   );
 }
