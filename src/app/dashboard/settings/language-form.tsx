@@ -20,8 +20,8 @@ export function LanguageForm() {
     setValue(next);
     startTransition(async () => {
       const res = await saveLocale(next);
-      if (res.ok) toast.success(t("saved"));
-      else {
+      // Tanpa toast sukses: seluruh UI berganti bahasa, dan t di sini masih bahasa lama.
+      if (!res.ok) {
         setValue(current);
         toast.error(t("failed"));
       }

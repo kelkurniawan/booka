@@ -247,11 +247,12 @@ async function loadForNotify(bookingId: string) {
   const admin = createAdminClient();
   const { data: booking } = await admin.from("bookings").select(BOOKING_COLUMNS).eq("id", bookingId).maybeSingle();
   if (!booking) return null;
-  const { data: merchant } = await admin
+  const { data: merchant, error } = await admin
     .from("merchants")
     .select(MERCHANT_COLUMNS)
     .eq("id", booking.merchant_id)
     .maybeSingle();
+  if (error) console.error("[notify] gagal memuat merchant", { bookingId, error: error.message });
   if (!merchant) return null;
   return { admin, booking, merchant, data: messageData(booking, merchant), whatsapp: whatsappConfig() };
 }

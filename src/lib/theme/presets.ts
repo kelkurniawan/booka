@@ -112,9 +112,3 @@ export const CORNER_RADIUS: Record<CornerStyle, string> = {
   LEMBUT: "0.625rem",
   BULAT: "1.25rem",
 };
-
-export const CORNER_LABELS: Record<CornerStyle, string> = {
-  TAJAM: "Tajam",
-  LEMBUT: "Lembut",
-  BULAT: "Bulat",
-};
