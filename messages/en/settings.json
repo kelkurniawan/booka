@@ -1,0 +1,9 @@
+{
+  "language": {
+    "title": "Language",
+    "description": "The language used in your dashboard and onboarding pages. Your customer booking page does not change.",
+    "label": "Dashboard language",
+    "saved": "Language saved",
+    "failed": "Could not save the language. Try again."
+  }
+}

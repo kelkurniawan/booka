@@ -1,0 +1,9 @@
+{
+  "language": {
+    "title": "Bahasa",
+    "description": "Bahasa yang dipakai dashboard dan halaman onboarding Anda. Halaman booking pelanggan tidak berubah.",
+    "label": "Bahasa dashboard",
+    "saved": "Bahasa tersimpan",
+    "failed": "Gagal menyimpan bahasa. Coba lagi."
+  }
+}

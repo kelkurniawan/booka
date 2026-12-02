@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -145,6 +146,15 @@ export async function completeOnboarding(
 
   const failed = await saveOnboarding(supabase, parsed.data);
   if (failed) return failed;
+
+  // Bahasa yang dipakai wizard menjadi pilihan awal; tidak menimpa pilihan yang sudah ada.
+  // Gagal di sini tidak membatalkan onboarding (kolom tetap null, bahasa mengikuti pengunjung).
+  const { error: localeError } = await supabase
+    .from("merchants")
+    .update({ locale: await getLocale() })
+    .eq("id", user.id)
+    .is("locale", null);
+  if (localeError) console.error("[onboarding] gagal mengisi bahasa awal", { userId: user.id, localeError });
 
   // Sengaja TIDAK redirect ke dashboard di sini -- wizard menampilkan layar
   // sukses dulu, baru merchant lanjut sendiri (atau ke blok opsional).

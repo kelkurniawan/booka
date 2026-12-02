@@ -925,6 +925,10 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         text: "Nyalakan WhatsApp, Email, atau Notifikasi HP, dengan pengingat H-1 sekitar pukul 08.00 dan Pagi hari jadwal. Pelanggan tetap bisa mematikannya sendiri.",
       },
       {
+        term: "Bahasa",
+        text: "Pilih bahasa dashboard: Bahasa Indonesia, English, 中文, atau 日本語. Halaman booking pelanggan tidak berubah.",
+      },
+      {
         term: "Akun",
         text: "Unduh data Anda atau Hapus akun. Penghapusan akun permanen.",
       },
@@ -952,6 +956,11 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
         target: "settings-reminders",
         title: "Pengingat",
         body: "Pilih kanal pengingat yang ditawarkan ke pelanggan.",
+      },
+      {
+        target: "settings-language",
+        title: "Bahasa",
+        body: "Pilih bahasa dashboard Anda. Tersimpan otomatis.",
       },
       {
         target: "settings-account",

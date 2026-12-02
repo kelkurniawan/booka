@@ -3,6 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 
+import type { Locale } from "@/i18n/locales";
+import { readMerchantLocale } from "@/lib/auth/merchant-locale";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import type { Merchant } from "@/types/database";
@@ -134,3 +136,12 @@ export const requireMerchant = cache(
     return { user, merchant: { ...merchant, username: merchant.username } };
   },
 );
+
+/**
+ * Bahasa tersimpan merchant yang sedang masuk. Null untuk pengunjung, merchant tanpa baris,
+ * atau yang belum memilih; tidak pernah redirect (dipakai request.ts untuk path merchant).
+ */
+export const getMerchantLocale = cache(async (): Promise<Locale | null> => {
+  const user = await getSessionUser();
+  return readMerchantLocale((await createClient()) as never, user?.id ?? null);
+});

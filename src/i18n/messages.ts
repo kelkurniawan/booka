@@ -5,7 +5,7 @@ import type { Locale } from "./locales";
  * dimuat request.ts dan dikirim ke klien oleh layout dashboard dan onboarding. Tiap task area
  * menambahkan namespace-nya di sini.
  */
-export const MERCHANT_NAMESPACES: readonly string[] = ["common"];
+export const MERCHANT_NAMESPACES: readonly string[] = ["common", "settings"];
 
 /** Katalog messages/<locale>/<namespace>.json, dikelompokkan per namespace seperti yang dibaca next-intl. */
 export async function loadMessages(

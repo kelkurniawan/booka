@@ -160,6 +160,8 @@ export type Merchant = {
   subscription_tier: SubscriptionTier;
   active_payment_provider: PaymentProvider | null;
   onboarded_at: string | null;
+  /** Bahasa dashboard; null = belum memilih. Tidak terbaca anon. */
+  locale: "id" | "en" | "zh" | "ja" | null;
   /** Hanya ditulis service_role. Anon tidak membaca keduanya, hanya is_demo. */
   demo_role: DemoRole | null;
   /** Generated dari demo_role = 'DEMO'; satu-satunya penanda demo yang terbaca anon. */

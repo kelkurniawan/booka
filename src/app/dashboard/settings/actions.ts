@@ -9,6 +9,7 @@ import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { settingsSchema } from "@/lib/validations/merchant";
 
+import { writeLocale, type LocaleResult } from "./save-locale";
 import type { SettingsFormState } from "./settings-state";
 
 function toFieldErrors(error: z.ZodError): SettingsFormState {
@@ -103,4 +104,17 @@ export async function updateSettings(
   revalidatePath(ROUTES.settings);
   revalidatePath(ROUTES.dashboard);
   return { status: "success" };
+}
+
+/** Simpan bahasa dashboard lalu render ulang seluruh layout dalam bahasa baru. */
+export async function saveLocale(locale: string): Promise<LocaleResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(ROUTES.login);
+
+  const result = await writeLocale(supabase, user.id, locale);
+  if (result.ok) revalidatePath("/", "layout");
+  return result;
 }

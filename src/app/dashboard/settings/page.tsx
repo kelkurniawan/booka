@@ -16,6 +16,7 @@ import { BookingSettingsForm } from "./booking-settings-form";
 import { ContactSettingsForm } from "./contact-settings-form";
 import { CustomerPolicyForm } from "./customer-policy-form";
 import { ReminderSettingsForm } from "./reminder-settings-form";
+import { LanguageForm } from "./language-form";
 import { SettingsForm } from "./settings-form";
 
 
@@ -79,6 +80,7 @@ export default async function SettingsPage() {
         settings={{ ...DEFAULT_REMINDER_SETTINGS, ...settingsRow }}
         tier={merchant.subscription_tier}
       />
+      <LanguageForm />
       <AccountSection username={merchant.username} />
     </>
   );
