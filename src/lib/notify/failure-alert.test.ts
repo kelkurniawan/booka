@@ -51,3 +51,13 @@ test("nomor dan email di reason penyedia disamarkan, kode HTTP tetap", () => {
   assert.equal(calls[0].context.tags.reason, "fonnte: invalid target [angka] / [email] HTTP 400");
   assert.equal(calls[0].context.tags.provider, "fonnte");
 });
+
+test("nomor berspasi disamarkan dan provider diambil dari teks tersamar", () => {
+  const { calls, capture } = recorder();
+  reportSendFailure(
+    { channel: "WHATSAPP", kind: "BOOKING_PAID_CUSTOMER", reason: "+62 812-3456-7890 tidak terdaftar" },
+    capture,
+  );
+  assert.equal(calls[0].context.tags.reason, "+[angka] tidak terdaftar");
+  assert.equal(calls[0].context.tags.provider, "unknown");
+});
