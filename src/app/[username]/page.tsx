@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { ROUTES } from "@/lib/routes";
@@ -275,7 +276,8 @@ export async function generateMetadata({
   const { merchant } = data;
   const name = merchant.full_name ?? merchant.username ?? username;
 
-  const description = merchant.bio ?? `Pesan jadwal ${name} lewat Marky.`;
+  const [t, locale] = await Promise.all([getTranslations("booking.page"), getLocale()]);
+  const description = merchant.bio ?? t("metaDescription", { name });
 
   // `openGraph` di halaman MENGGANTI milik layout (bukan digabung), jadi
   // siteName dan locale diulang di sini. Gambarnya datang dari
@@ -288,7 +290,7 @@ export async function generateMetadata({
       title: name,
       description,
       siteName: "Marky",
-      locale: "id_ID",
+      locale: locale === "en" ? "en_US" : "id_ID",
       type: "profile",
       url: ROUTES.merchantPage(merchant.username),
     },

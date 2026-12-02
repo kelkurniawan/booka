@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function AddToCalendarButton({
   ics,
   fileName,
-  label = "Tambah ke kalender",
+  label,
   className,
 }: {
   ics: string;
@@ -17,6 +18,7 @@ export function AddToCalendarButton({
   label?: string;
   className?: string;
 }) {
+  const t = useTranslations("booking.misc");
   function unduh() {
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
@@ -29,7 +31,7 @@ export function AddToCalendarButton({
   return (
     <Button type="button" variant="outline" className={cn("w-full", className)} onClick={unduh}>
       <CalendarPlus aria-hidden />
-      {label}
+      {label ?? t("addToCalendar")}
     </Button>
   );
 }

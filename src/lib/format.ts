@@ -110,6 +110,20 @@ function formatIntl(value: string | Date, locale: Locale, options: Intl.DateTime
   );
 }
 
+/**
+ * Tanggal kalender murni "2026-11-21" (bukan instant, jadi tanpa geser WIB), misalnya
+ * "Sabtu, 21 November" untuk id. Dibaca di tengah hari UTC supaya zona browser tidak menggeser hari.
+ */
+export function formatCalendarDate(
+  dateISO: string,
+  locale: Locale = "id",
+  options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" },
+): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[locale], { ...options, timeZone: "UTC" }).format(
+    new Date(`${dateISO}T12:00:00Z`),
+  );
+}
+
 /** "Sabtu, 14 November 2026" */
 export function formatLongDate(value: string | Date, locale: Locale = "id"): string {
   if (locale !== "id") {

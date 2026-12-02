@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { formatDuration, formatRupiah } from "@/lib/format";
+import { bookingDuration } from "@/lib/booking/booking-text";
+import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Service, ServiceMedia } from "@/types/database";
 
@@ -25,6 +27,8 @@ export function ServiceOptionCard({
   /** Harga setelah voucher terpasang; tampil bila lebih kecil dari harga normal. */
   promoPrice?: number;
 }) {
+  const tb = useTranslations("booking");
+  const t = useTranslations("booking.service");
   const price = Number(service.price);
   const discounted = promoPrice !== undefined && promoPrice < price;
   return (
@@ -53,7 +57,7 @@ export function ServiceOptionCard({
             <span className="flex shrink-0 flex-col items-end text-sm">
               <span className="font-bold">{formatRupiah(promoPrice)}</span>
               <s className="text-muted-foreground text-xs">
-                <span className="sr-only">harga normal </span>
+                <span className="sr-only">{t("normalPrice")}</span>
                 {formatRupiah(price)}
               </s>
             </span>
@@ -65,10 +69,10 @@ export function ServiceOptionCard({
           <span className="text-muted-foreground text-sm text-pretty">{service.description}</span>
         ) : null}
         <span className="text-muted-foreground text-xs">
-          {formatDuration(service.duration_minutes)}
+          {bookingDuration(service.duration_minutes, tb)}
         </span>
         {discounted ? (
-          <span className="text-xs font-medium">Hemat {formatRupiah(price - promoPrice)}</span>
+          <span className="text-xs font-medium">{t("save", { amount: formatRupiah(price - promoPrice) })}</span>
         ) : null}
         <span className="text-xs font-medium">{paymentLabel}</span>
       </label>

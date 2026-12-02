@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { isSafeBannerUrl } from "@/lib/promo/banner";
 import { publicMediaUrl } from "@/lib/media/url";
 import type { BannerColor, PublicBanner } from "@/types/database";
@@ -42,11 +44,12 @@ export function PromoBanners({
   onApplyVoucher: (voucherId: string) => void;
   onSelectService: (serviceId: string) => void;
 }) {
+  const t = useTranslations("booking.misc");
   if (banners.length === 0) return null;
   const single = banners.length === 1;
 
   return (
-    <section aria-label="Promo">
+    <section aria-label={t("promo")}>
       <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4">
         {banners.map((banner) => {
           const colors = COLORS[banner.color];

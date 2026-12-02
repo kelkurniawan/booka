@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { BookingSummary } from "@/components/booking-page/booking-summary";
@@ -40,6 +41,7 @@ import {
 } from "@/components/booking-page/time-slot-picker";
 import { VoucherPicker } from "@/components/booking-page/voucher-picker";
 import { firePixel } from "@/components/booking-page/pixel-scripts";
+import { checkVoucherCode, CheckoutError, submitCheckout, type CheckoutSubmitPayload } from "./checkout";
 import { funnelContext, trackFunnel } from "./funnel-tracker";
 import { resolveEntry, voucherFailureMessage, type Entry, type EntryNotice } from "./entry";
 import { Button } from "@/components/ui/button";
@@ -74,7 +76,6 @@ import {
   courtSubmitErrorAction,
   courtSummaryLines,
   effectiveCourtTotal,
-  ENVIRONMENT_LABEL,
   NO_COURT_VENUE,
   pickConflictAlt,
   reconcileCourtVoucher,
@@ -88,11 +89,13 @@ import {
   voucherIneligibleReason,
   voucherSummary,
   type AppliedVoucher,
-  type CheckVoucherResult,
 } from "@/lib/booking/voucher";
-import { formatRupiah } from "@/lib/format";
+import type { VisitorLocale } from "@/i18n/locales";
+import type { BookingT } from "@/lib/booking/booking-text";
+import { formatCalendarDate, formatRupiah } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import type { PageSection } from "@/lib/theme/sections";
+import idBooking from "../../../messages/id/booking.json";
 import { checkoutSchema } from "@/lib/validations/booking";
 import type {
   Availability,
@@ -144,12 +147,12 @@ const STEP_PARAM: Record<Step, string | null> = {
   3: "meja",
   4: "data",
 };
-const STEP_TITLE: Record<Step, string> = {
-  1: "Pilih layanan",
-  2: "Pilih jadwal",
-  3: "Pilih meja",
-  4: "Data diri",
-};
+const STEP_TITLE_KEY = {
+  1: "titleService",
+  2: "titleSchedule",
+  3: "titleTable",
+  4: "details",
+} as const;
 
 /** URL halaman ini dengan parameter `langkah` untuk `step`; query lain dan hash tetap. */
 function urlForStep(step: Step): string {
@@ -163,146 +166,26 @@ function urlForStep(step: Step): string {
   );
 }
 
-const TANGGAL = new Intl.DateTimeFormat("id-ID", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  // Tanggal kalender murni, bukan instant: format sebagai UTC agar tidak
-  // bergeser oleh zona waktu browser.
-  timeZone: "UTC",
-});
-
-const TANGGAL_PENDEK = new Intl.DateTimeFormat("id-ID", {
-  weekday: "long",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-
 /** "Sabtu 21 Nov" untuk bar ringkasan sewa (papan L1). */
-function dateLabelShort(dateISO: string): string {
-  return TANGGAL_PENDEK.format(new Date(`${dateISO}T12:00:00Z`)).replace(",", "");
+function dateLabelShort(dateISO: string, locale: VisitorLocale): string {
+  return formatCalendarDate(dateISO, locale, { weekday: "long", day: "numeric", month: "short" }).replace(",", "");
 }
 
-function dateLabel(dateISO: string): string {
-  return TANGGAL.format(new Date(`${dateISO}T12:00:00Z`));
+function dateLabel(dateISO: string, locale: VisitorLocale): string {
+  return formatCalendarDate(dateISO, locale);
 }
 
-type CheckoutSubmitPayload = {
-  username: string;
-  serviceId: string;
-  staffId: string | null;
-  startUtc: string;
-  customer_name: string;
-  customer_whatsapp: string;
-  voucherCode: string | null;
-  sessionId?: string;
-  attribution?: unknown;
-  partySize: number | null;
-  areaId: string | null;
-  tableId: string | null;
-  courtId: string | null;
-  durationMinutes: number | null;
-  customerNote: string | null;
-};
+const ID_VALIDATION = idBooking.validation;
 
 /**
- * Galat dari server; `code` dipakai alur reservasi untuk memilih langkah yang dibuka lagi.
- * `answered`: route menjawab dengan pesan galat, jadi tidak ada booking aktif di balik kunci idempotennya.
+ * Pesan Zod skema checkout (teks Indonesia) ke katalog `booking.validation`; teks yang tidak
+ * dikenal tampil apa adanya. Dicocokkan lewat teks id supaya skema tetap satu sumber.
  */
-class CheckoutError extends Error {
-  constructor(
-    message: string,
-    readonly code: string | undefined,
-    readonly answered: boolean,
-  ) {
-    super(message);
-  }
-}
-
-/** Respons sukses `POST /api/bookings` -- lihat src/app/api/bookings/route.ts. */
-type CheckoutResult = {
-  bookingId: string;
-  payment_url: string;
-  expires_at: string;
-  bookingUrl: string;
-  pixelEventId: string;
-  value: number;
-};
-
-type CheckoutErrorBody = { error?: string; code?: string; issues?: unknown };
-
-/**
- * `POST /api/bookings`. `merchantId` sengaja tidak dikirim: route resolve
- * sendiri lewat `username`. Melempar `Error` berisi pesan Indonesia yang sudah
- * dipetakan server, tinggal ditampilkan lewat toast.
- */
-async function submitCheckout(
-  payload: CheckoutSubmitPayload,
-  idempotencyKey: string,
-): Promise<CheckoutResult> {
-  const response = await fetch("/api/bookings", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
-    body: JSON.stringify(payload),
-  });
-
-  const body: unknown = await response.json().catch(() => null);
-
-  if (
-    !response.ok ||
-    !body ||
-    typeof body !== "object" ||
-    !("bookingId" in body)
-  ) {
-    const message =
-      body && typeof body === "object" && "error" in body
-        ? ((body as CheckoutErrorBody).error ?? null)
-        : null;
-    const code =
-      body && typeof body === "object" && "code" in body
-        ? (body as CheckoutErrorBody).code
-        : undefined;
-    throw new CheckoutError(
-      message ?? "Gagal membuat booking, silakan coba lagi.",
-      code,
-      message !== null,
-    );
-  }
-
-  return body as CheckoutResult;
-}
-
-/**
- * `POST /api/vouchers/check`. Melempar `Error` berisi pesan Indonesia dari
- * server, tinggal ditampilkan di bawah kolom kode.
- */
-async function checkVoucherCode(
-  username: string,
-  serviceId: string,
-  code: string,
-  // Sewa lapangan: jam mulai dan lama main supaya pratinjau memakai total sewa.
-  court?: { startUtc: string; durationMinutes: number },
-): Promise<CheckVoucherResult> {
-  const response = await fetch("/api/vouchers/check", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, serviceId, code, ...court }),
-  });
-  const body: unknown = await response.json().catch(() => null);
-  if (
-    !response.ok ||
-    !body ||
-    typeof body !== "object" ||
-    !("discount" in body)
-  ) {
-    const message =
-      body && typeof body === "object" && "error" in body
-        ? ((body as CheckoutErrorBody).error ?? null)
-        : null;
-    throw new Error(message ?? "Kode tidak bisa diperiksa, coba lagi.");
-  }
-  return body as CheckVoucherResult;
+function fieldErrorText(message: string, t: BookingT): string {
+  const key = (Object.keys(ID_VALIDATION) as (keyof typeof ID_VALIDATION)[]).find(
+    (k) => ID_VALIDATION[k] === message,
+  );
+  return key ? t(`validation.${key}`) : message;
 }
 
 export function BookingFlow({
@@ -322,7 +205,8 @@ export function BookingFlow({
   links,
   entry,
 }: BookingFlowProps) {
-
+  const t = useTranslations("booking");
+  const locale = useLocale() as VisitorLocale;
   const [step, setStep] = useState<Step>(entry.serviceId ? 2 : 1);
   // null = "siapa saja" (atau merchant tanpa staf).
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
@@ -492,7 +376,7 @@ export function BookingFlow({
               : 0,
           )
         : Number(service.price);
-    void checkVoucherCode(username, service.id, code, courtCheck)
+    void checkVoucherCode(username, service.id, code, courtCheck, t("flow.voucherCheckFailed"))
       .then((result) => {
         const voucher: AppliedVoucher = {
           code: result.code,
@@ -503,17 +387,17 @@ export function BookingFlow({
           service_ids: result.service_ids,
           source: vouchers.some((item) => item.code === result.code) ? "PUBLIC" : "PRIVATE",
         };
-        const reason = voucherIneligibleReason(voucher, { id: service.id, price: checkedPrice }, serviceNames);
+        const reason = voucherIneligibleReason(voucher, { id: service.id, price: checkedPrice }, serviceNames, t);
         if (reason) throw new Error(reason);
         setAppliedVoucher(voucher);
         setEntryDiscount(result.discount);
         setEntryNotice((now) => now ?? resolveEntry({ serviceId: service.id, voucherCode: code }, services, "VALID").notice);
       })
       .catch((error: unknown) => {
-        setVoucherFail(voucherFailureMessage(error, code));
+        setVoucherFail(voucherFailureMessage(error, code, t));
         setEntryNotice((now) => now ?? resolveEntry({ serviceId: service.id, voucherCode: code }, services, "EXPIRED").notice);
       });
-  }, [selectedService, selectedSlot, selectedDate, courtDuration, courtSlotState, courtVenue, username, vouchers, serviceNames, services]);
+  }, [selectedService, selectedSlot, selectedDate, courtDuration, courtSlotState, courtVenue, username, vouchers, serviceNames, services, t]);
 
   // Kejadian funnel: sekali per langkah per kunjungan. Tanpa efek kalau
   // tracker tidak terpasang (preview dashboard).
@@ -678,10 +562,11 @@ export function BookingFlow({
         appliedVoucher,
         next,
         serviceNames,
+        t,
       );
       if (reason) {
         setAppliedVoucher(null);
-        setVoucherNotice(`Voucher ${appliedVoucher.code} dilepas. ${reason}.`);
+        setVoucherNotice(t("flow.voucherReleased", { code: appliedVoucher.code, reason }));
       }
     }
   }
@@ -705,9 +590,10 @@ export function BookingFlow({
         voucher,
         courtQuote ? { ...selectedService, price: courtQuote.total } : selectedService,
         serviceNames,
+        t,
       );
       if (reason) {
-        setVoucherNotice(`Voucher ${voucher.code} belum dipasang. ${reason}.`);
+        setVoucherNotice(t("flow.voucherNotApplied", { code: voucher.code, reason }));
         return;
       }
     }
@@ -777,7 +663,7 @@ export function BookingFlow({
         }).total,
         slot.price,
       );
-      const r = reconcileCourtVoucher(appliedVoucher, selectedService, total, serviceNames);
+      const r = reconcileCourtVoucher(appliedVoucher, selectedService, total, serviceNames, t);
       if (!r.keep) {
         setAppliedVoucher(null);
         setVoucherNotice(r.notice);
@@ -853,7 +739,7 @@ export function BookingFlow({
       for (const issue of result.error.issues) {
         const key = issue.path[0];
         if (typeof key === "string" && !nextErrors[key])
-          nextErrors[key] = issue.message;
+          nextErrors[key] = fieldErrorText(issue.message, t);
       }
       setFormErrors(nextErrors);
       return;
@@ -877,12 +763,13 @@ export function BookingFlow({
         courtId: result.data.courtId,
         durationMinutes: result.data.durationMinutes,
         customerNote: result.data.customerNote,
+        locale,
       };
       const body = JSON.stringify(payload);
       if (idempotencyRef.current?.body !== body) {
         idempotencyRef.current = { body, key: crypto.randomUUID() };
       }
-      const checkout = await submitCheckout(payload, idempotencyRef.current.key);
+      const checkout = await submitCheckout(payload, idempotencyRef.current.key, t("flow.submitFailed"));
       // Booking sudah permanen: arahkan ke /pesanan/[token], tempat QRIS atau
       // hasil akhir ditampilkan. Selalu ikuti bookingUrl: server yang
       // menentukan status (mis. ON_SITE bisa jadi FULL karena no-show). `submitting` sengaja tidak direset karena halaman segera
@@ -911,15 +798,11 @@ export function BookingFlow({
         const taken = courtProfiles.find((c) => c.id === selectedCourtId);
         const fresh = await loadCourtSlots(selectedServiceId, selectedDate, courtDuration);
         const alt = pickConflictAlt(fresh?.find((s) => s.start === startUtc), selectedCourtId);
-        setCourtConflict({ takenName: taken?.name ?? "Lapangan ini", alt });
+        setCourtConflict({ takenName: taken?.name ?? t("flow.thisCourt"), alt });
         window.scrollTo({ top: 0 });
         return;
       }
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Gagal membuat booking, silakan coba lagi.",
-      );
+      toast.error(error instanceof Error ? error.message : t("flow.submitFailed"));
       if (courtAction === "reload-schedule" && selectedDate && courtDuration !== null) {
         setSelectedSlot(null);
         void loadCourtSlots(selectedServiceId, selectedDate, courtDuration);
@@ -987,13 +870,14 @@ export function BookingFlow({
   const courtSummary = courtSummaryLines(
     courtQuote && selectedDate && selectedSlot && courtDuration !== null
       ? {
-          dateLabel: dateLabelShort(selectedDate),
+          dateLabel: dateLabelShort(selectedDate, locale),
           time: selectedSlot.label,
-          durationLabel: formatDuration(courtDuration),
+          durationLabel: formatDuration(courtDuration, t),
           total: courtQuote.total,
           courtName: courtProfiles.find((c) => c.id === selectedCourtId)?.name ?? null,
         }
       : null,
+    t,
   );
 
   const courtPickerState: CourtPickerState =
@@ -1006,20 +890,21 @@ export function BookingFlow({
         : "loading";
   const nextCourtDate = selectedDate ? nextOpenDate(strip, selectedDate) : null;
   const shorterMinutes = selectedService?.duration_minutes ?? 0;
+  const nextCourtLabel = nextCourtDate ? dateLabel(nextCourtDate, locale) : null;
   const courtEmptyHint =
     courtDuration !== null && courtDuration > shorterMinutes
       ? {
-          text: nextCourtDate
-            ? `Coba main ${formatDuration(shorterMinutes)}, atau pilih ${dateLabel(nextCourtDate)}.`
-            : `Coba main ${formatDuration(shorterMinutes)}.`,
-          ...(nextCourtDate
-            ? { actionLabel: `Lihat ${dateLabel(nextCourtDate)}`, onAction: () => handleSelectDate(nextCourtDate) }
+          text: nextCourtLabel
+            ? t("flow.courtEmptyShorterNext", { duration: formatDuration(shorterMinutes, t), date: nextCourtLabel })
+            : t("flow.courtEmptyShorter", { duration: formatDuration(shorterMinutes, t) }),
+          ...(nextCourtDate && nextCourtLabel
+            ? { actionLabel: t("flow.viewDate", { date: nextCourtLabel }), onAction: () => handleSelectDate(nextCourtDate) }
             : {}),
         }
-      : nextCourtDate
+      : nextCourtDate && nextCourtLabel
         ? {
-            text: `Pilih ${dateLabel(nextCourtDate)} yang masih bisa dipesan.`,
-            actionLabel: `Lihat ${dateLabel(nextCourtDate)}`,
+            text: t("flow.courtEmptyNext", { date: nextCourtLabel }),
+            actionLabel: t("flow.viewDate", { date: nextCourtLabel }),
             onAction: () => handleSelectDate(nextCourtDate),
           }
         : null;
@@ -1051,12 +936,12 @@ export function BookingFlow({
       online: status === "PENDING",
       actionLabel:
         status === "REQUESTED"
-          ? "Kirim permintaan"
+          ? t("flow.actionRequest")
           : status === "CONFIRMED"
-            ? "Konfirmasi booking"
+            ? t("flow.actionConfirm")
             : courtQuote && mode === "DEPOSIT"
-              ? `Bayar DP ${formatRupiah(dueNow)}`
-              : `Bayar ${formatRupiah(dueNow)}`,
+              ? t("flow.actionPayDeposit", { amount: formatRupiah(dueNow) })
+              : t("flow.actionPay", { amount: formatRupiah(dueNow) }),
     };
   }
 
@@ -1082,8 +967,8 @@ export function BookingFlow({
           current={hasTableStep ? step - 1 : step === 4 ? 2 : 1}
           labels={
             hasTableStep
-              ? ["Jadwal", "Meja", "Data diri"]
-              : ["Jadwal", "Data diri"]
+              ? [t("steps.schedule"), t("steps.table"), t("steps.details")]
+              : [t("steps.schedule"), t("steps.details")]
           }
         />
       ) : (
@@ -1096,19 +981,19 @@ export function BookingFlow({
         className="text-lg font-medium outline-none"
       >
         {step === 2 && selectedService?.party_max != null
-          ? "Pilih jumlah tamu, tanggal, dan jam"
+          ? t("steps.titleGuests")
           : step === 2 && isCourt
-            ? "Pilih jadwal main"
-            : STEP_TITLE[step]}
+            ? t("steps.titleCourt")
+            : t(`steps.${STEP_TITLE_KEY[step]}`)}
       </h2>
       {entryNotice && step <= 2 ? (
         <div role="status" className="bg-muted flex flex-col gap-1 p-3 text-sm" style={{ borderRadius: "var(--radius)" }}>
           {entryNotice === "VOUCHER_APPLIED" && appliedVoucher ? (
             <>
-              <p className="font-medium">Kode {appliedVoucher.code} sudah terpasang.</p>
+              <p className="font-medium">{t("flow.entryVoucherApplied", { code: appliedVoucher.code })}</p>
               {selectedService && entryDiscount > 0 ? (
                 <p className="text-muted-foreground">
-                  Hemat {formatRupiah(entryDiscount)} untuk {selectedService.name}.
+                  {t("flow.entrySave", { amount: formatRupiah(entryDiscount), service: selectedService.name })}
                 </p>
               ) : null}
             </>
@@ -1121,10 +1006,10 @@ export function BookingFlow({
           ) : null}
           {entryNotice === "SERVICE_GONE" ? (
             <>
-              <p className="font-medium">Layanan dari tautan ini sudah tidak tersedia</p>
-              <p className="text-muted-foreground">{merchantName} masih menerima booking untuk layanan lain.</p>
+              <p className="font-medium">{t("flow.entryServiceGone")}</p>
+              <p className="text-muted-foreground">{t("flow.entryServiceGoneBody", { merchant: merchantName })}</p>
               <Button type="button" variant="outline" className="min-h-11 self-start" onClick={scrollToServices}>
-                Lihat semua layanan
+                {t("flow.entryAllServices")}
               </Button>
             </>
           ) : null}
@@ -1160,9 +1045,9 @@ export function BookingFlow({
           style={{ borderRadius: "var(--radius)" }}
         >
           <div className="min-w-0">
-            <p className="text-sm font-medium">Voucher {appliedVoucher.code}</p>
+            <p className="text-sm font-medium">{t("flow.voucher", { code: appliedVoucher.code })}</p>
             <p className="text-muted-foreground text-xs">
-              {voucherSummary(appliedVoucher)}
+              {voucherSummary(appliedVoucher, t)}
             </p>
           </div>
           <Button
@@ -1174,7 +1059,7 @@ export function BookingFlow({
               setVoucherNotice(null);
             }}
           >
-            Lepas
+            {t("flow.remove")}
           </Button>
         </div>
       ) : null}
@@ -1187,9 +1072,9 @@ export function BookingFlow({
         <ReservationCard
           key={service.id}
           title={service.name}
-          partyLabel={partyRangeLabel(service)}
-          holdText={holdSentence(restaurant.holdMinutes)}
-          paymentLabel={paymentLabel(service, paymentSettings)}
+          partyLabel={partyRangeLabel(service, t)}
+          holdText={holdSentence(restaurant.holdMinutes, t)}
+          paymentLabel={paymentLabel(service, paymentSettings, t)}
           onStart={() => {
             handleSelectService(service.id);
             goForward(2);
@@ -1210,10 +1095,10 @@ export function BookingFlow({
             checked={service.id === selectedServiceId}
             onSelect={() => handleSelectService(service.id)}
             eager={index === 0}
-            paymentLabel={paymentLabel(service, paymentSettings)}
+            paymentLabel={paymentLabel(service, paymentSettings, t)}
             promoPrice={
               appliedVoucher &&
-              !voucherIneligibleReason(appliedVoucher, service, serviceNames)
+              !voucherIneligibleReason(appliedVoucher, service, serviceNames, t)
                 ? Number(service.price) -
                   computeDiscount(appliedVoucher, Number(service.price))
                 : undefined
@@ -1243,9 +1128,9 @@ export function BookingFlow({
           ))}
           <StickyActionBar
             summary={
-              selectedService ? selectedService.name : "Pilih satu layanan"
+              selectedService ? selectedService.name : t("flow.pickOneService")
             }
-            actionLabel="Pilih jadwal"
+            actionLabel={t("flow.pickSchedule")}
             disabled={!selectedService}
             onAction={() => goForward(2)}
           />
@@ -1265,7 +1150,7 @@ export function BookingFlow({
               {freeSeat ? null : (
                 <p className="text-muted-foreground text-xs">
                   {isCourt
-                    ? courtRateSummary(Number(selectedService.price), courtRules)
+                    ? courtRateSummary(Number(selectedService.price), courtRules, t)
                     : formatRupiah(selectedService.price)}
                 </p>
               )}
@@ -1277,7 +1162,7 @@ export function BookingFlow({
                 className="min-h-11"
                 onClick={() => window.history.back()}
               >
-                Ganti
+                {t("flow.change")}
               </Button>
             ) : null}
           </div>
@@ -1286,7 +1171,7 @@ export function BookingFlow({
             <CourtVenueScreen
               subtitle={
                 selectedDate && selectedSlot && courtDuration !== null
-                  ? `${dateLabel(selectedDate)}, ${courtRangeLabel(selectedSlot.label, courtDuration)} WIB`
+                  ? `${dateLabel(selectedDate, locale)}, ${courtRangeLabel(selectedSlot.label, courtDuration, t)} WIB`
                   : null
               }
               areas={courtVenue.areas}
@@ -1324,7 +1209,7 @@ export function BookingFlow({
                     className="min-h-11 h-auto justify-start px-0"
                     onClick={() => window.history.back()}
                   >
-                    {`Lebih dari ${selectedService.party_max}? Lihat layanan lain.`}
+                    {t("flow.moreGuests", { max: selectedService.party_max })}
                   </Button>
                 ) : null
               }
@@ -1339,9 +1224,9 @@ export function BookingFlow({
             {hasTableStep && restaurant.areas.length >= 2 ? (
               <div className="flex flex-col gap-2">
                 <p id="area-label" className="text-sm font-medium">
-                  Area{" "}
+                  {t("flow.area")}{" "}
                   <span className="text-muted-foreground font-normal">
-                    (opsional)
+                    {t("flow.optional")}
                   </span>
                 </p>
                 <div
@@ -1349,7 +1234,7 @@ export function BookingFlow({
                   aria-labelledby="area-label"
                   className="flex flex-wrap gap-2"
                 >
-                  {[{ id: null, name: "Bebas" }, ...restaurant.areas].map(
+                  {[{ id: null, name: t("flow.anyArea") }, ...restaurant.areas].map(
                     (area) => (
                       <Button
                         key={area.id ?? "bebas"}
@@ -1381,11 +1266,11 @@ export function BookingFlow({
             {strip.every((d) => !d.open) ? (
               <div className="flex flex-col gap-1">
                 <p className="font-medium">
-                  Tidak ada jadwal buka dalam 14 hari ke depan.
+                  {t("flow.noOpenDays")}
                 </p>
                 {staff.length > 0 ? (
                   <p className="text-muted-foreground text-sm">
-                    Coba pilih staf lain.
+                    {t("flow.tryOtherStaff")}
                   </p>
                 ) : null}
               </div>
@@ -1418,7 +1303,7 @@ export function BookingFlow({
                       courts={courtProfiles.map((c) => ({
                         id: c.id,
                         name: c.name,
-                        tags: [ENVIRONMENT_LABEL[c.environment], c.surface].filter(Boolean).join(", "),
+                        tags: [t(`court.environment.${c.environment}`), c.surface].filter(Boolean).join(", "),
                         description: c.description,
                         photo: (() => {
                           const p = c.photos.find((x) => (x.alt_text ?? "").trim() !== "");
@@ -1441,7 +1326,7 @@ export function BookingFlow({
                     />
                   ) : (
                     <p className="text-muted-foreground text-sm">
-                      Pilih tanggal dulu untuk melihat jam kosong.
+                      {t("flow.pickDateFirst")}
                     </p>
                   )
                 ) : (
@@ -1462,10 +1347,10 @@ export function BookingFlow({
               isCourt
                 ? courtSummary.main
                 : selectedDate && selectedSlot
-                  ? `${dateLabel(selectedDate)}, ${selectedSlot.label}`
-                  : "Pilih tanggal dan jam"
+                  ? `${dateLabel(selectedDate, locale)}, ${selectedSlot.label}`
+                  : t("flow.pickDateTime")
             }
-            actionLabel="Lanjut"
+            actionLabel={t("flow.next")}
             disabled={!selectedSlot}
             onAction={handleScheduleNext}
           />
@@ -1481,9 +1366,9 @@ export function BookingFlow({
             style={{ borderRadius: "var(--radius)" }}
           >
             <p className="text-sm font-medium">
-              {partySize} orang
+              {t("flow.guests", { count: partySize ?? 0 })}
               {selectedDate && selectedSlot
-                ? `, ${dateLabel(selectedDate)}, ${selectedSlot.label}`
+                ? `, ${dateLabel(selectedDate, locale)}, ${selectedSlot.label}`
                 : ""}
             </p>
           </div>
@@ -1505,12 +1390,12 @@ export function BookingFlow({
           <StickyActionBar
             summary={
               tableMode === "auto"
-                ? "Dipilihkan restoran"
+                ? t("flow.tableAuto")
                 : pickedTable
-                  ? `Meja ${pickedTable.name}`
-                  : "Pilih satu meja"
+                  ? t("flow.tableName", { name: pickedTable.name })
+                  : t("flow.pickOneTable")
             }
-            actionLabel="Lanjut"
+            actionLabel={t("flow.next")}
             disabled={
               tablesState === "loading" ||
               (tableMode === "pick" && !pickedTable)
@@ -1550,13 +1435,13 @@ export function BookingFlow({
           {courtQuote && courtDuration !== null ? (
             <CourtPriceBreakdown
               title={selectedService.name}
-              when={`${dateLabel(selectedDate)}, ${courtRangeLabel(selectedSlot.label, courtDuration)} WIB`}
+              when={`${dateLabel(selectedDate, locale)}, ${courtRangeLabel(selectedSlot.label, courtDuration, t)} WIB`}
               courtLine={
                 selectedCourtId
                   ? (courtName ?? "")
                   : courtName
-                    ? `${courtName}, dipilihkan untuk Anda`
-                    : "Lapangan dipilihkan untuk Anda"
+                    ? t("flow.courtPickedFor", { court: courtName })
+                    : t("flow.courtAutoPicked")
               }
               segments={courtQuote.segments}
               total={courtQuote.total}
@@ -1586,21 +1471,22 @@ export function BookingFlow({
                   courtQuote && courtDuration !== null
                     ? { startUtc: selectedSlot.startUtc, durationMinutes: courtDuration }
                     : undefined,
+                  t("flow.voucherCheckFailed"),
                 )
               }
             />
           )}
           {freeSeat ? (
             <p className="text-sm font-medium">
-              {dateLabel(selectedDate)}, {selectedSlot.label} WIB
+              {/* i18n-ignore: WIB sama di semua bahasa */}{dateLabel(selectedDate, locale)}, {selectedSlot.label} WIB
             </p>
           ) : null}
           {partySize !== null ? (
             <div className="flex items-center justify-between gap-3 text-sm">
               <p className="font-medium">
-                {partySize} orang
+                {t("flow.guests", { count: partySize })}
                 {seat && tableMode === "pick" && pickedTable
-                  ? `, Meja ${pickedTable.name}`
+                  ? `, ${t("flow.tableName", { name: pickedTable.name })}`
                   : ""}
               </p>
               <Button
@@ -1609,22 +1495,22 @@ export function BookingFlow({
                 className="min-h-11"
                 onClick={() => goForward(2)}
               >
-                Ubah
+                {t("flow.edit")}
               </Button>
             </div>
           ) : null}
           {freeSeat || courtQuote ? null : (
             <BookingSummary
               rows={[
-                { label: "Layanan", value: selectedService.name },
-                ...(staffName ? [{ label: "Dengan", value: staffName }] : []),
-                { label: "Tanggal", value: dateLabel(selectedDate) },
-                { label: "Jam", value: selectedSlot.label },
+                { label: t("flow.rowService"), value: selectedService.name },
+                ...(staffName ? [{ label: t("flow.rowWith"), value: staffName }] : []),
+                { label: t("flow.rowDate"), value: dateLabel(selectedDate, locale) },
+                { label: t("flow.rowTime"), value: selectedSlot.label },
                 ...(payment.discount > 0 ||
                 payment.dueNow !== Number(selectedService.price)
                   ? [
                       {
-                        label: "Harga layanan",
+                        label: t("flow.rowPrice"),
                         value: formatRupiah(Number(selectedService.price)),
                       },
                     ]
@@ -1632,7 +1518,7 @@ export function BookingFlow({
                 ...(payment.discount > 0 && appliedVoucher
                   ? [
                       {
-                        label: `Voucher ${appliedVoucher.code}`,
+                        label: t("flow.voucher", { code: appliedVoucher.code }),
                         value: `\u2212${formatRupiah(payment.discount)}`,
                       },
                     ]
@@ -1658,7 +1544,7 @@ export function BookingFlow({
           ) : null}
 
           <Field data-invalid={Boolean(formErrors.customer_name)}>
-            <FieldLabel htmlFor="customer_name">{isCourt ? "Nama" : "Nama lengkap"}</FieldLabel>
+            <FieldLabel htmlFor="customer_name">{isCourt ? t("flow.name") : t("flow.fullName")}</FieldLabel>
             <Input
               id="customer_name"
               name="customer_name"
@@ -1676,7 +1562,7 @@ export function BookingFlow({
           </Field>
 
           <Field data-invalid={Boolean(formErrors.customer_whatsapp)}>
-            <FieldLabel htmlFor="customer_whatsapp">Nomor WhatsApp</FieldLabel>
+            <FieldLabel htmlFor="customer_whatsapp">{t("flow.whatsapp")}</FieldLabel>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-sm" aria-hidden>
                 +62
@@ -1697,9 +1583,7 @@ export function BookingFlow({
               />
             </div>
             <FieldDescription id="customer_whatsapp_hint">
-              {isCourt
-                ? "Konfirmasi dan pengingat main dikirim ke nomor ini."
-                : "Dipakai merchant untuk menghubungi Anda soal booking ini."}
+              {isCourt ? t("flow.whatsappHintCourt") : t("flow.whatsappHint")}
             </FieldDescription>
             {formErrors.customer_whatsapp ? (
               <FieldError>{formErrors.customer_whatsapp}</FieldError>
@@ -1709,12 +1593,12 @@ export function BookingFlow({
           {selectedService.party_max != null || isCourt ? (
             <Field>
               <FieldLabel htmlFor="customer_note">
-                {isCourt ? "Catatan untuk tempat (opsional)" : "Catatan (opsional)"}
+                {isCourt ? t("flow.noteCourt") : t("flow.note")}
               </FieldLabel>
               <Textarea
                 id="customer_note"
                 name="customer_note"
-                placeholder={isCourt ? "Misalnya: perlu sewa raket 2" : undefined}
+                placeholder={isCourt ? t("flow.notePlaceholderCourt") : undefined}
                 value={customerNote}
                 onChange={(event) => setCustomerNote(event.target.value)}
                 maxLength={MAX_CUSTOMER_NOTE}
@@ -1727,49 +1611,49 @@ export function BookingFlow({
             {payment.online ? (
               <p>
                 {courtQuote
-                  ? `Pembayaran masuk langsung ke ${merchantName} lewat QRIS. Lapangan ditahan 15 menit selama menunggu pembayaran.`
-                  : `Pembayaran masuk langsung ke ${merchantName} lewat QRIS. Jadwal ditahan 15 menit selama Anda membayar.`}
+                  ? t("flow.onlineCourt", { merchant: merchantName })
+                  : t("flow.online", { merchant: merchantName })}
               </p>
             ) : null}
             {payment.approval ? (
               <p>
-                Ini permintaan booking. {merchantName} akan menyetujui atau
-                menolak dalam 24 jam.
                 {payment.dueNow > 0
-                  ? ` Setelah disetujui, Anda membayar ${formatRupiah(payment.dueNow)} lewat halaman booking Anda.`
-                  : ""}
+                  ? t("flow.requestThenPay", { merchant: merchantName, amount: formatRupiah(payment.dueNow) })
+                  : t("flow.request", { merchant: merchantName })}
               </p>
             ) : null}
             {!payment.online && !payment.approval ? (
-              <p>Tidak perlu bayar sekarang.</p>
+              <p>{t("flow.payNothing")}</p>
             ) : null}
             {seat &&
             payment.dueNow === 0 &&
-            holdSentence(restaurant.holdMinutes) ? (
-              <p>{holdSentence(restaurant.holdMinutes)}</p>
+            holdSentence(restaurant.holdMinutes, t) ? (
+              <p>{holdSentence(restaurant.holdMinutes, t)}</p>
             ) : null}
             {payment.dueOnSite > 0 && !courtQuote ? (
               <p>
                 {payment.dueNow > 0
-                  ? `Sisanya ${formatRupiah(payment.dueOnSite)} dibayar langsung ke ${merchantName} saat layanan.`
-                  : `Bayar ${formatRupiah(payment.dueOnSite)} langsung ke ${merchantName} saat layanan.`}
+                  ? t("flow.restOnSite", { amount: formatRupiah(payment.dueOnSite), merchant: merchantName })
+                  : t("flow.payOnSite", { amount: formatRupiah(payment.dueOnSite), merchant: merchantName })}
               </p>
             ) : null}
           </div>
           {/* Titik pengumpulan data pribadi: kebijakan ditautkan di sini (UU PDP). */}
           <p className="text-muted-foreground text-center text-xs">
-            Data Anda diproses sesuai{" "}
-            <Link href={ROUTES.privacy} target="_blank" className="underline">
-              Kebijakan Privasi
-            </Link>{" "}
-            Marky.
+            {t.rich("flow.privacy", {
+              link: (chunks) => (
+                <Link href={ROUTES.privacy} target="_blank" className="underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
 
           <StickyActionBar
             type="submit"
             summary={selectedService.name}
             actionLabel={
-              seat && !payment.online ? "Kirim reservasi" : payment.actionLabel
+              seat && !payment.online ? t("flow.actionReservation") : payment.actionLabel
             }
             busy={submitting}
           />

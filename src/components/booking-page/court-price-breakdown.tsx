@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import type { CourtPriceSegment } from "@/lib/booking/court";
 import { buildPriceRows } from "@/lib/booking/court-ui";
 
@@ -23,7 +25,9 @@ export function CourtPriceBreakdown({
   /** Kembali ke langkah Jadwal. */
   onChange: () => void;
 }) {
-  const r = buildPriceRows({ segments, total, voucher });
+  const tb = useTranslations("booking");
+  const t = useTranslations("booking.court");
+  const r = buildPriceRows({ segments, total, voucher, t: tb });
   return (
     <section
       aria-labelledby="ring-h"
@@ -41,7 +45,7 @@ export function CourtPriceBreakdown({
           onClick={onChange}
           className="text-primary min-h-11 px-1 text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          Ubah
+          {t("edit")}
         </button>
       </div>
       <dl className="border-border flex flex-col gap-2 border-t pt-3 text-sm">
@@ -58,7 +62,7 @@ export function CourtPriceBreakdown({
           </div>
         ) : null}
         <div className="border-border flex justify-between gap-3 border-t pt-2 text-base font-bold">
-          <dt>Total sewa</dt>
+          <dt>{t("total")}</dt>
           <dd>{r.total}</dd>
         </div>
       </dl>

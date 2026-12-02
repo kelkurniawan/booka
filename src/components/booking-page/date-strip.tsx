@@ -1,13 +1,14 @@
 import { Check } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
+import type { VisitorLocale } from "@/i18n/locales";
 import { monthLabel, type DateStripDay } from "@/lib/booking/schedule";
+import { formatCalendarDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const HARI = new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "UTC" });
-
-function parts(dateISO: string) {
+function parts(dateISO: string, locale: VisitorLocale) {
   const d = new Date(`${dateISO}T12:00:00Z`);
-  return { weekday: HARI.format(d), day: d.getUTCDate() };
+  return { weekday: formatCalendarDate(dateISO, locale, { weekday: "short" }), day: d.getUTCDate() };
 }
 
 export function DateStrip({
@@ -19,17 +20,19 @@ export function DateStrip({
   selected: string | null;
   onSelect: (dateISO: string) => void;
 }) {
+  const t = useTranslations("booking.schedule");
+  const locale = useLocale() as VisitorLocale;
   if (days.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">{monthLabel(selected ?? days[0].dateISO)}</h3>
+      <h3 className="text-sm font-medium">{monthLabel(selected ?? days[0].dateISO, locale)}</h3>
       <div
         role="radiogroup"
-        aria-label="Pilih tanggal"
+        aria-label={t("pickDate")}
         className="-mx-4 flex scroll-px-4 snap-x gap-2 overflow-x-auto px-4 py-1"
       >
         {days.map((day) => {
-          const { weekday, day: tgl } = parts(day.dateISO);
+          const { weekday, day: tgl } = parts(day.dateISO, locale);
           const checked = selected === day.dateISO;
           return (
             <label
@@ -55,7 +58,7 @@ export function DateStrip({
               {day.open ? (
                 checked ? <Check aria-hidden className="size-3" /> : null
               ) : (
-                <span className="text-xs">Tutup</span>
+                <span className="text-xs">{t("closed")}</span>
               )}
             </label>
           );

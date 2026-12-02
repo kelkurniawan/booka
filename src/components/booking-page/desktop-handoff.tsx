@@ -1,10 +1,12 @@
 "use client";
 
 import QRCode from "qrcode";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 /** Kartu QR untuk melanjutkan booking di HP. Hanya tampil di layar lebar. */
 export function DesktopHandoff({ url }: { url: string }) {
+  const t = useTranslations("booking.misc");
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,9 +30,9 @@ export function DesktopHandoff({ url }: { url: string }) {
       style={{ borderRadius: "var(--radius)" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={`Kode QR menuju ${url}`} width={160} height={160} />
-      <p className="text-sm font-medium">Lebih nyaman di HP</p>
-      <p className="text-muted-foreground text-xs">Pindai untuk lanjut booking di HP Anda.</p>
+      <img src={src} alt={t("handoffQrAlt", { url })} width={160} height={160} />
+      <p className="text-sm font-medium">{t("handoffTitle")}</p>
+      <p className="text-muted-foreground text-xs">{t("handoffBody")}</p>
     </aside>
   );
 }

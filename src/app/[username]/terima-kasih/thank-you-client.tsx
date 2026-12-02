@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { PixelScripts, firePixel, pixelReady } from "@/components/booking-page/pixel-scripts";
@@ -25,6 +26,7 @@ export function ThankYouClient({
   serviceName: string;
   ids: PixelIds;
 }) {
+  const t = useTranslations("booking.thanks");
   // Tidak ada tautan pesanan di sini (skrip pihak ketiga bisa membaca storage/DOM): hanya kembali di riwayat.
   const [canGoBack, setCanGoBack] = useState(false);
   useEffect(() => {
@@ -53,10 +55,10 @@ export function ThankYouClient({
       <PixelScripts ids={ids} />
       {canGoBack ? (
         <Button variant="outline" className="min-h-11" onClick={() => window.history.back()}>
-          Lihat pesanan saya
+          {t("viewOrder")}
         </Button>
       ) : (
-        <p className="text-muted-foreground text-sm">Buka lagi tautan pesanan dari WhatsApp Anda.</p>
+        <p className="text-muted-foreground text-sm">{t("reopenLink")}</p>
       )}
     </>
   );

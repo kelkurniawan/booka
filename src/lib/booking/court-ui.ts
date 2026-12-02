@@ -4,6 +4,9 @@
 import type { CourtEnvironment, CourtProfile, VenueAreaView } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 
+import booking from "../../../messages/id/booking.json";
+
+import { ID_BOOKING_T, type BookingT } from "./booking-text";
 import { voucherIneligibleReason, type VoucherTerms } from "./voucher";
 import { courtPrice, type CourtPriceRule, type CourtPriceSegment } from "./court";
 
@@ -30,11 +33,8 @@ export const NO_COURT_VENUE: CourtVenueData = { courts: [], areas: [], markers: 
 const rp = (n: number): string => formatRupiah(n).replace(/\s/g, "");
 const dot = (hhmm: string): string => hhmm.replace(":", ".");
 
-export const ENVIRONMENT_LABEL: Record<CourtEnvironment, string> = {
-  INDOOR: "Indoor",
-  OUTDOOR: "Outdoor",
-  OUTDOOR_BERATAP: "Outdoor beratap",
-};
+/** Label Indonesia; halaman pengunjung memakai `booking.court.environment` lewat penerjemah. */
+export const ENVIRONMENT_LABEL: Record<CourtEnvironment, string> = booking.court.environment;
 
 export type CourtSlotRow = {
   key: string;
@@ -56,31 +56,32 @@ export function buildCourtSlotRows(params: {
   durationMinutes: number;
   unitMinutes: 30 | 60;
   selectedStart: string | null;
+  t?: BookingT;
 }): CourtSlotRow[] {
-  const { slots, basePerHour, rules, dateISO, durationMinutes, unitMinutes, selectedStart } = params;
+  const { slots, basePerHour, rules, dateISO, durationMinutes, unitMinutes, selectedStart, t = ID_BOOKING_T } = params;
   return slots.map((s) => {
     const label = dot(s.time);
     if (s.full) {
       return {
-        key: s.start, label, price: "Penuh", note: "Semua lapangan terisi", count: "",
-        full: true, checked: false, aria: `${label}, penuh`,
+        key: s.start, label, price: t("court.full"), note: t("court.fullNote"), count: "",
+        full: true, checked: false, aria: t("court.fullAria", { time: label }),
       };
     }
     const { total, segments } = courtPrice({ basePerHour, rules, dateISO, startHHMM: s.time, durationMinutes, unitMinutes });
     const price = rp(effectiveCourtTotal(total, s.price));
     const firstPeak = segments.findIndex((g) => g.peak);
     const allPeak = segments.every((g) => g.peak);
-    let note = "Harga biasa";
-    if (allPeak) note = "Jam ramai";
+    let note = t("court.regular");
+    if (allPeak) note = t("court.peak");
     else if (firstPeak >= 0) {
       note = segments[0].peak
-        ? `Jam ramai sampai ${dot(segments.find((g) => !g.peak)!.fromHHMM)}`
-        : `Sebagian masuk jam ramai mulai ${dot(segments[firstPeak].fromHHMM)}`;
+        ? t("court.peakUntil", { time: dot(segments.find((g) => !g.peak)!.fromHHMM) })
+        : t("court.partlyPeak", { time: dot(segments[firstPeak].fromHHMM) });
     }
     return {
-      key: s.start, label, price, note, count: `${s.freeCount} kosong`, full: false,
+      key: s.start, label, price, note, count: t("court.freeCount", { count: s.freeCount }), full: false,
       checked: selectedStart === s.start,
-      aria: `${label}, ${price}, ${s.freeCount} lapangan kosong`,
+      aria: t("court.slotAria", { time: label, price, count: s.freeCount }),
     };
   });
 }
@@ -102,25 +103,26 @@ export type CourtOptionRow = Omit<CourtOptionInput, "id"> & {
   aria: string;
 };
 
-const ANY_NOTE = "Kami pilihkan lapangan yang kosong.";
-
 /** `freeIds` null = belum ada jam dipilih, jadi belum ada yang terisi. */
 export function buildCourtOptions(params: {
   courts: CourtOptionInput[];
   freeIds: string[] | null;
   selectedCourtId: string | null;
+  t?: BookingT;
 }): CourtOptionRow[] {
-  const { courts, freeIds, selectedCourtId } = params;
+  const { courts, freeIds, selectedCourtId, t = ID_BOOKING_T } = params;
+  const anyName = t("court.any");
+  const anyNote = t("court.anyNote");
   const any: CourtOptionRow = {
-    id: null, name: "Mana saja", tags: "", description: ANY_NOTE, photo: null,
-    isAny: true, busy: false, checked: selectedCourtId === null, aria: `Mana saja, ${ANY_NOTE}`,
+    id: null, name: anyName, tags: "", description: anyNote, photo: null,
+    isAny: true, busy: false, checked: selectedCourtId === null, aria: `${anyName}, ${anyNote}`,
   };
   const rest = courts.map((c): CourtOptionRow => {
     const busy = freeIds !== null && !freeIds.includes(c.id);
-    const lead = busy ? "terisi di jam ini, " : c.tags ? `${c.tags}, ` : "";
+    const lead = busy ? `${t("court.busyLead")}, ` : c.tags ? `${c.tags}, ` : "";
     return {
       ...c,
-      tags: busy ? "Terisi di jam ini" : c.tags,
+      tags: busy ? t("court.busyTag") : c.tags,
       isAny: false, busy, checked: selectedCourtId === c.id,
       aria: `${c.name}, ${lead}${c.description ?? ""}`.replace(/, $/, ""),
     };
@@ -129,10 +131,10 @@ export function buildCourtOptions(params: {
 }
 
 /** "16.30 sampai 18.00" untuk jam mulai dan lama main. */
-export function courtRangeLabel(startHHMM: string, durationMinutes: number): string {
+export function courtRangeLabel(startHHMM: string, durationMinutes: number, t: BookingT = ID_BOOKING_T): string {
   const end = Number(startHHMM.slice(0, 2)) * 60 + Number(startHHMM.slice(3, 5)) + durationMinutes;
   const hhmm = `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
-  return `${dot(startHHMM)} sampai ${dot(hhmm)}`;
+  return t("court.range", { start: dot(startHHMM), end: dot(hhmm) });
 }
 
 /**
@@ -143,22 +145,24 @@ export function buildPriceRows(params: {
   segments: CourtPriceSegment[];
   total: number;
   voucher: { code: string; discount: number } | null;
+  t?: BookingT;
 }): {
   rows: { label: string; amount: string }[];
   voucherRow: { label: string; amount: string } | null;
   total: string;
   totalNumber: number;
 } {
-  const { segments, total, voucher } = params;
+  const { segments, total, voucher, t = ID_BOOKING_T } = params;
   const amounts = segments.map((g) => Math.round((g.pricePerHour * g.minutes) / 60));
   if (amounts.length > 0) amounts[amounts.length - 1] += total - amounts.reduce((a, b) => a + b, 0);
   const discount = voucher?.discount ?? 0;
   return {
     rows: segments.map((g, i) => ({
-      label: `${dot(g.fromHHMM)} sampai ${dot(g.toHHMM)}, ${g.peak ? "jam ramai" : "harga biasa"}`,
+      label: t(g.peak ? "court.rowPeak" : "court.rowRegular", { start: dot(g.fromHHMM), end: dot(g.toHHMM) }),
       amount: rp(amounts[i]),
     })),
-    voucherRow: voucher && discount > 0 ? { label: `Voucher ${voucher.code}`, amount: `-${rp(discount)}` } : null,
+    voucherRow:
+      voucher && discount > 0 ? { label: t("court.voucherRow", { code: voucher.code }), amount: `-${rp(discount)}` } : null,
     total: rp(total - discount),
     totalNumber: total - discount,
   };
@@ -184,9 +188,13 @@ export function courtShort(name: string): string {
   return n ? `L${n[1]}` : name.trim().slice(0, 3);
 }
 
-export function venueAria(name: string, status: CourtStatus, firstFeature: string | undefined): string {
-  const s = status === "Terisi" ? "terisi di jam ini" : status === "Dipilih" ? "dipilih" : "kosong";
-  return [name, s, firstFeature].filter(Boolean).join(", ");
+export function venueAria(
+  name: string,
+  status: CourtStatus,
+  firstFeature: string | undefined,
+  t: BookingT = ID_BOOKING_T,
+): string {
+  return [name, t(`court.statusAria.${status}`), firstFeature].filter(Boolean).join(", ");
 }
 
 type Placed = { id: string; pos_x: number | null; pos_y: number | null };
@@ -232,13 +240,14 @@ export function venueLayout(input: {
 }
 
 /** "Rp150.000 per jam, jam ramai Rp250.000" untuk kartu layanan di langkah Jadwal. */
-export function courtRateSummary(basePerHour: number, rules: CourtPriceRule[]): string {
-  const base = `${rp(basePerHour)} per jam`;
+export function courtRateSummary(basePerHour: number, rules: CourtPriceRule[], t: BookingT = ID_BOOKING_T): string {
+  const base = t("court.perHour", { amount: rp(basePerHour) });
   if (rules.length === 0) return base;
   const prices = rules.map((r) => r.pricePerHour);
   const lo = Math.min(...prices);
   const hi = Math.max(...prices);
-  return `${base}, jam ramai ${lo === hi ? rp(lo) : `${rp(lo)} sampai ${rp(hi)}`}`;
+  const peak = lo === hi ? rp(lo) : t("court.rateRange", { min: rp(lo), max: rp(hi) });
+  return t("court.ratePeak", { base, peak });
 }
 
 /**
@@ -271,11 +280,12 @@ export function effectiveCourtTotal(clientTotal: number, serverPrice: number): n
 /** Dua baris bar bawah langkah Jadwal (papan L1). `courtName` null = "Mana saja". */
 export function courtSummaryLines(
   sel: { dateLabel: string; time: string; durationLabel: string; total: number; courtName: string | null } | null,
+  t: BookingT = ID_BOOKING_T,
 ): { top: string; main: string } {
-  if (!sel) return { top: "Belum ada jam dipilih", main: "Pilih jam dulu" };
+  if (!sel) return { top: t("court.summaryNone"), main: t("court.pickTimeFirst") };
   return {
-    top: `${sel.dateLabel}, ${dot(sel.time)} WIB, ${sel.durationLabel}`,
-    main: `${rp(sel.total)}, ${sel.courtName ?? "Mana saja"}`,
+    top: t("court.summaryTop", { date: sel.dateLabel, time: dot(sel.time), duration: sel.durationLabel }),
+    main: t("court.summaryMain", { total: rp(sel.total), court: sel.courtName ?? t("court.any") }),
   };
 }
 
@@ -285,9 +295,12 @@ export function reconcileCourtVoucher(
   service: { id: string; price: number },
   total: number,
   serviceNames: Record<string, string>,
+  t: BookingT = ID_BOOKING_T,
 ): { keep: boolean; notice: string | null } {
-  const reason = voucherIneligibleReason(voucher, { id: service.id, price: total }, serviceNames);
-  return reason ? { keep: false, notice: `Voucher ${voucher.code} dilepas. ${reason}.` } : { keep: true, notice: null };
+  const reason = voucherIneligibleReason(voucher, { id: service.id, price: total }, serviceNames, t);
+  return reason
+    ? { keep: false, notice: t("flow.voucherReleased", { code: voucher.code, reason }) }
+    : { keep: true, notice: null };
 }
 
 /** Lapangan lain yang masih kosong di jam yang sama setelah BK070; null bila tidak ada. */

@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import type { MerchantFaq } from "@/types/database";
 
 /**
@@ -11,6 +13,7 @@ import type { MerchantFaq } from "@/types/database";
  * ikon, atau elemen kosong yang tersisa.
  */
 export function BookingFaqSection({ faqs }: { faqs: MerchantFaq[] }) {
+  const t = useTranslations("booking.misc");
   if (faqs.length === 0) return null;
 
   return (
@@ -23,7 +26,7 @@ export function BookingFaqSection({ faqs }: { faqs: MerchantFaq[] }) {
         id="faq-heading"
         className="text-sm font-medium"
       >
-        Pertanyaan umum
+        {t("faq")}
       </h2>
       <ul className="flex flex-col gap-2">
         {faqs.map((faq) => (

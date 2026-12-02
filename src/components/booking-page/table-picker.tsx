@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,6 @@ import {
   FLOOR_COLS,
   FLOOR_ROWS,
   seatRangeLabel,
-  TABLE_STATUS_LABEL,
   tableAriaLabel,
   type PickerTable,
   type TablePickerData,
@@ -70,25 +70,26 @@ function Radio({
 }
 
 function Legend() {
+  const tr = useTranslations("booking.reservation");
   const item = "flex items-center gap-2 text-sm";
   const chip = "size-4 shrink-0 rounded-sm";
   return (
     <ul className="bg-card border-border flex flex-wrap gap-x-4 gap-y-1 border p-3" style={SURFACE}>
       <li className={item}>
         <span aria-hidden className={cn(chip, "border-foreground bg-card border-2")} />
-        Tersedia
+        {tr("status.FREE")}
       </li>
       <li className={item}>
         <span aria-hidden className={cn(chip, "border-primary bg-primary border-2")} />
-        Dipilih
+        {tr("picked")}
       </li>
       <li className={item}>
         <span aria-hidden className={cn(chip, "border-border border-2")} style={HATCH} />
-        Terisi
+        {tr("status.TAKEN")}
       </li>
       <li className={item}>
         <span aria-hidden className={cn(chip, "border-muted-foreground bg-card border-2 border-dashed")} />
-        Kurang kursi
+        {tr("status.TOO_SMALL")}
       </li>
     </ul>
   );
@@ -113,6 +114,8 @@ export function TablePicker({
   onSelect: (tableId: string) => void;
   onRetry: () => void;
 }) {
+  const tb = useTranslations("booking");
+  const tr = useTranslations("booking.reservation");
   const [areaId, setAreaId] = useState<string | null>(null);
   const [list, setList] = useState(false);
 
@@ -129,28 +132,29 @@ export function TablePicker({
       { name: t.name, min_seats: t.minSeats, max_seats: t.maxSeats, note: t.note },
       t.status,
       t.id === selectedTableId,
+      tb,
     );
 
   const summary =
     mode === "auto"
-      ? "Dipilihkan restoran"
+      ? tb("flow.tableAuto")
       : selected
-        ? `${selected.name}, ${seatRangeLabel(selected.minSeats, selected.maxSeats)}`
-        : "Pilih satu meja";
+        ? `${selected.name}, ${seatRangeLabel(selected.minSeats, selected.maxSeats, tb)}`
+        : tb("flow.pickOneTable");
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="Cara memilih meja" className="flex flex-col gap-2">
+      <div role="radiogroup" aria-label={tr("modeLabel")} className="flex flex-col gap-2">
         <Radio
           checked={mode === "auto"}
-          title="Pilihkan untuk saya"
-          body={`Restoran memberi meja terbaik untuk ${guests} orang.`}
+          title={tr("autoTitle")}
+          body={tr("autoBody", { count: guests })}
           onSelect={() => onModeChange("auto")}
         />
         <Radio
           checked={mode === "pick"}
-          title="Pilih meja sendiri"
-          body="Lihat denah dan pilih posisi favorit."
+          title={tr("pickTitle")}
+          body={tr("pickBody")}
           onSelect={() => onModeChange("pick")}
         />
       </div>
@@ -159,21 +163,21 @@ export function TablePicker({
         <>
           {state === "loading" ? (
             <p className="bg-card border-border border p-4 text-sm" style={SURFACE}>
-              Memuat denah meja...
+              {tr("loading")}
             </p>
           ) : null}
           {state === "error" ? (
             <div className="bg-card border-border flex flex-col items-start gap-2 border p-4" style={SURFACE}>
-              <p className="font-medium">Denah gagal dimuat</p>
-              <p className="text-muted-foreground text-sm">Periksa koneksi, lalu coba lagi.</p>
+              <p className="font-medium">{tr("error")}</p>
+              <p className="text-muted-foreground text-sm">{tb("schedule.checkConnection")}</p>
               <Button type="button" variant="outline" className="min-h-11" onClick={onRetry}>
-                Coba lagi
+                {tb("schedule.retry")}
               </Button>
             </div>
           ) : null}
           {state === "ready" && data && data.tables.length === 0 ? (
             <p className="bg-card border-border border p-4 text-sm" style={SURFACE}>
-              Belum ada meja yang bisa dipesan online. Pilihkan untuk saya tetap bisa dipakai.
+              {tr("empty")}
             </p>
           ) : null}
           {state === "ready" && data && data.tables.length > 0 ? (
@@ -182,7 +186,7 @@ export function TablePicker({
                 {areas.length >= 2 ? (
                   <div
                     role="tablist"
-                    aria-label="Area"
+                    aria-label={tr("area")}
                     className="bg-card border-border flex gap-1 border p-1"
                     style={SURFACE}
                   >
@@ -213,7 +217,7 @@ export function TablePicker({
                   aria-pressed={list}
                   onClick={() => setList((v) => !v)}
                 >
-                  {list ? "Lihat denah" : "Lihat daftar"}
+                  {list ? tr("showMap") : tr("showList")}
                 </Button>
               </div>
 
@@ -239,11 +243,11 @@ export function TablePicker({
                       >
                         <span className="font-bold">{t.name}</span>
                         <span className="flex flex-col">
-                          <span>{seatRangeLabel(t.minSeats, t.maxSeats)}</span>
+                          <span>{seatRangeLabel(t.minSeats, t.maxSeats, tb)}</span>
                           {t.note ? <span className="text-muted-foreground">{t.note}</span> : null}
                         </span>
                         <span className="ml-auto">
-                          {t.id === selectedTableId && t.status === "FREE" ? "Dipilih" : TABLE_STATUS_LABEL[t.status]}
+                          {t.id === selectedTableId && t.status === "FREE" ? tr("picked") : tr(`status.${t.status}`)}
                         </span>
                       </button>
                     </li>

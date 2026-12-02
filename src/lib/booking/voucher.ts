@@ -5,6 +5,7 @@
 import type { Service, Voucher, VoucherKind } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 
+import { ID_BOOKING_T, type BookingT } from "./booking-text";
 import { MIN_ONLINE_CHARGE } from "./payment-mode";
 
 export type VoucherTerms = Pick<Voucher, "code" | "kind" | "value" | "max_discount" | "min_spend" | "service_ids">;
@@ -61,25 +62,32 @@ export function voucherIneligibleReason(
   voucher: VoucherTerms,
   service: Pick<Service, "id" | "price">,
   serviceNames: Record<string, string>,
+  t: BookingT = ID_BOOKING_T,
 ): string | null {
   // shortcut: service_ids kosong dianggap tanpa batasan layanan, cocokkan dengan SQL saat diubah.
   if (voucher.service_ids?.length && !voucher.service_ids.includes(service.id)) {
     const names = voucher.service_ids.map((id) => serviceNames[id]).filter(Boolean).join(", ");
-    return names ? `Hanya untuk ${names}` : "Tidak berlaku untuk layanan ini";
+    return names ? t("voucher.onlyFor", { names }) : t("voucher.notForService");
   }
   if (voucher.min_spend != null && Number(service.price) < Number(voucher.min_spend)) {
-    return `Belum bisa dipakai: minimal ${rupiah(Number(voucher.min_spend))}`;
+    return t("voucher.minSpend", { amount: rupiah(Number(voucher.min_spend)) });
   }
   return null;
 }
 
 /** "Diskon 20%, maks Rp100.000" | "Diskon 15%" | "Potongan Rp50.000" | "Potongan Rp50.000, min Rp500.000" */
-export function voucherSummary(voucher: Pick<Voucher, "kind" | "value" | "max_discount" | "min_spend">): string {
+export function voucherSummary(
+  voucher: Pick<Voucher, "kind" | "value" | "max_discount" | "min_spend">,
+  t: BookingT = ID_BOOKING_T,
+): string {
+  const value = String(Number(voucher.value));
   const head =
     voucher.kind === "PERCENT"
-      ? `Diskon ${Number(voucher.value)}%${voucher.max_discount != null ? `, maks ${rupiah(Number(voucher.max_discount))}` : ""}`
-      : `Potongan ${rupiah(Number(voucher.value))}`;
-  return voucher.min_spend != null ? `${head}, min ${rupiah(Number(voucher.min_spend))}` : head;
+      ? voucher.max_discount != null
+        ? t("voucher.percentMax", { value, max: rupiah(Number(voucher.max_discount)) })
+        : t("voucher.percent", { value })
+      : t("voucher.fixed", { amount: rupiah(Number(voucher.value)) });
+  return voucher.min_spend != null ? t("voucher.withMin", { head, min: rupiah(Number(voucher.min_spend)) }) : head;
 }
 
 export function randomVoucherCode(random: () => number = Math.random): string {

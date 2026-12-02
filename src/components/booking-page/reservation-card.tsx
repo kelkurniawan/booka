@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui/button";
 
 /** Kartu pembuka layanan reservasi (R1). */
@@ -14,6 +16,7 @@ export function ReservationCard({
   paymentLabel: string;
   onStart: () => void;
 }) {
+  const t = useTranslations("booking.reservation");
   return (
     <div
       className="bg-card border-border flex flex-col gap-3 border p-4"
@@ -26,7 +29,7 @@ export function ReservationCard({
         {holdText ? <p className="text-muted-foreground text-sm">{holdText}</p> : null}
       </div>
       <Button type="button" className="min-h-11 w-full" onClick={onStart}>
-        Pilih tanggal dan jam
+        {t("start")}
       </Button>
     </div>
   );

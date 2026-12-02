@@ -1,5 +1,9 @@
 import type { DiningTableShape, Service, TableMode } from "@/types/database";
 
+import booking from "../../../messages/id/booking.json";
+
+import { ID_BOOKING_T, type BookingT } from "./booking-text";
+
 /** Jarak antar jam mulai layanan reservasi (menit). Keputusan 11 F8. */
 export const SEAT_SLOT_STEP_MINUTES = 30;
 /** Ukuran kanvas denah dalam sel; wajib sama dengan constraint dining_tables_grid. */
@@ -11,12 +15,8 @@ export const MAX_CUSTOMER_NOTE = 300;
 
 export type TableStatus = "FREE" | "TAKEN" | "TOO_SMALL" | "TOO_LARGE";
 
-export const TABLE_STATUS_LABEL: Record<TableStatus, string> = {
-  FREE: "Tersedia",
-  TAKEN: "Terisi",
-  TOO_SMALL: "Kurang kursi",
-  TOO_LARGE: "Untuk rombongan lebih besar",
-};
+/** Label Indonesia; halaman pengunjung memakai `booking.reservation.status` lewat penerjemah. */
+export const TABLE_STATUS_LABEL: Record<TableStatus, string> = booking.reservation.status;
 
 /** Satu meja di pemilih pelanggan (respons GET /api/tables). */
 export type PickerTable = {
@@ -46,33 +46,41 @@ export function isSeatService(
   return tableMode !== "NONE" && service.seat_duration_minutes !== null;
 }
 
-export function partyRangeLabel(service: Pick<Service, "party_min" | "party_max">): string | null {
+export function partyRangeLabel(
+  service: Pick<Service, "party_min" | "party_max">,
+  t: BookingT = ID_BOOKING_T,
+): string | null {
   if (service.party_min === null || service.party_max === null) return null;
   return service.party_min === service.party_max
-    ? `Untuk ${service.party_max} orang`
-    : `Untuk ${service.party_min} sampai ${service.party_max} orang`;
+    ? t("reservation.partyExact", { count: service.party_max })
+    : t("reservation.partyRange", { min: service.party_min, max: service.party_max });
 }
 
-export function seatRangeLabel(min: number, max: number): string {
-  return min === max ? `${max} kursi` : `${min} sampai ${max} kursi`;
+export function seatRangeLabel(min: number, max: number, t: BookingT = ID_BOOKING_T): string {
+  return min === max ? t("reservation.seatsExact", { count: max }) : t("reservation.seatsRange", { min, max });
 }
 
-export function remainingLabel(remaining: number | null): string | null {
-  return remaining !== null && remaining >= 1 && remaining <= 3 ? `Sisa ${remaining} meja` : null;
+export function remainingLabel(remaining: number | null, t: BookingT = ID_BOOKING_T): string | null {
+  return remaining !== null && remaining >= 1 && remaining <= 3
+    ? t("reservation.remaining", { count: remaining })
+    : null;
 }
 
-export function holdSentence(minutes: number): string | null {
-  return minutes > 0 ? `Meja ditahan ${minutes} menit dari jam datang.` : null;
+export function holdSentence(minutes: number, t: BookingT = ID_BOOKING_T): string | null {
+  return minutes > 0 ? t("reservation.hold", { minutes }) : null;
 }
 
 export function tableAriaLabel(
   table: { name: string; min_seats: number; max_seats: number; note: string | null },
   status: TableStatus,
   selected: boolean,
+  t: BookingT = ID_BOOKING_T,
 ): string {
-  const parts = [`Meja ${table.name}`, seatRangeLabel(table.min_seats, table.max_seats)];
+  const parts = [t("flow.tableName", { name: table.name }), seatRangeLabel(table.min_seats, table.max_seats, t)];
   if (table.note) parts.push(table.note);
-  parts.push(selected && status === "FREE" ? "dipilih" : TABLE_STATUS_LABEL[status].toLowerCase());
+  parts.push(
+    selected && status === "FREE" ? t("reservation.selected") : t(`reservation.status.${status}`).toLowerCase(),
+  );
   return parts.join(", ");
 }
 

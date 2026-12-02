@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui/button";
 
 /** Kelas aksi utama; warnanya dari gaya tombol tema (Keputusan 9). */
@@ -22,6 +24,7 @@ export function StickyActionBar({
   onAction?: () => void;
   type?: "button" | "submit";
 }) {
+  const t = useTranslations("booking.misc");
   return (
     <div className="bg-background border-border sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t px-4 py-3">
       <div aria-live={top ? "polite" : undefined} className="min-w-0">
@@ -35,7 +38,7 @@ export function StickyActionBar({
         aria-busy={busy}
         onClick={onAction}
       >
-        {busy ? "Memproses..." : actionLabel}
+        {busy ? t("processing") : actionLabel}
       </Button>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { ROUTES } from "@/lib/routes";
@@ -10,7 +11,10 @@ import type { MerchantTheme } from "@/types/database";
 import { ThankYouClient } from "./thank-you-client";
 
 // Halaman ini memuat pixel: tidak boleh diindeks dan tidak boleh memuat token.
-export const metadata: Metadata = { title: "Terima kasih", robots: { index: false }, referrer: "no-referrer" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("booking.thanks");
+  return { title: t("metaTitle"), robots: { index: false }, referrer: "no-referrer" };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,6 +27,7 @@ export default async function ThankYouPage({
 }) {
   const { username } = await params;
   const { e } = await searchParams;
+  const t = await getTranslations("booking.thanks");
   const eventId = typeof e === "string" && UUID.test(e) ? e.toLowerCase() : null;
 
   const supabase = createPublicClient();
@@ -50,12 +55,13 @@ export default async function ThankYouPage({
     <BookingPageShell theme={theme} demo={merchant?.is_demo ?? false}>
       <div className="flex flex-col gap-4 py-10">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">
-          {valid ? "Terima kasih, pembayaran diterima" : "Pembayaran sudah tercatat"}
+          {valid ? t("paidTitle") : t("recordedTitle")}
         </h1>
         {valid && paid ? (
           <p className="text-muted-foreground text-sm text-pretty">
-            {paid.service_name}
-            {merchant?.full_name ? ` di ${merchant.full_name}` : ""} sudah terkonfirmasi.
+            {merchant?.full_name
+              ? t("confirmedAt", { service: paid.service_name, merchant: merchant.full_name })
+              : t("confirmed", { service: paid.service_name })}
           </p>
         ) : null}
         {valid && paid && eventId ? (
@@ -65,7 +71,7 @@ export default async function ThankYouPage({
           href={ROUTES.merchantPage(username)}
           className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
         >
-          Kembali ke halaman {merchant?.full_name ?? username}
+          {t("back", { name: merchant?.full_name ?? username })}
         </Link>
       </div>
     </BookingPageShell>

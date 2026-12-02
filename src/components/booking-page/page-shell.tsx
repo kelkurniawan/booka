@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { DemoRibbon } from "@/components/booking-page/demo-ribbon";
 import { MotionBackgroundSlot } from "@/components/booking-page/motion-background-slot";
+import { VisitorPreviewIntl } from "@/components/booking-page/preview-intl";
 import { publicMediaUrl } from "@/lib/media/url";
 import { themeToCssVars } from "@/lib/theme/css";
 import { BOOKING_FONT_CLASSNAMES } from "@/lib/theme/fonts";
@@ -32,7 +33,10 @@ export function BookingPageShell({
   children: ReactNode;
   className?: string;
   innerClassName?: string;
-  /** Preview di dashboard: isi dibungkus div, bukan <main>, supaya tidak ada <main> bersarang. */
+  /**
+   * Preview di dashboard: isi dibungkus div, bukan <main>, supaya tidak ada <main> bersarang, dan
+   * teks pengunjung selalu id karena dashboard bisa berbahasa zh/ja (VisitorPreviewIntl).
+   */
   preview?: boolean;
   /** Akun demo: tampilkan pita penanda di atas isi. */
   demo?: boolean;
@@ -42,7 +46,7 @@ export function BookingPageShell({
     ? publicMediaUrl(theme.backgroundImagePath)
     : null;
 
-  return (
+  const shell = (
     <div
       className={cn(
         "relative isolate min-h-svh w-full",
@@ -114,4 +118,5 @@ export function BookingPageShell({
       </Isi>
     </div>
   );
+  return preview ? <VisitorPreviewIntl>{shell}</VisitorPreviewIntl> : shell;
 }

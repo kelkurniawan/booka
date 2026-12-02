@@ -80,7 +80,7 @@ export function AppearancePreview({
               <div key={key} className="contents">
           {services.length > 0 ? (
             <section className="flex flex-col gap-4">
-              {/* Preview halaman publik: tetap Indonesia sampai rilis 2. */}
+              {/* Pratinjau selalu Indonesia: BookingPageShell preview memakai VisitorPreviewIntl (id). */}
               <h2 className="text-sm font-medium">
                 {/* i18n-ignore */}Layanan
               </h2>

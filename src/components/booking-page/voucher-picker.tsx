@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
@@ -10,12 +11,13 @@ import {
   type AppliedVoucher,
   type CheckVoucherResult,
 } from "@/lib/booking/voucher";
+import type { BookingT } from "@/lib/booking/booking-text";
 import { cn } from "@/lib/utils";
 import type { PublicVoucher, Service } from "@/types/database";
 
-function voucherNote(voucher: PublicVoucher): string | null {
-  if (voucher.new_customer_only) return "Khusus pelanggan baru";
-  if (voucher.per_phone_limit != null) return "Satu kali per nomor WhatsApp";
+function voucherNote(voucher: PublicVoucher, t: BookingT): string | null {
+  if (voucher.new_customer_only) return t("voucher.newCustomers");
+  if (voucher.per_phone_limit != null) return t("voucher.onePerNumber");
   return null;
 }
 
@@ -39,19 +41,21 @@ export function VoucherPicker({
   /** Memanggil POST /api/vouchers/check; melempar Error berisi pesan Indonesia. */
   checkCode: (code: string) => Promise<CheckVoucherResult>;
 }) {
+  const tb = useTranslations("booking");
+  const t = useTranslations("booking.voucher");
   const [open, setOpen] = useState(false);
   const [codeInput, setCodeInput] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
   const eligibleCount = vouchers.filter(
-    (voucher) => voucherIneligibleReason(voucher, service, serviceNames) === null,
+    (voucher) => voucherIneligibleReason(voucher, service, serviceNames, tb) === null,
   ).length;
 
   async function handleUseCode() {
     const code = normalizeVoucherCode(codeInput);
     if (!code) {
-      setCodeError("Ketik kode dulu.");
+      setCodeError(t("typeCode"));
       return;
     }
     if (checking) return;
@@ -70,7 +74,7 @@ export function VoucherPicker({
       });
       setCodeInput("");
     } catch (error) {
-      setCodeError(error instanceof Error ? error.message : "Kode tidak bisa dipakai.");
+      setCodeError(error instanceof Error ? error.message : t("cantUse"));
     } finally {
       setChecking(false);
     }
@@ -93,10 +97,10 @@ export function VoucherPicker({
           >
             <span className="flex flex-col">
               <span className="text-sm font-medium">
-                {applied ? `${applied.code} dipilih` : "Pilih voucher"}
+                {applied ? t("selected", { code: applied.code }) : t("choose")}
               </span>
               <span className="text-muted-foreground text-xs">
-                {eligibleCount} voucher bisa dipakai di booking ini
+                {t("eligible", { count: eligibleCount })}
               </span>
             </span>
             <ChevronDown aria-hidden className={cn("size-4 shrink-0", open && "rotate-180")} />
@@ -105,7 +109,7 @@ export function VoucherPicker({
             <div
               id="voucher-publik"
               role="radiogroup"
-              aria-label="Voucher"
+              aria-label={t("group")}
               className="border-border flex flex-col gap-2 border-t p-4"
             >
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
@@ -116,11 +120,11 @@ export function VoucherPicker({
                   onChange={onRemove}
                   className="accent-primary size-4"
                 />
-                Tanpa voucher
+                {t("none")}
               </label>
               {vouchers.map((voucher) => {
-                const reason = voucherIneligibleReason(voucher, service, serviceNames);
-                const note = voucherNote(voucher);
+                const reason = voucherIneligibleReason(voucher, service, serviceNames, tb);
+                const note = voucherNote(voucher, tb);
                 return (
                   <label
                     key={voucher.id}
@@ -139,7 +143,7 @@ export function VoucherPicker({
                     />
                     <span className="flex flex-col">
                       <span className="font-medium">{voucher.code}</span>
-                      <span className="text-muted-foreground">{voucherSummary(voucher)}</span>
+                      <span className="text-muted-foreground">{voucherSummary(voucher, tb)}</span>
                       {reason ? <span className="text-muted-foreground text-xs">{reason}</span> : null}
                       {note ? <span className="text-muted-foreground text-xs">{note}</span> : null}
                     </span>
@@ -157,17 +161,20 @@ export function VoucherPicker({
           style={{ borderRadius: "var(--radius)" }}
         >
           <p className="text-sm">
-            <span className="font-medium">{applied.code}</span> dipakai
+            {t.rich("used", {
+              code: applied.code,
+              b: (chunks) => <span className="font-medium">{chunks}</span>,
+            })}
           </p>
           <Button type="button" variant="outline" className="min-h-11" onClick={onRemove}>
-            Lepas
+            {t("remove")}
           </Button>
         </div>
       ) : null}
 
       <div className="flex flex-col gap-2">
         <label htmlFor="kode-voucher" className="text-sm font-medium">
-          Punya kode dari {merchantName}?
+          {t("codeLabel", { merchant: merchantName })}
         </label>
         <div className="flex gap-2">
           <Input
@@ -194,7 +201,7 @@ export function VoucherPicker({
             disabled={checking}
             onClick={() => void handleUseCode()}
           >
-            {checking ? "Memeriksa..." : "Pakai"}
+            {checking ? t("checking") : t("apply")}
           </Button>
         </div>
         {codeError ? (

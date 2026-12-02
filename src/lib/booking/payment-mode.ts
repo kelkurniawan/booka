@@ -6,6 +6,8 @@
 import type { BookingStatus, MerchantSettings, PaymentMode, Service } from "@/types/database";
 import { formatRupiah } from "@/lib/format";
 
+import { ID_BOOKING_T, type BookingT } from "./booking-text";
+
 /** Nominal QRIS terkecil (Rupiah), batas minimum QR Xendit. Sama dengan konstanta 1500 di create_booking. */
 export const MIN_ONLINE_CHARGE = 1500;
 
@@ -89,19 +91,23 @@ export function initialBookingStatus(
 }
 
 /** Label singkat cara bayar untuk halaman publik dan daftar layanan (teks M1). */
-export function paymentLabel(service: ServicePayment, settings: PaymentSettings): string {
+export function paymentLabel(
+  service: ServicePayment,
+  settings: PaymentSettings,
+  t: BookingT = ID_BOOKING_T,
+): string {
   const mode = effectivePaymentMode(service, settings);
   switch (mode) {
     case "FULL":
-      return "Lunas di muka";
+      return t("payment.full");
     case "DEPOSIT":
       return service.deposit_type === "PERCENT"
-        ? `DP ${Number(service.deposit_value)}% di muka`
-        : `DP ${formatRupiah(Number(service.deposit_value))} di muka`;
+        ? t("payment.depositPercent", { percent: String(Number(service.deposit_value)) })
+        : t("payment.depositFixed", { amount: formatRupiah(Number(service.deposit_value)) });
     case "ON_SITE":
-      return "Bayar di tempat";
+      return t("payment.onSite");
     case "REQUEST":
-      return "Ajukan dulu";
+      return t("payment.request");
   }
 }
 

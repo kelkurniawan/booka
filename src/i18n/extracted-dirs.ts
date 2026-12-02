@@ -57,4 +57,7 @@ export const EXTRACTED_DIRS: string[] = [
   "src/app/(marketing)/en/untuk/[slug]",
   "src/components/landing",
   "src/components/landing/hero-motion",
+  "src/app/[username]",
+  "src/app/[username]/terima-kasih",
+  "src/components/booking-page",
 ];
