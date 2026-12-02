@@ -177,3 +177,17 @@ Catatan:
   booking dan merchant-nya. Mengganti kunci itu membuat langganan lama tidak
   terbaca; langganan seperti itu dihapus otomatis saat cron berikutnya.
 - Langganan yang ditolak layanan push (404/410) juga dihapus.
+
+## Uji kirim
+
+Kirim satu email dan satu WhatsApp percobaan memakai adapter yang sama dengan
+produksi, untuk memastikan konfigurasi penyedia benar.
+
+```bash
+vercel env pull .env.local --environment=production
+npm run notify:smoke -- --email <alamat Anda> --wa <nomor Anda>
+```
+
+Salah satu bendera boleh dihilangkan. Hasilnya `email: OK` / `whatsapp: OK`,
+atau `GAGAL <alasan>`; kode keluar 1 bila ada kanal yang gagal. Kunci tidak
+pernah dicetak. Hapus `.env.local` setelahnya bila berisi rahasia produksi.

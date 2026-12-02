@@ -19,7 +19,8 @@
     "db:print": "cat supabase/migrations/*.sql",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "brand:icons": "tsx scripts/brand-icons.mts"
+    "brand:icons": "tsx scripts/brand-icons.mts",
+    "notify:smoke": "tsx --env-file-if-exists=.env.local scripts/notify-smoke.mts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.5.7",
