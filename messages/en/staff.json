@@ -1,6 +1,6 @@
 {
   "title": "Staff",
-  "description": "These profiles appear in the \"Who with?\" section when customers choose a time.",
+  "description": "These profiles appear in the staff selection section when customers choose a time.",
   "loadFailed": "Could not load the staff data.",
   "studioOnly": {
     "description": "Separate schedules and bookings for each staff member.",

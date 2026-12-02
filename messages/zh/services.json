@@ -74,8 +74,8 @@
     "upgrade": "升级到 Pro 套餐",
     "updated": "服务已更新",
     "added": "服务已添加",
-    "uploadFailed": "{total} 个文件中有 {failed} 个上传失败。{reason}服务本身已保存，请通过“编辑”菜单重新添加。",
-    "uploadReason": "原因：{reason}。",
+    "uploadFailed": "{total, plural, other {#}} 个文件中有 {failed} 个上传失败。{reason}服务本身已保存，请通过“编辑”菜单重新添加。",
+    "uploadReason": "（原因：{reason}）",
     "saveChanges": "保存更改",
     "waitingMedia": "正在等待照片/视频处理完成..."
   },
@@ -113,7 +113,7 @@
     "onSiteOff": "“到店支付”在设置中已关闭。重新开启之前，此服务要求全额付款。",
     "noShow": {
       "title": "减少爽约",
-      "limit": "每个 WhatsApp 号码最多同时有 {max} 个有效预约。",
+      "limit": "每个 WhatsApp 号码最多同时有 {max, plural, other {#}} 个有效预约。",
       "noLimit": "不限制每个号码的有效预约数量。",
       "deposit": "曾经爽约的号码在下次预约时必须提前付款。",
       "change": "在设置中更改"

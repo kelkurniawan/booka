@@ -74,7 +74,7 @@
     "upgrade": "Upgrade to Pro",
     "updated": "Service updated",
     "added": "Service added",
-    "uploadFailed": "{failed} of {total} files failed to upload.{reason} The service itself is saved. Add them again from the Edit menu.",
+    "uploadFailed": "{failed} of {total, plural, one {# file} other {# files}} failed to upload.{reason} The service itself is saved. Add them again from the Edit menu.",
     "uploadReason": " Reason: {reason}",
     "saveChanges": "Save changes",
     "waitingMedia": "Waiting for photos/videos to finish processing..."
@@ -113,7 +113,7 @@
     "onSiteOff": "Pay on site is turned off in Settings. This service asks for full payment until that feature is turned back on.",
     "noShow": {
       "title": "Reduce no-shows",
-      "limit": "One WhatsApp number can have at most {max} active bookings.",
+      "limit": "One WhatsApp number can have at most {max, plural, one {# active booking} other {# active bookings}}.",
       "noLimit": "No limit on active bookings per number.",
       "deposit": "Numbers that previously did not show up must pay upfront on their next booking.",
       "change": "Change in Settings"

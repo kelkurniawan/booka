@@ -1,4 +1,4 @@
-import type { ServicesT } from "./duration";
+import type { ServicesT } from "./types";
 
 /**
  * Pemetaan kode error Postgres pada simpan layanan sewa ke pesan per bahasa (katalog

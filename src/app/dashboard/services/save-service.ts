@@ -2,7 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 import type { CourtServiceValues, ServiceValues } from "@/lib/validations/service";
 
 import { mapCourtError } from "./court-errors";
-import type { ServicesT } from "./duration";
+import type { ServicesT } from "./types";
 import type { ServiceFormState } from "./service-state";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;

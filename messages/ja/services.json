@@ -74,8 +74,8 @@
     "upgrade": "Pro プランにアップグレード",
     "updated": "サービスを更新しました",
     "added": "サービスを追加しました",
-    "uploadFailed": "{total}件中{failed}件のファイルをアップロードできませんでした。{reason}サービス自体は保存されています。「編集」メニューからもう一度追加してください。",
-    "uploadReason": "原因：{reason}。",
+    "uploadFailed": "{total, plural, other {#}}件中{failed}件のファイルをアップロードできませんでした。{reason}サービス自体は保存されています。「編集」メニューからもう一度追加してください。",
+    "uploadReason": "（原因：{reason}）",
     "saveChanges": "変更を保存",
     "waitingMedia": "写真・動画の処理が終わるまでお待ちください..."
   },
@@ -113,7 +113,7 @@
     "onSiteOff": "現地払いは設定でオフになっています。オンに戻すまで、このサービスは全額の支払いが必要です。",
     "noShow": {
       "title": "無断キャンセルを減らす",
-      "limit": "1つの WhatsApp 番号につき、有効な予約は最大{max}件までです。",
+      "limit": "1つの WhatsApp 番号につき、有効な予約は最大{max, plural, other {#}}件までです。",
       "noLimit": "番号ごとの有効な予約数に上限はありません。",
       "deposit": "以前に来店されなかった番号は、次回の予約で事前払いが必要です。",
       "change": "設定で変更"

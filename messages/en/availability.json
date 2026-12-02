@@ -25,12 +25,12 @@
     "overlap": "This time range overlaps with an existing range on that day.",
     "saveFailed": "Could not save the working hours. Please try again.",
     "deleteFailed": "Could not remove the working hours. Please try again.",
-    "readFailed": "Could not read today's working hours. Please try again.",
+    "readFailed": "Could not read this day's working hours. Please try again.",
     "nothingToCopy": "There are no time ranges on this day to copy yet.",
     "copyPartial": "Copied to {copied}, but copying to {failed} failed. Try again for the remaining days.",
     "copyFailed": "Could not copy the working hours. Please try again.",
     "allOverlap": "All other weekdays already have overlapping time ranges.",
-    "copiedSkipped": "Copied, but {days} was skipped because of overlapping ranges.",
+    "copiedSkipped": "Copied, but skipped because of overlapping ranges: {days}.",
     "copied": "Working hours copied to all weekdays."
   }
 }

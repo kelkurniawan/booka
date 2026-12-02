@@ -13,7 +13,7 @@ import { serviceMediaSchema } from "@/lib/validations/service-media";
 
 import { mapCourtError } from "./court-errors";
 import { createServiceRecord, updateServiceRecord } from "./save-service";
-import type { ServicesT } from "./duration";
+import type { ServicesT } from "./types";
 import type { AddCourtResult, ServiceFormState } from "./service-state";
 
 function toFieldErrors(error: ZodError, t: ServicesT): ServiceFormState {

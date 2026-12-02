@@ -1,7 +1,4 @@
-import type { useTranslations } from "next-intl";
-
-/** Penerjemah namespace `services`: dari getTranslations (server), useTranslations (klien), atau createTranslator (tes). */
-export type ServicesT = ReturnType<typeof useTranslations<"services">>;
+import type { ServicesT } from "./types";
 
 /** 90 -> "1 jam 30 menit" (padanan formatDuration di src/lib/format.ts, tapi per bahasa). */
 export function formatDurationT(t: ServicesT, minutes: number): string {
