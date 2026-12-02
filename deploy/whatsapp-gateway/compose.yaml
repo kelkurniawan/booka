@@ -18,8 +18,14 @@ services:
   waha:
     image: devlikeapro/waha:noweb-arm-2026.11.1
     restart: unless-stopped
-    env_file: .env
+    # Disebut satu per satu (bukan env_file) supaya token tunnel tidak ikut
+    # masuk ke container WAHA. Nilainya dibaca compose dari .env.
     environment:
+      WAHA_API_KEY: ${WAHA_API_KEY:?isi WAHA_API_KEY di .env}
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD:?isi WAHA_DASHBOARD_PASSWORD di .env}
+      WHATSAPP_SWAGGER_USERNAME: ${WHATSAPP_SWAGGER_USERNAME}
+      WHATSAPP_SWAGGER_PASSWORD: ${WHATSAPP_SWAGGER_PASSWORD}
       WHATSAPP_DEFAULT_ENGINE: NOWEB
       # Sesi tersimpan di volume; restart container tidak perlu scan QR ulang.
       WHATSAPP_RESTART_ALL_SESSIONS: "True"
@@ -31,7 +37,7 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?isi CLOUDFLARE_TUNNEL_TOKEN di .env}
     depends_on:
       - waha
 

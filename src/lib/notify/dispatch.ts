@@ -168,7 +168,7 @@ async function deliver(
   }
   if ("ok" in result && !result.ok) {
     try {
-      reportSendFailure({ channel, kind, reason: result.reason });
+      await reportSendFailure({ channel, kind, reason: result.reason });
     } catch (error) {
       console.error("[notify] gagal melaporkan kegagalan ke Sentry", error);
     }
