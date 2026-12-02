@@ -35,3 +35,9 @@ test("reason panjang dipotong 200 karakter", () => {
   reportSendFailure({ channel: "EMAIL", kind: "BOOKING_PAID_CUSTOMER", reason: "x".repeat(500) }, capture);
   assert.equal(calls[0].context.tags.reason.length, 200);
 });
+
+test("push gagal tidak dilaporkan: langganan mati (410) itu keadaan HP pelanggan", () => {
+  const { calls, capture } = recorder();
+  reportSendFailure({ channel: "PUSH", kind: "REMINDER_CUSTOMER", reason: "push: HTTP 410" }, capture);
+  assert.equal(calls.length, 0);
+});
