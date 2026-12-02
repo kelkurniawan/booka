@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
 import { requireMerchant } from "@/lib/auth/session";
-import { mapBookingError } from "@/lib/booking/errors";
+import { dbMessageText, errorText, validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { voucherFormSchema, voucherFormToRow, type VoucherFormInput } from "@/lib/validations/voucher";
@@ -19,12 +19,13 @@ const FIELDS = new Set<string>([
 
 type T = Awaited<ReturnType<typeof getTranslations<"promo.voucherActions">>>;
 
-function toFieldErrors(error: z.ZodError, t: T): VoucherFormState {
+async function toFieldErrors(error: z.ZodError, t: T): Promise<VoucherFormState> {
+  const tv = await getTranslations("validation");
   const fieldErrors: NonNullable<VoucherFormState["fieldErrors"]> = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
     if (typeof key === "string" && FIELDS.has(key)) {
-      fieldErrors[key as keyof VoucherFormInput] ??= issue.message;
+      fieldErrors[key as keyof VoucherFormInput] ??= validationText(tv, issue.message);
     }
   }
   return { status: "error", message: t("checkInput"), fieldErrors };
@@ -83,9 +84,10 @@ export async function saveVoucher(_prev: VoucherFormState, formData: FormData): 
       };
     }
     // P0001: trigger enforce_promo_tier (paket Starter).
-    if (error.code === "P0001") return { status: "error", message: error.message };
+    const te = await getTranslations("errors");
+    if (error.code === "P0001") return { status: "error", message: dbMessageText(te, error.message) };
     // BK058: voucher masih menjadi target banner, tidak boleh dijadikan rahasia.
-    if (error.code === "BK058") return { status: "error", message: mapBookingError(error.code).message };
+    if (error.code === "BK058") return { status: "error", message: errorText(te, error.code, "bookingFailed") };
     console.error("[promosi/voucher] gagal menyimpan voucher", { userId: user.id, error });
     return { status: "error", message: t("saveFailed") };
   }

@@ -5,6 +5,7 @@ import { ImageUp, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { StaffPicker, type StaffOption } from "@/components/booking-page/staff-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -90,6 +91,7 @@ export function StaffProfileDialog({
   initialClip,
 }: Props) {
   const t = useTranslations("staff");
+  const tv = useTranslations("validation");
   const common = useTranslations("common");
   const [role, setRole] = useState(member.role ?? "");
   const [bio, setBio] = useState(member.bio ?? "");
@@ -117,7 +119,7 @@ export function StaffProfileDialog({
   async function pickPhoto(file: File) {
     const galat = validateImageFile(file);
     if (galat) {
-      toast.error(galat);
+      toast.error(validationText(tv, galat));
       return;
     }
     setPhotoBusy(true);
@@ -128,7 +130,7 @@ export function StaffProfileDialog({
       if (draftPhoto) await removeMedia([draftPhoto]);
       setPhotoPath(baru);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("profile.photoUploadFailed"));
+      toast.error(error instanceof Error ? validationText(tv, error.message, t("profile.photoUploadFailed")) : t("profile.photoUploadFailed"));
     } finally {
       setPhotoBusy(false);
     }
@@ -149,7 +151,7 @@ export function StaffProfileDialog({
       setMotionPath(baru);
       toast.success(t("profile.clipSaved"));
     } catch (error) {
-      setClipError(error instanceof Error ? error.message : t("profile.clipProcessFailed"));
+      setClipError(error instanceof Error ? validationText(tv, error.message, t("profile.clipProcessFailed")) : t("profile.clipProcessFailed"));
     } finally {
       setClipBusy(false);
     }
@@ -178,7 +180,7 @@ export function StaffProfileDialog({
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const key = issue.path[0];
-        if ((key === "role" || key === "bio" || key === "tags") && !next[key]) next[key] = issue.message;
+        if ((key === "role" || key === "bio" || key === "tags") && !next[key]) next[key] = validationText(tv, issue.message);
       }
       setErrors(next);
       return;

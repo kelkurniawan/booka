@@ -34,7 +34,7 @@ export function CapacitySettingsForm({
   /** Ada layanan yang ditandai reservasi meja (seat_duration_minutes terisi). */
   hasReservationService: boolean;
   /** Bisa diganti (Storybook); bawaannya server action asli. */
-  save?: (input: CapacitySettingsInput) => Promise<{ ok: true } | { ok: false; error: string }>;
+  save?: (input: CapacitySettingsInput) => Promise<{ ok: true } | { ok: false; error: string; field?: "seats" }>;
 }) {
   const t = useTranslations("floorPlan.capacity");
   const tc = useTranslations("common");
@@ -56,7 +56,7 @@ export function CapacitySettingsForm({
         autoJoinTables: autoJoin,
       });
       if (hasil.ok) toast.success(t("saved"));
-      else setError({ field: hasil.error.includes("kapasitas kursi") ? "seats" : undefined, message: hasil.error });
+      else setError({ field: hasil.field, message: hasil.error });
     });
   }
 

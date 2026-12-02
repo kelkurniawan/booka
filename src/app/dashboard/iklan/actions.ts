@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { requireMerchant } from "@/lib/auth/session";
 import { slugifyAdLink, uniqueSlug } from "@/lib/funnel/attribution";
+import { validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { adLinkSchema, trackingSchema } from "@/lib/validations/funnel";
@@ -19,7 +20,10 @@ export async function createAdLink(input: unknown): Promise<CreateAdLinkResult> 
   const { user } = await requireMerchant();
   const t = await getTranslations("ads.actions");
   const parsed = adLinkSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? t("checkInput") };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { ok: false, message: issue ? validationText(await getTranslations("validation"), issue.message) : t("checkInput") };
+  }
   const { name, channel, serviceId, voucherCode } = parsed.data;
 
   const supabase = await createClient();
@@ -83,10 +87,11 @@ export async function saveTracking(input: unknown): Promise<SaveTrackingResult> 
   const t = await getTranslations("ads.actions");
   const parsed = trackingSchema.safeParse(input);
   if (!parsed.success) {
+    const tv = await getTranslations("validation");
     const fieldErrors: TrackingErrors = {};
     for (const i of parsed.error.issues) {
       const k = i.path[0] as keyof TrackingErrors;
-      if (k && !fieldErrors[k]) fieldErrors[k] = i.message;
+      if (k && !fieldErrors[k]) fieldErrors[k] = validationText(tv, i.message);
     }
     return { ok: false, message: t("checkInput"), fieldErrors };
   }

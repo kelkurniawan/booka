@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+
+import { validationText } from "@/lib/i18n-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -205,7 +207,7 @@ export default async function SchedulePage({
   // Pencarian: kode di tanggal lain membuka tanggalnya; hasil dibuka di panel detail.
   const rawQ = raw.q ?? "";
   const searchParsed = rawQ ? bookingSearchSchema.safeParse(rawQ) : null;
-  let searchMessage = searchParsed && !searchParsed.success ? (searchParsed.error.issues[0]?.message ?? t("searchInvalid")) : null;
+  let searchMessage = searchParsed && !searchParsed.success ? validationText(await getTranslations("validation"), searchParsed.error.issues[0]?.message ?? "", t("searchInvalid")) : null;
   if (searchParsed?.success && searchParsed.data) {
     const { failed, hit } = await findBooking(user.id, searchParsed.data, range.start, range.end);
     if (hit) redirect(href({ date: jakartaDateISO(new Date(hit.start_datetime)), bayar: null, b: hit.id }));

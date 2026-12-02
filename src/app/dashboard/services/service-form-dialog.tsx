@@ -11,6 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -226,6 +227,7 @@ function ServiceForm({
   onSuccess: () => void;
 }) {
   const t = useTranslations("services");
+  const tv = useTranslations("validation");
   const isEdit = Boolean(service);
   const action = isEdit ? updateService : createService;
   const formId = useId();
@@ -282,7 +284,7 @@ function ServiceForm({
       if (hasil.serviceId && draft.length > 0) {
         const { gagal, pesanPertama } = await unggahDraft(merchantId, hasil.serviceId, draft);
         if (gagal > 0) {
-          const sebab = pesanPertama ? t("form.uploadReason", { reason: pesanPertama }) : "";
+          const sebab = pesanPertama ? t("form.uploadReason", { reason: validationText(tv, pesanPertama) }) : "";
           toast.error(t("form.uploadFailed", { failed: gagal, total: draft.length, reason: sebab }));
         }
       }

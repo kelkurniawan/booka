@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+
+import { validationText } from "@/lib/i18n-errors";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -73,7 +75,7 @@ export default async function BookingsPage({
   const searchTerm = searchParsed?.success ? searchParsed.data : "";
   const searchError =
     searchParsed && !searchParsed.success
-      ? (searchParsed.error.issues[0]?.message ?? t("page.searchInvalid"))
+      ? validationText(await getTranslations("validation"), searchParsed.error.issues[0]?.message ?? "", t("page.searchInvalid"))
       : null;
 
   const bayar = parseBookingsPayFilter(rawParams.bayar);

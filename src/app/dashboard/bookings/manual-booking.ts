@@ -34,10 +34,17 @@ export type ManualErrorKey = "invalid" | keyof typeof MANUAL_ERRORS;
 /** Penerjemah opsional: tanpa itu pesan Indonesia di atas dipakai (tes, Storybook). */
 export type ErrorTranslator<K extends string> = (key: K) => string;
 
-/** Pesan untuk merchant; kode lain jatuh ke mapBookingError(code).message. */
-export function manualBookingErrorMessage(code: string | null | undefined, tr?: ErrorTranslator<ManualErrorKey>): string {
+/** Teks galat untuk kode di luar MANUAL_ERRORS (katalog `errors`); tanpanya pesan Indonesia mapBookingError dipakai. */
+export type FallbackText = (code: string | null | undefined) => string;
+
+/** Pesan untuk merchant; kode lain jatuh ke mapBookingError(code).message, atau `fallback` bila ada. */
+export function manualBookingErrorMessage(
+  code: string | null | undefined,
+  tr?: ErrorTranslator<ManualErrorKey>,
+  fallback?: FallbackText,
+): string {
   if (code && code in MANUAL_ERRORS) return tr ? tr(code as ManualErrorKey) : (MANUAL_ERRORS as Record<string, string>)[code];
-  return mapBookingError(code).message;
+  return fallback ? fallback(code) : mapBookingError(code).message;
 }
 
 const RESCHEDULE_ERRORS = {

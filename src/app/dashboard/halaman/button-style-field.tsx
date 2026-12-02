@@ -7,7 +7,7 @@ import { Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/routes";
-import { buttonContrastMessage } from "@/lib/theme/contrast";
+import { buttonContrast } from "@/lib/theme/contrast";
 import type { ResolvedTheme } from "@/lib/theme/types";
 import type { ButtonStyle } from "@/types/database";
 
@@ -26,6 +26,8 @@ export function ButtonStyleField({
 }) {
   const t = useTranslations("page.buttonStyle");
   const tp = useTranslations("page");
+  const tv = useTranslations("validation");
+  const contrast = buttonContrast(theme);
   return (
     <section className="flex flex-col gap-2">
       <h2 className="flex items-center gap-2 text-sm font-medium">
@@ -55,7 +57,7 @@ export function ButtonStyleField({
         ))}
       </div>
       <p role="status" className="text-muted-foreground text-xs">
-        {buttonContrastMessage(theme).message}
+        {tv(`contrast.${contrast.kind}`, { ratio: contrast.ratio })}
       </p>
     </section>
   );

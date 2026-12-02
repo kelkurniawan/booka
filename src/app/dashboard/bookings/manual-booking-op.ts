@@ -4,6 +4,7 @@ import type { Database } from "@/types/database";
 
 import {
   type ErrorTranslator,
+  type FallbackText,
   manualBookingErrorMessage,
   manualBookingSchema,
   type ManualBookingInput,
@@ -16,6 +17,7 @@ export async function createManualBookingOp(
   supabase: Pick<SupabaseClient<Database>, "rpc">,
   input: ManualBookingInput,
   tr?: ErrorTranslator<ManualErrorKey>,
+  fallback?: FallbackText,
 ): Promise<ManualBookingResult> {
   const parsed = manualBookingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: tr ? tr("invalid") : "Periksa lagi isian form." };
@@ -33,6 +35,6 @@ export async function createManualBookingOp(
     p_duration_minutes: parsed.data.durationMinutes,
   });
   const id = data?.[0]?.id;
-  if (error || !id) return { ok: false, message: manualBookingErrorMessage(error?.code, tr), ...(error?.code ? { code: error.code } : {}) };
+  if (error || !id) return { ok: false, message: manualBookingErrorMessage(error?.code, tr, fallback), ...(error?.code ? { code: error.code } : {}) };
   return { ok: true, id };
 }

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ExternalLink, ImageUp, Loader2, Lock, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -128,6 +129,7 @@ export function AppearanceEditor({
 }) {
   const t = useTranslations("page");
   const tf = useTranslations("page.faq");
+  const tv = useTranslations("validation");
   const starter = tier === "STARTER";
 
   const [tema, setTema] = useState<DraftTema>(() =>
@@ -260,7 +262,7 @@ export function AppearanceEditor({
   ): Promise<void> {
     const galat = validateImageFile(file);
     if (galat) {
-      toast.error(galat);
+      toast.error(validationText(tv, galat));
       return;
     }
 
@@ -312,7 +314,7 @@ export function AppearanceEditor({
       // Berkas sudah terlanjur mendarat tapi rangkaiannya gagal -- bersihkan,
       // jangan tinggalkan berkas yatim di bucket.
       if (pathBaru) await removeMedia([pathBaru]);
-      toast.error(error instanceof Error ? error.message : t("editor.uploadFailed"));
+      toast.error(error instanceof Error ? validationText(tv, error.message, t("editor.uploadFailed")) : t("editor.uploadFailed"));
     } finally {
       setMengunggah(null);
     }

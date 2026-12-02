@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { PromoBanners } from "@/components/booking-page/promo-banners";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,7 @@ export function BannerForm({
   onDone: () => void;
 }) {
   const t = useTranslations("promo.bannerForm");
+  const tv = useTranslations("validation");
   const [source, setSource] = useState<BannerSource>(banner?.source ?? "TEMPLATE");
   const [tag, setTag] = useState(banner?.tag_text ?? "");
   const [title, setTitle] = useState(banner?.title ?? "");
@@ -96,7 +98,7 @@ export function BannerForm({
           formData.set("image_path", newPath);
         }
       } catch (error) {
-        return { status: "error", message: error instanceof Error ? error.message : t("uploadFailed") };
+        return { status: "error", message: error instanceof Error ? validationText(tv, error.message, t("uploadFailed")) : t("uploadFailed") };
       }
 
       const result = await saveBanner(prev, formData);
@@ -118,7 +120,7 @@ export function BannerForm({
     if (!next) return;
     const error = validateImageFile(next);
     if (error) {
-      toast.error(error);
+      toast.error(validationText(tv, error));
       return;
     }
     if (localUrl) URL.revokeObjectURL(localUrl);

@@ -8,15 +8,18 @@ import { z, type ZodError } from "zod";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { courtServiceSchema, serviceSchema } from "@/lib/validations/service";
-import { isScopedMediaPath, PESAN_PATH_TIDAK_VALID } from "@/lib/media/path";
+import { dbMessageText, validationText } from "@/lib/i18n-errors";
+import { isScopedMediaPath } from "@/lib/media/path";
 import { serviceMediaSchema } from "@/lib/validations/service-media";
+
+import type { Translator } from "@/lib/i18n-errors";
 
 import { mapCourtError } from "./court-errors";
 import { createServiceRecord, updateServiceRecord } from "./save-service";
 import type { ServicesT } from "./types";
 import type { AddCourtResult, ServiceFormState } from "./service-state";
 
-function toFieldErrors(error: ZodError, t: ServicesT): ServiceFormState {
+function toFieldErrors(error: ZodError, t: ServicesT, tv: Translator): ServiceFormState {
   const fieldErrors: ServiceFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -31,7 +34,7 @@ function toFieldErrors(error: ZodError, t: ServicesT): ServiceFormState {
       key === "partyMax" ||
       key === "seatDurationMinutes"
     ) {
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= validationText(tv, issue.message);
     }
   }
   return { status: "error", message: t("errors.checkAgain"), fieldErrors };
@@ -86,11 +89,12 @@ export async function createService(
   formData: FormData,
 ): Promise<ServiceFormState> {
   const t = await getTranslations("services");
+  const tv = await getTranslations("validation");
   const parsed = parseServiceForm(formData);
-  if (!parsed.success) return toFieldErrors(parsed.error, t);
+  if (!parsed.success) return toFieldErrors(parsed.error, t, tv);
   const courtParsed = isRental(formData) ? parseCourtForm(formData) : null;
   if (courtParsed && !courtParsed.success) {
-    return { ...courtFormError(t), courtError: courtParsed.error.issues[0].message };
+    return { ...courtFormError(t), courtError: validationText(tv, courtParsed.error.issues[0].message) };
   }
 
   const supabase = await createClient();
@@ -113,14 +117,15 @@ export async function updateService(
   formData: FormData,
 ): Promise<ServiceFormState> {
   const t = await getTranslations("services");
+  const tv = await getTranslations("validation");
   const id = formData.get("id")?.toString();
   if (!id) return { status: "error", message: t("errors.notFound") };
 
   const parsed = parseServiceForm(formData);
-  if (!parsed.success) return toFieldErrors(parsed.error, t);
+  if (!parsed.success) return toFieldErrors(parsed.error, t, tv);
   const courtParsed = isRental(formData) ? parseCourtForm(formData) : null;
   if (courtParsed && !courtParsed.success) {
-    return { ...courtFormError(t), courtError: courtParsed.error.issues[0].message };
+    return { ...courtFormError(t), courtError: validationText(tv, courtParsed.error.issues[0].message) };
   }
 
   const supabase = await createClient();
@@ -227,6 +232,7 @@ export async function attachServiceMedia(
   formData: FormData,
 ): Promise<ServiceMediaActionResult> {
   const t = await getTranslations("services");
+  const tv = await getTranslations("validation");
   const path = String(formData.get("path") ?? "");
   const posterPath = String(formData.get("poster_path") ?? "");
   const berkas = [path, posterPath].filter((p) => p !== "");
@@ -245,7 +251,7 @@ export async function attachServiceMedia(
   if (!parsed.success) {
     return {
       status: "error",
-      message: parsed.error.issues[0].message,
+      message: validationText(tv, parsed.error.issues[0].message),
       paths: berkas,
     };
   }
@@ -266,7 +272,7 @@ export async function attachServiceMedia(
       !isScopedMediaPath(parsed.data.poster_path, user.id));
 
   if (pathTidakValid) {
-    return { status: "error", message: PESAN_PATH_TIDAK_VALID, paths: berkas };
+    return { status: "error", message: tv("media.pathInvalid"), paths: berkas };
   }
 
   const { error } = await supabase
@@ -274,14 +280,13 @@ export async function attachServiceMedia(
     .insert({ merchant_id: user.id, ...parsed.data });
 
   if (error) {
-    // Trigger service_media_enforce_limit melempar P0001 dengan pesan yang
-    // sudah berbahasa Indonesia dan sudah menyebut sebabnya -- diteruskan apa
-    // adanya ketimbang ditulis ulang dan berisiko berbeda.
+    // Trigger service_media_enforce_limit melempar P0001 dengan pesan Indonesia; yang dikenal
+    // diterjemahkan lewat katalog `errors.db`, teks lain tidak pernah diteruskan.
     return {
       status: "error",
       message:
         error.code === "P0001"
-          ? error.message
+          ? dbMessageText(await getTranslations("errors"), error.message)
           : t("errors.mediaSaveFailed"),
       paths: berkas,
     };

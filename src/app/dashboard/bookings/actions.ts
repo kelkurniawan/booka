@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { errorText } from "@/lib/i18n-errors";
 import { notifyBookingCreated, notifyRequestDecided } from "@/lib/notify/dispatch";
 import { getAdapter } from "@/lib/payments";
 import { findChargeProvider } from "@/lib/payments/charge-booking";
@@ -243,7 +244,13 @@ export async function rescheduleBooking(id: string, newStartISO: string, courtId
 export async function createManualBooking(input: ManualBookingInput): Promise<ManualBookingResult> {
   const t = await getTranslations("bookings");
   const { supabase } = await requireUser();
-  const result = await createManualBookingOp(supabase, input, (key) => t(`errors.manual.${key}`));
+  const te = await getTranslations("errors");
+  const result = await createManualBookingOp(
+    supabase,
+    input,
+    (key) => t(`errors.manual.${key}`),
+    (code) => errorText(te, code, "bookingFailed"),
+  );
   if (!result.ok) return result;
 
   after(() => notifyBookingCreated(result.id));

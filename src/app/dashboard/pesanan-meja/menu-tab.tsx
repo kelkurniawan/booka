@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -43,6 +44,7 @@ function ItemDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("tableOrders.menu");
+  const tv = useTranslations("validation");
   const [draft, setDraft] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   const { pending, run } = useAction();
@@ -56,7 +58,7 @@ function ItemDialog({
         let uploaded: string | null = null;
         if (file) {
           const invalid = validateImageFile(file);
-          if (invalid) return { ok: false, error: invalid };
+          if (invalid) return { ok: false, error: validationText(tv, invalid) };
           const { blob } = await compressImage(file, { maxSide: MEDIA_LIMITS.serviceImageMaxSide, square: true });
           uploaded = `${merchantId}/menu/${mediaFileName("menu", "webp")}`;
           await uploadMedia(uploaded, blob, "image/webp");

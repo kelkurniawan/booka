@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
+import { validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { availabilitySchema } from "@/lib/validations/availability";
@@ -15,12 +16,13 @@ import type { AvailabilityFormState, CopyToWeekdaysResult } from "./availability
 
 type AvailabilityT = Awaited<ReturnType<typeof getTranslations<"availability">>>;
 
-function toFieldErrors(error: z.ZodError, t: AvailabilityT): AvailabilityFormState {
+async function toFieldErrors(error: z.ZodError, t: AvailabilityT): Promise<AvailabilityFormState> {
+  const tv = await getTranslations("validation");
   const fieldErrors: AvailabilityFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
     if (key === "day_of_week" || key === "start_time" || key === "end_time") {
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= validationText(tv, issue.message);
     }
   }
   return { status: "error", message: t("errors.checkAgain"), fieldErrors };

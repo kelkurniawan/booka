@@ -5,7 +5,8 @@ import { getTranslations } from "next-intl/server";
 
 import { requireMerchant } from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env/client";
-import { isScopedMediaPath, PESAN_PATH_TIDAK_VALID } from "@/lib/media/path";
+import { dbMessageText, validationText } from "@/lib/i18n-errors";
+import { isScopedMediaPath } from "@/lib/media/path";
 import { MEDIA_BUCKET } from "@/lib/media/url";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -14,16 +15,15 @@ import { faqListSchema, themeSchema } from "@/lib/validations/theme";
 import type { AppearanceFormState } from "./appearance-state";
 import { replacedMediaPaths, THEME_MEDIA_KEYS } from "./theme-media";
 
+type Translations = Awaited<ReturnType<typeof getTranslations<"page.actions">>>;
+
 /**
- * Trigger merchant_themes_enforce_tier melempar P0001 dengan pesan yang sudah
- * berbahasa Indonesia dan sudah menyebut paket Pro, jadi pesannya diteruskan
- * apa adanya ketimbang ditulis ulang di sini dan berisiko berbeda.
+ * Trigger tier (P0001) melempar pesan Indonesia yang sudah menyebut paket Pro. Pesan yang dikenal
+ * diterjemahkan lewat katalog `errors.db`; teks lain tidak pernah diteruskan, jadi merchant
+ * mendapat pesan umum yang diterjemahkan (kode lain jatuh ke saveFailed).
  */
-function pesanDariError(
-  error: { code?: string; message: string },
-  t: Awaited<ReturnType<typeof getTranslations<"page.actions">>>,
-): string {
-  return error.code === "P0001" ? error.message : t("saveFailed");
+async function pesanDariError(error: { code?: string; message: string }, t: Translations): Promise<string> {
+  return error.code === "P0001" ? dbMessageText(await getTranslations("errors"), error.message) : t("saveFailed");
 }
 
 /**
@@ -43,6 +43,7 @@ export async function updateTheme(
 ): Promise<AppearanceFormState> {
   const { user, merchant } = await requireMerchant();
   const t = await getTranslations("page.actions");
+  const tv = await getTranslations("validation");
 
   const parsed = themeSchema.safeParse({
     preset: formData.get("preset"),
@@ -66,13 +67,11 @@ export async function updateTheme(
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const field = issue.path[0];
+    const message = validationText(tv, issue.message);
     return {
       status: "error",
-      message: issue.message,
-      fieldErrors:
-        typeof field === "string"
-          ? { [field as "accent"]: issue.message }
-          : undefined,
+      message,
+      fieldErrors: typeof field === "string" ? { [field as "accent"]: message } : undefined,
     };
   }
 
@@ -84,8 +83,8 @@ export async function updateTheme(
     if (path !== null && !isScopedMediaPath(path, user.id)) {
       return {
         status: "error",
-        message: PESAN_PATH_TIDAK_VALID,
-        fieldErrors: { [kunci]: PESAN_PATH_TIDAK_VALID },
+        message: tv("media.pathInvalid"),
+        fieldErrors: { [kunci]: tv("media.pathInvalid") },
       };
     }
   }
@@ -106,7 +105,7 @@ export async function updateTheme(
     .upsert({ merchant_id: user.id, ...parsed.data }, { onConflict: "merchant_id" });
 
   if (error) {
-    return { status: "error", message: pesanDariError(error, t) };
+    return { status: "error", message: await pesanDariError(error, t) };
   }
 
   // Dihapus hanya setelah simpan berhasil, supaya halaman publik tidak pernah
@@ -139,6 +138,7 @@ export async function updateProfileMedia(
 ): Promise<AppearanceFormState> {
   const { user, merchant } = await requireMerchant();
   const t = await getTranslations("page.actions");
+  const tv = await getTranslations("validation");
 
   const avatarUrl = String(formData.get("avatar_url") ?? "").trim();
 
@@ -176,7 +176,7 @@ export async function updateProfileMedia(
     }
 
     if (!sah) {
-      return { status: "error", message: PESAN_PATH_TIDAK_VALID };
+      return { status: "error", message: tv("media.pathInvalid") };
     }
   }
 
@@ -200,6 +200,7 @@ export async function saveFaqs(
 ): Promise<AppearanceFormState> {
   const { merchant } = await requireMerchant();
   const t = await getTranslations("page.actions");
+  const tv = await getTranslations("validation");
 
   let mentah: unknown;
   try {
@@ -210,7 +211,7 @@ export async function saveFaqs(
 
   const parsed = faqListSchema.safeParse(mentah);
   if (!parsed.success) {
-    const pesan = parsed.error.issues[0].message;
+    const pesan = validationText(tv, parsed.error.issues[0].message);
     return { status: "error", message: pesan, fieldErrors: { faqs: pesan } };
   }
 
@@ -230,7 +231,7 @@ export async function saveFaqs(
   });
 
   if (error) {
-    return { status: "error", message: pesanDariError(error, t) };
+    return { status: "error", message: await pesanDariError(error, t) };
   }
 
   segarkan(merchant.username);

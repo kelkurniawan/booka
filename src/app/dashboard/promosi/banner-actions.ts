@@ -5,8 +5,8 @@ import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
 import { requireMerchant } from "@/lib/auth/session";
-import { mapBookingError } from "@/lib/booking/errors";
-import { isScopedMediaPath, PESAN_PATH_TIDAK_VALID } from "@/lib/media/path";
+import { dbMessageText, errorText, validationText } from "@/lib/i18n-errors";
+import { isScopedMediaPath } from "@/lib/media/path";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { bannerFormSchema, bannerFormToRow, type BannerFormInput } from "@/lib/validations/banner";
@@ -20,12 +20,13 @@ const FIELDS = new Set<string>([
 
 type T = Awaited<ReturnType<typeof getTranslations<"promo.bannerActions">>>;
 
-function toFieldErrors(error: z.ZodError, t: T): BannerFormState {
+async function toFieldErrors(error: z.ZodError, t: T): Promise<BannerFormState> {
+  const tv = await getTranslations("validation");
   const fieldErrors: NonNullable<BannerFormState["fieldErrors"]> = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
     if (typeof key === "string" && FIELDS.has(key)) {
-      fieldErrors[key as keyof BannerFormInput] ??= issue.message;
+      fieldErrors[key as keyof BannerFormInput] ??= validationText(tv, issue.message);
     }
   }
   return { status: "error", message: t("checkInput"), fieldErrors };
@@ -49,7 +50,7 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
   if (input.image_path) {
     const folder = `${user.id}/banner/`;
     if (!isScopedMediaPath(input.image_path, user.id) || !input.image_path.startsWith(folder)) {
-      return { status: "error", message: PESAN_PATH_TIDAK_VALID };
+      return { status: "error", message: (await getTranslations("validation"))("media.pathInvalid") };
     }
   }
 
@@ -96,9 +97,10 @@ export async function saveBanner(_prev: BannerFormState, formData: FormData): Pr
   if (error) {
     if (error.code === "PR001") return { status: "error", message: t("maxLive") };
     // P0001: trigger enforce_promo_tier (paket Starter).
-    if (error.code === "P0001") return { status: "error", message: error.message };
-    if (error.code === "BK057") return { status: "error", message: mapBookingError(error.code).message };
-    if (error.code === "23514" && error.message.includes("merchant_banners_image_path")) return { status: "error", message: PESAN_PATH_TIDAK_VALID };
+    const te = await getTranslations("errors");
+    if (error.code === "P0001") return { status: "error", message: dbMessageText(te, error.message) };
+    if (error.code === "BK057") return { status: "error", message: errorText(te, error.code, "bookingFailed") };
+    if (error.code === "23514" && error.message.includes("merchant_banners_image_path")) return { status: "error", message: (await getTranslations("validation"))("media.pathInvalid") };
     console.error("[promosi/banner] gagal menyimpan banner", { userId: user.id, error });
     return { status: "error", message: t("saveFailed") };
   }

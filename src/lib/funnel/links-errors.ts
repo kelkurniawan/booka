@@ -10,3 +10,9 @@ const MESSAGES = new Map<string, string>([
 export function linksErrorMessage(code: string | undefined): string {
   return MESSAGES.get(code ?? "") ?? GENERIC;
 }
+
+/** Kunci katalog `errors` untuk galat RPC save_merchant_links (merchant); 42501 punya kalimat tautan sendiri. */
+export function linksErrorKey(code: string | undefined): string {
+  if (code === "42501") return "LINKS_SESSION";
+  return code === "BK080" || code === "BK081" ? code : "LINKS_GENERIC";
+}
