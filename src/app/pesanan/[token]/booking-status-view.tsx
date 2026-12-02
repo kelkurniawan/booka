@@ -84,6 +84,8 @@ type ViewProps = {
   booking: BookingPageRow;
   merchantName: string;
   merchantUsername: string | null;
+  /** Akun demo: pita penanda di atas halaman. */
+  isDemo?: boolean;
   theme: ResolvedTheme;
   isExpiredPending: boolean;
   code: string;
@@ -109,6 +111,7 @@ export function BookingStatusView({
   booking,
   merchantName,
   merchantUsername,
+  isDemo = false,
   theme,
   isExpiredPending,
   code,
@@ -130,7 +133,7 @@ export function BookingStatusView({
     <ContactButton merchantName={merchantName} whatsappText={whatsappText} contact={contact} className="min-h-11 w-full" />
   ) : null;
   return (
-    <BookingPageShell theme={theme}>
+    <BookingPageShell theme={theme} demo={isDemo}>
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">Booking Anda</h1>
         <p className="text-muted-foreground text-sm">{merchantName}</p>

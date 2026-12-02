@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 
+import { DEMO_LOCKED_MESSAGE, demoAccountGuard } from "@/lib/demo/role";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { settingsSchema } from "@/lib/validations/merchant";
@@ -53,6 +54,13 @@ export async function updateSettings(
 
   if (!user) redirect(ROUTES.login);
 
+  // BK118: username akun demo dipakai panel pemilik dan dicadangkan; tidak bisa diganti dari sesi demo.
+  const lock = await demoAccountGuard(supabase, user.id, parsed.data.username);
+  if (lock === "BK118") {
+    return { status: "error", message: DEMO_LOCKED_MESSAGE, fieldErrors: { username: DEMO_LOCKED_MESSAGE } };
+  }
+  if (lock) return { status: "error", message: "Gagal menyimpan perubahan. Coba lagi." };
+
   const { error } = await supabase
     .from("merchants")
     .update({
@@ -67,6 +75,10 @@ export async function updateSettings(
     .eq("id", user.id);
 
   if (error) {
+    // BK118 dari trigger reject_demo_username_change: lapis data penjaga di atas.
+    if (error.code === "BK118") {
+      return { status: "error", message: DEMO_LOCKED_MESSAGE, fieldErrors: { username: DEMO_LOCKED_MESSAGE } };
+    }
     // 23505 unique_violation -- username sudah dipakai merchant lain.
     if (error.code === "23505") {
       return {

@@ -667,6 +667,40 @@ export const GUIDE_PAGES: Record<GuidePageKey, GuidePage> = {
     ],
   },
 
+  // Sumber: src/app/dashboard/demo/* (hanya akun pemilik demo)
+  demo: {
+    title: "Akun demo",
+    summary: "Satu akun contoh per jenis usaha untuk mendemokan Marky ke calon merchant, tanpa uang sungguhan.",
+    points: [
+      {
+        term: "Buat",
+        text: "Membuat akun demo sektor itu lengkap dengan halaman booking, layanan, dan riwayat booking contoh.",
+      },
+      {
+        term: "Masuk",
+        text: "Berpindah ke akun demo itu dan membuka dashboard-nya. Untuk kembali, keluar lalu masuk lagi ke akun utama Anda.",
+      },
+      {
+        term: "Siapkan ulang",
+        text: "Menghapus semua booking, pesanan, dan perubahan di akun demo itu, lalu mengisinya lagi dengan data contoh awal.",
+      },
+      {
+        term: "Pembayaran sandbox",
+        text: "Akun demo memakai kunci sandbox dari akun utama. Bila muncul peringatan kunci sandbox, pasang kuncinya di Pembayaran akun utama lalu tekan Siapkan ulang.",
+      },
+    ],
+    note: "Halaman ini hanya tampil untuk akun pemilik demo.",
+    video: null,
+    tour: [
+      intro("Akun demo", "Buat, masuk, atau siapkan ulang akun demo per jenis usaha."),
+      {
+        target: "demo-accounts",
+        title: "Tujuh jenis usaha",
+        body: "Setiap baris punya tautan halaman booking dan tombol Buat, Masuk, atau Siapkan ulang.",
+      },
+    ],
+  },
+
   // Sumber: src/app/dashboard/tautan/*
   links: {
     title: "Tautan dan sosmed",

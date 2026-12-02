@@ -49,7 +49,7 @@ function Stepper({ name, qty, onChange }: { name: string; qty: number; onChange:
   );
 }
 
-export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableMenu, "theme"> }) {
+export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableMenu, "theme" | "isDemo"> }) {
   const router = useRouter();
   const [cart, setCart] = useState<Record<string, Line>>({});
   const [name, setName] = useState("");

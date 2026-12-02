@@ -9448,3 +9448,293 @@ select pg_temp.is79('t105.6 referensi lain: late_paid_at terisi',
   (select (late_paid_at is not null)::text from public.bookings where id = pg_temp.b105(3)), 'true');
 rollback;
 delete from auth.users where id = 'b5b5b5b5-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 106. Akun demo: demo_role, demo_sector, username demo-*, reset_demo_merchant (20261205000100)
+-- ===========================================================================
+reset role;
+insert into auth.users (id, email) values
+  ('b6b6b6b6-0000-0000-0000-000000000001', 'demo106@example.com'),
+  ('b6b6b6b6-0000-0000-0000-000000000002', 'lain106@example.com');
+begin;
+-- 106.1 CHECK kolom demo.
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = 'X' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '23514', 't106.1a demo_role selain OWNER/DEMO ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = 'DEMO' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '23514', 't106.1b DEMO tanpa sektor ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_sector = 'salon' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '23514', 't106.1c sektor tanpa DEMO ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = 'OWNER', demo_sector = 'salon' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '23514', 't106.1d OWNER dengan sektor ditolak');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = 'DEMO', demo_sector = 'spa' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '23514', 't106.1e sektor di luar tujuh ditolak');
+select pg_temp.expect_ok(
+  $q$update public.merchants set demo_role = 'OWNER' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  't106.1f OWNER tanpa sektor diterima');
+
+-- 106.2 username demo-* dicadangkan; hanya baris DEMO sektor yang sama boleh memakainya.
+select pg_temp.is79('t106.2a tujuh username demo-* dicadangkan',
+  (select count(*)::text from public.reserved_usernames where name in ('demo-salon', 'demo-barbershop',
+    'demo-restoran', 'demo-lapangan', 'demo-klinik', 'demo-fotografer', 'demo-kelas')), '7');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set username = 'demo-salon' where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '23514', 't106.2b merchant biasa (OWNER) tidak bisa memakai demo-salon');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = 'DEMO', demo_sector = 'salon', username = 'demo-kelas'
+     where id = 'b6b6b6b6-0000-0000-0000-000000000001'$q$,
+  '23514', 't106.2c DEMO salon tidak bisa memakai demo-kelas');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = 'DEMO', demo_sector = 'salon', username = 'dashboard'
+     where id = 'b6b6b6b6-0000-0000-0000-000000000001'$q$,
+  '23514', 't106.2d DEMO tetap tidak bisa memakai nama route');
+set local role service_role;
+select pg_temp.expect_ok(
+  $q$update public.merchants set demo_role = 'DEMO', demo_sector = 'salon', username = 'demo-salon'
+     where id = 'b6b6b6b6-0000-0000-0000-000000000001'$q$,
+  't106.2e service_role memberi demo-salon ke merchant DEMO salon');
+reset role;
+
+-- 106.3 authenticated tidak bisa menulis kolom demo; anon tidak membaca demo_role (dicabut 20261205000300).
+set local role authenticated;
+set local request.jwt.claim.sub = 'b6b6b6b6-0000-0000-0000-000000000002';
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_role = null where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '42501', 't106.3a authenticated gagal update demo_role');
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set demo_sector = null where id = 'b6b6b6b6-0000-0000-0000-000000000002'$q$,
+  '42501', 't106.3b authenticated gagal update demo_sector');
+reset role;
+-- Klaim sesi dikosongkan: penerbit invoice di bawah memfilter merchant lewat auth.uid().
+set local request.jwt.claim.sub = '';
+select pg_temp.is79('t106.3c hak kolom demo',
+  has_column_privilege('anon', 'public.merchants', 'demo_role', 'select') || ':'
+    || has_column_privilege('anon', 'public.merchants', 'demo_sector', 'select') || ':'
+    || has_column_privilege('authenticated', 'public.merchants', 'demo_role', 'insert') || ':'
+    || has_column_privilege('authenticated', 'public.merchants', 'demo_sector', 'insert'),
+  'false:false:false:false'); -- demo_role dicabut dari anon di 20261205000300
+select pg_temp.is79('t106.3d EXECUTE reset_demo_merchant hanya service_role',
+  has_function_privilege('anon', 'public.reset_demo_merchant(uuid)', 'execute') || ':'
+    || has_function_privilege('authenticated', 'public.reset_demo_merchant(uuid)', 'execute') || ':'
+    || has_function_privilege('service_role', 'public.reset_demo_merchant(uuid)', 'execute'),
+  'false:false:true');
+
+-- 106.4 data dua merchant: layanan, booking lunas (invoice + penghitung), kejadian funnel.
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode) values
+  ('b6b6b6b6-5e00-0000-0000-000000000001', 'b6b6b6b6-0000-0000-0000-000000000001', 'Layanan 106A', 100000, 30, 'FULL'),
+  ('b6b6b6b6-5e00-0000-0000-000000000002', 'b6b6b6b6-0000-0000-0000-000000000002', 'Layanan 106B', 100000, 30, 'FULL');
+insert into public.bookings (id, merchant_id, service_id, service_name, service_price, duration_minutes,
+  start_datetime, end_datetime, customer_name, customer_whatsapp, status, expires_at, amount_due_now,
+  amount_due_on_site, payment_mode)
+select ('b6b6b6b6-b000-0000-0000-00000000000' || n)::uuid, ('b6b6b6b6-0000-0000-0000-00000000000' || n)::uuid,
+  ('b6b6b6b6-5e00-0000-0000-00000000000' || n)::uuid, 'Layanan 106', 100000, 30,
+  now() + interval '3 days', now() + interval '3 days 30 minutes', 'Pelanggan 106', '+6281310600' || n,
+  'PENDING', now() + interval '15 minutes', 100000, 0, 'FULL'
+from generate_series(1, 2) n;
+update public.bookings set status = 'PAID', paid_at = now()
+ where id in ('b6b6b6b6-b000-0000-0000-000000000001', 'b6b6b6b6-b000-0000-0000-000000000002');
+insert into public.funnel_events (merchant_id, kind, session_id)
+select ('b6b6b6b6-0000-0000-0000-00000000000' || n)::uuid, 'VIEW', gen_random_uuid() from generate_series(1, 2) n;
+select pg_temp.is79('t106.4 fixture: invoice dan penghitung per merchant',
+  (select count(*) from public.invoices where merchant_id::text like 'b6b6b6b6-%') || ':'
+    || (select count(*) from public.invoice_counters where merchant_id::text like 'b6b6b6b6-%'), '2:2');
+
+-- 106.5 merchant bukan DEMO: BK116, tidak ada yang terhapus.
+set local role service_role;
+select pg_temp.expect_fail_code(
+  $q$select public.reset_demo_merchant('b6b6b6b6-0000-0000-0000-000000000002')$q$,
+  'BK116', 't106.5a reset merchant OWNER ditolak BK116');
+select pg_temp.expect_fail_code(
+  $q$select public.reset_demo_merchant('b6b6b6b6-0000-0000-0000-0000000000ff')$q$,
+  'BK116', 't106.5b reset merchant tidak ada ditolak BK116');
+reset role;
+select pg_temp.is79('t106.5c tanpa penghapusan setelah BK116',
+  (select count(*) from public.bookings where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002') || ':'
+    || (select count(*) from public.services where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002') || ':'
+    || (select count(*) from public.invoices where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002'), '1:1:1');
+
+-- 106.6 merchant DEMO: data operasional dan katalog terhapus, merchant lain utuh.
+set local role service_role;
+select public.reset_demo_merchant('b6b6b6b6-0000-0000-0000-000000000001') is null as t106_reset;
+reset role;
+select pg_temp.is79('t106.6a data merchant DEMO terhapus (booking:layanan:invoice:penghitung:funnel)',
+  (select count(*) from public.bookings where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.services where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.invoices where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.invoice_counters where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.funnel_events where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000001'),
+  '0:0:0:0:0');
+select pg_temp.is79('t106.6b merchant lain utuh (booking:layanan:invoice:penghitung:funnel)',
+  (select count(*) from public.bookings where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002') || ':'
+    || (select count(*) from public.services where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002') || ':'
+    || (select count(*) from public.invoices where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002') || ':'
+    || (select count(*) from public.invoice_counters where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002') || ':'
+    || (select count(*) from public.funnel_events where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000002'),
+  '1:1:1:1:1');
+select pg_temp.is79('t106.6c merchant DEMO dan pengaturannya tetap',
+  (select demo_role || ':' || username from public.merchants where id = 'b6b6b6b6-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.merchant_settings where merchant_id = 'b6b6b6b6-0000-0000-0000-000000000001'),
+  'DEMO:demo-salon:1');
+rollback;
+delete from auth.users where id in ('b6b6b6b6-0000-0000-0000-000000000001', 'b6b6b6b6-0000-0000-0000-000000000002');
+
+-- ===========================================================================
+-- 107. Kunci panduan Akun demo (20261205000200)
+-- ===========================================================================
+insert into auth.users (id, email) values ('b7b7b7b7-0000-0000-0000-000000000001', 'panduan107@example.com');
+begin;
+select pg_temp.expect_ok(
+  $q$insert into public.merchant_onboarding_progress (merchant_id, tours_seen)
+     values ('b7b7b7b7-0000-0000-0000-000000000001', '{schedule,demo}')$q$,
+  't107a kunci demo diterima');
+select pg_temp.expect_fail_code(
+  $q$update public.merchant_onboarding_progress set tours_seen = '{demo_akun}'
+     where merchant_id = 'b7b7b7b7-0000-0000-0000-000000000001'$q$,
+  '23514', 't107b kunci di luar 19 ditolak');
+rollback;
+delete from auth.users where id = 'b7b7b7b7-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 108. Penanda publik is_demo; anon tidak lagi membaca demo_role (20261205000300)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('b8b8b8b8-0000-0000-0000-000000000001', 'demo108a@example.com'),
+  ('b8b8b8b8-0000-0000-0000-000000000002', 'demo108b@example.com'),
+  ('b8b8b8b8-0000-0000-0000-000000000003', 'demo108c@example.com');
+update public.merchants set username = 'pemilik108', demo_role = 'OWNER' where id = 'b8b8b8b8-0000-0000-0000-000000000001';
+update public.merchants set username = 'demo-salon', demo_role = 'DEMO', demo_sector = 'salon' where id = 'b8b8b8b8-0000-0000-0000-000000000002';
+update public.merchants set username = 'biasa108' where id = 'b8b8b8b8-0000-0000-0000-000000000003';
+select pg_temp.is79('t108a hak kolom anon: demo_role tidak, is_demo ya',
+  has_column_privilege('anon', 'public.merchants', 'demo_role', 'select') || ':'
+    || has_column_privilege('anon', 'public.merchants', 'is_demo', 'select'),
+  'false:true');
+select pg_temp.is79('t108b is_demo hanya true untuk DEMO (OWNER dan biasa false)',
+  (select string_agg(id::text || '=' || is_demo, ',' order by id) from public.merchants where id::text like 'b8b8b8b8-%'),
+  'b8b8b8b8-0000-0000-0000-000000000001=false,b8b8b8b8-0000-0000-0000-000000000002=true,b8b8b8b8-0000-0000-0000-000000000003=false');
+begin;
+set local role anon;
+select pg_temp.expect_fail_code(
+  $q$select demo_role from public.merchants$q$, '42501', 't108c anon gagal membaca demo_role');
+select pg_temp.is79('t108d anon membaca is_demo',
+  (select is_demo from public.merchants where id = 'b8b8b8b8-0000-0000-0000-000000000002')::text, 'true');
+reset role;
+rollback;
+delete from auth.users where id::text like 'b8b8b8b8-%';
+
+-- ===========================================================================
+-- 109. reset_demo_merchant: booking berstaf, booking lapangan, dan pesanan meja (20261205000100)
+-- ===========================================================================
+-- Penyemai menulis staf, lapangan, meja, dan pesanan; reset wajib menghapus semuanya
+-- tanpa galat FK (booking merujuk staf/lapangan/meja, pesanan merujuk meja).
+insert into auth.users (id, email) values ('b9b9b9b9-0000-0000-0000-000000000001', 'demo109@example.com');
+update public.merchants set username = 'demo-lapangan', demo_role = 'DEMO', demo_sector = 'lapangan',
+  subscription_tier = 'STUDIO' where id = 'b9b9b9b9-0000-0000-0000-000000000001';
+begin;
+insert into public.services (id, merchant_id, name, price, duration_minutes, payment_mode) values
+  ('b9b9b9b9-5e00-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Layanan 109', 100000, 60, 'ON_SITE');
+insert into public.staff (id, merchant_id, name, is_active, sort_order) values
+  ('b9b9b9b9-57af-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Staf 109', true, 0);
+insert into public.courts (id, merchant_id, name, sort_order, is_active) values
+  ('b9b9b9b9-c000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Lapangan 109', 0, true);
+insert into public.service_courts (service_id, court_id, merchant_id) values
+  ('b9b9b9b9-5e00-0000-0000-000000000001', 'b9b9b9b9-c000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001');
+insert into public.dining_areas (id, merchant_id, name) values
+  ('b9b9b9b9-a000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'Dalam');
+insert into public.dining_tables (id, merchant_id, area_id, name, max_seats, grid_x, grid_y) values
+  ('b9b9b9b9-7ab0-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001',
+   'b9b9b9b9-a000-0000-0000-000000000001', 'M1', 4, 0, 0);
+insert into public.bookings (id, merchant_id, service_id, service_name, service_price, duration_minutes,
+  start_datetime, end_datetime, customer_name, customer_whatsapp, status, expires_at, amount_due_now,
+  amount_due_on_site, payment_mode, staff_id, staff_name, court_id, court_name)
+values
+  ('b9b9b9b9-b000-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-5e00-0000-0000-000000000001',
+   'Layanan 109', 100000, 60, now() + interval '2 days', now() + interval '2 days 1 hour', 'Pelanggan 109',
+   '+628120000001', 'CONFIRMED', now(), 0, 100000, 'ON_SITE', 'b9b9b9b9-57af-0000-0000-000000000001', 'Staf 109', null, null),
+  ('b9b9b9b9-b000-0000-0000-000000000002', 'b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-5e00-0000-0000-000000000001',
+   'Layanan 109', 100000, 60, now() + interval '3 days', now() + interval '3 days 1 hour', 'Pelanggan 109',
+   '+628120000002', 'CONFIRMED', now(), 0, 100000, 'ON_SITE', null, null, 'b9b9b9b9-c000-0000-0000-000000000001', 'Lapangan 109');
+insert into public.booking_reminder_prefs (booking_id, merchant_id, whatsapp, email, day_before, same_day)
+select id, merchant_id, false, null, false, false from public.bookings
+ where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001';
+insert into public.orders (id, merchant_id, table_id, table_label, code, access_token, idempotency_key, customer_name,
+  payment_method, subtotal, total, expires_at) values
+  ('b9b9b9b9-0d00-0000-0000-000000000001', 'b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-7ab0-0000-0000-000000000001',
+   'M1', 'A109', 'tok109', gen_random_uuid(), 'Tamu 109', 'CASHIER', 30000, 30000, now() + interval '30 minutes');
+insert into public.order_items (merchant_id, order_id, name, unit_price, qty, position) values
+  ('b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-0d00-0000-0000-000000000001', 'Kopi', 10000, 2, 0),
+  ('b9b9b9b9-0000-0000-0000-000000000001', 'b9b9b9b9-0d00-0000-0000-000000000001', 'Roti', 10000, 1, 1);
+select pg_temp.is79('t109a fixture (booking staf:booking lapangan:pesanan:item:prefs)',
+  (select count(*) from public.bookings where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001' and staff_id is not null) || ':'
+    || (select count(*) from public.bookings where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001' and court_id is not null) || ':'
+    || (select count(*) from public.orders where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.order_items where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.booking_reminder_prefs where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001'),
+  '1:1:1:2:2');
+set local role service_role;
+select pg_temp.expect_ok(
+  $q$select public.reset_demo_merchant('b9b9b9b9-0000-0000-0000-000000000001')$q$,
+  't109b reset tanpa galat FK');
+reset role;
+select pg_temp.is79('t109c semua terhapus (booking:staf:lapangan:service_courts:meja:area:pesanan:item:prefs)',
+  (select count(*) from public.bookings where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.staff where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.courts where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.service_courts where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.dining_tables where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.dining_areas where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.orders where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.order_items where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001') || ':'
+    || (select count(*) from public.booking_reminder_prefs where merchant_id = 'b9b9b9b9-0000-0000-0000-000000000001'),
+  '0:0:0:0:0:0:0:0:0');
+rollback;
+delete from auth.users where id = 'b9b9b9b9-0000-0000-0000-000000000001';
+
+-- ===========================================================================
+-- 110. Username akun demo dikunci di lapisan data (20261205000400)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('bababab0-0000-0000-0000-000000000001', 'demo110@example.com'),
+  ('bababab0-0000-0000-0000-000000000002', 'biasa110@example.com');
+update public.merchants set username = 'demo-kelas', demo_role = 'DEMO', demo_sector = 'kelas'
+ where id = 'bababab0-0000-0000-0000-000000000001';
+update public.merchants set username = 'biasa110' where id = 'bababab0-0000-0000-0000-000000000002';
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = 'bababab0-0000-0000-0000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set username = 'kelas-saya110' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  'BK118', 't110a sesi demo tidak bisa mengganti username lewat PostgREST');
+select pg_temp.expect_ok(
+  $q$update public.merchants set full_name = 'Kelas 110', username = 'demo-kelas' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  't110b sesi demo boleh menyimpan profil dengan username yang sama');
+reset role;
+-- Jalur SECURITY DEFINER (mis. complete_onboarding): current_user pemilik fungsi, peran dari JWT.
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set username = 'kelas-saya110' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  'BK118', 't110c JWT authenticated di dalam fungsi definer tetap ditolak');
+set local request.jwt.claim.role = 'service_role';
+set local role service_role;
+select pg_temp.expect_ok(
+  $q$update public.merchants set username = 'kelas-pulih110' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  't110d service_role boleh mengganti username demo');
+select pg_temp.expect_ok(
+  $q$update public.merchants set username = 'demo-kelas' where id = 'bababab0-0000-0000-0000-000000000001'$q$,
+  't110e service_role mengembalikan username demo');
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = 'bababab0-0000-0000-0000-000000000002';
+set local request.jwt.claim.role = 'authenticated';
+select pg_temp.expect_ok(
+  $q$update public.merchants set username = 'biasa110-baru' where id = 'bababab0-0000-0000-0000-000000000002'$q$,
+  't110f merchant biasa tetap bisa mengganti username');
+reset role;
+select pg_temp.is79('t110g hasil akhir username',
+  (select string_agg(username, ',' order by id) from public.merchants where id::text like 'bababab0-%'),
+  'demo-kelas,biasa110-baru');
+rollback;
+delete from auth.users where id::text like 'bababab0-%';

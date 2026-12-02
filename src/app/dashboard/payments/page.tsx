@@ -45,7 +45,7 @@ export default async function PaymentsPage({
 
   const [{ data: connectionRows }, { data: merchantRow }] = await Promise.all([
     supabase.from("payment_connections").select("*").eq("merchant_id", user.id),
-    supabase.from("merchants").select("active_payment_provider").eq("id", user.id).maybeSingle(),
+    supabase.from("merchants").select("active_payment_provider, demo_role").eq("id", user.id).maybeSingle(),
   ]);
 
   const connectionByProvider = new Map<PaymentProvider, PaymentConnection>(
@@ -88,7 +88,7 @@ export default async function PaymentsPage({
     }),
   );
 
-  const liveOnly = paymentsLiveOnly();
+  const liveOnly = paymentsLiveOnly(process.env, merchantRow?.demo_role != null);
 
   // Provider yang dipakai booking baru (aturan sama dengan POST /api/bookings),
   // tidak hanya saat ada dua koneksi ACTIVE.

@@ -16,9 +16,12 @@ export function isSandboxCredential(provider: PaymentProvider, key: string): boo
   return SANDBOX_PREFIXES[provider].some((prefix) => key.trim().startsWith(prefix));
 }
 
-/** Produksi Vercel menolak kunci uji kecuali `ALLOW_SANDBOX_PAYMENTS=true` (untuk uji sementara). */
-export function paymentsLiveOnly(env: Record<string, string | undefined> = process.env): boolean {
-  return env.VERCEL_ENV === "production" && env.ALLOW_SANDBOX_PAYMENTS !== "true";
+/**
+ * Produksi Vercel menolak kunci uji kecuali `ALLOW_SANDBOX_PAYMENTS=true` (untuk uji sementara)
+ * atau merchant-nya akun demo (`demo_role` terisi). `isDemo` bawaan false: gagal tertutup.
+ */
+export function paymentsLiveOnly(env: Record<string, string | undefined> = process.env, isDemo = false): boolean {
+  return env.VERCEL_ENV === "production" && env.ALLOW_SANDBOX_PAYMENTS !== "true" && !isDemo;
 }
 
 /** Koneksi tersimpan yang tidak boleh menagih sekarang: environment SANDBOX saat live-only. */

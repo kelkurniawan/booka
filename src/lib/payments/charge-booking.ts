@@ -20,10 +20,10 @@ import type { Database, PaymentProvider } from "@/types/database";
 export async function findChargeProvider(
   admin: SupabaseClient<Database>,
   merchantId: string,
-  liveOnly = paymentsLiveOnly(),
+  liveOnlyOverride?: boolean,
 ): Promise<PaymentProvider | null> {
   const [merchant, connections] = await Promise.all([
-    admin.from("merchants").select("active_payment_provider").eq("id", merchantId).maybeSingle(),
+    admin.from("merchants").select("active_payment_provider, demo_role").eq("id", merchantId).maybeSingle(),
     admin
       .from("payment_connections")
       .select("provider, environment")
@@ -33,6 +33,8 @@ export async function findChargeProvider(
   ]);
   if (merchant.error) throw merchant.error;
   if (connections.error) throw connections.error;
+  // Aturan sandbox per merchant: akun demo boleh sandbox di produksi.
+  const liveOnly = liveOnlyOverride ?? paymentsLiveOnly(process.env, merchant.data?.demo_role != null);
 
   return (
     selectActiveConnection(

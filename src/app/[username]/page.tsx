@@ -48,7 +48,7 @@ const getMerchantPageData = cache(async (username: string) => {
   const { data: merchant, error: merchantError } = await supabase
     .from("merchants")
     .select(
-      "id, username, full_name, bio, avatar_url, subscription_tier, merchant_themes(*)",
+      "id, username, full_name, bio, avatar_url, subscription_tier, is_demo, merchant_themes(*)",
     )
     .eq("username", username)
     .maybeSingle();
@@ -292,6 +292,8 @@ export async function generateMetadata({
       type: "profile",
       url: ROUTES.merchantPage(merchant.username),
     },
+    // Akun demo bukan usaha sungguhan: jangan sampai muncul di hasil pencarian.
+    ...(merchant.is_demo ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

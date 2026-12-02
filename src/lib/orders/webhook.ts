@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { getAdapter } from "@/lib/payments";
 import { loadMerchantCredential } from "@/lib/payments/credentials";
+import { merchantIsDemo } from "@/lib/demo/role";
 import { isSandboxBlocked, SANDBOX_BLOCKED_CODE } from "@/lib/payments/environment";
 import {
   PaymentUnverifiableError,
@@ -23,6 +24,8 @@ type PaymentRow = { id: string; merchant_id: string };
 export type OrderWebhookDeps = {
   findPayment: (provider: PaymentProvider, reference: string) => Promise<{ data: PaymentRow | null; error: unknown }>;
   loadMerchantCredential: typeof loadMerchantCredential;
+  /** Akun demo boleh sandbox di produksi; gagal tertutup (false). */
+  isDemoMerchant: (merchantId: string) => Promise<boolean>;
   getAdapter: typeof getAdapter;
   settle: (
     paymentId: string,
@@ -35,6 +38,7 @@ export type OrderWebhookDeps = {
 };
 
 const defaultDeps: OrderWebhookDeps = {
+  isDemoMerchant: (id) => merchantIsDemo(createAdminClient(), id),
   async findPayment(provider, reference) {
     return createAdminClient()
       .from("order_payments")
@@ -96,7 +100,8 @@ export async function handleOrderWebhook(
   }
 
   // Koneksi uji di produksi live-only: tanpa verifikasi dan tanpa pelunasan, 200 supaya tidak diulang.
-  if (isSandboxBlocked(credential.environment)) {
+  // Cari demo_role hanya bila aturan global memblokir (koneksi SANDBOX di produksi).
+  if (isSandboxBlocked(credential.environment) && !(await deps.isDemoMerchant(payment.merchant_id))) {
     console.warn(`[webhooks/meja] ${SANDBOX_BLOCKED_CODE} notifikasi dari koneksi sandbox diabaikan`, {
       provider,
       paymentId: payment.id,

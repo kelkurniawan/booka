@@ -775,3 +775,22 @@ Spek: `docs/superpowers/specs/2026-12-02-metode-bayar-design.md`. Audit konkuren
 12. **Notifikasi ulang setelah webhook lama melunasi bukan pembayaran kedua** (migration `20261204000900`): bila booking sudah `PAID`/`CONFIRMED` dengan `payment_reference` sama dengan baris itu, `settle_booking_payment` menandai baris `PAID` dan menjawab `ALREADY` tanpa `late_paid_at`. Referensi lain tetap `DUPLICATE` dengan `late_paid_at`.
 
 **Migration:** `20261204000100`, `000200`, `000300`, `000400`, `000600`, `000700`, `000800`, `000900`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK109 sampai BK114 di `docs/ERROR-CODES.md`. Uji konkurensi: `npm run test:concurrency` (setelah `npm run docker:test`).
+
+## 49. Akun demo per sektor dan akun uji pemilik
+
+Spek: `docs/superpowers/specs/2026-12-02-akun-demo-design.md`. Rencana dan laporan: `.superpowers/sdd/2026-12-02-akun-demo/`.
+
+**Putusan:**
+
+1. **Pendekatan B: satu akun demo per sektor** (tujuh), email `demo-<sektor>@demo.marky.invalid`, kata sandi acak yang tidak disimpan.
+2. **Pindah akun di server.** `generateLink` lalu `verifyOtp` (`type: "email"`, `token_hash`) pada klien SSR, hanya oleh `demo_role = 'OWNER'` yang diperiksa ulang tiap aksi (BK115).
+3. **Kembali hanya lewat login biasa**, tanpa tiket. Sesi demo yang tertinggal tidak pernah bisa membawa ke akun pemilik.
+4. **Sandbox per merchant:** `paymentsLiveOnly(env, isDemo)`; pencarian `is_demo` gagal tertutup (galat baca dianggap bukan demo). Merchant sungguhan tetap BK108.
+5. **`is_demo` publik** (kolom turunan, boleh dibaca `anon`) untuk pita demo; `demo_role` dicabut dari `anon` supaya OWNER tidak terlihat.
+6. **Paket STUDIO dikunci** untuk akun demo dan pemilik (pemilik ikut tiap Buat dan Siapkan ulang).
+7. **Reset lewat RPC `reset_demo_merchant` plus penyemai** (`seedDemoMerchant`), tidak transaksional; pemulihan lewat Siapkan ulang. Buat pada akun yang barisnya sudah ada membalas `already_exists` (bukan sukses) supaya penyemaian yang gagal terlihat.
+8. **Tanpa rate limit** pada aksi demo: hanya satu pemilik. Harga bila salah: pemilik bisa menekan reset berulang.
+9. **Pelanggan contoh tidak pernah dikirimi (C1).** Penyemai menulis `booking_reminder_prefs` dengan semua kanal mati untuk setiap booking contoh, dan dispatch notifikasi (pengingat, dibayar, dibuat, keputusan) melewati nomor berawalan `DEMO_CUSTOMER_PHONE_PREFIX` milik merchant DEMO serta setiap email `.invalid`, termasuk email merchant akun demo (`src/lib/demo/placeholder.ts`).
+10. **Sesi demo tidak bisa dijadikan akun tetap (I2, BK118).** Username akun DEMO dikunci trigger `reject_demo_username_change` (hanya service_role), aksi `updatePassword` dan `updateSettings` menolak lebih dulu. Kata sandi tidak bisa dikunci di lapisan data (`auth.updateUser` dari peramban), jadi kata sandi akun demo diputar acak setiap Buat, Siapkan ulang, dan Masuk, dan Masuk mencabut sesi demo lain (`signOut({ scope: "others" })`). Sisa risiko: kata sandi yang disetel sesi demo berlaku sampai pemilik berikutnya masuk atau menyiapkan ulang. Ganti email lewat `auth.updateUser` butuh konfirmasi kotak masuk (`.invalid` tidak menerima surat), dan Siapkan ulang mengembalikan email lewat `updateUserById`.
+
+**Migration:** `20261205000100`, `000200`, `000300`, `000400`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK115 sampai BK118 dan `already_exists` di `docs/ERROR-CODES.md`.

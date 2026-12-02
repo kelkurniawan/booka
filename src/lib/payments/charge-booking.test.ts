@@ -8,9 +8,9 @@ import type { Database } from "@/types/database";
 import { chargeFailureMessage, findChargeProvider } from "./charge-booking";
 import { SandboxBlockedError } from "./environment";
 
-function admin(connections: { provider: string; environment: string }[], active: string | null = null) {
+function admin(connections: { provider: string; environment: string }[], active: string | null = null, demoRole: string | null = null) {
   const { client } = fakeClient({
-    merchants: { data: { active_payment_provider: active } },
+    merchants: { data: { active_payment_provider: active, demo_role: demoRole } },
     payment_connections: { data: connections },
   });
   return client as unknown as SupabaseClient<Database>;
@@ -40,4 +40,18 @@ test("chargeFailureMessage: SandboxBlockedError memakai pesan BK108", () => {
   assert.match(message, /hubungi merchant/);
   // Istilah teknis tidak bocor ke pelanggan.
   assert.doesNotMatch(message, /sandbox|kunci/i);
+});
+
+test("findChargeProvider: di produksi merchant DEMO dengan koneksi SANDBOX mendapat provider, merchant biasa tidak", async (t) => {
+  const saved = { v: process.env.VERCEL_ENV, a: process.env.ALLOW_SANDBOX_PAYMENTS };
+  t.after(() => {
+    if (saved.v === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = saved.v;
+    if (saved.a === undefined) delete process.env.ALLOW_SANDBOX_PAYMENTS; else process.env.ALLOW_SANDBOX_PAYMENTS = saved.a;
+  });
+  process.env.VERCEL_ENV = "production";
+  delete process.env.ALLOW_SANDBOX_PAYMENTS;
+  const sandbox = [{ provider: "MIDTRANS", environment: "SANDBOX" }];
+  assert.equal(await findChargeProvider(admin(sandbox, null, "DEMO"), "m1"), "MIDTRANS");
+  assert.equal(await findChargeProvider(admin(sandbox, null, "OWNER"), "m1"), "MIDTRANS");
+  assert.equal(await findChargeProvider(admin(sandbox, null, null), "m1"), null);
 });

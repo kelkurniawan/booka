@@ -8,6 +8,10 @@
  */
 
 export type SubscriptionTier = "STARTER" | "PRO" | "STUDIO";
+
+/** OWNER: pemilik yang boleh membuat dan masuk ke akun demo. DEMO: akun demo satu sektor. */
+export type DemoRole = "OWNER" | "DEMO";
+export type DemoSector = "salon" | "barbershop" | "restoran" | "lapangan" | "klinik" | "fotografer" | "kelas";
 export type BookingStatus = "PENDING" | "PAID" | "CANCELLED" | "CONFIRMED" | "REQUESTED";
 export type TableMode = "NONE" | "AREA" | "TABLE";
 export type DiningTableShape = "ROUND" | "RECT";
@@ -156,6 +160,12 @@ export type Merchant = {
   subscription_tier: SubscriptionTier;
   active_payment_provider: PaymentProvider | null;
   onboarded_at: string | null;
+  /** Hanya ditulis service_role. Anon tidak membaca keduanya, hanya is_demo. */
+  demo_role: DemoRole | null;
+  /** Generated dari demo_role = 'DEMO'; satu-satunya penanda demo yang terbaca anon. */
+  is_demo: boolean;
+  /** Terisi bila dan hanya bila demo_role = 'DEMO'. */
+  demo_sector: DemoSector | null;
   created_at: string;
   updated_at: string;
 };
@@ -163,7 +173,7 @@ export type Merchant = {
 /** Kolom merchant yang boleh terbaca pengunjung anonim (lihat GRANT per kolom). */
 export type PublicMerchant = Pick<
   Merchant,
-  "id" | "username" | "full_name" | "bio" | "avatar_url" | "subscription_tier"
+  "id" | "username" | "full_name" | "bio" | "avatar_url" | "subscription_tier" | "is_demo"
 >;
 
 /** Langkah checklist yang tidak bisa dibuktikan data; ditandai manual. */
@@ -187,7 +197,8 @@ export type GuidePageKey =
   | "ads"
   | "courts"
   | "table_orders"
-  | "schedule";
+  | "schedule"
+  | "demo";
 
 /** Progres panduan. Klien hanya membaca; tulis lewat save_onboarding_progress. */
 export type MerchantOnboardingProgress = {
@@ -1049,8 +1060,8 @@ export type Database = {
     Tables: {
       merchants: {
         Row: Merchant;
-        Insert: Partial<Omit<Merchant, "id" | Timestamps>> & { id: string };
-        Update: Partial<Omit<Merchant, "id" | Timestamps>>;
+        Insert: Partial<Omit<Merchant, "id" | "is_demo" | Timestamps>> & { id: string };
+        Update: Partial<Omit<Merchant, "id" | "is_demo" | Timestamps>>;
         Relationships: [];
       };
       merchant_themes: {
@@ -1689,6 +1700,8 @@ export type Database = {
         Args: Record<string, never>;
         Returns: number;
       };
+      /** Hanya service_role. Hapus data operasional dan katalog akun demo; BK116 bila bukan DEMO. */
+      reset_demo_merchant: { Args: { p_merchant_id: string }; Returns: undefined };
       mark_order_paid_cashier: { Args: { p_order_id: string; p_channel: CashierChannel }; Returns: undefined };
       /**
        * Idempoten. Booking belum dibayar mengembalikan composite null, yang oleh

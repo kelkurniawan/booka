@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 
+import { DEMO_LOCKED_MESSAGE, demoAccountGuard } from "@/lib/demo/role";
 import { serverEnv } from "@/lib/env/server";
 import { ROUTES, sanitizeRedirect } from "@/lib/routes";
 import type { AuthState } from "./auth-state";
@@ -229,6 +230,15 @@ export async function updatePassword(
     return {
       status: "error",
       message: "Tautan pemulihan sudah kedaluwarsa. Minta tautan baru.",
+    };
+  }
+
+  // BK118: kata sandi di akun demo membuat sesinya bisa dipakai di luar panel pemilik.
+  const lock = await demoAccountGuard(supabase, user.id);
+  if (lock) {
+    return {
+      status: "error",
+      message: lock === "BK118" ? DEMO_LOCKED_MESSAGE : "Gagal menyimpan password baru. Coba lagi sebentar lagi.",
     };
   }
 

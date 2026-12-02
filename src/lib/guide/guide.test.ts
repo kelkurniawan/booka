@@ -38,8 +38,8 @@ describe("buildChecklist", () => {
 
 describe("guidePageForPath", () => {
   it("memetakan rute dashboard", () => {
-    assert.equal(GUIDE_PAGE_KEYS.length, 18);
-    assert.equal(new Set(GUIDE_PAGE_KEYS).size, 18);
+    assert.equal(GUIDE_PAGE_KEYS.length, 19);
+    assert.equal(new Set(GUIDE_PAGE_KEYS).size, 19);
     assert.equal(guidePageForPath("/dashboard"), "today");
     assert.equal(guidePageForPath("/dashboard/bookings"), "bookings");
     assert.equal(guidePageForPath("/dashboard/bookings/baru"), "bookings");
@@ -52,6 +52,7 @@ describe("guidePageForPath", () => {
     assert.equal(guidePageForPath("/dashboard/pesanan-meja/cetak"), "table_orders");
     assert.equal(guidePageForPath("/dashboard/lapangan"), "courts");
     assert.equal(guidePageForPath("/dashboard/jadwal"), "schedule");
+    assert.equal(guidePageForPath("/dashboard/demo"), "demo");
     assert.equal(guidePageForPath("/dashboard/servicesx"), null);
     assert.equal(guidePageForPath("/onboarding"), null);
   });

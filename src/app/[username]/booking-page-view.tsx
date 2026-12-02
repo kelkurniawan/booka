@@ -40,7 +40,7 @@ export type BookingPageViewProps = {
   merchant: Pick<
     Merchant,
     "id" | "full_name" | "bio" | "avatar_url" | "subscription_tier"
-  > & { username: string };
+  > & { username: string; is_demo?: boolean };
   theme: ResolvedTheme;
   services: Service[];
   mediaByService: Record<string, ServiceMedia[]>;
@@ -92,7 +92,7 @@ export function BookingPageView({
     (availability.length > 0 || staff.some((member) => member.availability.length > 0));
 
   return (
-    <BookingPageShell theme={theme}>
+    <BookingPageShell theme={theme} demo={merchant.is_demo === true}>
       <BookingProfileHeader
         name={name}
         bio={merchant.bio}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { DemoRibbon } from "@/components/booking-page/demo-ribbon";
 import { InvoiceA4 } from "@/components/invoice/invoice-a4";
 import { PrintToolbar } from "@/components/invoice/print-toolbar";
 import { Receipt } from "@/components/invoice/receipt";
@@ -40,7 +41,10 @@ export default async function CustomerInvoicePage({
   }
   if (!booking) notFound();
 
-  const doc = await loadBookingInvoiceDoc(admin, booking);
+  const [doc, merchant] = await Promise.all([
+    loadBookingInvoiceDoc(admin, booking),
+    admin.from("merchants").select("is_demo").eq("id", booking.merchant_id).maybeSingle(),
+  ]);
   // BK104: dibatalkan sebelum dibayar, tidak ada dokumen.
   if (!doc) notFound();
 
@@ -48,6 +52,10 @@ export default async function CustomerInvoicePage({
   const format = parseInvoiceFormat(raw);
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-[826px] flex-col gap-4 bg-white p-4 text-neutral-950 print:p-0">
+      {/* Pita demo hanya di layar, tidak ikut tercetak. Galat baca: tanpa pita. */}
+      <div className="print:hidden">
+        <DemoRibbon isDemo={merchant.data?.is_demo ?? false} />
+      </div>
       <PrintToolbar
         format={format}
         basePath={ROUTES.bookingInvoice(token)}

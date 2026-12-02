@@ -8,13 +8,15 @@ import { serverEnv } from "@/lib/env/server";
 import { getAdapter, recordChargeRejection, recordChargeSuccess } from "@/lib/payments";
 import { chargeFailureMessage } from "@/lib/payments/charge-booking";
 import { loadMerchantCredential, type MerchantCredential } from "@/lib/payments/credentials";
-import { assertChargeAllowed } from "@/lib/payments/environment";
+import { merchantIsDemo } from "@/lib/demo/role";
+import { assertChargeAllowed, paymentsLiveOnly } from "@/lib/payments/environment";
 import { ChargeRejectedError, isChannelInactive } from "@/lib/payments/errors";
 import { availableMethods, isPaymentMethod, type PaymentMethod } from "@/lib/payments/methods";
 import type { Charge, PaymentDisplay } from "@/lib/payments/types";
 import { toPaymentDisplay } from "@/lib/payments/payment-view";
 import { isDeliverableWebhookUrl, paymentWebhookUrl } from "@/lib/payments/webhook-url";
 import { ROUTES } from "@/lib/routes";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, PaymentProvider } from "@/types/database";
 
 export type PaymentView = {
@@ -35,10 +37,19 @@ type Admin = SupabaseClient<Database>;
 type Deps = {
   getAdapter: typeof getAdapter;
   loadMerchantCredential: typeof loadMerchantCredential;
+  /** Akun demo boleh sandbox di produksi; gagal tertutup (false) bila tak terbaca. */
+  isDemoMerchant: (merchantId: string) => Promise<boolean>;
+  /** Env untuk aturan sandbox (BK108); bawaan process.env. */
+  env?: Record<string, string | undefined>;
   /** Tugas setelah respons terkirim (`after()`). */
   schedule: (task: () => unknown) => void;
 };
-const realDeps: Deps = { getAdapter, loadMerchantCredential, schedule: (task) => after(task) };
+const realDeps: Deps = {
+  getAdapter,
+  loadMerchantCredential,
+  isDemoMerchant: (id) => merchantIsDemo(createAdminClient(), id),
+  schedule: (task) => after(task),
+};
 
 /** Galat RPC (BK109 sampai BK113, 55P03 jadi BUSY) atau galat tak dikenal (500). */
 function failure(code: string | null | undefined): StartPaymentResult {
@@ -142,7 +153,7 @@ export async function startBookingPayment(
     // Race langka: koneksi dicabut tepat setelah findChargeProvider.
     if (!loaded) throw new Error("Kredensial payment gateway tidak ditemukan");
     // Sebelum panggilan gateway apa pun (BK108).
-    assertChargeAllowed(provider, loaded);
+    assertChargeAllowed(provider, loaded, paymentsLiveOnly(deps.env ?? process.env, await deps.isDemoMerchant(merchantId)));
     cred = loaded;
 
     const appUrl = serverEnv().appUrl;

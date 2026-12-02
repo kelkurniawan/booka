@@ -29,6 +29,14 @@ test("paymentsLiveOnly: hanya produksi Vercel tanpa ALLOW_SANDBOX_PAYMENTS", () 
   assert.equal(paymentsLiveOnly({}), false);
 });
 
+test("paymentsLiveOnly: merchant demo boleh sandbox di produksi, merchant biasa tidak", () => {
+  assert.equal(paymentsLiveOnly({ VERCEL_ENV: "production" }, true), false);
+  assert.equal(paymentsLiveOnly({ VERCEL_ENV: "production" }, false), true);
+  assert.equal(paymentsLiveOnly({ VERCEL_ENV: "production" }), true);
+  assert.equal(paymentsLiveOnly({ VERCEL_ENV: "production", ALLOW_SANDBOX_PAYMENTS: "true" }, false), false);
+  assert.equal(paymentsLiveOnly({ VERCEL_ENV: "preview" }, false), false);
+});
+
 test("validateKeyEnvironment: live menolak sandbox (BK108), luar produksi boleh", () => {
   assert.equal(validateKeyEnvironment("MIDTRANS", "SB-Mid-server-abc", "SANDBOX", true), SANDBOX_BLOCKED_MESSAGE);
   assert.equal(validateKeyEnvironment("MIDTRANS", "SB-Mid-server-abc", "PRODUCTION", true), SANDBOX_BLOCKED_MESSAGE);

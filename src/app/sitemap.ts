@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { INDUSTRIES } from "@/lib/marketing/industries";
 import { ROUTES } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
+import { sitemapUsernames } from "@/lib/sitemap-merchants";
 import { createPublicClient } from "@/lib/supabase/server";
 
 /** Daftar merchant cukup diperbarui per jam; mesin pencari tidak lebih cepat dari itu. */
@@ -31,20 +32,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const { data, error } = await createPublicClient()
-      .from("merchants")
-      // Hanya `username`: anon tidak punya grant atas `updated_at`, dan
-      // memperlebar grant demi `lastModified` tidak sepadan.
-      .select("username")
-      .not("username", "is", null)
-      .limit(45000);
-
-    if (error) throw error;
-
-    for (const merchant of data ?? []) {
-      if (!merchant.username) continue;
+    for (const username of await sitemapUsernames(createPublicClient())) {
       entries.push({
-        url: url(ROUTES.merchantPage(merchant.username)),
+        url: url(ROUTES.merchantPage(username)),
         changeFrequency: "weekly",
         priority: 0.8,
       });

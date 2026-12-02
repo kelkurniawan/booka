@@ -31,6 +31,7 @@ type SettingsRow = Pick<
 
 type MerchantRow = {
   subscription_tier: SubscriptionTier;
+  is_demo: boolean;
   merchant_themes?: MerchantTheme | MerchantTheme[] | null;
 };
 
@@ -56,7 +57,7 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
   const [merchantRes, settingsRes, prefsRes, pushRes] = await Promise.all([
     admin
       .from("merchants")
-      .select("subscription_tier, merchant_themes(*)")
+      .select("subscription_tier, is_demo, merchant_themes(*)")
       .eq("id", booking.merchant_id)
       .maybeSingle<MerchantRow>(),
     admin
@@ -100,7 +101,7 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
     (settings.reminder_whatsapp || settings.reminder_email || settings.reminder_push);
   if (!available) {
     return (
-      <BookingPageShell theme={theme}>
+      <BookingPageShell theme={theme} demo={merchant.is_demo}>
         <section className="border-border bg-card flex flex-col gap-4 rounded-[var(--radius)] border p-4">
           <h1 className="text-lg font-semibold text-balance">Pengingat tidak tersedia untuk booking ini.</h1>
           <Button asChild className="min-h-11 w-full">
@@ -112,7 +113,7 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
   }
 
   return (
-    <BookingPageShell theme={theme}>
+    <BookingPageShell theme={theme} demo={merchant.is_demo}>
       <ReminderForm
         token={token}
         vapidPublicKey={clientEnv().vapidPublicKey}

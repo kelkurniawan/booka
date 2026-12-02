@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { serverEnv } from "@/lib/env/server";
 import { ROUTES } from "@/lib/routes";
+import { placeholderSkip } from "@/lib/demo/placeholder";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type {
   Booking,
@@ -76,8 +77,10 @@ type BookingRow = Pick<
 >;
 type MerchantRow = Pick<
   Merchant,
-  "id" | "full_name" | "username" | "whatsapp_number" | "subscription_tier"
+  "id" | "full_name" | "username" | "whatsapp_number" | "subscription_tier" | "demo_role"
 >;
+
+const MERCHANT_COLUMNS = "id, full_name, username, whatsapp_number, subscription_tier, demo_role";
 
 const BOOKING_COLUMNS =
   "id, merchant_id, service_name, service_price, start_datetime, end_datetime, customer_name, customer_whatsapp, access_token, staff_name, court_name, party_size, table_label, customer_note, status, expires_at, amount_due_now, amount_due_on_site, paid_on_site_at, cancel_reason, source";
@@ -198,7 +201,7 @@ export async function notifyBookingPaid(bookingId: string): Promise<void> {
 
     const { data: merchant } = await admin
       .from("merchants")
-      .select("id, full_name, username, whatsapp_number, subscription_tier")
+      .select(MERCHANT_COLUMNS)
       .eq("id", booking.merchant_id)
       .maybeSingle();
     if (!merchant) return;
@@ -213,6 +216,8 @@ export async function notifyBookingPaid(bookingId: string): Promise<void> {
         const { data: authUser } = await admin.auth.admin.getUserById(booking.merchant_id);
         const to = authUser.user?.email;
         if (!to) return { skipped: "Merchant tidak punya email" };
+        const skip = placeholderSkip(merchant.demo_role, { email: to });
+        if (skip) return skip;
         return sendEmail(email, to, merchantPaidEmail(data));
       }),
       deliver(admin, booking, "BOOKING_PAID_MERCHANT", "WHATSAPP", async () => {
@@ -222,6 +227,8 @@ export async function notifyBookingPaid(bookingId: string): Promise<void> {
       }),
       deliver(admin, booking, "BOOKING_PAID_CUSTOMER", "WHATSAPP", async () => {
         if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
+        const skip = placeholderSkip(merchant.demo_role, { whatsapp: booking.customer_whatsapp });
+        if (skip) return skip;
         return sendWhatsapp(whatsapp, booking.customer_whatsapp, customerPaidWhatsapp(data));
       }),
     ]);
@@ -236,7 +243,7 @@ async function loadForNotify(bookingId: string) {
   if (!booking) return null;
   const { data: merchant } = await admin
     .from("merchants")
-    .select("id, full_name, username, whatsapp_number, subscription_tier")
+    .select(MERCHANT_COLUMNS)
     .eq("id", booking.merchant_id)
     .maybeSingle();
   if (!merchant) return null;
@@ -258,6 +265,8 @@ function toMerchant(
       const { data: authUser } = await admin.auth.admin.getUserById(booking.merchant_id);
       const to = authUser.user?.email;
       if (!to) return { skipped: "Merchant tidak punya email" };
+      const skip = placeholderSkip(ctx.merchant.demo_role, { email: to });
+      if (skip) return skip;
       return sendEmail(email, to, emailMessage(data));
     }),
     deliver(admin, booking, kind, "WHATSAPP", async () => {
@@ -273,9 +282,11 @@ function toCustomer(
   kind: NotificationKind,
   message: (d: BookingMessageData) => string,
 ) {
-  const { admin, booking, data, whatsapp } = ctx;
+  const { admin, booking, merchant, data, whatsapp } = ctx;
   return deliver(admin, booking, kind, "WHATSAPP", async () => {
     if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
+    const skip = placeholderSkip(merchant.demo_role, { whatsapp: booking.customer_whatsapp });
+    if (skip) return skip;
     return sendWhatsapp(whatsapp, booking.customer_whatsapp, message(data));
   });
 }
@@ -369,7 +380,7 @@ async function loadWindow(admin: Admin, offset: ReminderOffset, now: Date) {
   const [merchants, settings, prefs, subs] = await Promise.all([
     admin
       .from("merchants")
-      .select("id, full_name, username, whatsapp_number, subscription_tier")
+      .select(MERCHANT_COLUMNS)
       .in("id", merchantIds)
       .in("subscription_tier", REMINDER_TIERS),
     admin
@@ -475,6 +486,8 @@ export async function sendReminders(
         if (channel === "WHATSAPP") {
           await deliver(admin, booking, kind, channel, async () => {
             if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
+            const skip = placeholderSkip(merchant.demo_role, { whatsapp: booking.customer_whatsapp });
+            if (skip) return skip;
             const result = await sendWhatsapp(
               whatsapp,
               booking.customer_whatsapp,
@@ -487,6 +500,8 @@ export async function sendReminders(
           await deliver(admin, booking, kind, channel, async () => {
             if (!email) return { skipped: "Email belum dikonfigurasi" };
             if (!to) return { skipped: "Pelanggan tidak punya email" };
+            const skip = placeholderSkip(merchant.demo_role, { email: to });
+            if (skip) return skip;
             return sendEmail(email, to, customerReminderEmail(data, offset));
           });
         } else {

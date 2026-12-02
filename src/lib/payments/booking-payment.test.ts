@@ -51,6 +51,9 @@ function setup(opts: {
   complete?: () => FakeResult;
   charge?: (p: ChargeParams) => Promise<unknown>;
   cancel?: (p: CancelParams) => Promise<"CANCELLED" | "UNSUPPORTED">;
+  environment?: "SANDBOX" | "PRODUCTION";
+  isDemo?: (merchantId: string) => boolean;
+  env?: Record<string, string | undefined>;
 } = {}) {
   const f = fakeClient(
     { payment_connections: { data: null } },
@@ -77,7 +80,9 @@ function setup(opts: {
   };
   const deps = {
     getAdapter: () => adapter as never,
-    loadMerchantCredential: async () => ({ environment: "PRODUCTION" as const, credential: "Mid-server-x", webhookToken: null }),
+    loadMerchantCredential: async () => ({ environment: opts.environment ?? ("PRODUCTION" as const), credential: "Mid-server-x", webhookToken: null }),
+    isDemoMerchant: async (id: string) => opts.isDemo?.(id) ?? false,
+    env: opts.env,
     schedule: (t: () => unknown) => void tasks.push(t),
   };
   const run = (over: Partial<typeof input> = {}) =>
@@ -295,4 +300,18 @@ test("chargeFailureMessage: QRIS tidak berubah, metode lain memakai labelnya", a
   assert.match(chargeFailureMessage(rejected), /pembayaran QRIS saat ini/);
   assert.match(chargeFailureMessage(rejected, "ovo"), /pembayaran OVO saat ini/);
   assert.equal(chargeFailureMessage(new Error("x"), "ovo"), "Gagal membuat kode pembayaran, silakan coba lagi.");
+});
+
+test("produksi + koneksi SANDBOX: merchant biasa ditolak (BK108) tanpa createCharge, merchant demo menagih", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const env = { VERCEL_ENV: "production" };
+  const regular = setup({ environment: "SANDBOX", env, isDemo: () => false });
+  const blocked = await regular.run();
+  assert.equal(blocked.ok, false);
+  assert.match(!blocked.ok ? blocked.message : "", /belum bisa menerima pembayaran/);
+  assert.equal(regular.charges.length, 0);
+
+  const demo = setup({ environment: "SANDBOX", env, isDemo: (id) => id === input.merchantId });
+  assert.equal((await demo.run()).ok, true);
+  assert.equal(demo.charges.length, 1);
 });

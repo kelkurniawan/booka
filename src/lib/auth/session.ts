@@ -29,7 +29,7 @@ export type SessionUser = { id: string; email: string };
 /** Kolom merchant yang dibutuhkan layout + page dashboard. */
 export type SessionMerchant = Pick<
   Merchant,
-  "full_name" | "avatar_url" | "subscription_tier"
+  "full_name" | "avatar_url" | "subscription_tier" | "demo_role" | "demo_sector"
 > & { username: string };
 
 /**
@@ -110,7 +110,7 @@ export const requireMerchant = cache(
     const supabase = await createClient();
     const { data: merchant, error } = await supabase
       .from("merchants")
-      .select("username, full_name, avatar_url, subscription_tier")
+      .select("username, full_name, avatar_url, subscription_tier, demo_role, demo_sector")
       .eq("id", user.id)
       .maybeSingle();
 

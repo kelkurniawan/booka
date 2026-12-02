@@ -57,6 +57,7 @@ type MerchantInfo = {
   whatsapp_number: string | null;
   full_name: string | null;
   subscription_tier: SubscriptionTier;
+  is_demo: boolean;
   merchant_themes?: MerchantTheme | MerchantTheme[] | null;
 };
 
@@ -96,7 +97,7 @@ const getBookingPageData = cache(async (token: string) => {
 
   const { data: merchant, error: merchantError } = await admin
     .from("merchants")
-    .select("username, whatsapp_number, full_name, subscription_tier, merchant_themes(*)")
+    .select("username, whatsapp_number, full_name, subscription_tier, is_demo, merchant_themes(*)")
     .eq("id", booking.merchant_id)
     .maybeSingle<MerchantInfo>();
 
@@ -259,6 +260,7 @@ export default async function BookingStatusPage({
       booking={booking}
       merchantName={merchantName}
       merchantUsername={merchant.username}
+      isDemo={merchant.is_demo}
       theme={theme}
       isExpiredPending={isExpiredPending}
       code={code}
