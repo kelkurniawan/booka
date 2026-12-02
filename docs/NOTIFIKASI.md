@@ -78,25 +78,26 @@ murah mana pun juga bisa. Pasang Docker di sana.
 Salin folder `deploy/whatsapp-gateway/` ke VPS, lalu:
 
 ```bash
-cp .env.example .env   # isi WAHA_API_KEY (openssl rand -hex 24) dan kata sandi
+cp .env.example .env   # isi WAHA_API_KEY (openssl rand -hex 24), kata sandi, token tunnel
 docker compose up -d
 ```
 
 ### 3. HTTPS tanpa membuka port: Cloudflare Tunnel (gratis)
 
 Vercel memanggil gateway lewat internet, dan API key ikut dalam header —
-jadi wajib HTTPS. Cara termudah tanpa sertifikat dan tanpa membuka port:
+jadi wajib HTTPS. `cloudflared` sudah ada di `compose.yaml`, jadi cukup:
 
-```bash
-# di VPS, setelah login ke akun Cloudflare yang mengelola domain Anda
-cloudflared tunnel login
-cloudflared tunnel create booka-wa
-cloudflared tunnel route dns booka-wa wa.domainanda.id
-cloudflared tunnel run --url http://localhost:3000 booka-wa
-```
+1. Di Cloudflare Zero Trust: **Networks → Tunnels → Create a tunnel**, tipe
+   **Cloudflared**. Salin token tunnel-nya.
+2. Tambahkan **public hostname**: `wa.domainanda.id` → service
+   `http://waha:3000`.
+3. Tempel token ke `CLOUDFLARE_TUNNEL_TOKEN` di `.env`, lalu
+   `docker compose up -d`.
 
-Jalankan `cloudflared` sebagai service supaya ikut menyala saat VPS reboot.
-Setelah tunnel jalan, port 3000 di firewall VPS boleh ditutup.
+Port 3000 tidak pernah dibuka: tidak dipublikasikan ke host, hanya
+`cloudflared` yang menjangkau WAHA lewat jaringan compose. Kalau kata sandi
+dashboard terasa kurang, lindungi `wa.domainanda.id/dashboard` dengan
+Cloudflare Access (gratis sampai 50 pengguna).
 
 ### 4. Hubungkan nomor
 

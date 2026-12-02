@@ -4,17 +4,20 @@
 # 24 jam (Vercel tidak bisa menahan sesi WhatsApp). Panduan lengkap:
 # docs/NOTIFIKASI.md bagian "WhatsApp".
 #
-#   cp .env.example .env    # isi WAHA_API_KEY dan kata sandi dashboard
+#   cp .env.example .env    # isi WAHA_API_KEY, kata sandi, dan token tunnel
 #   docker compose up -d
 #
-# Lalu buka http://IP-VPS:3000/dashboard, login, dan scan QR sesi "default"
-# dengan nomor WhatsApp khusus Marky (JANGAN nomor pribadi).
+# Tunnel dibuat di Cloudflare Zero Trust (Networks -> Tunnels -> Create, tipe
+# Cloudflared), lalu public hostname wa.<domain> -> service http://waha:3000.
+# Port 3000 TIDAK dipublikasikan ke host: hanya cloudflared yang menjangkau
+# WAHA lewat jaringan compose.
+#
+# Image WAHA memakai varian ARM (Oracle Always Free Ampere). Di VPS x86 ganti
+# ke devlikeapro/waha:noweb-2026.11.1.
 services:
   waha:
-    image: devlikeapro/waha:latest
+    image: devlikeapro/waha:noweb-arm-2026.11.1
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     env_file: .env
     environment:
       WHATSAPP_DEFAULT_ENGINE: NOWEB
@@ -22,6 +25,15 @@ services:
       WHATSAPP_RESTART_ALL_SESSIONS: "True"
     volumes:
       - waha_sessions:/app/.sessions
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - waha
 
 volumes:
   waha_sessions:
