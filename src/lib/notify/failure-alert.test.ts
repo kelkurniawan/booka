@@ -41,3 +41,13 @@ test("push gagal tidak dilaporkan: langganan mati (410) itu keadaan HP pelanggan
   reportSendFailure({ channel: "PUSH", kind: "REMINDER_CUSTOMER", reason: "push: HTTP 410" }, capture);
   assert.equal(calls.length, 0);
 });
+
+test("nomor dan email di reason penyedia disamarkan, kode HTTP tetap", () => {
+  const { calls, capture } = recorder();
+  reportSendFailure(
+    { channel: "WHATSAPP", kind: "BOOKING_PAID_CUSTOMER", reason: "fonnte: invalid target 6281234567890 / a.b@x.id HTTP 400" },
+    capture,
+  );
+  assert.equal(calls[0].context.tags.reason, "fonnte: invalid target [angka] / [email] HTTP 400");
+  assert.equal(calls[0].context.tags.provider, "fonnte");
+});
