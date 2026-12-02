@@ -1,0 +1,36 @@
+{
+  "title": "Jam kerja",
+  "description": "Rentang jam per hari yang tersedia untuk dipesan. Rentang yang tumpang tindih pada hari yang sama tidak diperbolehkan.",
+  "days": {
+    "mon": "Senin",
+    "tue": "Selasa",
+    "wed": "Rabu",
+    "thu": "Kamis",
+    "fri": "Jumat",
+    "sat": "Sabtu",
+    "sun": "Minggu"
+  },
+  "copyToWeekdays": "Salin ke semua hari kerja",
+  "empty": "Belum ada jam kerja.",
+  "startLabel": "Jam mulai",
+  "endLabel": "Jam selesai",
+  "to": "sampai",
+  "slot": "{start} sampai {end}",
+  "addAria": "Tambah jam kerja",
+  "removeAria": "Hapus jam kerja",
+  "removeFailed": "Gagal menghapus jam kerja.",
+  "listSeparator": ", ",
+  "errors": {
+    "checkAgain": "Periksa kembali isian Anda",
+    "overlap": "Rentang jam ini tumpang tindih dengan rentang yang sudah ada di hari itu.",
+    "saveFailed": "Gagal menyimpan jam kerja. Coba lagi.",
+    "deleteFailed": "Gagal menghapus jam kerja. Coba lagi.",
+    "readFailed": "Gagal membaca jam kerja hari ini. Coba lagi.",
+    "nothingToCopy": "Belum ada rentang jam pada hari ini untuk disalin.",
+    "copyPartial": "Disalin ke {copied}, tapi gagal menyalin ke {failed}. Coba lagi untuk hari yang tersisa.",
+    "copyFailed": "Gagal menyalin jam kerja. Coba lagi.",
+    "allOverlap": "Semua hari kerja lain sudah punya rentang jam yang tumpang tindih.",
+    "copiedSkipped": "Disalin, tapi {days} dilewati karena tumpang tindih.",
+    "copied": "Jam kerja disalin ke semua hari kerja."
+  }
+}

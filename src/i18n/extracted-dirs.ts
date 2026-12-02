@@ -16,4 +16,7 @@ export const EXTRACTED_DIRS: string[] = [
   "src/components/schedule",
   "src/components/booking",
   "src/components/invoice",
+  "src/app/dashboard/services",
+  "src/app/dashboard/availability",
+  "src/app/dashboard/staf",
 ];

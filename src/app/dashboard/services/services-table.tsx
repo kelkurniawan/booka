@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDuration, formatRupiah } from "@/lib/format";
+import { formatRupiah } from "@/lib/format";
 import { removeMedia } from "@/lib/media/upload";
 import type { Service, ServiceMedia, SubscriptionTier, TableMode } from "@/types/database";
 
@@ -39,6 +40,7 @@ import { deleteService, toggleServiceActive } from "./actions";
 import { paymentLabel } from "@/lib/booking/payment-mode";
 import type { ServicePaymentSettings } from "./payment-mode-field";
 import type { CourtFormData } from "./court-data";
+import { formatDurationT } from "./duration";
 import { ServiceFormDialog } from "./service-form-dialog";
 
 export function ServicesTable({
@@ -58,15 +60,16 @@ export function ServicesTable({
   tableMode: TableMode;
   courtData: CourtFormData;
 }) {
+  const t = useTranslations("services");
   return (
     <div className="overflow-hidden rounded-xl border" data-tour="service-list">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Layanan</TableHead>
-            <TableHead>Harga</TableHead>
-            <TableHead>Durasi</TableHead>
-            <TableHead>Aktif</TableHead>
+            <TableHead>{t("title")}</TableHead>
+            <TableHead>{t("table.price")}</TableHead>
+            <TableHead>{t("table.duration")}</TableHead>
+            <TableHead>{t("table.active")}</TableHead>
             <TableHead className="w-10" />
           </TableRow>
         </TableHeader>
@@ -106,6 +109,8 @@ function ServiceRow({
   tableMode: TableMode;
   courtData: CourtFormData;
 }) {
+  const t = useTranslations("services");
+  const common = useTranslations("common");
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [togglePending, startToggle] = useTransition();
@@ -115,7 +120,7 @@ function ServiceRow({
     startToggle(async () => {
       const result = await toggleServiceActive(service.id, checked);
       if (!result.ok) {
-        toast.error(result.message ?? "Gagal mengubah status layanan.");
+        toast.error(result.message ?? t("table.toggleFailed"));
       }
     });
   }
@@ -130,10 +135,10 @@ function ServiceRow({
         if (result.paths && result.paths.length > 0) {
           await removeMedia(result.paths);
         }
-        toast.success("Layanan dihapus");
+        toast.success(t("table.deleted"));
         setDeleteOpen(false);
       } else {
-        toast.error(result.message ?? "Gagal menghapus layanan.");
+        toast.error(result.message ?? t("table.deleteFailed"));
       }
     });
   }
@@ -150,17 +155,17 @@ function ServiceRow({
           ) : null}
           {service.party_min != null && service.party_max != null ? (
             <p className="text-muted-foreground text-xs">
-              {service.party_min} sampai {service.party_max} orang
+              {t("table.partySize", { min: service.party_min, max: service.party_max })}
             </p>
           ) : null}
         </TableCell>
         <TableCell className="whitespace-nowrap">
           {formatRupiah(service.price)}
-          {service.court_unit_minutes != null ? "/jam" : ""}
+          {service.court_unit_minutes != null ? t("table.perHour") : ""}
           <div className="text-muted-foreground text-xs">{paymentLabel(service, settings)}</div>
         </TableCell>
         <TableCell className="whitespace-nowrap">
-          {formatDuration(service.duration_minutes)}
+          {formatDurationT(t, service.duration_minutes)}
         </TableCell>
         <TableCell>
           <div className="flex items-center gap-2">
@@ -168,9 +173,9 @@ function ServiceRow({
               checked={service.is_active}
               disabled={togglePending}
               onCheckedChange={handleToggle}
-              aria-label={service.is_active ? "Nonaktifkan layanan" : "Aktifkan layanan"}
+              aria-label={service.is_active ? t("table.deactivate") : t("table.activate")}
             />
-            {!service.is_active ? <Badge variant="secondary">Nonaktif</Badge> : null}
+            {!service.is_active ? <Badge variant="secondary">{t("table.inactive")}</Badge> : null}
           </div>
         </TableCell>
         <TableCell>
@@ -178,7 +183,7 @@ function ServiceRow({
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon-sm">
                 <MoreHorizontal />
-                <span className="sr-only">Menu layanan</span>
+                <span className="sr-only">{t("table.menu")}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -191,7 +196,7 @@ function ServiceRow({
                   setEditOpen(true);
                 }}
               >
-                Ubah
+                {common("actions.edit")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -201,7 +206,7 @@ function ServiceRow({
                   setDeleteOpen(true);
                 }}
               >
-                Hapus
+                {common("actions.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -223,11 +228,8 @@ function ServiceRow({
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Hapus &quot;{service.name}&quot;?</DialogTitle>
-            <DialogDescription>
-              Layanan ini akan hilang dari halaman booking Anda. Booking yang sudah ada
-              tidak terpengaruh.
-            </DialogDescription>
+            <DialogTitle>{t("table.deleteTitle", { name: service.name })}</DialogTitle>
+            <DialogDescription>{t("table.deleteDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
@@ -235,11 +237,11 @@ function ServiceRow({
               onClick={() => setDeleteOpen(false)}
               disabled={deletePending}
             >
-              Batal
+              {common("actions.cancel")}
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={deletePending}>
               {deletePending ? <Spinner /> : null}
-              Hapus layanan
+              {t("table.deleteConfirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

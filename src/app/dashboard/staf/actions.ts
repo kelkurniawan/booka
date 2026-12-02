@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { PESAN_PATH_TIDAK_VALID } from "@/lib/media/path";
 import { clipPosterPath, isStaffPhotoPath } from "@/lib/media/staff-paths";
@@ -34,6 +35,7 @@ function done(): StaffActionResult {
 }
 
 export async function createStaff(name: string): Promise<StaffActionResult> {
+  const t = await getTranslations("staff");
   const parsed = staffNameSchema.safeParse(name);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
@@ -49,10 +51,10 @@ export async function createStaff(name: string): Promise<StaffActionResult> {
 
   if (error) {
     // Kode dari trigger enforce_staff_limit (migration 20261005180027).
-    if (error.code === "BK010") return { ok: false, message: "Fitur staf khusus paket Studio." };
-    if (error.code === "BK011") return { ok: false, message: "Maksimal 20 staf." };
+    if (error.code === "BK010") return { ok: false, message: t("errors.studioOnly") };
+    if (error.code === "BK011") return { ok: false, message: t("errors.maxStaff") };
     console.error("[staf] gagal menambah staf", { userId, error });
-    return { ok: false, message: "Gagal menambah staf. Coba lagi." };
+    return { ok: false, message: t("errors.addFailed") };
   }
   return done();
 }
@@ -61,6 +63,7 @@ export async function updateStaff(
   id: string,
   changes: { name?: string; is_active?: boolean },
 ): Promise<StaffActionResult> {
+  const t = await getTranslations("staff");
   const update: { name?: string; is_active?: boolean } = {};
   if (changes.name !== undefined) {
     const parsed = staffNameSchema.safeParse(changes.name);
@@ -73,7 +76,7 @@ export async function updateStaff(
   const { error } = await supabase.from("staff").update(update).eq("id", id).eq("merchant_id", userId);
   if (error) {
     console.error("[staf] gagal mengubah staf", { userId, error });
-    return { ok: false, message: "Gagal menyimpan perubahan. Coba lagi." };
+    return { ok: false, message: t("errors.saveFailed") };
   }
   return done();
 }
@@ -95,6 +98,7 @@ async function removeFiles(userId: string, paths: string[]) {
 }
 
 export async function deleteStaff(id: string): Promise<StaffActionResult> {
+  const t = await getTranslations("staff");
   const { supabase, userId } = await sessionClient();
   const { data: lama } = await supabase
     .from("staff")
@@ -108,11 +112,11 @@ export async function deleteStaff(id: string): Promise<StaffActionResult> {
     if (error.code === "23503") {
       return {
         ok: false,
-        message: "Staf ini punya riwayat booking. Nonaktifkan saja supaya tidak bisa dipesan lagi.",
+        message: t("errors.hasHistory"),
       };
     }
     console.error("[staf] gagal menghapus staf", { userId, error });
-    return { ok: false, message: "Gagal menghapus staf. Coba lagi." };
+    return { ok: false, message: t("errors.deleteFailed") };
   }
   if (lama) await removeFiles(userId, staffFiles(lama));
   return done();
@@ -122,6 +126,7 @@ export async function updateStaffProfile(
   id: string,
   input: StaffProfileInput,
 ): Promise<StaffActionResult> {
+  const t = await getTranslations("staff");
   const parsed = staffProfileSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
@@ -136,15 +141,16 @@ export async function updateStaffProfile(
     .eq("id", id)
     .eq("merchant_id", userId);
   if (error) {
-    if (error.code === "23514") return { ok: false, message: "Profil tidak valid. Periksa isiannya." };
+    if (error.code === "23514") return { ok: false, message: t("errors.profileInvalid") };
     console.error("[staf] gagal menyimpan profil", { userId, error });
-    return { ok: false, message: "Gagal menyimpan profil. Coba lagi." };
+    return { ok: false, message: t("errors.profileSaveFailed") };
   }
   return done();
 }
 
 /** Mengosongkan motion_path (admin, difilter merchant_id) lalu menghapus MP4 dan posternya. */
 export async function removeStaffClip(id: string): Promise<StaffActionResult> {
+  const t = await getTranslations("staff");
   const { supabase, userId } = await sessionClient();
   const { data: lama } = await supabase
     .from("staff")
@@ -162,7 +168,7 @@ export async function removeStaffClip(id: string): Promise<StaffActionResult> {
     .eq("merchant_id", userId);
   if (error) {
     console.error("[staf] gagal menghapus klip", { userId, error });
-    return { ok: false, message: "Gagal menghapus klip. Coba lagi." };
+    return { ok: false, message: t("errors.clipDeleteFailed") };
   }
   await removeFiles(userId, staffFiles({ photo_path: null, motion_path: lama.motion_path }));
   return done();
@@ -170,6 +176,7 @@ export async function removeStaffClip(id: string): Promise<StaffActionResult> {
 
 /** Daftar kosong = staf kembali mengikuti jam kerja usaha. */
 export async function saveStaffHours(id: string, rows: StaffHoursInput): Promise<StaffActionResult> {
+  const t = await getTranslations("staff");
   const parsed = staffHoursSchema.safeParse(rows);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
@@ -180,7 +187,7 @@ export async function saveStaffHours(id: string, rows: StaffHoursInput): Promise
   });
   if (error) {
     console.error("[staf] gagal menyimpan jam kerja staf", { userId, error });
-    return { ok: false, message: "Gagal menyimpan jam kerja. Coba lagi." };
+    return { ok: false, message: t("errors.hoursSaveFailed") };
   }
   return done();
 }

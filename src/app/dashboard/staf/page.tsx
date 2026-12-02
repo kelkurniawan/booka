@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Users } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -20,30 +21,30 @@ import { createClient } from "@/lib/supabase/server";
 
 import { StaffManager } from "./staff-manager";
 
-export const metadata: Metadata = { title: "Staf" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("staff");
+  return { title: t("title") };
+}
 
 export default async function StaffPage() {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("staff");
 
   if (merchant.subscription_tier !== "STUDIO") {
     return (
       <>
-        <PageHeader title="Staf" description="Jadwal dan booking terpisah untuk tiap staf." />
+        <PageHeader title={t("title")} description={t("studioOnly.description")} />
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Users />
             </EmptyMedia>
-            <EmptyTitle>Fitur paket Studio</EmptyTitle>
-            <EmptyDescription>
-              Pelanggan bisa memilih staf favoritnya, tiap staf punya jam kerja sendiri, dan dua
-              staf bisa melayani di jam yang sama. Staf yang pernah Anda tambahkan tetap
-              tersimpan dan aktif kembali saat upgrade.
-            </EmptyDescription>
+            <EmptyTitle>{t("studioOnly.title")}</EmptyTitle>
+            <EmptyDescription>{t("studioOnly.body")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href={ROUTES.billing}>Lihat paket Studio</Link>
+              <Link href={ROUTES.billing}>{t("studioOnly.cta")}</Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -71,7 +72,7 @@ export default async function StaffPage() {
       userId: user.id,
       error: staffResult.error ?? hoursResult.error ?? themeResult.error,
     });
-    throw new Error("Gagal memuat data staf.");
+    throw new Error(t("loadFailed"));
   }
 
   const staff = (staffResult.data ?? []).map((member) => ({
@@ -88,8 +89,8 @@ export default async function StaffPage() {
   return (
     <>
       <PageHeader
-        title="Staf"
-        description={'Profil ini tampil di bagian "Dengan siapa?" saat pelanggan memilih jadwal.'}
+        title={t("title")}
+        description={t("description")}
       />
       <StaffManager
         staff={staff}

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ImageUp, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { StaffPicker, type StaffOption } from "@/components/booking-page/staff-picker";
@@ -44,6 +45,8 @@ export type StaffProfileRow = {
   show_motion: boolean;
 };
 
+type StaffT = ReturnType<typeof useTranslations<"staff">>;
+
 type FieldErrors = Partial<Record<"role" | "bio" | "tags", string>>;
 
 type Props = {
@@ -59,21 +62,21 @@ type Props = {
 };
 
 /** Unggah mentah ke bucket privat, lalu route mengubahnya jadi MP4 dan menulis motion_path. */
-async function sendClip(file: File, merchantId: string, staffId: string): Promise<string> {
+async function sendClip(file: File, merchantId: string, staffId: string, t: StaffT): Promise<string> {
   const ext = clipUploadExtension(file.type);
-  if (!ext) throw new Error("Format klip harus GIF, MP4, WebM, atau MOV.");
+  if (!ext) throw new Error(t("profile.clipFormat"));
   const uploadPath = `${merchantId}/${staffId}/${crypto.randomUUID()}.${ext}`;
   const { error } = await createClient()
     .storage.from(CLIP_UPLOAD_BUCKET)
     .upload(uploadPath, file, { contentType: file.type, upsert: false });
-  if (error) throw new Error("Klip gagal diunggah. Coba lagi.");
+  if (error) throw new Error(t("profile.clipUploadFailed"));
 
   const res = await fetch(ROUTES.staffClipApi, {
     method: "POST",
     body: JSON.stringify({ staffId, uploadPath }),
   });
   const body = (await res.json().catch(() => null)) as { motionPath?: string; error?: string } | null;
-  if (!res.ok || !body?.motionPath) throw new Error(body?.error ?? "Klip gagal diproses. Coba lagi.");
+  if (!res.ok || !body?.motionPath) throw new Error(body?.error ?? t("profile.clipProcessFailed"));
   return body.motionPath;
 }
 
@@ -86,6 +89,8 @@ export function StaffProfileDialog({
   onClose,
   initialClip,
 }: Props) {
+  const t = useTranslations("staff");
+  const common = useTranslations("common");
   const [role, setRole] = useState(member.role ?? "");
   const [bio, setBio] = useState(member.bio ?? "");
   const [tags, setTags] = useState(member.tags);
@@ -123,7 +128,7 @@ export function StaffProfileDialog({
       if (draftPhoto) await removeMedia([draftPhoto]);
       setPhotoPath(baru);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Foto gagal diunggah.");
+      toast.error(error instanceof Error ? error.message : t("profile.photoUploadFailed"));
     } finally {
       setPhotoBusy(false);
     }
@@ -140,11 +145,11 @@ export function StaffProfileDialog({
       }
       const galat = validateClipFile(file, duration);
       if (galat) throw new Error(galat);
-      const baru = await sendClip(file, merchantId, member.id);
+      const baru = await sendClip(file, merchantId, member.id, t);
       setMotionPath(baru);
-      toast.success("Klip tersimpan");
+      toast.success(t("profile.clipSaved"));
     } catch (error) {
-      setClipError(error instanceof Error ? error.message : "Klip gagal diproses. Coba lagi.");
+      setClipError(error instanceof Error ? error.message : t("profile.clipProcessFailed"));
     } finally {
       setClipBusy(false);
     }
@@ -188,7 +193,7 @@ export function StaffProfileDialog({
       // Foto lama baru dihapus setelah penggantinya tersimpan.
       if (savedPhoto && savedPhoto !== photoPath) await removeMedia([savedPhoto]);
       setSavedPhoto(photoPath);
-      toast.success("Profil disimpan");
+      toast.success(t("profile.saved"));
       onClose();
     });
   }
@@ -208,18 +213,18 @@ export function StaffProfileDialog({
     <Dialog open onOpenChange={(open) => (open || busy ? null : close())}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Profil {member.name}</DialogTitle>
-          <DialogDescription>Foto dan perkenalan ini tampil saat pelanggan memilih staf.</DialogDescription>
+          <DialogTitle>{t("profile.title", { name: member.name })}</DialogTitle>
+          <DialogDescription>{t("profile.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-5">
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-medium">Foto profil</legend>
-              <p className="text-muted-foreground text-sm">JPG, PNG, atau WebP. Dipotong persegi.</p>
+              <legend className="text-sm font-medium">{t("profile.photoLegend")}</legend>
+              <p className="text-muted-foreground text-sm">{t("profile.photoHint")}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <FilePick
-                  label={photoPath ? "Ganti foto" : "Pilih foto"}
+                  label={photoPath ? t("profile.photoChange") : t("profile.photoPick")}
                   accept="image/jpeg,image/png,image/webp"
                   disabled={busy}
                   busy={photoBusy}
@@ -236,20 +241,18 @@ export function StaffProfileDialog({
                       setPhotoPath(null);
                     }}
                   >
-                    <Trash2 /> Hapus foto
+                    <Trash2 /> {t("profile.photoRemove")}
                   </Button>
                 ) : null}
               </div>
             </fieldset>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-medium">Foto bergerak (opsional)</legend>
-              <p className="text-muted-foreground text-sm">
-                GIF atau video tanpa suara, maks 5 detik, 8 MB. Diubah ke MP4 agar ringan.
-              </p>
+              <legend className="text-sm font-medium">{t("profile.motionLegend")}</legend>
+              <p className="text-muted-foreground text-sm">{t("profile.motionHint")}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <FilePick
-                  label={motionPath ? "Ganti klip" : "Pilih klip"}
+                  label={motionPath ? t("profile.clipChange") : t("profile.clipPick")}
                   accept="image/gif,video/mp4,video/webm,video/quicktime"
                   disabled={busy}
                   busy={false}
@@ -257,13 +260,13 @@ export function StaffProfileDialog({
                 />
                 {motionPath ? (
                   <Button type="button" variant="ghost" className="min-h-11" disabled={busy} onClick={deleteClip}>
-                    <Trash2 /> Hapus klip
+                    <Trash2 /> {t("profile.clipRemove")}
                   </Button>
                 ) : null}
               </div>
               {clipBusy ? (
                 <p role="status" className="flex items-center gap-2 text-sm">
-                  <Spinner /> Mengubah klip ke MP4
+                  <Spinner /> {t("profile.clipConverting")}
                 </p>
               ) : null}
               {clipError ? (
@@ -275,13 +278,13 @@ export function StaffProfileDialog({
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="staf-peran" className="text-sm font-medium">
-                Peran
+                {t("profile.role")}
               </label>
               <Input
                 id="staf-peran"
                 value={role}
                 maxLength={STAFF_PROFILE_LIMITS.roleMax}
-                placeholder="Contoh: Pemilik, MUA"
+                placeholder={t("profile.rolePlaceholder")}
                 aria-invalid={Boolean(errors.role)}
                 aria-describedby={errors.role ? "staf-peran-galat" : undefined}
                 onChange={(event) => setRole(event.target.value)}
@@ -295,7 +298,7 @@ export function StaffProfileDialog({
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="staf-bio" className="text-sm font-medium">
-                Perkenalan singkat
+                {t("profile.bio")}
               </label>
               <Textarea
                 id="staf-bio"
@@ -313,7 +316,7 @@ export function StaffProfileDialog({
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="staf-tag" className="text-sm font-medium">
-                Keahlian
+                {t("profile.tags")}
               </label>
               {tags.length > 0 ? (
                 <ul className="flex flex-wrap gap-2">
@@ -322,9 +325,9 @@ export function StaffProfileDialog({
                       {tag}
                       <button
                         type="button"
-                        aria-label={`Hapus keahlian ${tag}`}
+                        aria-label={t("profile.tagRemoveAria", { tag })}
                         className="focus-visible:ring-ring/50 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3"
-                        onClick={() => setTags((lama) => lama.filter((t) => t !== tag))}
+                        onClick={() => setTags((lama) => lama.filter((x) => x !== tag))}
                       >
                         <X aria-hidden className="size-4" />
                       </button>
@@ -337,7 +340,7 @@ export function StaffProfileDialog({
                   id="staf-tag"
                   value={tagInput}
                   maxLength={STAFF_PROFILE_LIMITS.tagMax}
-                  placeholder="+ Tambah"
+                  placeholder={t("profile.tagPlaceholder")}
                   disabled={tags.length >= STAFF_PROFILE_LIMITS.tagsMax}
                   aria-describedby={errors.tags ? "staf-tag-galat" : undefined}
                   onChange={(event) => setTagInput(event.target.value)}
@@ -349,12 +352,12 @@ export function StaffProfileDialog({
                   }}
                 />
                 <Button type="button" variant="outline" className="min-h-11" onClick={addTag} disabled={!tagInput.trim()}>
-                  Tambah
+                  {t("profile.tagAdd")}
                 </Button>
               </div>
               <p id="staf-tag-galat" className="text-muted-foreground text-sm">
                 {errors.tags ? <span className="text-foreground font-medium">{errors.tags} </span> : null}
-                Maksimal {STAFF_PROFILE_LIMITS.tagsMax} keahlian.
+                {t("profile.tagsMax", { max: STAFF_PROFILE_LIMITS.tagsMax })}
               </p>
             </div>
 
@@ -365,12 +368,12 @@ export function StaffProfileDialog({
                 checked={showMotion}
                 onChange={(event) => setShowMotion(event.target.checked)}
               />
-              Tampilkan foto bergerak di halaman booking
+              {t("profile.showMotion")}
             </label>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium">Yang dilihat pelanggan</h3>
+            <h3 className="text-sm font-medium">{t("profile.preview")}</h3>
             <div style={themeStyle} className="bg-background text-foreground border p-3" aria-live="off">
               {/* todayISO kosong aman: nearest `{}` tidak pernah memakainya. */}
               <StaffPicker
@@ -387,10 +390,10 @@ export function StaffProfileDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={close}>
-            Batal
+            {common("actions.cancel")}
           </Button>
           <Button type="button" className="min-h-11" disabled={busy} onClick={save}>
-            {saving ? <Spinner /> : null} Simpan profil
+            {saving ? <Spinner /> : null} {t("profile.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -35,6 +35,18 @@ export const ALL_DAYS: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 7];
 /** Hari kerja (Senin-Jumat) — target aksi "salin ke semua hari kerja". */
 export const WEEKDAYS: readonly DayOfWeek[] = [1, 2, 3, 4, 5];
 
+/** Kunci katalog `availability.days` per nomor hari. */
+export const DAY_KEYS: Record<DayOfWeek, "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"> = {
+  1: "mon",
+  2: "tue",
+  3: "wed",
+  4: "thu",
+  5: "fri",
+  6: "sat",
+  7: "sun",
+};
+
+/** Label Indonesia tetap, masih dipakai onboarding sampai area itu diterjemahkan. */
 export const DAY_LABELS: Record<DayOfWeek, string> = {
   1: "Senin",
   2: "Selasa",

@@ -2,31 +2,22 @@ import type { createClient } from "@/lib/supabase/server";
 import type { CourtServiceValues, ServiceValues } from "@/lib/validations/service";
 
 import { mapCourtError } from "./court-errors";
+import type { ServicesT } from "./duration";
 import type { ServiceFormState } from "./service-state";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Pesan ramah untuk error P0001 yang dilempar trigger enforce_service_limit. */
-const LIMIT_MESSAGE =
-  "Paket Starter hanya mengizinkan 1 layanan. Upgrade paket untuk menambah layanan lagi.";
-
-/** Pesan ramah untuk constraint check services_deposit_* (23514). */
-const DEPOSIT_MESSAGE =
-  "Besar DP tidak valid. Persen 1 sampai 90, atau nominal tetap yang lebih kecil dari harga.";
-
-const NEUTRAL_CHECK_MESSAGE = "Isian layanan tidak valid. Periksa harga, DP, dan pengaturan sewa.";
-
 /** 23514: PostgREST menyebut nama constraint di message; tanpa itu, layanan sewa memakai pesan netral. */
-function checkMessage(error: { message?: string }, rental: boolean): string {
-  if (/services_deposit/.test(error.message ?? "")) return DEPOSIT_MESSAGE;
-  if (/services_court/.test(error.message ?? "")) return mapCourtError("23514");
-  return rental ? NEUTRAL_CHECK_MESSAGE : DEPOSIT_MESSAGE;
+function checkMessage(error: { message?: string }, rental: boolean, t: ServicesT): string {
+  if (/services_deposit/.test(error.message ?? "")) return t("errors.deposit");
+  if (/services_court/.test(error.message ?? "")) return mapCourtError("23514", t);
+  return rental ? t("errors.neutralCheck") : t("errors.deposit");
 }
 
-const courtFail = (code: string | undefined): ServiceFormState => ({
+const courtFail = (code: string | undefined, t: ServicesT): ServiceFormState => ({
   status: "error",
-  message: mapCourtError(code),
-  courtError: mapCourtError(code),
+  message: mapCourtError(code, t),
+  courtError: mapCourtError(code, t),
   fieldErrors: {},
 });
 
@@ -72,6 +63,7 @@ export async function createServiceRecord(
   userId: string,
   v: ServiceValues,
   court: CourtServiceValues | null,
+  t: ServicesT,
 ): Promise<ServiceFormState> {
   const { data, error } = await supabase
     .from("services")
@@ -85,9 +77,9 @@ export async function createServiceRecord(
     .single();
 
   if (error) {
-    if (error.code === "P0001") return { status: "error", message: LIMIT_MESSAGE, limitReached: true };
-    if (error.code === "23514") return { status: "error", message: checkMessage(error, court !== null) };
-    return { status: "error", message: "Gagal menyimpan layanan. Coba lagi." };
+    if (error.code === "P0001") return { status: "error", message: t("errors.limit"), limitReached: true };
+    if (error.code === "23514") return { status: "error", message: checkMessage(error, court !== null, t) };
+    return { status: "error", message: t("errors.saveFailed") };
   }
 
   if (court && data) {
@@ -99,7 +91,7 @@ export async function createServiceRecord(
         .eq("id", data.id)
         .eq("merchant_id", userId);
       if (rollbackError) console.error("[services] rollback layanan sewa gagal", rollbackError);
-      return courtFail(rentalError.code);
+      return courtFail(rentalError.code, t);
     }
   }
   return { status: "success", serviceId: data?.id };
@@ -112,6 +104,7 @@ export async function updateServiceRecord(
   id: string,
   v: ServiceValues,
   court: CourtServiceValues | null,
+  t: ServicesT,
 ): Promise<ServiceFormState> {
   const { error } = await supabase
     .from("services")
@@ -127,17 +120,17 @@ export async function updateServiceRecord(
     .eq("merchant_id", userId);
 
   if (error) {
-    if (error.code === "23514") return { status: "error", message: checkMessage(error, court !== null) };
-    return { status: "error", message: "Gagal menyimpan perubahan. Coba lagi." };
+    if (error.code === "23514") return { status: "error", message: checkMessage(error, court !== null, t) };
+    return { status: "error", message: t("errors.updateFailed") };
   }
 
   const { error: rentalError } = await saveCourtService(supabase, id, court);
   if (rentalError) {
     // Update dasar sudah tersimpan; katakan terus terang agar merchant tidak mengira semuanya gagal.
-    const reason = mapCourtError(rentalError.code);
+    const reason = mapCourtError(rentalError.code, t);
     return {
       status: "error",
-      message: `Nama dan harga tersimpan, tapi pengaturan sewa gagal disimpan: ${reason}`,
+      message: t("errors.rentalFailed", { reason }),
       courtError: reason,
       fieldErrors: {},
     };

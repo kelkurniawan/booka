@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import type { SubscriptionTier, TableMode } from "@/types/database";
@@ -23,13 +24,14 @@ export function AddServiceButton({
   tableMode: TableMode;
   courtData: CourtFormData;
 }) {
+  const t = useTranslations("services");
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button onClick={() => setOpen(true)} data-tour="service-add">
         <Plus />
-        Tambah layanan
+        {t("add")}
       </Button>
       <ServiceFormDialog
         open={open}

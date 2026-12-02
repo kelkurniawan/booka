@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useTransition } from "react";
 import { useFormStatus } from "react-dom";
+import { useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -24,6 +25,7 @@ export function DayCard({
   label: string;
   slots: Availability[];
 }) {
+  const t = useTranslations("availability");
   const [copyPending, startCopy] = useTransition();
 
   function handleCopy() {
@@ -49,12 +51,12 @@ export function DayCard({
           disabled={copyPending || slots.length === 0}
         >
           {copyPending ? <Spinner /> : null}
-          Salin ke semua hari kerja
+          {t("copyToWeekdays")}
         </Button>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {slots.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Belum ada jam kerja.</p>
+          <p className="text-muted-foreground text-sm">{t("empty")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {slots.map((slot) => (
@@ -70,6 +72,7 @@ export function DayCard({
 }
 
 function AddSlotForm({ day }: { day: DayOfWeek }) {
+  const t = useTranslations("availability");
   const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction] = useActionState(addSlot, INITIAL_AVAILABILITY_FORM_STATE);
 
@@ -87,7 +90,7 @@ function AddSlotForm({ day }: { day: DayOfWeek }) {
       <div className="flex items-end gap-2">
         <Field data-invalid={Boolean(state.fieldErrors?.start_time)} className="flex-1">
           <FieldLabel htmlFor={`start_time_${day}`} className="sr-only">
-            Jam mulai
+            {t("startLabel")}
           </FieldLabel>
           <Input
             id={`start_time_${day}`}
@@ -97,10 +100,10 @@ function AddSlotForm({ day }: { day: DayOfWeek }) {
             aria-invalid={Boolean(state.fieldErrors?.start_time)}
           />
         </Field>
-        <span className="text-muted-foreground pb-2 text-sm">sampai</span>
+        <span className="text-muted-foreground pb-2 text-sm">{t("to")}</span>
         <Field data-invalid={Boolean(state.fieldErrors?.end_time)} className="flex-1">
           <FieldLabel htmlFor={`end_time_${day}`} className="sr-only">
-            Jam selesai
+            {t("endLabel")}
           </FieldLabel>
           <Input
             id={`end_time_${day}`}
@@ -122,23 +125,25 @@ function AddSlotForm({ day }: { day: DayOfWeek }) {
 }
 
 function AddButton() {
+  const t = useTranslations("availability");
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" size="icon" disabled={pending} aria-label="Tambah jam kerja">
+    <Button type="submit" size="icon" disabled={pending} aria-label={t("addAria")}>
       {pending ? <Spinner /> : <Plus />}
     </Button>
   );
 }
 
 function SlotRow({ slot }: { slot: Availability }) {
+  const t = useTranslations("availability");
   const [pending, startTransition] = useTransition();
 
   function handleRemove() {
     startTransition(async () => {
       const result = await removeSlot(slot.id);
       if (!result.ok) {
-        toast.error(result.message ?? "Gagal menghapus jam kerja.");
+        toast.error(result.message ?? t("removeFailed"));
       }
     });
   }
@@ -146,7 +151,7 @@ function SlotRow({ slot }: { slot: Availability }) {
   return (
     <li className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
       <span>
-        {slot.start_time.slice(0, 5)} sampai {slot.end_time.slice(0, 5)}
+        {t("slot", { start: slot.start_time.slice(0, 5), end: slot.end_time.slice(0, 5) })}
       </span>
       <Button
         type="button"
@@ -154,7 +159,7 @@ function SlotRow({ slot }: { slot: Availability }) {
         size="icon-sm"
         onClick={handleRemove}
         disabled={pending}
-        aria-label="Hapus jam kerja"
+        aria-label={t("removeAria")}
       >
         {pending ? <Spinner /> : <Trash2 />}
       </Button>

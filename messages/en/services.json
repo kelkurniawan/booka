@@ -1,0 +1,216 @@
+{
+  "title": "Services",
+  "description": "The services customers can book, with their prices and durations.",
+  "add": "Add service",
+  "limit": {
+    "title": "The Starter plan is limited to 1 service",
+    "upgrade": "Upgrade to Pro",
+    "rest": "to add more than one service."
+  },
+  "empty": {
+    "title": "No services yet",
+    "description": "Add your first service so customers can start booking through your booking page."
+  },
+  "env": {
+    "INDOOR": "Indoor",
+    "OUTDOOR": "Outdoor",
+    "OUTDOOR_BERATAP": "Covered outdoor"
+  },
+  "usedBy": "used by {names}",
+  "days": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday"
+  },
+  "daysShort": {
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
+  },
+  "duration": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} hr",
+    "hoursMinutes": "{hours} hr {minutes} min",
+    "decimalHours": "{value, number} hr"
+  },
+  "table": {
+    "price": "Price",
+    "duration": "Duration",
+    "active": "Active",
+    "perHour": "/hr",
+    "partySize": "{min} to {max} guests",
+    "inactive": "Inactive",
+    "deactivate": "Deactivate service",
+    "activate": "Activate service",
+    "menu": "Service menu",
+    "toggleFailed": "Could not change the service status.",
+    "deleted": "Service deleted",
+    "deleteFailed": "Could not delete the service.",
+    "deleteTitle": "Delete \"{name}\"?",
+    "deleteDescription": "This service will disappear from your booking page. Existing bookings are not affected.",
+    "deleteConfirm": "Delete service"
+  },
+  "form": {
+    "editTitle": "Edit service",
+    "dialogDescription": "This service appears on your booking page with its price and duration.",
+    "name": "Service name",
+    "namePlaceholder": "Bridal makeup",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "Briefly describe what the customer gets",
+    "price": "Price (Rp)",
+    "priceHint": "Plain number, without dots or \"Rp\".",
+    "duration": "Duration (minutes)",
+    "durationHint": "5 to 480 minutes.",
+    "limitTitle": "Service limit reached",
+    "failedTitle": "Could not save",
+    "upgrade": "Upgrade to Pro",
+    "updated": "Service updated",
+    "added": "Service added",
+    "uploadFailed": "{failed} of {total} files failed to upload.{reason} The service itself is saved. Add them again from the Edit menu.",
+    "uploadReason": " Reason: {reason}",
+    "saveChanges": "Save changes",
+    "waitingMedia": "Waiting for photos/videos to finish processing..."
+  },
+  "payment": {
+    "legend": "When does the customer pay?",
+    "fit": "Good for: {fit}",
+    "modes": {
+      "FULL": {
+        "title": "Pay in full when booking",
+        "description": "The full price is paid through QRIS. The safest option against last-minute cancellations.",
+        "fit": "classes, photo sessions, event tickets"
+      },
+      "DEPOSIT": {
+        "title": "Deposit when booking, the rest on site",
+        "description": "The customer secures the slot by paying part of the price.",
+        "fit": "makeup artists, salons, photographers, equipment rental"
+      },
+      "ON_SITE": {
+        "title": "Pay on site",
+        "description": "Free reservation with no online payment. The customer is confirmed right away.",
+        "fit": "restaurants, cafes, barbershops, clinics"
+      },
+      "REQUEST": {
+        "title": "Request first, pay after approval",
+        "description": "The customer sends a request. You check availability, then approve or decline.",
+        "fit": "weddings, catering, venue rental"
+      }
+    },
+    "depositSize": "Deposit amount",
+    "depositSizeOptional": "Deposit amount (optional)",
+    "depositTypeAria": "Deposit type",
+    "requestHint": "Leave empty to ask for full payment after approval.",
+    "depositSummary": "The customer pays {now} when booking and {onSite} on site.",
+    "requestInfo": "After you approve it in the Booking menu, the customer receives a payment link. Requests left unanswered for 24 hours are declined automatically.",
+    "onSiteOff": "Pay on site is turned off in Settings. This service asks for full payment until that feature is turned back on.",
+    "noShow": {
+      "title": "Reduce no-shows",
+      "limit": "One WhatsApp number can have at most {max} active bookings.",
+      "noLimit": "No limit on active bookings per number.",
+      "deposit": "Numbers that previously did not show up must pay upfront on their next booking.",
+      "change": "Change in Settings"
+    },
+    "shown": "Shown on the customer page: <value>{label}</value>"
+  },
+  "court": {
+    "title": "Court rental",
+    "intro": "Customers choose how long to play and which court. The price is calculated per hour.",
+    "pricePerHour": "Price per hour (Rp)",
+    "priceHint": "Used outside peak hours.",
+    "startEvery": "Start times every",
+    "unit30": "30 minutes",
+    "unit60": "1 hour",
+    "minLabel": "Shortest playing time",
+    "maxLabel": "Longest playing time",
+    "summary": "Customers can choose: {options}. Start times every {unit}.",
+    "usedTitle": "Courts in use",
+    "usedHint": "One court can be used by several services. It has a single schedule, so it can never be double-booked.",
+    "newNameLabel": "New court name",
+    "newNamePlaceholder": "New court name, for example Court 4",
+    "addCourt": "Add court"
+  },
+  "peak": {
+    "title": "Peak hour pricing",
+    "intro": "Outside these rules, the hourly price above applies. Rules cannot overlap on the same day.",
+    "ruleAria": "Rule {n}",
+    "daysAria": "Days",
+    "startAria": "Start",
+    "endAria": "End",
+    "priceAria": "Price per hour",
+    "to": "to",
+    "perHour": "per hour",
+    "deleteAria": "Delete rule {n}",
+    "add": "Add rule",
+    "listSeparator": ", ",
+    "listLast": " and ",
+    "overlap": "{days} {start} to {end} is already covered by rule {rule}. Change its end time or remove the days."
+  },
+  "checker": {
+    "title": "Check price",
+    "intro": "The price customers will see, calculated from the rules above.",
+    "day": "Day",
+    "start": "Start",
+    "length": "Length",
+    "segmentPeak": "{from} to {to}, peak hours",
+    "segmentNormal": "{from} to {to}, regular price",
+    "total": "Total"
+  },
+  "reservation": {
+    "legend": "Number of guests (optional)",
+    "min": "Minimum",
+    "max": "Maximum",
+    "reserveTable": "Table reservation",
+    "seatDuration": "Seating time (minutes)",
+    "seatHint": "How long one reservation occupies a table or seat."
+  },
+  "media": {
+    "heading": "Photos and videos",
+    "deleteAria": "Delete media",
+    "addImage": "Add image",
+    "addVideo": "Add video",
+    "videoPro": "Video is Pro only",
+    "hint": "Optional. Up to {max} images and 1 video per service. Videos can be up to 20MB and 30 seconds; the poster is created automatically.",
+    "quotaFull": " The image limit is full.",
+    "imageAdded": "Image added",
+    "imageUploadFailed": "Could not upload the image.",
+    "imageProcessFailed": "Could not process the image.",
+    "videoAdded": "Video added",
+    "videoUploadFailed": "Could not upload the video.",
+    "videoProcessFailed": "Could not process the video."
+  },
+  "errors": {
+    "checkAgain": "Please check your entries again",
+    "notFound": "Service not found.",
+    "deleteFailed": "Could not delete the service. Please try again.",
+    "toggleFailed": "Could not change the service status. Please try again.",
+    "mediaSaveFailed": "Could not save the media. Please try again in a moment.",
+    "mediaNotFound": "Media not found.",
+    "mediaDeleteFailed": "Could not delete the media.",
+    "courtNameRequired": "Court name is required",
+    "courtNameMax": "Court name can be at most 40 characters",
+    "limit": "The Starter plan allows only 1 service. Upgrade your plan to add more services.",
+    "deposit": "Invalid deposit. Use a percentage from 1 to 90, or a fixed amount smaller than the price.",
+    "neutralCheck": "Invalid service entries. Check the price, deposit, and rental settings.",
+    "saveFailed": "Could not save the service. Please try again.",
+    "updateFailed": "Could not save the changes. Please try again.",
+    "rentalFailed": "The name and price were saved, but the rental settings could not be saved: {reason}",
+    "court": {
+      "generic": "Could not save the rental service. Please try again.",
+      "23P01": "Peak hour rules overlap on the same day. Change the times or remove the day.",
+      "42501": "You do not have access to this action.",
+      "22023": "Invalid rental data. Check your entries and try again.",
+      "23514": "Invalid rental settings. Check the playing time and start times.",
+      "23503": "The selected court does not match. Reload the page and try again.",
+      "23505": "That court name is already in use. Use a different name.",
+      "P0001": "The Starter plan allows only 1 service. Upgrade your plan to add more services."
+    }
+  }
+}

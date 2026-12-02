@@ -8,6 +8,7 @@ import {
   useTransition,
   type TransitionStartFunction,
 } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -224,6 +225,7 @@ function ServiceForm({
   onMediaBusyChange: (busy: boolean) => void;
   onSuccess: () => void;
 }) {
+  const t = useTranslations("services");
   const isEdit = Boolean(service);
   const action = isEdit ? updateService : createService;
   const formId = useId();
@@ -270,20 +272,18 @@ function ServiceForm({
       if (hasil.status !== "success") return;
 
       if (isEdit) {
-        toast.success("Layanan diperbarui");
+        toast.success(t("form.updated"));
         onSuccess();
         return;
       }
 
-      toast.success("Layanan ditambahkan");
+      toast.success(t("form.added"));
 
       if (hasil.serviceId && draft.length > 0) {
         const { gagal, pesanPertama } = await unggahDraft(merchantId, hasil.serviceId, draft);
         if (gagal > 0) {
-          const sebab = pesanPertama ? ` Sebab: ${pesanPertama}` : "";
-          toast.error(
-            `${gagal} dari ${draft.length} berkas gagal diunggah.${sebab} Layanannya sendiri tetap tersimpan -- tambahkan lagi lewat menu Ubah.`,
-          );
+          const sebab = pesanPertama ? t("form.uploadReason", { reason: pesanPertama }) : "";
+          toast.error(t("form.uploadFailed", { failed: gagal, total: draft.length, reason: sebab }));
         }
       }
 
@@ -295,21 +295,19 @@ function ServiceForm({
     <>
       <form id={formId} action={kirimForm} className="flex flex-col gap-4" noValidate>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Ubah layanan" : "Tambah layanan"}</DialogTitle>
-          <DialogDescription>
-            Layanan ini akan tampil di halaman booking Anda beserta harga dan durasinya.
-          </DialogDescription>
+          <DialogTitle>{isEdit ? t("form.editTitle") : t("add")}</DialogTitle>
+          <DialogDescription>{t("form.dialogDescription")}</DialogDescription>
         </DialogHeader>
 
         {service ? <input type="hidden" name="id" value={service.id} /> : null}
 
         <Field data-invalid={Boolean(state.fieldErrors?.name)}>
-          <FieldLabel htmlFor="name">Nama layanan</FieldLabel>
+          <FieldLabel htmlFor="name">{t("form.name")}</FieldLabel>
           <Input
             id="name"
             name="name"
             defaultValue={service?.name ?? ""}
-            placeholder="Riasan pengantin"
+            placeholder={t("form.namePlaceholder")}
             maxLength={80}
             required
             aria-invalid={Boolean(state.fieldErrors?.name)}
@@ -318,12 +316,12 @@ function ServiceForm({
         </Field>
 
         <Field data-invalid={Boolean(state.fieldErrors?.description)}>
-          <FieldLabel htmlFor="description">Deskripsi (opsional)</FieldLabel>
+          <FieldLabel htmlFor="description">{t("form.descriptionLabel")}</FieldLabel>
           <Textarea
             id="description"
             name="description"
             defaultValue={service?.description ?? ""}
-            placeholder="Ceritakan singkat apa yang didapat pelanggan"
+            placeholder={t("form.descriptionPlaceholder")}
             maxLength={500}
             aria-invalid={Boolean(state.fieldErrors?.description)}
           />
@@ -346,7 +344,7 @@ function ServiceForm({
         {rental ? null : (
         <div className="grid grid-cols-2 gap-4">
           <Field data-invalid={Boolean(state.fieldErrors?.price)}>
-            <FieldLabel htmlFor="price">Harga (Rp)</FieldLabel>
+            <FieldLabel htmlFor="price">{t("form.price")}</FieldLabel>
             <Input
               id="price"
               name="price"
@@ -363,12 +361,12 @@ function ServiceForm({
             {state.fieldErrors?.price ? (
               <FieldError>{state.fieldErrors.price}</FieldError>
             ) : (
-              <FieldDescription>Angka polos, tanpa titik atau &quot;Rp&quot;.</FieldDescription>
+              <FieldDescription>{t("form.priceHint")}</FieldDescription>
             )}
           </Field>
 
           <Field data-invalid={Boolean(state.fieldErrors?.duration_minutes)}>
-            <FieldLabel htmlFor="duration_minutes">Durasi (menit)</FieldLabel>
+            <FieldLabel htmlFor="duration_minutes">{t("form.duration")}</FieldLabel>
             <Input
               id="duration_minutes"
               name="duration_minutes"
@@ -385,7 +383,7 @@ function ServiceForm({
             {state.fieldErrors?.duration_minutes ? (
               <FieldError>{state.fieldErrors.duration_minutes}</FieldError>
             ) : (
-              <FieldDescription>5 sampai 480 menit.</FieldDescription>
+              <FieldDescription>{t("form.durationHint")}</FieldDescription>
             )}
           </Field>
         </div>
@@ -409,13 +407,13 @@ function ServiceForm({
 
         {state.status === "error" && !state.fieldErrors ? (
           <Alert variant="destructive">
-            <AlertTitle>{state.limitReached ? "Batas layanan tercapai" : "Gagal menyimpan"}</AlertTitle>
+            <AlertTitle>{state.limitReached ? t("form.limitTitle") : t("form.failedTitle")}</AlertTitle>
             <AlertDescription>
               {state.message}
               {state.limitReached ? (
                 <>
                   {" "}
-                  <a href={ROUTES.billing}>Naik ke paket Pro</a>.
+                  <a href={ROUTES.billing}>{t("form.upgrade")}</a>.
                 </>
               ) : null}
             </AlertDescription>
@@ -452,13 +450,13 @@ function ServiceForm({
       <DialogFooter>
         <Button type="submit" form={formId} disabled={pending || mediaSibuk}>
           {pending || mediaSibuk ? <Spinner /> : null}
-          {isEdit ? "Simpan perubahan" : "Tambah layanan"}
+          {isEdit ? t("form.saveChanges") : t("add")}
         </Button>
         {/* Tombol mati tanpa penjelasan sama membingungkannya dengan
             kegagalan senyap -- merchant perlu tahu kenapa harus menunggu. */}
         {mediaSibuk && !pending ? (
           <span className="text-muted-foreground self-center text-xs">
-            Menunggu foto/video selesai diproses...
+            {t("form.waitingMedia")}
           </span>
         ) : null}
       </DialogFooter>

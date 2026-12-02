@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -37,6 +38,7 @@ export function PaymentModeField({
   settings: ServicePaymentSettings;
   depositError?: string;
 }) {
+  const t = useTranslations("services.payment");
   const [mode, setMode] = useState<PaymentMode>(service?.payment_mode ?? "FULL");
   const [type, setType] = useState<DepositType>(service?.deposit_type ?? "PERCENT");
   const [value, setValue] = useState(service?.deposit_value?.toString() ?? "");
@@ -61,7 +63,7 @@ export function PaymentModeField({
 
   return (
     <FieldSet>
-      <FieldLegend variant="label">Kapan pelanggan membayar?</FieldLegend>
+      <FieldLegend variant="label">{t("legend")}</FieldLegend>
       <div className="grid gap-2">
         {PAYMENT_MODE_OPTIONS.map((option) => {
           const checked = mode === option.value;
@@ -89,9 +91,9 @@ export function PaymentModeField({
                 {checked ? <span className="bg-primary size-2 rounded-full" /> : null}
               </span>
               <span className="flex flex-col gap-0.5">
-                <span className="text-sm leading-tight font-medium">{option.title}</span>
-                <span className="text-muted-foreground text-sm">{option.description}</span>
-                <span className="text-muted-foreground text-xs">Cocok untuk: {option.fit}</span>
+                <span className="text-sm leading-tight font-medium">{t(`modes.${option.value}.title`)}</span>
+                <span className="text-muted-foreground text-sm">{t(`modes.${option.value}.description`)}</span>
+                <span className="text-muted-foreground text-xs">{t("fit", { fit: t(`modes.${option.value}.fit`) })}</span>
               </span>
             </label>
           );
@@ -100,26 +102,26 @@ export function PaymentModeField({
 
       {hasDeposit ? (
         <Field data-invalid={Boolean(depositError)}>
-          <FieldLabel htmlFor="deposit_value">Besar DP{mode === "REQUEST" ? " (opsional)" : ""}</FieldLabel>
+          <FieldLabel htmlFor="deposit_value">{mode === "REQUEST" ? t("depositSizeOptional") : t("depositSize")}</FieldLabel>
           <div className="flex gap-2">
-            <div role="radiogroup" aria-label="Jenis DP" className="flex shrink-0 overflow-hidden rounded-md border">
-              {(["PERCENT", "FIXED"] as const).map((t) => (
+            <div role="radiogroup" aria-label={t("depositTypeAria")} className="flex shrink-0 overflow-hidden rounded-md border">
+              {(["PERCENT", "FIXED"] as const).map((kind) => (
                 <label
-                  key={t}
+                  key={kind}
                   className={cn(
                     "has-[:focus-visible]:ring-ring/50 flex cursor-pointer items-center px-3 text-sm has-[:focus-visible]:ring-3",
-                    type === t ? "bg-primary text-primary-foreground" : "hover:bg-accent/50",
+                    type === kind ? "bg-primary text-primary-foreground" : "hover:bg-accent/50",
                   )}
                 >
                   <input
                     type="radio"
                     name="deposit_type"
-                    value={t}
-                    checked={type === t}
-                    onChange={() => setType(t)}
+                    value={kind}
+                    checked={type === kind}
+                    onChange={() => setType(kind)}
                     className="sr-only"
                   />
-                  {t === "PERCENT" ? "%" : "Rp"}
+                  {kind === "PERCENT" ? "%" : "Rp"}{/* i18n-ignore */}
                 </label>
               ))}
             </div>
@@ -137,11 +139,11 @@ export function PaymentModeField({
           </div>
           {depositError ? <FieldError>{depositError}</FieldError> : null}
           {mode === "REQUEST" ? (
-            <FieldDescription>Kosongkan untuk meminta bayar penuh setelah disetujui.</FieldDescription>
+            <FieldDescription>{t("requestHint")}</FieldDescription>
           ) : null}
           {mode === "DEPOSIT" && depositValid ? (
             <p className="text-sm">
-              Pelanggan bayar {formatRupiah(amounts.dueNow)} saat booking, {formatRupiah(amounts.dueOnSite)} di tempat.
+              {t("depositSummary", { now: formatRupiah(amounts.dueNow), onSite: formatRupiah(amounts.dueOnSite) })}
             </p>
           ) : null}
         </Field>
@@ -149,42 +151,43 @@ export function PaymentModeField({
 
       {mode === "REQUEST" ? (
         <p className="text-muted-foreground text-sm">
-          Setelah Anda setujui di menu Booking, pelanggan menerima tautan bayar. Permintaan yang tidak dijawab 24 jam
-          otomatis ditolak.
+          {t("requestInfo")}
         </p>
       ) : null}
 
       {mode === "ON_SITE" && !settings.allow_pay_on_site ? (
         <Alert>
           <AlertDescription>
-            Bayar di tempat sedang dimatikan di Pengaturan. Layanan ini meminta bayar penuh sampai fitur itu
-            dinyalakan lagi.
+            {t("onSiteOff")}
           </AlertDescription>
         </Alert>
       ) : null}
 
       {showNoShow ? (
         <div className="bg-muted/50 flex flex-col gap-1 rounded-lg border p-3 text-sm">
-          <span className="font-medium">Kurangi no-show</span>
+          <span className="font-medium">{t("noShow.title")}</span>
           <span className="text-muted-foreground">
             {settings.max_active_per_phone
-              ? `Satu nomor WhatsApp maksimal ${settings.max_active_per_phone} booking aktif.`
-              : "Tanpa batas booking aktif per nomor."}
+              ? t("noShow.limit", { max: settings.max_active_per_phone })
+              : t("noShow.noLimit")}
           </span>
           {settings.deposit_after_no_show && mode === "ON_SITE" ? (
             <span className="text-muted-foreground">
-              Nomor yang pernah tidak datang wajib bayar di muka di booking berikutnya.
+              {t("noShow.deposit")}
             </span>
           ) : null}
           <Link href={ROUTES.settings} className="underline underline-offset-4">
-            Ubah di Pengaturan
+            {t("noShow.change")}
           </Link>
         </div>
       ) : null}
 
       {labelReady ? (
         <p className="text-muted-foreground text-sm">
-          Tampil di halaman pelanggan: <span className="text-foreground">{paymentLabel(sample, settings)}</span>
+          {t.rich("shown", {
+            label: paymentLabel(sample, settings),
+            value: (chunks) => <span className="text-foreground">{chunks}</span>,
+          })}
         </p>
       ) : null}
     </FieldSet>
