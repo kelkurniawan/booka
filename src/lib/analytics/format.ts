@@ -14,6 +14,12 @@ export const ID = (n: number, max: number, ax: Ax = ID_AX) =>
 export function rpShort(n: number, ax: Ax = ID_AX): string {
   const sign = n < 0 ? "-" : "";
   const a = Math.abs(n);
+  // Mandarin dan Jepang menghitung per 万 (10.000): Rp1.840万, bukan juta/ribu; di bawah 1万 angka penuh.
+  if (ax.locale === "zh" || ax.locale === "ja") {
+    return a >= 10_000
+      ? ax.t("format.million", { sign, value: ID(Math.floor(a / 1_000) / 10, 1, ax) })
+      : `${sign}Rp${ID(a, 0, ax)}`;
+  }
   if (a >= 1_000_000) return ax.t("format.million", { sign, value: ID(Math.floor(a / 100_000) / 10, 1, ax) });
   if (a >= 1_000) return ax.t("format.thousand", { sign, value: ID(Math.floor(a / 1_000), 0, ax) });
   return `${sign}Rp${ID(a, 0, ax)}`;

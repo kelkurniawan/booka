@@ -68,8 +68,8 @@
     "upPoint": "{value} ポイント増加",
     "downPoint": "{value} ポイント減少",
     "compareOff": "比較オフ",
-    "million": "{sign}Rp{value}百万",
-    "thousand": "{sign}Rp{value}千",
+    "million": "{sign}Rp{value}万",
+    "thousand": "{sign}Rp{value}",
     "few": "この期間の予約はまだ {count, number} 件です。誤解を避けるため、割合と比較は予約が 10 件になってから表示されます。",
     "listSeparator": "、"
   },

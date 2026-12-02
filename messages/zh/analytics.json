@@ -68,8 +68,8 @@
     "upPoint": "上升 {value} 个百分点",
     "downPoint": "下降 {value} 个百分点",
     "compareOff": "对比已关闭",
-    "million": "{sign}Rp{value}百万",
-    "thousand": "{sign}Rp{value}千",
+    "million": "{sign}Rp{value}万",
+    "thousand": "{sign}Rp{value}",
     "few": "此范围内仅有 {count, number} 个预约。为避免误导，百分比和对比数据会在达到 10 个预约后显示。",
     "listSeparator": "、"
   },

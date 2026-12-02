@@ -114,7 +114,7 @@
     "saveSettingsFailed": "Could not save the settings. Please try again.",
     "reminderTier": "Customer reminders are available on the Pro and Studio plans.",
     "confirmMismatch": "Type your username exactly to confirm.",
-    "openBookings": "You still have bookings that are not finished or are waiting for payment. Complete or cancel them first from the incoming Bookings page.",
+    "openBookings": "You still have bookings that are not finished or are waiting for payment. Complete or cancel them first from the Bookings page.",
     "purgeFailed": "Could not delete your files. Please try again.",
     "deleteFailed": "Could not delete your account. Please try again."
   }

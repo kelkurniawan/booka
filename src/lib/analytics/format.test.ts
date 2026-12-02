@@ -1,12 +1,34 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createTranslator } from "use-intl/core";
+
+import type { Locale } from "@/i18n/locales";
+
+import en from "../../../messages/en/analytics.json";
+import ja from "../../../messages/ja/analytics.json";
+import zh from "../../../messages/zh/analytics.json";
+import type { Ax, Tx } from "./ax";
 import { pctText, rate, rpShort, sampleGate, trend } from "./format";
+
+const axOf = (locale: Locale, analytics: object): Ax => ({
+  t: createTranslator({ locale, messages: { analytics } as never, namespace: "analytics" as never }) as unknown as Tx,
+  locale,
+});
 
 test("rpShort", () => {
   assert.equal(rpShort(18450000), "Rp18,4 jt");
   assert.equal(rpShort(340000), "Rp340 rb");
   assert.equal(rpShort(900), "Rp900");
   assert.equal(rpShort(2000000), "Rp2 jt");
+});
+
+test("rpShort per bahasa: en M/K, zh dan ja per 万", () => {
+  assert.equal(rpShort(18450000, axOf("en", en)), "Rp18.4M");
+  assert.equal(rpShort(340000, axOf("en", en)), "Rp340K");
+  assert.equal(rpShort(18450000, axOf("zh", zh)), "Rp1,845万");
+  assert.equal(rpShort(18450000, axOf("ja", ja)), "Rp1,845万");
+  assert.equal(rpShort(340000, axOf("zh", zh)), "Rp34万");
+  assert.equal(rpShort(9000, axOf("ja", ja)), "Rp9,000");
 });
 
 test("rate, sampleGate, pctText", () => {

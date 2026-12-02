@@ -114,7 +114,7 @@
     "saveSettingsFailed": "无法保存设置。请重试。",
     "reminderTier": "客户提醒适用于 Pro 和 Studio 套餐。",
     "confirmMismatch": "请准确输入您的用户名以确认。",
-    "openBookings": "仍有尚未完成或正在等待付款的预约。请先在“收到的预约”页面完成或取消它们。",
+    "openBookings": "仍有尚未完成或正在等待付款的预约。请先在“预约”页面完成或取消它们。",
     "purgeFailed": "无法删除您的文件。请重试。",
     "deleteFailed": "无法删除账户。请重试。"
   }
