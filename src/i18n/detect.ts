@@ -28,7 +28,8 @@ function fromAcceptLanguage(header: string): VisitorLocale | undefined {
     .split(",")
     .map((part) => {
       const [tag, ...params] = part.split(";");
-      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      // Nama parameter tidak peka huruf besar (RFC 9110): "Q=0.5" sama dengan "q=0.5".
+      const q = params.map((p) => p.trim().toLowerCase()).find((p) => p.startsWith("q="));
       return { lang: tag.trim().split("-")[0].toLowerCase(), q: q ? Number(q.slice(2)) : 1 };
     })
     .filter((entry) => entry.q > 0)

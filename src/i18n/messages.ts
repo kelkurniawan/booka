@@ -1,11 +1,13 @@
+import { idMessages } from "../../messages/id";
+
 import type { Locale } from "./locales";
 
 /**
  * Namespace wilayah merchant: wajib ada di keempat bahasa dengan kunci identik (messages.test.ts),
- * dimuat request.ts dan dikirim ke klien oleh layout dashboard dan onboarding. Tiap task area
- * menambahkan namespace-nya di sini.
+ * dimuat request.ts dan dikirim ke klien oleh layout dashboard dan onboarding. Diturunkan dari
+ * messages/id/index.ts; namespace baru ditambahkan di sana, bukan di sini.
  */
-export const MERCHANT_NAMESPACES: readonly string[] = ["common", "settings"];
+export const MERCHANT_NAMESPACES = Object.keys(idMessages) as (keyof typeof idMessages)[];
 
 /** Katalog messages/<locale>/<namespace>.json, dikelompokkan per namespace seperti yang dibaca next-intl. */
 export async function loadMessages(

@@ -63,8 +63,10 @@ export const config = {
      *     root; tanpa pengecualian ini ia dihitung sebagai halaman
      *     /[username] dan melewati updateSession (Keputusan 14)
      *   - route handler di /api (menangani sesinya sendiri; membiarkannya
-     *     lewat sini akan menambah satu round-trip ke Auth per webhook)
+     *     lewat sini akan menambah satu round-trip ke Auth per webhook).
+     *     Hanya segmen /api utuh: username berawalan "api" (/apik-salon)
+     *     tetap butuh nonce CSP, sesi, dan header bahasa.
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest)$).*)",
+    "/((?!api(?:/|$)|_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest)$).*)",
   ],
 };

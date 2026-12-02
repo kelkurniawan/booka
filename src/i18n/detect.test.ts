@@ -18,6 +18,8 @@ test("tanpa negara: Accept-Language menurut bobot q, lalu id", () => {
   assert.equal(detectVisitorLocale({ acceptLanguage: "en-US" }), "en");
   assert.equal(detectVisitorLocale({ acceptLanguage: "fr-FR,fr;q=0.9,en;q=0.8" }), "en");
   assert.equal(detectVisitorLocale({ acceptLanguage: "en;q=0.5, id-ID" }), "id");
+  // Nama parameter tidak peka huruf besar (RFC 9110).
+  assert.equal(detectVisitorLocale({ acceptLanguage: "en;Q=0.1, id;q=0.5" }), "id");
   assert.equal(detectVisitorLocale({ acceptLanguage: "de-DE" }), "id");
   assert.equal(detectVisitorLocale({}), "id");
 });

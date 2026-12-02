@@ -114,7 +114,8 @@ export async function saveLocale(locale: string): Promise<LocaleResult> {
   } = await supabase.auth.getUser();
   if (!user) redirect(ROUTES.login);
 
-  const result = await writeLocale(supabase, user.id, locale);
+  // Klien asli terlalu dalam untuk dicocokkan ke tipe struktural Updater (TS2589); pola sama dengan session.ts.
+  const result = await writeLocale(supabase as never, user.id, locale);
   if (result.ok) revalidatePath("/", "layout");
   return result;
 }

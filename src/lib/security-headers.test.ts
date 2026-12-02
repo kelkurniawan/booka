@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 import { buildCsp, HEADER_RULES } from "./security-headers";
 
@@ -122,6 +123,17 @@ test("proxy: nonce baru per request, sama di header respons dan header request y
     const b = nonceOf(await proxy(new NextRequest("http://localhost:3000/")));
     assert.notEqual(a, b);
   }));
+
+test("proxy matcher: hanya segmen /api yang dilewati, bukan username berawalan api", () => {
+  const runs = (url: string) => unstable_doesMiddlewareMatch({ config, url });
+  assert.equal(runs("/apik-salon"), true);
+  assert.equal(runs("/apik-salon/terima-kasih"), true);
+  assert.equal(runs("/salon"), true);
+  assert.equal(runs("/api"), false);
+  assert.equal(runs("/api/pesanan/x/bayar"), false);
+  assert.equal(runs("/_next/static/chunk.js"), false);
+  assert.equal(runs("/sw.js"), false);
+});
 
 test("proxy: path dan bahasa pengunjung diteruskan ke render, header palsu ditimpa", () =>
   withEnv({ NEXT_PUBLIC_SUPABASE_URL: undefined, NEXT_PUBLIC_APP_URL: "http://localhost:3000" }, async () => {
