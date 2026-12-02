@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { formatRupiah } from "@/lib/format";
@@ -92,4 +93,21 @@ test("locale merchant: zh dipakai, null atau tak dikenal jatuh ke id", () => {
   assert.equal(merchantLocale({ locale: "zh" }), "zh");
   assert.equal(merchantLocale({ locale: null }), "id");
   assert.equal(merchantLocale({ locale: "xx" as never }), "id");
+});
+
+test("keluaran id identik dengan templat lama (75be8fb)", () => {
+  const golden = JSON.parse(readFileSync(new URL("./id-golden.json", import.meta.url), "utf8"));
+  assert.deepEqual(merchantConfirmedEmail(full), golden.confirmedEmail);
+  assert.deepEqual(merchantRequestedEmail(full), golden.requestedEmail);
+  assert.deepEqual(merchantCustomerCancelledEmail(full), golden.cancelledEmail);
+  assert.equal(merchantCustomerCancelledWhatsapp(full), golden.cancelledWa);
+  assert.deepEqual(merchantRescheduledEmail(full, OLD), golden.rescheduledEmail);
+  assert.equal(merchantRescheduledWhatsapp(full, OLD), golden.rescheduledWa);
+});
+
+test("nama merchant ber-$ tidak rusak di html email", () => {
+  for (const locale of ["id", "en", "zh", "ja"] as const) {
+    const html = merchantPaidEmail({ ...base, merchantName: "A$&B" }, locale).html;
+    assert.ok(html.includes("<strong>A$&amp;B</strong>"), html);
+  }
 });

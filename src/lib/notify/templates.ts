@@ -169,7 +169,7 @@ export function merchantPaidEmail(data: BookingMessageData, locale: Locale = "id
   ].join("\n");
 
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b">${brandHeader(data)}
-<p>${escapeHtml(t("paid.intro", { merchant: MARK })).replace(MARK, `<strong>${escapeHtml(data.merchantName)}</strong>`)}</p>
+<p>${escapeHtml(t("paid.intro", { merchant: MARK })).replace(MARK, () => `<strong>${escapeHtml(data.merchantName)}</strong>`)}</p>
 <table style="border-collapse:collapse">${rows
     .map(
       ([label, value]) =>
