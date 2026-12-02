@@ -49,6 +49,16 @@ export type CheckoutResult = {
 
 type CheckoutErrorBody = { error?: string; code?: string; issues?: unknown };
 
+/** Galat cek voucher: pesan dalam bahasa pengunjung plus kode stabil (BK050, ...) dari rute. */
+export class VoucherCheckError extends Error {
+  constructor(
+    message: string,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
 /**
  * `POST /api/bookings`. `merchantId` sengaja tidak dikirim: route resolve
  * sendiri lewat `username`. Melempar `Error` berisi pesan yang sudah dipetakan
@@ -111,11 +121,8 @@ export async function checkVoucherCode(
     typeof body !== "object" ||
     !("discount" in body)
   ) {
-    const message =
-      body && typeof body === "object" && "error" in body
-        ? ((body as CheckoutErrorBody).error ?? null)
-        : null;
-    throw new Error(message ?? fallbackMessage);
+    const failed = body && typeof body === "object" ? (body as CheckoutErrorBody) : null;
+    throw new VoucherCheckError(failed?.error ?? fallbackMessage, failed?.code);
   }
   return body as CheckVoucherResult;
 }

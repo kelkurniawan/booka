@@ -30,12 +30,8 @@ export function resolveEntry(
   return { serviceId, voucherCode: link.voucherCode, notice };
 }
 
-// shortcut: dicocokkan lewat teks Indonesia dari mapBookingError (BK050/BK051); bila rute cek
-// voucher mengirim pesan dalam bahasa lain, cocokkan lewat kode galat dari respons.
-const EXPIRED_MESSAGES = new Set([
-  "Kode voucher tidak ditemukan atau sudah tidak berlaku.",
-  "Voucher ini belum berlaku atau sudah berakhir.",
-]);
+// Kode hilang/berakhir dicocokkan lewat kode stabil, karena pesannya mengikuti bahasa pengunjung.
+const EXPIRED_CODES = new Set(["BK050", "BK051"]);
 
 /**
  * Pesan saat kode dari tautan gagal dipasang. `Error` dari rute cek membawa
@@ -51,7 +47,7 @@ export function voucherFailureMessage(
   if (!(error instanceof Error) || error instanceof TypeError) {
     return { title: t("voucher.cantCheck"), body: normal };
   }
-  if (EXPIRED_MESSAGES.has(error.message)) {
+  if (EXPIRED_CODES.has((error as { code?: unknown }).code as string)) {
     return { title: t("voucher.expired", { code }), body: normal };
   }
   return {
