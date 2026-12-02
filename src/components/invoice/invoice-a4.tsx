@@ -27,7 +27,7 @@ export function InvoiceA4({ doc }: { doc: InvoiceDoc }) {
       data-invoice-a4
       className="mx-auto flex min-h-[1123px] w-full max-w-[794px] flex-col gap-7 bg-white px-4 py-6 text-[13px] text-neutral-950 sm:px-14 sm:py-12"
     >
-      <style>{`@media print { @page { size: A4; margin: 12mm } [data-invoice-a4] { min-height: 0 !important; max-width: none !important; padding: 0 !important } }`}</style> {/* i18n-ignore: CSS */}
+      <style>{`@media print { @page { size: A4; margin: 12mm } [data-invoice-a4] { min-height: 0 !important; max-width: none !important; padding: 0 !important } }`}</style>{/* i18n-ignore: CSS */}
       <header className="flex flex-wrap items-start justify-between gap-6">
         <div className="flex items-center gap-3.5">
           {seller.logo_path ? (

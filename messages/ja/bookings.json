@@ -101,7 +101,7 @@
     "retry": "もう一度試す",
     "none": "この日に空いている時間はありません。",
     "time": "時間",
-    "zone": "西インドネシア時間",
+    "zone": "西インドネシア時間（WIB）",
     "period": {
       "PAGI": "午前",
       "SIANG": "昼",
@@ -122,7 +122,7 @@
       "BOOKING_CONFIRMED_CUSTOMER": "お客様への確認",
       "BOOKING_REQUESTED_MERCHANT": "あなたへのリクエスト",
       "BOOKING_APPROVED_CUSTOMER": "お客様への支払いリンク",
-      "BOOKING_REJECTED_CUSTOMER": "お客様への辞退のご連絡"
+      "BOOKING_REJECTED_CUSTOMER": "お客様へのお断りのご連絡"
     },
     "channel": {
       "EMAIL": "メール",
@@ -148,7 +148,18 @@
     "attended": "来店済みにしました",
     "noShow": "来店なしにしました",
     "cancelled": "キャンセル済み",
+    "cancelledByMerchant": "あなたがキャンセルしました",
+    "cancelledExpired": "キャンセル済み：期限内に前金のお支払いがありませんでした",
+    "cancelledRequestExpired": "キャンセル済み：期限内にリクエストへの対応がありませんでした",
+    "cancelledRequestRejected": "キャンセル済み：リクエストをお断りしました",
     "cancelledWithReason": "キャンセル済み：{reason}"
+  },
+  "channel": {
+    "igBio": "Instagram プロフィール",
+    "metaAds": "Instagram または Facebook 広告",
+    "tiktokAds": "TikTok 広告",
+    "waStatus": "WhatsApp ステータス",
+    "direct": "直接アクセスまたはその他"
   },
   "detail": {
     "refundNote": "代金はお客様の決済ゲートウェイのアカウントに直接入金されます。ゲートウェイのダッシュボードまたは手動の振込で返金してください。",
@@ -182,9 +193,9 @@
     "onSiteMethod": "現地での支払い方法",
     "markPaid": "支払い済みにする",
     "downloadInvoice": "請求書をダウンロード",
-    "rejectAsk": "このリクエストを辞退しますか？",
-    "rejectConfirm": "辞退する",
-    "reject": "辞退",
+    "rejectAsk": "このリクエストをお断りしますか？",
+    "rejectConfirm": "お断りする",
+    "reject": "お断り",
     "approveSend": "承認して請求を送る",
     "approve": "承認",
     "attended": "来店済み",
@@ -213,7 +224,7 @@
     "codeWarning": "お客様の支払いコードは有効期限まで使用できます。すでにお支払いがあった場合、予約には「返金が必要」と表示されます。",
     "cancelFailed": "予約をキャンセルできませんでした。もう一度お試しください。",
     "alreadyCancelled": "この予約はすでにキャンセルされているか、見つかりません。",
-    "enablePayments": "有料のリクエストを承認する前に、「支払い」メニューで支払いを有効にしてください。",
+    "enablePayments": "有料のリクエストを承認する前に、「お支払い」メニューで支払いを有効にしてください。",
     "saveFailed": "保存できませんでした。もう一度お試しください。",
     "invalidMethod": "支払い方法が正しくありません。",
     "rpc": {
@@ -227,7 +238,7 @@
   "errors": {
     "manual": {
       "invalid": "入力内容をもう一度ご確認ください。",
-      "P0002": "今月の取引枠を使い切りました。予約を増やすには、「ご契約」メニューでプランをアップグレードしてください。",
+      "P0002": "今月の取引枠を使い切りました。予約を増やすには、「サブスクリプション」メニューでプランをアップグレードしてください。",
       "23P01": "その時間はすでに埋まっています。ほかの時間を選んでください。",
       "BK001": "その時間は営業時間外です。ほかの時間を選んでください。",
       "P0006": "その時間はすでに過ぎています。ほかの時間を選んでください。",

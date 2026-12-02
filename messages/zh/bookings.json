@@ -101,7 +101,7 @@
     "retry": "重试",
     "none": "该日期没有空闲时间。",
     "time": "时间",
-    "zone": "印度尼西亚西部时间",
+    "zone": "印度尼西亚西部时间（WIB）",
     "period": {
       "PAGI": "上午",
       "SIANG": "中午",
@@ -148,7 +148,18 @@
     "attended": "已标记为到店",
     "noShow": "已标记为未到店",
     "cancelled": "已取消",
+    "cancelledByMerchant": "已由您取消",
+    "cancelledExpired": "已取消：未在期限内支付定金",
+    "cancelledRequestExpired": "已取消：申请未在期限内处理",
+    "cancelledRequestRejected": "已取消：您已拒绝该申请",
     "cancelledWithReason": "已取消：{reason}"
+  },
+  "channel": {
+    "igBio": "Instagram 简介链接",
+    "metaAds": "Instagram 或 Facebook 广告",
+    "tiktokAds": "TikTok 广告",
+    "waStatus": "WhatsApp 状态",
+    "direct": "直接访问或其他"
   },
   "detail": {
     "refundNote": "款项直接进入您的支付网关账户。请通过网关后台或手动转账退款。",
@@ -213,7 +224,7 @@
     "codeWarning": "客户的付款码在过期前仍可使用。如果客户已经付款，预约会被标记为“需退款”。",
     "cancelFailed": "无法取消预约，请重试。",
     "alreadyCancelled": "该预约已被取消或不存在。",
-    "enablePayments": "批准付费申请前，请先在“付款”菜单中启用付款。",
+    "enablePayments": "批准付费申请前，请先在“收款”菜单中启用收款。",
     "saveFailed": "保存失败，请重试。",
     "invalidMethod": "付款方式无效。",
     "rpc": {

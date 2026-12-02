@@ -101,7 +101,7 @@
     "retry": "Try again",
     "none": "No free times on this date.",
     "time": "Time",
-    "zone": "Western Indonesia Time",
+    "zone": "Western Indonesia Time (WIB)",
     "period": {
       "PAGI": "Morning",
       "SIANG": "Midday",
@@ -148,7 +148,18 @@
     "attended": "Marked as attended",
     "noShow": "Marked as no-show",
     "cancelled": "Cancelled",
+    "cancelledByMerchant": "Cancelled by you",
+    "cancelledExpired": "Cancelled: deposit not paid in time",
+    "cancelledRequestExpired": "Cancelled: request not answered in time",
+    "cancelledRequestRejected": "Cancelled: request declined by you",
     "cancelledWithReason": "Cancelled: {reason}"
+  },
+  "channel": {
+    "igBio": "Instagram bio",
+    "metaAds": "Instagram or Facebook ad",
+    "tiktokAds": "TikTok ad",
+    "waStatus": "WhatsApp status",
+    "direct": "Direct or other"
   },
   "detail": {
     "refundNote": "The money goes straight to your payment gateway account. Refund it from the gateway dashboard or by manual transfer.",
@@ -220,14 +231,14 @@
       "BK030": "This request was already answered or could not be found.",
       "BK031": "This request has expired.",
       "BK032": "This booking has no unpaid on-site balance.",
-      "BK037": "This service's deposit is above the QRIS limit of Rp10,000,000. Lower the deposit under Services, then approve again.",
+      "BK037": "This service's deposit is above the QRIS limit of Rp10.000.000. Lower the deposit under Services, then approve again.",
       "BK033": "Attendance can only be marked close to the scheduled time."
     }
   },
   "errors": {
     "manual": {
       "invalid": "Please check the form again.",
-      "P0002": "This month's transaction quota is used up. Upgrade your plan under Billing to add more bookings.",
+      "P0002": "This month's transaction quota is used up. Upgrade your plan under Subscription to add more bookings.",
       "23P01": "That time is already taken. Choose another time.",
       "BK001": "That time is outside opening hours. Choose another time.",
       "P0006": "That time has already passed. Choose another time.",

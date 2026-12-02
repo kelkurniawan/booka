@@ -47,7 +47,7 @@ export function PaymentCell({
   else if (attendance && b.no_show_at) notes.push(t("pay.noShow"));
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <PaymentBadge group={pay.group} label={paymentBadgeText(t, pay)} />
+      <PaymentBadge group={pay.group} label={paymentBadgeText(t, pay, b.amount_due_now)} />
       {notes.map((n) => (
         <span key={n} className="text-muted-foreground text-xs">
           {n}

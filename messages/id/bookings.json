@@ -148,7 +148,18 @@
     "attended": "Ditandai hadir",
     "noShow": "Ditandai tidak datang",
     "cancelled": "Dibatalkan",
+    "cancelledByMerchant": "Dibatalkan: Dibatalkan oleh merchant",
+    "cancelledExpired": "Dibatalkan: DP tidak dibayar dalam batas waktu",
+    "cancelledRequestExpired": "Dibatalkan: Permintaan tidak dijawab dalam batas waktu",
+    "cancelledRequestRejected": "Dibatalkan: Permintaan ditolak merchant",
     "cancelledWithReason": "Dibatalkan: {reason}"
+  },
+  "channel": {
+    "igBio": "Bio Instagram",
+    "metaAds": "Iklan Instagram atau Facebook",
+    "tiktokAds": "Iklan TikTok",
+    "waStatus": "Status WhatsApp",
+    "direct": "Langsung atau lainnya"
   },
   "detail": {
     "refundNote": "Uang masuk langsung ke akun payment gateway Anda. Kembalikan lewat dashboard gateway atau transfer manual.",

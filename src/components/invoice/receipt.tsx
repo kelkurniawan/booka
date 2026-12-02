@@ -38,7 +38,7 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
       }`}
     >
       {/* `size` tidak menerima panjang + auto; tinggi 297mm (sepanjang A4) cukup untuk struk biasa, sisa gulungan dipotong printer. */}
-      <style>{`@media print { @page { size: ${width}mm 297mm; margin: 2mm } [data-receipt] { width: 100% !important; padding: 0 !important } }`}</style> {/* i18n-ignore: CSS */}
+      <style>{`@media print { @page { size: ${width}mm 297mm; margin: 2mm } [data-receipt] { width: 100% !important; padding: 0 !important } }`}</style>{/* i18n-ignore: CSS */}
       <div className="flex flex-col gap-0.5 text-center">
         <strong className="font-semibold">{doc.seller.name}</strong>
         {doc.seller.address ? <span>{doc.seller.address}</span> : null}

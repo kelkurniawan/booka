@@ -182,28 +182,6 @@ export function getDisplayStatus(
   return booking.status;
 }
 
-/** Satu sumber kebenaran label + varian Badge per status tampilan, dipakai
- * bookings-table.tsx dan booking-detail-dialog.tsx supaya keduanya tidak
- * bisa diam-diam berbeda.
- *
- * badgeVariant urut dari tingkat keparahan: EXPIRED masih sementara (cron
- * belum tentu jalan, baris ini bisa saja masih dibayar tepat sebelum cron
- * membatalkannya) jadi "outline" (muted) -- CANCELLED sudah final (baik
- * dibatalkan merchant maupun cron) jadi "destructive" (merah), supaya baris
- * yang statusnya sudah benar-benar selesai tidak kalah mencolok dari baris
- * yang cuma "akan segera" dibatalkan. */
-export const STATUS_META: Record<
-  DisplayStatus,
-  { label: string; badgeVariant: "default" | "secondary" | "destructive" | "outline" }
-> = {
-  PENDING: { label: "Menunggu pembayaran", badgeVariant: "secondary" },
-  PAID: { label: "Dibayar", badgeVariant: "default" },
-  CONFIRMED: { label: "Terkonfirmasi", badgeVariant: "default" },
-  REQUESTED: { label: "Perlu persetujuan", badgeVariant: "secondary" },
-  CANCELLED: { label: "Dibatalkan", badgeVariant: "destructive" },
-  EXPIRED: { label: "Kedaluwarsa", badgeVariant: "outline" },
-};
-
 export const PROVIDER_LABELS: Record<string, string> = {
   MIDTRANS: "Midtrans",
   XENDIT: "Xendit",
@@ -245,7 +223,6 @@ export function buildBookingsHref(params: {
  * Perlu tindakan ke Riwayat setelah 7 hari.
  */
 export const OWED_FILTER = "SISA";
-export const OWED_FILTER_LABEL = "Sisa belum ditagih";
 export type BookingsPayFilter = PaymentGroup | typeof OWED_FILTER;
 
 /** Nilai `?bayar=` halaman Booking: empat kelompok atau SISA. */

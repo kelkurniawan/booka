@@ -5,7 +5,7 @@ import { formatDateTime } from "@/lib/format";
 import type { NotificationKind } from "@/types/database";
 
 import type { BookingListItem } from "./booking-state";
-import type { BookingsT } from "./booking-text";
+import { type BookingsT, cancelEntryText } from "./booking-text";
 import { notificationLabel } from "./notification-history";
 
 export type TimelineNotification = {
@@ -33,7 +33,7 @@ function buildEntries(t: BookingsT, b: BookingListItem, notifications: TimelineN
   }
   if (b.attended_at) entries.push({ at: b.attended_at, text: t("timeline.attended") });
   if (b.no_show_at) entries.push({ at: b.no_show_at, text: t("timeline.noShow") });
-  if (b.cancelled_at) entries.push({ at: b.cancelled_at, text: b.cancel_reason ? t("timeline.cancelledWithReason", { reason: b.cancel_reason }) : t("timeline.cancelled") });
+  if (b.cancelled_at) entries.push({ at: b.cancelled_at, text: cancelEntryText(t, b.cancel_reason) });
   for (const n of notifications) {
     entries.push({
       at: n.created_at,

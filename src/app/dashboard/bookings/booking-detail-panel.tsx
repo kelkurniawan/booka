@@ -24,13 +24,14 @@ import {
 import { bookingCode } from "@/lib/booking/customer-manage";
 import { jakartaDateISO } from "@/lib/booking/slots";
 import type { Locale } from "@/i18n/locales";
+import type { ChannelLabel } from "@/lib/analytics/funnel";
 import { formatDateTime, formatRupiah, formatSchedule } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { OnSitePaymentMethod } from "@/types/database";
 
 import { getDisplayStatus, type BookingListItem } from "./booking-state";
-import { paymentBadgeText, refundText } from "./booking-text";
+import { channelText, paymentBadgeText, refundText } from "./booking-text";
 import { BookingTimeline, type TimelineNotification } from "./booking-timeline";
 import { SlotField } from "./slot-field";
 
@@ -68,7 +69,7 @@ export function BookingDetailPanel({
   /** null = riwayat pesan gagal dimuat. */
   notifications: TimelineNotification[] | null;
   /** Asal booking dari iklan/tautan; null = tak ada atribusi (baris disembunyikan). */
-  origin?: { label: string; adLinkName: string | null } | null;
+  origin?: { label: ChannelLabel; adLinkName: string | null } | null;
   actions: BookingDetailActions;
   /** Teks tombol khusus (papan L3 lapangan); kosong = teks bawaan. */
   labels?: { markPaid?: string; whatsapp?: string };
@@ -233,7 +234,7 @@ export function BookingDetailPanel({
           <>
             <dt className="text-muted-foreground">{t("detail.from")}</dt>
             <dd>
-              {origin.label}
+              {channelText(t, origin.label)}
               {origin.adLinkName ? ` (${origin.adLinkName})` : ""}
             </dd>
           </>
@@ -285,7 +286,7 @@ export function BookingDetailPanel({
             </dd>
             <dt className="text-muted-foreground">{t("detail.payment")}</dt>
             <dd className="flex justify-end">
-              <PaymentBadge group={pay.group} label={paymentBadgeText(t, pay)} />
+              <PaymentBadge group={pay.group} label={paymentBadgeText(t, pay, booking.amount_due_now)} />
             </dd>
           </dl>
         ) : null}
