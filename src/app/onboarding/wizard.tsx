@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { WizardShell } from "@/components/onboarding/wizard-shell";
 import { Button } from "@/components/ui/button";
 import { typesForCategory } from "@/lib/business/catalog";
 import type { BusinessCategory, IdProvince, TeamSize } from "@/types/database";
 
+import { loose } from "./catalog-text";
 import { resolveIdentityDefaults, type IdentityDraft } from "./identity-draft";
 import { OnboardingForm } from "./onboarding-form";
 import { StepJam } from "./steps/step-jam";
@@ -35,35 +37,6 @@ import {
  * false untuk semuanya.
  */
 type FinishedStep = Extract<WizardStep, "sukses" | "profil" | "kebutuhan">;
-
-const TITLES: Record<WizardStep, { title: string; description?: string }> = {
-  usaha: {
-    title: "Usaha Anda bergerak di bidang apa?",
-    description: "Dipakai untuk menyiapkan contoh layanan yang sesuai.",
-  },
-  layanan: {
-    title: "Layanan pertama Anda",
-    description: "Satu saja cukup untuk mulai. Layanan lain bisa ditambah kapan saja.",
-  },
-  jam: {
-    title: "Kapan Anda melayani?",
-    description: "Bisa diatur lebih detail per hari nanti di Ketersediaan.",
-  },
-  identitas: {
-    title: "Tautan booking Anda",
-    description:
-      "Pelanggan cukup membuka tautan ini untuk memesan jadwal dan membayar DP.",
-  },
-  sukses: { title: "Selamat, Marky Anda siap" },
-  profil: {
-    title: "Sedikit lagi",
-    description: "Lima pertanyaan singkat, semuanya boleh dilewati.",
-  },
-  kebutuhan: {
-    title: "Sedikit lagi",
-    description: "Lima pertanyaan singkat, semuanya boleh dilewati.",
-  },
-};
 
 /** Ketersediaan cadangan hanya berubah lewat wizard ini sendiri. */
 const subscribeNoop = () => () => {};
@@ -113,6 +86,7 @@ export function OnboardingWizard({
   defaultFullName: string;
   defaultUsername?: string;
 }) {
+  const t = useTranslations("onboarding");
   const searchParams = useSearchParams();
   const requested = searchParams.get("langkah");
 
@@ -263,7 +237,11 @@ export function OnboardingWizard({
     setFinished("sukses");
   }
 
-  const { title, description } = TITLES[step];
+  // Judul per langkah ada di katalog; hanya sebagian langkah punya deskripsi.
+  const title = loose(t)(`titles.${step}.title`);
+  const description = loose(t).has(`titles.${step}.description`)
+    ? loose(t)(`titles.${step}.description`)
+    : undefined;
 
   return (
     <WizardShell
@@ -306,7 +284,7 @@ export function OnboardingWizard({
             onClick={goBack}
             className="min-h-11 self-start"
           >
-            Kembali
+            {t("back")}
           </Button>
         </div>
       ) : null}

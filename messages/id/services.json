@@ -1,0 +1,216 @@
+{
+  "title": "Layanan",
+  "description": "Daftar layanan yang bisa dipesan pelanggan beserta harga dan durasinya.",
+  "add": "Tambah layanan",
+  "limit": {
+    "title": "Paket Starter dibatasi 1 layanan",
+    "upgrade": "Naik ke paket Pro",
+    "rest": "untuk menambahkan lebih dari satu layanan."
+  },
+  "empty": {
+    "title": "Belum ada layanan",
+    "description": "Tambahkan layanan pertama Anda supaya pelanggan bisa mulai memesan lewat halaman booking Anda."
+  },
+  "env": {
+    "INDOOR": "Indoor",
+    "OUTDOOR": "Outdoor",
+    "OUTDOOR_BERATAP": "Outdoor beratap"
+  },
+  "usedBy": "dipakai {names}",
+  "days": {
+    "mon": "Senin",
+    "tue": "Selasa",
+    "wed": "Rabu",
+    "thu": "Kamis",
+    "fri": "Jumat",
+    "sat": "Sabtu",
+    "sun": "Minggu"
+  },
+  "daysShort": {
+    "mon": "Sen",
+    "tue": "Sel",
+    "wed": "Rab",
+    "thu": "Kam",
+    "fri": "Jum",
+    "sat": "Sab",
+    "sun": "Min"
+  },
+  "duration": {
+    "minutes": "{minutes} menit",
+    "hours": "{hours} jam",
+    "hoursMinutes": "{hours} jam {minutes} menit",
+    "decimalHours": "{value, number} jam"
+  },
+  "table": {
+    "price": "Harga",
+    "duration": "Durasi",
+    "active": "Aktif",
+    "perHour": "/jam",
+    "partySize": "{min} sampai {max} orang",
+    "inactive": "Nonaktif",
+    "deactivate": "Nonaktifkan layanan",
+    "activate": "Aktifkan layanan",
+    "menu": "Menu layanan",
+    "toggleFailed": "Gagal mengubah status layanan.",
+    "deleted": "Layanan dihapus",
+    "deleteFailed": "Gagal menghapus layanan.",
+    "deleteTitle": "Hapus \"{name}\"?",
+    "deleteDescription": "Layanan ini akan hilang dari halaman booking Anda. Booking yang sudah ada tidak terpengaruh.",
+    "deleteConfirm": "Hapus layanan"
+  },
+  "form": {
+    "editTitle": "Ubah layanan",
+    "dialogDescription": "Layanan ini akan tampil di halaman booking Anda beserta harga dan durasinya.",
+    "name": "Nama layanan",
+    "namePlaceholder": "Riasan pengantin",
+    "descriptionLabel": "Deskripsi (opsional)",
+    "descriptionPlaceholder": "Ceritakan singkat apa yang didapat pelanggan",
+    "price": "Harga (Rp)",
+    "priceHint": "Angka polos, tanpa titik atau \"Rp\".",
+    "duration": "Durasi (menit)",
+    "durationHint": "5 sampai 480 menit.",
+    "limitTitle": "Batas layanan tercapai",
+    "failedTitle": "Gagal menyimpan",
+    "upgrade": "Naik ke paket Pro",
+    "updated": "Layanan diperbarui",
+    "added": "Layanan ditambahkan",
+    "uploadFailed": "{failed} dari {total} berkas gagal diunggah.{reason} Layanannya sendiri tetap tersimpan -- tambahkan lagi lewat menu Ubah.",
+    "uploadReason": " Sebab: {reason}",
+    "saveChanges": "Simpan perubahan",
+    "waitingMedia": "Menunggu foto/video selesai diproses..."
+  },
+  "payment": {
+    "legend": "Kapan pelanggan membayar?",
+    "fit": "Cocok untuk: {fit}",
+    "modes": {
+      "FULL": {
+        "title": "Bayar penuh saat booking",
+        "description": "Seluruh harga dibayar lewat QRIS. Paling aman dari pembatalan mendadak.",
+        "fit": "kelas, sesi foto, tiket acara"
+      },
+      "DEPOSIT": {
+        "title": "DP saat booking, sisanya di tempat",
+        "description": "Pelanggan mengunci jadwal dengan sebagian harga.",
+        "fit": "MUA, salon, fotografer, sewa alat"
+      },
+      "ON_SITE": {
+        "title": "Bayar di tempat",
+        "description": "Reservasi gratis tanpa pembayaran online. Pelanggan langsung terkonfirmasi.",
+        "fit": "restoran, kafe, barbershop, klinik"
+      },
+      "REQUEST": {
+        "title": "Ajukan dulu, bayar setelah disetujui",
+        "description": "Pelanggan mengirim permintaan. Anda cek ketersediaan, lalu setujui atau tolak.",
+        "fit": "wedding, katering, sewa tempat"
+      }
+    },
+    "depositSize": "Besar DP",
+    "depositSizeOptional": "Besar DP (opsional)",
+    "depositTypeAria": "Jenis DP",
+    "requestHint": "Kosongkan untuk meminta bayar penuh setelah disetujui.",
+    "depositSummary": "Pelanggan bayar {now} saat booking, {onSite} di tempat.",
+    "requestInfo": "Setelah Anda setujui di menu Booking, pelanggan menerima tautan bayar. Permintaan yang tidak dijawab 24 jam otomatis ditolak.",
+    "onSiteOff": "Bayar di tempat sedang dimatikan di Pengaturan. Layanan ini meminta bayar penuh sampai fitur itu dinyalakan lagi.",
+    "noShow": {
+      "title": "Kurangi no-show",
+      "limit": "Satu nomor WhatsApp maksimal {max} booking aktif.",
+      "noLimit": "Tanpa batas booking aktif per nomor.",
+      "deposit": "Nomor yang pernah tidak datang wajib bayar di muka di booking berikutnya.",
+      "change": "Ubah di Pengaturan"
+    },
+    "shown": "Tampil di halaman pelanggan: <value>{label}</value>"
+  },
+  "court": {
+    "title": "Sewa lapangan",
+    "intro": "Pelanggan memilih lama main dan lapangan. Harga dihitung per jam.",
+    "pricePerHour": "Harga per jam (Rp)",
+    "priceHint": "Dipakai di luar jam ramai.",
+    "startEvery": "Jam mulai tiap",
+    "unit30": "30 menit",
+    "unit60": "1 jam",
+    "minLabel": "Lama main paling singkat",
+    "maxLabel": "Lama main paling lama",
+    "summary": "Pelanggan bisa memilih: {options}. Jam mulai tiap {unit}.",
+    "usedTitle": "Lapangan yang dipakai",
+    "usedHint": "Satu lapangan boleh dipakai beberapa layanan. Jadwalnya tetap satu, jadi tidak akan terpesan ganda.",
+    "newNameLabel": "Nama lapangan baru",
+    "newNamePlaceholder": "Nama lapangan baru, misalnya Lapangan 4",
+    "addCourt": "Tambah lapangan"
+  },
+  "peak": {
+    "title": "Harga jam ramai",
+    "intro": "Di luar aturan ini, harga per jam di atas yang berlaku. Aturan tidak boleh tumpang tindih di hari yang sama.",
+    "ruleAria": "Aturan {n}",
+    "daysAria": "Hari",
+    "startAria": "Mulai",
+    "endAria": "Selesai",
+    "priceAria": "Harga per jam",
+    "to": "sampai",
+    "perHour": "per jam",
+    "deleteAria": "Hapus aturan {n}",
+    "add": "Tambah aturan",
+    "listSeparator": ", ",
+    "listLast": " dan ",
+    "overlap": "{days} {start} sampai {end} sudah masuk aturan {rule}. Ubah jam selesainya atau lepas harinya."
+  },
+  "checker": {
+    "title": "Cek harga",
+    "intro": "Harga yang akan dilihat pelanggan, dihitung dari aturan di atas.",
+    "day": "Hari",
+    "start": "Mulai",
+    "length": "Lama",
+    "segmentPeak": "{from} sampai {to}, jam ramai",
+    "segmentNormal": "{from} sampai {to}, harga biasa",
+    "total": "Total"
+  },
+  "reservation": {
+    "legend": "Jumlah tamu (opsional)",
+    "min": "Minimal",
+    "max": "Maksimal",
+    "reserveTable": "Reservasi meja",
+    "seatDuration": "Lama duduk (menit)",
+    "seatHint": "Berapa lama satu reservasi menempati meja atau kursi."
+  },
+  "media": {
+    "heading": "Foto dan video",
+    "deleteAria": "Hapus media",
+    "addImage": "Tambah gambar",
+    "addVideo": "Tambah video",
+    "videoPro": "Video khusus Pro",
+    "hint": "Opsional. Maksimal {max} gambar dan 1 video per layanan. Video maksimal 20MB dan 30 detik; posternya dibuat otomatis.",
+    "quotaFull": " Kuota gambar sudah penuh.",
+    "imageAdded": "Gambar ditambahkan",
+    "imageUploadFailed": "Gambar gagal diunggah.",
+    "imageProcessFailed": "Gambar gagal diproses.",
+    "videoAdded": "Video ditambahkan",
+    "videoUploadFailed": "Video gagal diunggah.",
+    "videoProcessFailed": "Video gagal diproses."
+  },
+  "errors": {
+    "checkAgain": "Periksa kembali isian Anda",
+    "notFound": "Layanan tidak ditemukan.",
+    "deleteFailed": "Gagal menghapus layanan. Coba lagi.",
+    "toggleFailed": "Gagal mengubah status layanan. Coba lagi.",
+    "mediaSaveFailed": "Media gagal disimpan. Coba lagi sebentar lagi.",
+    "mediaNotFound": "Media tidak ditemukan.",
+    "mediaDeleteFailed": "Media gagal dihapus.",
+    "courtNameRequired": "Nama lapangan wajib diisi",
+    "courtNameMax": "Nama lapangan maksimal 40 karakter",
+    "limit": "Paket Starter hanya mengizinkan 1 layanan. Upgrade paket untuk menambah layanan lagi.",
+    "deposit": "Besar DP tidak valid. Persen 1 sampai 90, atau nominal tetap yang lebih kecil dari harga.",
+    "neutralCheck": "Isian layanan tidak valid. Periksa harga, DP, dan pengaturan sewa.",
+    "saveFailed": "Gagal menyimpan layanan. Coba lagi.",
+    "updateFailed": "Gagal menyimpan perubahan. Coba lagi.",
+    "rentalFailed": "Nama dan harga tersimpan, tapi pengaturan sewa gagal disimpan: {reason}",
+    "court": {
+      "generic": "Gagal menyimpan layanan sewa. Coba lagi.",
+      "23P01": "Aturan jam ramai tumpang tindih di hari yang sama. Ubah jam atau lepas harinya.",
+      "42501": "Anda tidak punya akses untuk tindakan ini.",
+      "22023": "Data sewa tidak valid. Periksa isian lalu coba lagi.",
+      "23514": "Pengaturan sewa tidak valid. Periksa lama main dan jam mulai.",
+      "23503": "Lapangan yang dipilih tidak cocok. Muat ulang halaman lalu coba lagi.",
+      "23505": "Nama lapangan itu sudah dipakai. Pakai nama lain.",
+      "P0001": "Paket Starter hanya mengizinkan 1 layanan. Upgrade paket untuk menambah layanan lagi."
+    }
+  }
+}

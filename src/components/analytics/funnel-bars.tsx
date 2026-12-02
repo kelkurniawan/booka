@@ -5,28 +5,31 @@ import { cn } from "@/lib/utils";
 import { Bar } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 /** Funnel kunjungan sampai bayar, semua kanal (tidak kena saringan layanan). */
 export function FunnelBars({ funnel, filterOn = false }: { funnel: FunnelSummary; filterOn?: boolean }) {
-  const v = funnelRows(funnel);
+  const ax = useAx();
+  const { t } = ax;
+  const v = funnelRows(funnel, ax);
   const empty = v.rows[0].n === 0;
   return (
     <SectionCard
       id="analitik-funnel"
-      title="Dari kunjungan sampai bayar"
-      sub="Semua kanal. Angka merah = yang berhenti di langkah itu."
+      title={t("titles.funnel")}
+      sub={t("funnel.sub")}
       filterOn={filterOn}
       empty={
         empty ? (
           <div className="flex flex-col items-start gap-1">
-            <p>Belum ada kunjungan tercatat. Pasang tautan di bio Instagram atau buat tautan iklan.</p>
+            <p>{t("funnel.empty")}</p>
             <a href={ROUTES.ads} className="text-foreground inline-flex min-h-11 items-center font-medium underline underline-offset-4">
-              Buat tautan iklan
+              {t("funnel.createAdLink")}
             </a>
           </div>
         ) : undefined
       }
-      note="Bayar di tempat tidak lewat langkah ini, jadi tidak terhitung di Dibayar online."
+      note={t("funnel.note")}
     >
       <ol className="flex flex-col gap-2">
         {v.rows.map((r, i) => (
@@ -37,7 +40,7 @@ export function FunnelBars({ funnel, filterOn = false }: { funnel: FunnelSummary
               <strong className="md:text-right">{r.count}</strong>
               <span className={cn("text-xs md:text-right", r.worst ? "text-trend-bad font-semibold" : "text-muted-foreground")}>
                 {r.drop}
-                {r.worst ? <span className="sr-only">, paling banyak berhenti</span> : null}
+                {r.worst ? <span className="sr-only">{t("funnel.worstSr")}</span> : null}
               </span>
             </span>
           </li>
@@ -45,8 +48,8 @@ export function FunnelBars({ funnel, filterOn = false }: { funnel: FunnelSummary
       </ol>
       {v.insight ? <p className="text-sm">{v.insight}</p> : null}
       <DataTable
-        caption="Funnel kunjungan sampai bayar"
-        head={["Langkah", "Jumlah", "Berhenti"]}
+        caption={t("funnel.caption")}
+        head={[t("funnel.headStep"), t("funnel.headCount"), t("funnel.headDrop")]}
         rows={v.rows.map((r) => [r.label, r.count, r.drop])}
       />
     </SectionCard>

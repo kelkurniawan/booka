@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -7,6 +8,7 @@ import type { ActionResult } from "./actions";
 
 /** Jalankan server action, tampilkan pesan gagalnya, panggil onOk bila berhasil. */
 export function useAction() {
+  const t = useTranslations("tableOrders.actions");
   const [pending, startTransition] = useTransition();
   function run(action: () => Promise<ActionResult>, success?: string, onOk?: () => void) {
     startTransition(async () => {
@@ -19,7 +21,7 @@ export function useAction() {
         if (success) toast.success(success);
         onOk?.();
       } catch {
-        toast.error("Koneksi terputus. Coba lagi.");
+        toast.error(t("connectionLost"));
       }
     });
   }

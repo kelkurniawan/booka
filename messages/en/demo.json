@@ -1,0 +1,32 @@
+{
+  "page": {
+    "title": "Demo accounts",
+    "description": "One sample account per type of business, for showing Marky to prospective merchants.",
+    "loadFailedTitle": "Could not load the demo account list",
+    "loadFailedBody": "Reload this page in a moment."
+  },
+  "bar": {
+    "mode": "Demo mode: {label}",
+    "leave": "Back to main account"
+  },
+  "panel": {
+    "ready": "Ready",
+    "notCreated": "Not created",
+    "enter": "Sign in",
+    "reset": "Reset",
+    "create": "Create",
+    "created": "Demo account created.",
+    "resetDone": "Demo data has been reset.",
+    "actionFailed": "Could not run the demo action. Try again.",
+    "noSandbox": "Add your sandbox keys to your main account first. The demo data is ready, but payments on this account can't be tried until the sandbox keys are in place. Then press Reset."
+  },
+  "sectors": {
+    "salon": "Salon",
+    "barbershop": "Barbershop",
+    "restoran": "Restaurant",
+    "lapangan": "Courts",
+    "klinik": "Clinic",
+    "fotografer": "Photographer",
+    "kelas": "Class"
+  }
+}

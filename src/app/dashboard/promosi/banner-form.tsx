@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { PromoBanners } from "@/components/booking-page/promo-banners";
 import { Button } from "@/components/ui/button";
@@ -33,13 +35,7 @@ import { INITIAL_BANNER_FORM_STATE, themeSwatch, type BannerFormState } from "./
 export type VoucherOption = { id: string; code: string };
 export type ServiceOption = { id: string; name: string };
 
-const COLOR_LABELS: Record<BannerColor, string> = { ACCENT: "Aksen tema", DARK: "Gelap", SOFT: "Lembut" };
-const TARGET_LABELS: Record<BannerTarget | "NONE", string> = {
-  NONE: "Tanpa tombol",
-  VOUCHER: "Voucher publik",
-  SERVICE: "Layanan",
-  URL: "Tautan lain",
-};
+const COLORS: BannerColor[] = ["ACCENT", "DARK", "SOFT"];
 const SELECT_CLASS =
   "border-input bg-background min-h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
 
@@ -71,6 +67,8 @@ export function BannerForm({
   merchantName: string;
   onDone: () => void;
 }) {
+  const t = useTranslations("promo.bannerForm");
+  const tv = useTranslations("validation");
   const [source, setSource] = useState<BannerSource>(banner?.source ?? "TEMPLATE");
   const [tag, setTag] = useState(banner?.tag_text ?? "");
   const [title, setTitle] = useState(banner?.title ?? "");
@@ -100,7 +98,7 @@ export function BannerForm({
           formData.set("image_path", newPath);
         }
       } catch (error) {
-        return { status: "error", message: error instanceof Error ? error.message : "Gambar gagal diunggah." };
+        return { status: "error", message: error instanceof Error ? validationText(tv, error.message, t("uploadFailed")) : t("uploadFailed") };
       }
 
       const result = await saveBanner(prev, formData);
@@ -122,7 +120,7 @@ export function BannerForm({
     if (!next) return;
     const error = validateImageFile(next);
     if (error) {
-      toast.error(error);
+      toast.error(validationText(tv, error));
       return;
     }
     if (localUrl) URL.revokeObjectURL(localUrl);
@@ -136,7 +134,7 @@ export function BannerForm({
     merchant_id: merchantId,
     source,
     tag_text: source === "TEMPLATE" && tag.trim() ? tag.trim() : null,
-    title: source === "TEMPLATE" ? title.trim() || "Judul banner" : null,
+    title: source === "TEMPLATE" ? title.trim() || t("previewTitleFallback") : null,
     body: source === "TEMPLATE" && body.trim() ? body.trim() : null,
     color,
     image_path: source === "IMAGE" ? (banner?.image_path ?? null) : null,
@@ -183,37 +181,37 @@ export function BannerForm({
         ) : null}
 
         <div className="flex gap-2">
-          {choice(source === "TEMPLATE", "Dari template", () => setSource("TEMPLATE"))}
-          {choice(source === "IMAGE", "Unggah gambar", () => setSource("IMAGE"))}
+          {choice(source === "TEMPLATE", t("fromTemplate"), () => setSource("TEMPLATE"))}
+          {choice(source === "IMAGE", t("uploadImage"), () => setSource("IMAGE"))}
         </div>
 
         {source === "TEMPLATE" ? (
           <>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="banner-tag">Label kecil</Label>
+              <Label htmlFor="banner-tag">{t("tag")}</Label>
               <Input id="banner-tag" name="tag_text" value={tag} maxLength={24} onChange={(e) => setTag(e.target.value)} aria-invalid={!!errors.tag_text} className="min-h-11" />
               <FieldError message={errors.tag_text} />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="banner-title">Judul</Label>
+              <Label htmlFor="banner-title">{t("title")}</Label>
               <Input id="banner-title" name="title" value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!errors.title} className="min-h-11" />
               <FieldError message={errors.title} />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="banner-body">Keterangan</Label>
+              <Label htmlFor="banner-body">{t("body")}</Label>
               <Textarea id="banner-body" name="body" value={body} maxLength={90} rows={2} onChange={(e) => setBody(e.target.value)} aria-invalid={!!errors.body} />
               <FieldError message={errors.body} />
             </div>
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-medium">Warna</legend>
+              <legend className="mb-2 text-sm font-medium">{t("color")}</legend>
               <div className="flex gap-3">
-                {(Object.keys(COLOR_LABELS) as BannerColor[]).map((c) => (
+                {COLORS.map((c) => (
                   <button
                     key={c}
                     type="button"
                     aria-pressed={color === c}
-                    aria-label={COLOR_LABELS[c]}
-                    title={COLOR_LABELS[c]}
+                    aria-label={t(`colors.${c}`)}
+                    title={t(`colors.${c}`)}
                     onClick={() => setColor(c)}
                     className={cn(
                       "size-11 rounded-full border-2",
@@ -223,13 +221,13 @@ export function BannerForm({
                   />
                 ))}
               </div>
-              <p className="text-muted-foreground text-sm">Diambil dari tema halaman Anda, kontras teks sudah aman.</p>
+              <p className="text-muted-foreground text-sm">{t("colorHint")}</p>
             </fieldset>
           </>
         ) : (
           <>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="banner-file">Gambar banner</Label>
+              <Label htmlFor="banner-file">{t("image")}</Label>
               <input
                 id="banner-file"
                 type="file"
@@ -237,25 +235,25 @@ export function BannerForm({
                 onChange={(e) => pickFile(e.target.files?.[0])}
                 className="min-h-11 text-sm"
               />
-              {file ? <p className="text-sm">Dipilih: {file.name}</p> : null}
-              <p className="text-muted-foreground text-sm">Rasio 3:1, minimal 1200 x 400 px. JPG, PNG, atau WebP.</p>
+              {file ? <p className="text-sm">{t("chosen", { name: file.name })}</p> : null}
+              <p className="text-muted-foreground text-sm">{t("imageHint")}</p>
               {!file && !banner?.image_path ? <FieldError message={errors.image_path} /> : null}
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="banner-alt">Teks alternatif</Label>
+              <Label htmlFor="banner-alt">{t("alt")}</Label>
               <Input id="banner-alt" name="alt_text" value={alt} maxLength={140} onChange={(e) => setAlt(e.target.value)} aria-invalid={!!errors.alt_text} className="min-h-11" />
-              <p className="text-muted-foreground text-sm">Wajib. Tulis isi tulisan di gambar untuk pembaca layar.</p>
+              <p className="text-muted-foreground text-sm">{t("altHint")}</p>
               <FieldError message={errors.alt_text} />
             </div>
           </>
         )}
 
         <div className="flex flex-col gap-2">
-          <Label>Tombol menuju</Label>
+          <Label>{t("buttonTo")}</Label>
           <div className="grid grid-cols-2 gap-2">
-            {choice(targetKind === null, TARGET_LABELS.NONE, () => setTargetKind(null))}
+            {choice(targetKind === null, t("targets.NONE"), () => setTargetKind(null))}
             {(["VOUCHER", "SERVICE", "URL"] as BannerTarget[]).map((k) =>
-              choice(targetKind === k, TARGET_LABELS[k], () => setTargetKind(k)),
+              choice(targetKind === k, t(`targets.${k}`), () => setTargetKind(k)),
             )}
           </div>
         </div>
@@ -263,33 +261,33 @@ export function BannerForm({
         {targetKind ? (
           <>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="banner-cta">Teks tombol</Label>
+              <Label htmlFor="banner-cta">{t("cta")}</Label>
               <Input id="banner-cta" name="cta_text" value={cta} maxLength={20} onChange={(e) => setCta(e.target.value)} aria-invalid={!!errors.cta_text} className="min-h-11" />
               <FieldError message={errors.cta_text} />
             </div>
             {targetKind === "VOUCHER" ? (
               <div className="flex flex-col gap-2">
-                <Label htmlFor="banner-voucher">Voucher</Label>
+                <Label htmlFor="banner-voucher">{t("voucher")}</Label>
                 <select id="banner-voucher" name="target_voucher_id" value={voucherId} onChange={(e) => setVoucherId(e.target.value)} className={SELECT_CLASS}>
-                  <option value="">Pilih voucher</option>
+                  <option value="">{t("chooseVoucher")}</option>
                   {vouchers.map((v) => (
                     <option key={v.id} value={v.id}>
-                      Voucher {v.code}
+                      {t("voucherOption", { code: v.code })}
                     </option>
                   ))}
                 </select>
-                {vouchers.length === 0 ? <p className="text-muted-foreground text-sm">Belum ada voucher publik.</p> : null}
+                {vouchers.length === 0 ? <p className="text-muted-foreground text-sm">{t("noPublicVoucher")}</p> : null}
                 <FieldError message={errors.target_voucher_id} />
               </div>
             ) : null}
             {targetKind === "SERVICE" ? (
               <div className="flex flex-col gap-2">
-                <Label htmlFor="banner-service">Layanan</Label>
+                <Label htmlFor="banner-service">{t("service")}</Label>
                 <select id="banner-service" name="target_service_id" value={serviceId} onChange={(e) => setServiceId(e.target.value)} className={SELECT_CLASS}>
-                  <option value="">Pilih layanan</option>
+                  <option value="">{t("chooseService")}</option>
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
-                      Layanan: {s.name}
+                      {t("serviceOption", { name: s.name })}
                     </option>
                   ))}
                 </select>
@@ -298,8 +296,8 @@ export function BannerForm({
             ) : null}
             {targetKind === "URL" ? (
               <div className="flex flex-col gap-2">
-                <Label htmlFor="banner-url">Tautan</Label>
-                <Input id="banner-url" name="target_url" type="url" inputMode="url" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={!!errors.target_url} className="min-h-11" />
+                <Label htmlFor="banner-url">{t("link")}</Label>
+                <Input id="banner-url" name="target_url" type="url" inputMode="url" placeholder="https://" /* i18n-ignore */ value={url} onChange={(e) => setUrl(e.target.value)} aria-invalid={!!errors.target_url} className="min-h-11" />
                 <FieldError message={errors.target_url} />
               </div>
             ) : null}
@@ -308,19 +306,19 @@ export function BannerForm({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="banner-start">Mulai tayang</Label>
+            <Label htmlFor="banner-start">{t("start")}</Label>
             <Input id="banner-start" name="starts_on" type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} aria-invalid={!!errors.starts_on} className="min-h-11" />
             <FieldError message={errors.starts_on} />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="banner-end">Selesai</Label>
+            <Label htmlFor="banner-end">{t("end")}</Label>
             <Input id="banner-end" name="ends_on" type="date" value={endsOnValue} onChange={(e) => setEndsOnValue(e.target.value)} aria-invalid={!!errors.ends_on} className="min-h-11" />
             <FieldError message={errors.ends_on} />
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">Pratinjau di HP</p>
+          <p className="text-sm font-medium">{t("previewPhone")}</p>
           <div className="border-border mx-auto w-full max-w-[280px] overflow-hidden rounded-[2rem] border-[6px] border-neutral-800">
             <BookingPageShell theme={theme} className="min-h-0" innerClassName="min-h-0" preview>
               <p className="text-sm font-medium">{merchantName}</p>
@@ -330,7 +328,7 @@ export function BannerForm({
                   <img src={pendingImage} alt={alt} className="aspect-[3/1] w-full object-cover" style={{ borderRadius: "var(--radius)" }} />
                 </div>
               ) : source === "IMAGE" && !banner?.image_path ? (
-                <p className="text-muted-foreground text-sm">Pilih gambar untuk melihat pratinjau.</p>
+                <p className="text-muted-foreground text-sm">{t("pickImage")}</p>
               ) : (
                 <PromoBanners
                   banners={[previewBanner]}
@@ -347,15 +345,15 @@ export function BannerForm({
         <div className="flex flex-col gap-2">
           {/* Draf lebih dulu di DOM: Enter di kolom teks memakai tombol submit pertama, jangan sampai langsung tayang. */}
           <Button type="submit" name="published" value="false" variant="outline" disabled={pending} className="order-2 min-h-11">
-            Simpan draf
+            {t("saveDraft")}
           </Button>
           <Button type="submit" name="published" value="true" disabled={pending} className="order-1 min-h-11">
             {pending ? <Spinner /> : null}
-            Simpan dan jadwalkan
+            {t("saveSchedule")}
           </Button>
           {banner ? (
             <Button type="button" variant="destructive" className="order-3 min-h-11" onClick={() => setConfirmDelete(true)}>
-              Hapus
+              {t("delete")}
             </Button>
           ) : null}
         </div>
@@ -379,6 +377,7 @@ function DeleteDialog({
   onOpenChange: (open: boolean) => void;
   onDeleted: () => void;
 }) {
+  const t = useTranslations("promo.bannerForm");
   const [pending, startTransition] = useTransition();
 
   function handleDelete() {
@@ -386,10 +385,10 @@ function DeleteDialog({
       const result = await deleteBanner(banner.id);
       if (result.ok) {
         if (result.imagePath) await removeMedia([result.imagePath]);
-        toast.success("Banner dihapus");
+        toast.success(t("deleted"));
         onDeleted();
       } else {
-        toast.error(result.message ?? "Gagal menghapus banner.");
+        toast.error(result.message ?? t("deleteFailed"));
       }
     });
   }
@@ -398,16 +397,16 @@ function DeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Hapus banner ini?</DialogTitle>
-          <DialogDescription>Banner langsung hilang dari halaman booking dan tidak bisa dikembalikan.</DialogDescription>
+          <DialogTitle>{t("deleteTitle")}</DialogTitle>
+          <DialogDescription>{t("deleteDescription")}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-            Batal
+            {t("cancel")}
           </Button>
           <Button variant="destructive" onClick={handleDelete} disabled={pending}>
             {pending ? <Spinner /> : null}
-            Hapus banner
+            {t("deleteConfirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

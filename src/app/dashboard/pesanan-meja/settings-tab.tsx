@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -54,6 +55,8 @@ function Check({
 }
 
 function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; hasGateway: boolean }) {
+  const t = useTranslations("tableOrders.settings");
+  const ta = useTranslations("tableOrders.actions");
   const [enabled, setEnabled] = useState(settings.ordering_enabled);
   const [payCashier, setPayCashier] = useState(settings.order_pay_cashier);
   const [payOnline, setPayOnline] = useState(settings.order_pay_online);
@@ -72,8 +75,8 @@ function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; ha
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle>Pesanan dan pembayaran</CardTitle>
-        <CardDescription>Matikan penerimaan pesanan saat restoran tutup.</CardDescription>
+        <CardTitle>{t("orderingTitle")}</CardTitle>
+        <CardDescription>{t("orderingDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -84,43 +87,46 @@ function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; ha
             run(
               () =>
                 saveOrderingSettings({ enabled, payCashier, payOnline, taxEnabled, taxName, taxRate, taxInclusive }),
-              "Perubahan tersimpan",
+              ta("saved"),
             );
           }}
         >
-          <Check label="Terima pesanan dari QR meja" checked={enabled} onChange={setEnabled} />
+          <Check label={t("acceptOrders")} checked={enabled} onChange={setEnabled} />
 
           <fieldset>
-            <legend className="mb-1 text-sm font-medium">Cara bayar</legend>
-            <Check label="Bayar di kasir" checked={payCashier} onChange={setPayCashier} />
+            <legend className="mb-1 text-sm font-medium">{t("payMethod")}</legend>
+            <Check label={t("payCashier")} checked={payCashier} onChange={setPayCashier} />
             <Check
-              label="Bayar online lewat payment gateway Anda (transfer, QRIS, virtual account, e-wallet)"
+              label={t("payOnline")}
               checked={payOnline}
               disabled={!hasGateway && !payOnline}
               onChange={setPayOnline}
             />
             {!hasGateway ? (
               <p className="text-muted-foreground text-sm">
-                Hubungkan gateway dulu.{" "}
-                <Link href={ROUTES.payments} className="text-foreground underline underline-offset-4">
-                  Buka Pembayaran
-                </Link>
+                {t.rich("connectGateway", {
+                  link: (chunks) => (
+                    <Link href={ROUTES.payments} className="text-foreground underline underline-offset-4">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             ) : null}
           </fieldset>
 
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-sm font-medium">Pajak</legend>
-            <Check label="Usaha saya memungut pajak" checked={taxEnabled} onChange={setTaxEnabled} />
+            <legend className="mb-1 text-sm font-medium">{t("tax")}</legend>
+            <Check label={t("collectsTax")} checked={taxEnabled} onChange={setTaxEnabled} />
             {taxEnabled ? (
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="tax_name">Nama pajak</FieldLabel>
+                    <FieldLabel htmlFor="tax_name">{t("taxName")}</FieldLabel>
                     <Input id="tax_name" maxLength={20} value={taxName} onChange={(e) => setTaxName(e.target.value)} />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="tax_rate">Tarif (%)</FieldLabel>
+                    <FieldLabel htmlFor="tax_rate">{t("taxRate")}</FieldLabel>
                     <Input
                       id="tax_rate"
                       inputMode="decimal"
@@ -130,7 +136,7 @@ function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; ha
                   </Field>
                 </div>
                 <FieldDescription>
-                  Isi tarif yang berlaku untuk usaha Anda. Marky tidak menentukan tarifnya.
+                  {t("taxHint")}
                 </FieldDescription>
                 <div>
                   {[false, true].map((inclusive) => (
@@ -142,14 +148,17 @@ function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; ha
                         checked={taxInclusive === inclusive}
                         onChange={() => setTaxInclusive(inclusive)}
                       />
-                      {inclusive ? "Harga menu sudah termasuk pajak" : "Ditambahkan di atas harga menu"}
+                      {inclusive ? t("taxInclusive") : t("taxExclusive")}
                     </label>
                   ))}
                 </div>
                 {example ? (
                   <p className="text-muted-foreground text-sm" aria-live="polite">
-                    Contoh menu {formatRupiah(85000)}: pajak {formatRupiah(example.tax)}, tamu membayar{" "}
-                    {formatRupiah(example.total)}.
+                    {t("taxExample", {
+                      price: formatRupiah(85000),
+                      tax: formatRupiah(example.tax),
+                      total: formatRupiah(example.total),
+                    })}
                   </p>
                 ) : null}
               </>
@@ -159,7 +168,7 @@ function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; ha
           <div>
             <Button type="submit" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Simpan
+              {t("save")}
             </Button>
           </div>
         </form>
@@ -169,13 +178,15 @@ function OrderingForm({ settings, hasGateway }: { settings: OrderingSettings; ha
 }
 
 const INVOICE_FIELDS = [
-  { key: "businessName", label: "Nama usaha di invoice", max: 80 },
-  { key: "address", label: "Alamat", max: 200 },
-  { key: "contact", label: "Telepon atau email", max: 80 },
-  { key: "taxId", label: "NPWP (opsional)", max: 30 },
+  { key: "businessName", max: 80 },
+  { key: "address", max: 200 },
+  { key: "contact", max: 80 },
+  { key: "taxId", max: 30 },
 ] as const;
 
 function InvoiceForm({ settings }: { settings: MerchantInvoiceSettings | null }) {
+  const t = useTranslations("tableOrders.settings");
+  const ta = useTranslations("tableOrders.actions");
   const [values, setValues] = useState({
     businessName: settings?.business_name ?? "",
     address: settings?.address ?? "",
@@ -191,8 +202,8 @@ function InvoiceForm({ settings }: { settings: MerchantInvoiceSettings | null })
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle>Invoice</CardTitle>
-        <CardDescription>Berlaku untuk invoice berikutnya. Invoice yang sudah terbit tidak berubah.</CardDescription>
+        <CardTitle>{t("invoiceTitle")}</CardTitle>
+        <CardDescription>{t("invoiceDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -200,17 +211,17 @@ function InvoiceForm({ settings }: { settings: MerchantInvoiceSettings | null })
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            run(() => saveInvoiceSettings({ ...values, showLogo }), "Perubahan tersimpan");
+            run(() => saveInvoiceSettings({ ...values, showLogo }), ta("saved"));
           }}
         >
           {INVOICE_FIELDS.map((f) => (
             <Field key={f.key}>
-              <FieldLabel htmlFor={f.key}>{f.label}</FieldLabel>
+              <FieldLabel htmlFor={f.key}>{t(f.key)}</FieldLabel>
               <Input id={f.key} maxLength={f.max} value={values[f.key]} onChange={(e) => set(f.key, e.target.value)} />
             </Field>
           ))}
           <Field>
-            <FieldLabel htmlFor="footerNote">Catatan kaki</FieldLabel>
+            <FieldLabel htmlFor="footerNote">{t("footerNote")}</FieldLabel>
             <Textarea
               id="footerNote"
               maxLength={300}
@@ -219,7 +230,7 @@ function InvoiceForm({ settings }: { settings: MerchantInvoiceSettings | null })
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="numberPrefix">Awalan nomor</FieldLabel>
+            <FieldLabel htmlFor="numberPrefix">{t("numberPrefix")}</FieldLabel>
             <Input
               id="numberPrefix"
               className="w-32"
@@ -227,13 +238,13 @@ function InvoiceForm({ settings }: { settings: MerchantInvoiceSettings | null })
               value={values.numberPrefix}
               onChange={(e) => set("numberPrefix", e.target.value.toUpperCase())}
             />
-            <FieldDescription>Contoh nomor: {values.numberPrefix || "INV"}-202612-0001</FieldDescription>
+            <FieldDescription>{t("numberExample", { example: `${values.numberPrefix || "INV"}-202612-0001` })}</FieldDescription>
           </Field>
-          <Check label="Tampilkan logo halaman booking" checked={showLogo} onChange={setShowLogo} />
+          <Check label={t("showLogo")} checked={showLogo} onChange={setShowLogo} />
           <div>
             <Button type="submit" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Simpan invoice
+              {t("saveInvoice")}
             </Button>
           </div>
         </form>

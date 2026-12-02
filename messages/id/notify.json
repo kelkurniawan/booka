@@ -1,0 +1,62 @@
+{
+  "rows": {
+    "service": "Layanan",
+    "schedule": "Jadwal",
+    "court": "Lapangan",
+    "staff": "Staf",
+    "guests": "Tamu",
+    "guestsValue": "{count} orang",
+    "table": "Meja",
+    "customerNote": "Catatan pelanggan",
+    "customer": "Pelanggan",
+    "whatsapp": "WhatsApp",
+    "paid": "Dibayar",
+    "onSiteLeft": "Sisa di tempat",
+    "payOnSite": "Bayar di tempat",
+    "respondBy": "Jawab sebelum"
+  },
+  "line": {
+    "court": "Lapangan: {name}",
+    "staff": "Staf: {name}",
+    "seatTable": "{count} orang, Meja {table}",
+    "seat": "{count} orang",
+    "note": "Catatan pelanggan: {note}",
+    "customer": "Pelanggan: {name} ({phone})",
+    "paid": "Dibayar: {amount}",
+    "onSiteLeft": "Sisa di tempat: {amount}",
+    "payOnSite": "Bayar di tempat: {amount}",
+    "respondBy": "Jawab sebelum: {when}"
+  },
+  "footer": {
+    "chat": "Chat pelanggan: {url}",
+    "viewDashboard": "Lihat di dashboard: {url}",
+    "openDashboard": "Buka dashboard: {url}",
+    "chatLink": "Chat pelanggan di WhatsApp",
+    "openDashboardLink": "Buka dashboard",
+    "decide": "Setujui atau tolak di: {url}"
+  },
+  "paid": {
+    "subject": "Booking baru: {customer}, {service}, {when}",
+    "intro": "Booking baru di {merchant} sudah dibayar.",
+    "title": "Booking baru sudah dibayar"
+  },
+  "confirmed": {
+    "subject": "Booking baru terkonfirmasi: {customer}, {service}, {when}",
+    "intro": "Booking baru di {merchant} sudah terkonfirmasi.",
+    "introOnSite": "Booking baru di {merchant} sudah terkonfirmasi. Pelanggan membayar di tempat.",
+    "title": "Booking baru terkonfirmasi"
+  },
+  "requested": {
+    "subject": "Permintaan booking: {customer}, {service}, {when}",
+    "intro": "Ada permintaan booking baru di {merchant} yang menunggu jawaban Anda.",
+    "title": "Permintaan booking baru"
+  },
+  "rescheduled": {
+    "subject": "Jadwal diubah pelanggan: {service}",
+    "line": "*{customer}* mengubah jadwal *{service}* dari {from} ke {to}."
+  },
+  "cancelled": {
+    "subject": "Booking dibatalkan pelanggan: {service}",
+    "line": "*{customer}* membatalkan *{service}* untuk {when}. Slotnya sudah kosong lagi."
+  }
+}

@@ -1,7 +1,11 @@
 import type { z } from "zod";
 
 import type { storeMerchantCredential } from "@/lib/payments/credentials";
-import { paymentsLiveOnly, validateKeyEnvironment } from "@/lib/payments/environment";
+import {
+  paymentsLiveOnly,
+  SANDBOX_BLOCKED_MESSAGE,
+  validateKeyEnvironment,
+} from "@/lib/payments/environment";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { manualKeySchema } from "@/lib/validations/payment-connection";
 
@@ -9,6 +13,10 @@ import type { ManualKeyFormState } from "./payment-state";
 
 /** Seam test: save-manual-key.test.ts menyuntik versi palsu. */
 export type SaveManualKeyDeps = {
+  /** Penerjemah namespace `payments.actions` (pesan galat tampil di bahasa merchant). */
+  /** Menerjemahkan pesan skema Zod untuk bidang formulir; bawaannya teks Indonesia apa adanya. */
+  v?: (message: string) => string;
+  t: (key: "validationSummary" | "connectionSaveFailed" | "keySaveFailed" | "sandboxBlocked" | "sandboxMismatch") => string;
   getUser: () => Promise<{ id: string } | null>;
   createAdminClient: typeof createAdminClient;
   isDemoMerchant: (merchantId: string) => Promise<boolean>;
@@ -19,7 +27,7 @@ export type SaveManualKeyDeps = {
   env: Record<string, string | undefined>;
 };
 
-function toFieldErrors(error: z.ZodError): ManualKeyFormState {
+function toFieldErrors(error: z.ZodError, summary: string, v: (message: string) => string): ManualKeyFormState {
   const fieldErrors: ManualKeyFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -29,10 +37,10 @@ function toFieldErrors(error: z.ZodError): ManualKeyFormState {
       key === "environment" ||
       key === "webhookToken"
     ) {
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= v(issue.message);
     }
   }
-  return { status: "error", message: "Periksa kembali isian Anda", fieldErrors };
+  return { status: "error", message: summary, fieldErrors };
 }
 
 /**
@@ -65,7 +73,7 @@ export async function handleSaveManualKey(
     // "tidak diisi", bukan dilempar ke Zod sebagai string kosong.
     webhookToken: formData.get("webhookToken") || undefined,
   });
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, deps.t("validationSummary"), deps.v ?? ((m) => m));
 
   const user = await deps.getUser();
   if (!user) return deps.redirectToLogin();
@@ -80,11 +88,9 @@ export async function handleSaveManualKey(
     paymentsLiveOnly(deps.env, await deps.isDemoMerchant(user.id)),
   );
   if (environmentError) {
-    return {
-      status: "error",
-      message: environmentError,
-      fieldErrors: { environment: environmentError },
-    };
+    // BK108: validateKeyEnvironment mengembalikan teks Indonesia; dipetakan ke kunci katalog supaya mengikuti bahasa merchant.
+    const message = deps.t(environmentError === SANDBOX_BLOCKED_MESSAGE ? "sandboxBlocked" : "sandboxMismatch");
+    return { status: "error", message, fieldErrors: { environment: message } };
   }
 
   const { error: connectionError } = await admin.from("payment_connections").upsert(
@@ -102,7 +108,7 @@ export async function handleSaveManualKey(
   );
 
   if (connectionError) {
-    return { status: "error", message: "Gagal menyimpan koneksi. Coba lagi." };
+    return { status: "error", message: deps.t("connectionSaveFailed") };
   }
 
   try {
@@ -113,7 +119,7 @@ export async function handleSaveManualKey(
       webhookToken: parsed.data.webhookToken ?? null,
     });
   } catch {
-    return { status: "error", message: "Gagal menyimpan Server Key. Coba lagi." };
+    return { status: "error", message: deps.t("keySaveFailed") };
   }
 
   // Koneksi yang baru disimpan/diperbarui jadi provider yang dipakai untuk

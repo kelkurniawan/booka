@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { durationOptions, formatDuration, parseClock, type CourtPriceRule } from "@/lib/booking/court";
+import { durationOptions, parseClock, type CourtPriceRule } from "@/lib/booking/court";
 import type { Service } from "@/types/database";
 
 import { addCourt } from "./actions";
 import type { CourtFormData, CourtOption } from "./court-data";
+import { hoursLabel } from "./duration";
 import { digits, PeakPricingEditor, validRules, type RuleDraft } from "./peak-pricing-editor";
 import { PriceChecker } from "./price-checker";
 
@@ -42,6 +44,7 @@ export function CourtFields({
   error?: string;
   priceError?: string;
 }) {
+  const t = useTranslations("services");
   const initialUnit: 30 | 60 = service?.court_unit_minutes === 60 ? 60 : 30;
   const [unit, setUnit] = useState<30 | 60>(initialUnit);
   const [min, setMin] = useState(service?.court_unit_minutes ? service.duration_minutes : 60);
@@ -90,10 +93,8 @@ export function CourtFields({
       <section aria-labelledby="sewa-h" className="flex flex-col gap-4 rounded-xl border p-4">
         <div className="flex items-start gap-3">
           <div className="flex flex-1 flex-col gap-0.5">
-            <h3 id="sewa-h" className="text-sm font-semibold">Sewa lapangan</h3>
-            <p className="text-muted-foreground text-[13px]">
-              Pelanggan memilih lama main dan lapangan. Harga dihitung per jam.
-            </p>
+            <h3 id="sewa-h" className="text-sm font-semibold">{t("court.title")}</h3>
+            <p className="text-muted-foreground text-[13px]">{t("court.intro")}</p>
           </div>
           <Switch checked={rental} onCheckedChange={onRentalChange} aria-labelledby="sewa-h" />
         </div>
@@ -115,7 +116,7 @@ export function CourtFields({
             />
             <div className="flex flex-wrap gap-4">
               <Field className="min-w-40 flex-1" data-invalid={Boolean(priceError)}>
-                <FieldLabel htmlFor="price">Harga per jam (Rp)</FieldLabel>
+                <FieldLabel htmlFor="price">{t("court.pricePerHour")}</FieldLabel>
                 <Input
                   id="price"
                   name="price"
@@ -128,10 +129,10 @@ export function CourtFields({
                   placeholder="150000"
                   aria-invalid={Boolean(priceError)}
                 />
-                {priceError ? <FieldError>{priceError}</FieldError> : <FieldDescription>Dipakai di luar jam ramai.</FieldDescription>}
+                {priceError ? <FieldError>{priceError}</FieldError> : <FieldDescription>{t("court.priceHint")}</FieldDescription>}
               </Field>
               <fieldset className="flex min-w-40 flex-1 flex-col gap-1.5">
-                <legend className="mb-1.5 text-sm font-medium">Jam mulai tiap</legend>
+                <legend className="mb-1.5 text-sm font-medium">{t("court.startEvery")}</legend>
                 <div role="radiogroup" className="bg-muted flex w-max gap-1 rounded-[10px] p-[3px]">
                   {([30, 60] as const).map((u) => (
                     <button
@@ -142,7 +143,7 @@ export function CourtFields({
                       onClick={() => changeUnit(u)}
                       className={`h-[30px] rounded-lg px-3 text-sm ${unit === u ? "bg-background font-semibold shadow-sm" : "text-muted-foreground"}`}
                     >
-                      {u === 30 ? "30 menit" : "1 jam"}
+                      {u === 30 ? t("court.unit30") : t("court.unit60")}
                     </button>
                   ))}
                 </div>
@@ -150,24 +151,27 @@ export function CourtFields({
             </div>
             <div className="flex flex-wrap gap-4">
               <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-sm font-medium">
-                Lama main paling singkat
+                {t("court.minLabel")}
                 <select
                   className={selectCls}
                   value={min}
                   onChange={(e) => setMin(Number(e.target.value))}
                 >
-                  {unitOpts(240).map((m) => <option key={m} value={m}>{formatDuration(m)}</option>)}
+                  {unitOpts(240).map((m) => <option key={m} value={m}>{hoursLabel(t, m)}</option>)}
                 </select>
               </label>
               <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-sm font-medium">
-                Lama main paling lama
+                {t("court.maxLabel")}
                 <select className={selectCls} value={max} onChange={(e) => setMax(Number(e.target.value))}>
-                  {unitOpts(480).map((m) => <option key={m} value={m}>{formatDuration(m)}</option>)}
+                  {unitOpts(480).map((m) => <option key={m} value={m}>{hoursLabel(t, m)}</option>)}
                 </select>
               </label>
             </div>
             <p className="bg-muted/50 text-foreground/80 rounded-lg px-3 py-2.5 text-sm">
-              Pelanggan bisa memilih: {lens.map(formatDuration).join(", ")}. Jam mulai tiap {unit === 30 ? "30 menit" : "1 jam"}.
+              {t("court.summary", {
+                options: lens.map((m) => hoursLabel(t, m)).join(", "),
+                unit: unit === 30 ? t("court.unit30") : t("court.unit60"),
+              })}
             </p>
           </>
         ) : null}
@@ -177,10 +181,8 @@ export function CourtFields({
         <>
           <section aria-labelledby="lap-h" className="flex flex-col gap-3 rounded-xl border p-4">
             <div className="flex flex-col gap-0.5">
-              <h3 id="lap-h" className="text-sm font-semibold">Lapangan yang dipakai</h3>
-              <p className="text-muted-foreground text-[13px]">
-                Satu lapangan boleh dipakai beberapa layanan. Jadwalnya tetap satu, jadi tidak akan terpesan ganda.
-              </p>
+              <h3 id="lap-h" className="text-sm font-semibold">{t("court.usedTitle")}</h3>
+              <p className="text-muted-foreground text-[13px]">{t("court.usedHint")}</p>
             </div>
             {courts.map((c) => (
               <label key={c.id} className="flex min-h-10 cursor-pointer items-center gap-2.5">
@@ -197,7 +199,7 @@ export function CourtFields({
               </label>
             ))}
             <div className="flex gap-2">
-              <label htmlFor="baru" className="sr-only">Nama lapangan baru</label>
+              <label htmlFor="baru" className="sr-only">{t("court.newNameLabel")}</label>
               <Input
                 id="baru"
                 value={newName}
@@ -210,11 +212,11 @@ export function CourtFields({
                     if (newName.trim()) submitCourt();
                   }
                 }}
-                placeholder="Nama lapangan baru, misalnya Lapangan 4"
+                placeholder={t("court.newNamePlaceholder")}
                 className="flex-1"
               />
               <Button type="button" variant="outline" disabled={adding || !newName.trim()} onClick={submitCourt}>
-                Tambah lapangan
+                {t("court.addCourt")}
               </Button>
             </div>
             {addMsg ? <p role="alert" className="text-[13px] text-red-700">{addMsg}</p> : null}

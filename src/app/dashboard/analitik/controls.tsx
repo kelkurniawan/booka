@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { FOCUS } from "@/components/analytics/bar";
+import { useAx } from "@/components/analytics/use-ax";
 import type { AnalyticsParams } from "@/lib/analytics/params";
 import { cn } from "@/lib/utils";
 
@@ -10,10 +11,12 @@ const BOX = "inline-flex min-h-9 items-center rounded-md px-3 text-sm whitespace
 
 /** Isi kanan header: periode, banding, dan Unduh CSV (dua terakhir hanya di layar lebar, sesuai papan Hp). */
 export function HeaderControls({ params }: { params: AnalyticsParams }) {
-  const l = controlLinks(params);
+  const ax = useAx();
+  const { t } = ax;
+  const l = controlLinks(params, ax);
   return (
     <div className="flex flex-wrap items-center gap-2" data-tour="analytics-controls">
-      <nav aria-label="Rentang waktu" className="bg-muted flex gap-0.5 overflow-x-auto rounded-lg p-0.5">
+      <nav aria-label={t("controls.rangeLabel")} className="bg-muted flex gap-0.5 overflow-x-auto rounded-lg p-0.5">
         {l.periods.map((x) => (
           <Link
             key={x.href}
@@ -30,11 +33,11 @@ export function HeaderControls({ params }: { params: AnalyticsParams }) {
           aria-hidden="true"
           className={cn("size-3.5 rounded-[4px] border", params.compare && "bg-foreground border-foreground")}
         />
-        Bandingkan periode sebelumnya
-        <span className="sr-only">{params.compare ? ", aktif" : ", mati"}</span>
+        {t("controls.compare")}
+        <span className="sr-only">{params.compare ? t("controls.compareOn") : t("controls.compareOff")}</span>
       </Link>
       <a href={l.csv} className={cn(BOX, FOCUS, "bg-background hover:bg-muted hidden border md:inline-flex")}>
-        Unduh CSV
+        {t("controls.csv")}
       </a>
     </div>
   );
@@ -42,27 +45,29 @@ export function HeaderControls({ params }: { params: AnalyticsParams }) {
 
 /** Baris di bawah header: rentang tanggal dan chip saringan layanan. */
 export function FilterLine({ params, serviceName }: { params: AnalyticsParams; serviceName: string | null }) {
-  const l = controlLinks(params);
+  const ax = useAx();
+  const { t } = ax;
+  const l = controlLinks(params, ax);
   return (
     <div className="text-muted-foreground flex min-h-8 flex-wrap items-center gap-2 text-sm">
       <span>
-        {rangeText(params)}
-        {params.compare ? ", dibanding periode sebelumnya" : ""}
+        {rangeText(params, ax)}
+        {params.compare ? t("controls.vsPrevious") : ""}
       </span>
       {params.serviceId ? (
         <Link
           href={l.clearService}
-          aria-label={`Hapus saringan layanan ${serviceName}`}
+          aria-label={t("controls.clearService", { name: serviceName ?? "" })}
           className={cn(BOX, FOCUS, "bg-chart-1/10 text-foreground border-chart-1 hover:bg-chart-1/20 gap-1.5 rounded-full border")}
         >
           <span aria-hidden="true" className="bg-chart-1 size-2.5 rounded-full" />
-          Layanan: {serviceName}
+          {t("controls.servicePrefix", { name: serviceName ?? "" })}
           <span aria-hidden="true" className="text-muted-foreground text-base leading-none">
             ×
           </span>
         </Link>
       ) : (
-        <span className="hidden md:inline">Klik layanan di &quot;Layanan teratas&quot; untuk menyaring semua grafik.</span>
+        <span className="hidden md:inline">{t("controls.filterHint")}</span>
       )}
     </div>
   );

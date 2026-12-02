@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -10,9 +11,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { DemoPanel } from "./demo-panel";
 
-export const metadata: Metadata = { title: "Akun demo" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("demo.page"))("title") };
+}
 
 export default async function DemoAccountsPage() {
+  const t = await getTranslations("demo.page");
   const user = await getSessionUser();
   const admin = createAdminClient();
   // Selain pemilik demo, halaman ini tidak ada. Aksinya memeriksa ulang sendiri.
@@ -26,13 +30,13 @@ export default async function DemoAccountsPage() {
   return (
     <>
       <PageHeader
-        title="Akun demo"
-        description="Satu akun contoh per jenis usaha untuk mendemokan Marky ke calon merchant."
+        title={t("title")}
+        description={t("description")}
       />
       {error ? (
         <Alert variant="destructive" className="max-w-3xl">
-          <AlertTitle>Daftar akun demo gagal dimuat</AlertTitle>
-          <AlertDescription>Muat ulang halaman ini sebentar lagi.</AlertDescription>
+          <AlertTitle>{t("loadFailedTitle")}</AlertTitle>
+          <AlertDescription>{t("loadFailedBody")}</AlertDescription>
         </Alert>
       ) : (
         <DemoPanel sectors={DEMO_SECTORS.map((sector) => ({ sector, created: created.has(sector) }))} />

@@ -1,0 +1,186 @@
+{
+  "layout": {
+    "title": "Promosi"
+  },
+  "tabs": {
+    "nav": "Promosi",
+    "banner": "Banner",
+    "voucher": "Voucher"
+  },
+  "meta": {
+    "banner": "Banner",
+    "voucher": "Voucher"
+  },
+  "upsell": {
+    "title": "Fitur paket Pro",
+    "description": "Pasang banner promo dan voucher diskon di halaman booking dengan paket Pro atau Studio.",
+    "early": " Selama masa awal, semua fitur gratis.",
+    "cta": "Lihat paket"
+  },
+  "loadError": {
+    "banner": "Banner belum bisa dimuat. Muat ulang halaman sebentar lagi.",
+    "voucher": "Voucher belum bisa dimuat. Muat ulang halaman sebentar lagi."
+  },
+  "bannerActions": {
+    "checkInput": "Periksa kembali isian Anda",
+    "maxLive": "Maksimal 3 banner tayang bersamaan. Atur jadwalnya, simpan sebagai draf, atau selesaikan banner lain dulu.",
+    "voucherNotFound": "Voucher harus publik dan milik Anda.",
+    "serviceNotFound": "Layanan tidak ditemukan.",
+    "saveFailed": "Gagal menyimpan banner. Coba lagi.",
+    "updated": "Banner diperbarui",
+    "created": "Banner dibuat",
+    "deleteFailed": "Gagal menghapus banner. Coba lagi."
+  },
+  "bannerStatus": {
+    "Tayang": "Tayang",
+    "Terjadwal": "Terjadwal",
+    "Selesai": "Selesai",
+    "Draf": "Draf"
+  },
+  "validity": {
+    "unlimited": "Tanpa batas",
+    "sameMonth": "{start} sampai {end}",
+    "range": "{start} sampai {end}",
+    "from": "Mulai {date}",
+    "until": "Sampai {date}"
+  },
+  "bannerList": {
+    "heading": "Kelola banner promosi",
+    "hint": "Tampil di atas daftar layanan. Maksimal {max} banner tayang bersamaan.",
+    "new": "Banner baru",
+    "empty": "Belum ada banner. Buat banner pertama untuk mengumumkan promo di halaman booking Anda.",
+    "order": "Urutan tayang",
+    "defaultLabel": "Banner",
+    "edit": "Ubah banner {label}",
+    "moveUp": "Naikkan {label}",
+    "moveDown": "Turunkan {label}",
+    "moveFailed": "Urutan banner belum bisa diubah. Coba lagi.",
+    "endedNote": "Banner selesai otomatis disembunyikan setelah tanggal berakhir.",
+    "sheetEdit": "Ubah banner",
+    "sheetDescription": "Tampil di atas daftar layanan di halaman booking."
+  },
+  "bannerForm": {
+    "colors": {
+      "ACCENT": "Aksen tema",
+      "DARK": "Gelap",
+      "SOFT": "Lembut"
+    },
+    "targets": {
+      "NONE": "Tanpa tombol",
+      "VOUCHER": "Voucher publik",
+      "SERVICE": "Layanan",
+      "URL": "Tautan lain"
+    },
+    "uploadFailed": "Gambar gagal diunggah.",
+    "previewTitleFallback": "Judul banner",
+    "fromTemplate": "Dari template",
+    "uploadImage": "Unggah gambar",
+    "tag": "Label kecil",
+    "title": "Judul",
+    "body": "Keterangan",
+    "color": "Warna",
+    "colorHint": "Diambil dari tema halaman Anda, kontras teks sudah aman.",
+    "image": "Gambar banner",
+    "chosen": "Dipilih: {name}",
+    "imageHint": "Rasio 3:1, minimal 1200 x 400 px. JPG, PNG, atau WebP.",
+    "alt": "Teks alternatif",
+    "altHint": "Wajib. Tulis isi tulisan di gambar untuk pembaca layar.",
+    "buttonTo": "Tombol menuju",
+    "cta": "Teks tombol",
+    "voucher": "Voucher",
+    "chooseVoucher": "Pilih voucher",
+    "voucherOption": "Voucher {code}",
+    "noPublicVoucher": "Belum ada voucher publik.",
+    "service": "Layanan",
+    "chooseService": "Pilih layanan",
+    "serviceOption": "Layanan: {name}",
+    "link": "Tautan",
+    "start": "Mulai tayang",
+    "end": "Selesai",
+    "previewPhone": "Pratinjau di HP",
+    "pickImage": "Pilih gambar untuk melihat pratinjau.",
+    "saveDraft": "Simpan draf",
+    "saveSchedule": "Simpan dan jadwalkan",
+    "delete": "Hapus",
+    "deleted": "Banner dihapus",
+    "deleteFailed": "Gagal menghapus banner.",
+    "deleteTitle": "Hapus banner ini?",
+    "deleteDescription": "Banner langsung hilang dari halaman booking dan tidak bisa dikembalikan.",
+    "cancel": "Batal",
+    "deleteConfirm": "Hapus banner"
+  },
+  "voucherActions": {
+    "checkInput": "Periksa kembali isian Anda",
+    "serviceMissing": "Ada layanan yang tidak ditemukan.",
+    "codeTaken": "Kode ini sudah dipakai voucher lain.",
+    "saveFailed": "Gagal menyimpan voucher. Coba lagi.",
+    "updated": "Voucher diperbarui",
+    "created": "Voucher dibuat",
+    "deleteFailed": "Gagal menghapus voucher. Coba lagi."
+  },
+  "voucherStatus": {
+    "Aktif": "Aktif",
+    "Terjadwal": "Terjadwal",
+    "Berakhir": "Berakhir",
+    "Habis": "Habis"
+  },
+  "voucherSummary": {
+    "percent": "Diskon {value}%",
+    "maxDiscount": ", maks {amount}",
+    "fixed": "Potongan {amount}",
+    "minSpend": ", min {amount}"
+  },
+  "voucherList": {
+    "heading": "Semua voucher",
+    "description": "Kode diskon yang diketik pelanggan saat booking.",
+    "monthStats": "{amount} diskon diberikan bulan ini, dari {count} booking yang memakai voucher.",
+    "create": "Buat voucher",
+    "empty": "Belum ada voucher. Buat kode diskon pertama untuk pelanggan Anda.",
+    "colCode": "Kode",
+    "colDiscount": "Potongan",
+    "colUsed": "Terpakai",
+    "colValid": "Berlaku",
+    "colStatus": "Status",
+    "edit": "Ubah voucher {code}",
+    "usedOf": "{used} dari {quota}",
+    "public": "Tampil di halaman",
+    "secret": "Kode rahasia",
+    "sheetEdit": "Ubah voucher"
+  },
+  "voucherForm": {
+    "scopeMin": "Pilih minimal satu layanan",
+    "example": "Contoh: {name} {price} menjadi {final} (hemat {saved}).",
+    "code": "Kode",
+    "random": "Acak",
+    "codeHint": "4 sampai 16 huruf atau angka. Tidak membedakan huruf besar kecil.",
+    "kind": "Jenis potongan",
+    "percent": "Persen",
+    "fixed": "Nominal",
+    "valuePercent": "Persen",
+    "valueFixed": "Nominal (Rp)",
+    "maxDiscount": "Maks potongan",
+    "noLimit": "Tanpa batas",
+    "minSpend": "Min transaksi",
+    "noMin": "Tanpa minimal",
+    "appliesTo": "Berlaku untuk",
+    "allServices": "Semua layanan",
+    "someServices": "Pilih beberapa…",
+    "noActiveServices": "Belum ada layanan aktif.",
+    "quota": "Total kuota",
+    "start": "Mulai",
+    "end": "Selesai",
+    "onePerPhone": "Satu kali per nomor WhatsApp",
+    "newOnly": "Hanya untuk pelanggan baru",
+    "showOnPage": "Tampilkan di halaman booking",
+    "publicHint": "Pelanggan melihat voucher ini di langkah terakhir booking.",
+    "secretHint": "Kode rahasia: hanya pelanggan yang mengetik kodenya yang bisa memakai voucher ini. Minimal 6 karakter.",
+    "payNote": "Layanan DP: DP dihitung dari harga setelah diskon. Bayar di tempat: diskon tercatat di booking agar staf menagih harga yang benar.",
+    "save": "Simpan voucher",
+    "cancel": "Batal",
+    "delete": "Hapus voucher",
+    "deleted": "Voucher dihapus",
+    "deleteFailed": "Gagal menghapus voucher.",
+    "deleteTitle": "Hapus voucher {code}?",
+    "deleteDescription": "Pelanggan tidak bisa memakainya lagi. Booking lama tetap menyimpan diskonnya."
+  }
+}

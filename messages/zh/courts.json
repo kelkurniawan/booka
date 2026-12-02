@@ -1,0 +1,133 @@
+{
+  "title": "场地日程",
+  "manualBooking": "手动预约",
+  "tabsLabel": "场地视图",
+  "tabs": {
+    "schedule": "日程",
+    "courts": "场地和布局"
+  },
+  "loading": "正在加载场地日程...",
+  "loadCourtsFailed": "场地列表加载失败。请检查网络连接后重试。",
+  "loadScheduleFailed": "日程加载失败。请检查网络连接后重试。",
+  "empty": {
+    "title": "还没有场地",
+    "body": "请先添加场地，再将其关联到租赁服务，客户才能预约。",
+    "add": "添加场地"
+  },
+  "counts": {
+    "empty": "该日期还没有预约",
+    "summary": "{total} 个预约：{paid} 个已付款，{deposit} 个定金，{unpaid} 个未付款，{requests} 个请求"
+  },
+  "grid": {
+    "other": "其他",
+    "range": "{start} 至 {end}",
+    "aria": "{customer}，{column}，{time}，{code}，{pay}",
+    "pay": {
+      "request": "请求",
+      "waitingQris": "未付款，等待 QRIS",
+      "free": "免费",
+      "paid": "已付款",
+      "deposit": "定金 {paid}，余款 {rest}",
+      "onSite": "未付款，到店支付"
+    }
+  },
+  "prevDay": "前一天",
+  "nextDay": "后一天",
+  "today": "今天",
+  "swipeHint": "左右滑动查看其他场地。点按空闲时段可添加预约。",
+  "detailLabels": {
+    "markPaid": "标记余款已付",
+    "whatsapp": "发送 WhatsApp"
+  },
+  "environment": {
+    "INDOOR": "室内",
+    "OUTDOOR": "室外",
+    "OUTDOOR_BERATAP": "有顶棚的室外"
+  },
+  "sport": {
+    "PADEL": "板式网球",
+    "FUTSAL": "五人制足球",
+    "MINI_SOCCER": "迷你足球",
+    "BADMINTON": "羽毛球",
+    "TENIS": "网球"
+  },
+  "errors": {
+    "validation": "数据无效，请检查填写内容后重试。",
+    "name_taken": "该场地名称已被使用，请换一个名称。",
+    "forbidden": "您没有执行此操作的权限。",
+    "invalid_data": "数据无效，请检查填写内容后重试。",
+    "has_bookings": "有预约记录的场地只会被停用，不会被删除。",
+    "court_not_found": "未找到该场地。请刷新页面后重试。",
+    "photo_not_found": "未找到该照片。请刷新页面后重试。",
+    "photo_limit": "每个场地最多 5 张照片。",
+    "invalid_path": "无法识别该文件。请重新上传图片。",
+    "reorder_partial": "顺序只保存了一部分。请刷新页面查看实际顺序。",
+    "server_error": "出错了，请重试。"
+  },
+  "manager": {
+    "listTitle": "场地列表",
+    "emptyList": "还没有场地。请使用布局中的“添加场地”。",
+    "inactive": "（已停用）",
+    "moveUpAria": "上移 {name}",
+    "moveDownAria": "下移 {name}",
+    "up": "上移",
+    "down": "下移",
+    "delete": "删除",
+    "historyHint": "有预约记录的场地只会被停用，不会被删除。",
+    "confirmDelete": "删除 {name}？场地照片也会一并删除。",
+    "profileTitle": "{name} 的资料",
+    "bookableOnline": "可在线预约",
+    "deactivate": "停用场地",
+    "activate": "启用场地"
+  },
+  "profile": {
+    "name": "名称",
+    "sport": "运动项目",
+    "place": "场所",
+    "surface": "场地表面",
+    "description": "描述",
+    "features": "特色，每行一项，最多 5 项",
+    "save": "保存资料",
+    "saving": "正在保存...",
+    "saved": "场地资料已保存"
+  },
+  "photos": {
+    "legend": "照片，最多 {max} 张",
+    "tooBig": "照片太大。请使用不超过 5 MB 的 JPG、PNG 或 WebP 文件。",
+    "uploadFailed": "照片上传失败，请重试。",
+    "altLabel": "照片 {n} 的替代文字",
+    "cover": "（封面）",
+    "altPlaceholder": "为读屏软件描述照片内容",
+    "altRequired": "必须填写替代文字，照片才会显示。",
+    "deleteAria": "删除照片 {n}",
+    "delete": "删除",
+    "upload": "上传照片",
+    "processing": "正在处理...",
+    "firstCover": "第一张照片会作为预约页面的封面。"
+  },
+  "venue": {
+    "title": "场馆布局",
+    "addCourt": "添加场地",
+    "addArea": "添加区域",
+    "addMarker": "添加标记",
+    "rotate": "旋转",
+    "rotateAria": "将 {name} 旋转 90 度",
+    "rotateFallback": "旋转场地",
+    "save": "保存布局",
+    "saving": "正在保存...",
+    "saved": "布局已保存",
+    "canvasAria": "布局图，选择场地以编辑其资料",
+    "courtItem": "{name}，{environment}{rotated}",
+    "rotated": "，已旋转",
+    "areaItem": "区域 {label}",
+    "markerItem": "标记 {label}",
+    "newArea": "新区域",
+    "newMarker": "新标记",
+    "maxAreas": "最多 20 个区域",
+    "maxMarkers": "最多 50 个标记",
+    "labelArea": "区域标签",
+    "labelMarker": "标记标签",
+    "delete": "删除",
+    "hint": "拖动场地可移动位置，或选中后用方向键微调。尺寸按运动项目而定：板式网球为 10 x 20 米。"
+  }
+}

@@ -1,10 +1,12 @@
+import { useTranslations } from "next-intl";
+
 import { SectionCard } from "./section-card";
 
 /** Pengganti satu bagian yang gagal; bagian lain tetap tampil. Muat ulang = URL yang sama. */
 export function SectionError({
   id,
   title,
-  message = "Bagian ini gagal dimuat.",
+  message,
   retryHref,
 }: {
   id: string;
@@ -12,12 +14,13 @@ export function SectionError({
   message?: string;
   retryHref: string;
 }) {
+  const t = useTranslations("analytics.errors");
   return (
     <SectionCard id={id} title={title}>
       <div role="alert" className="flex flex-col items-start gap-2">
-        <p className="text-muted-foreground text-sm">{message}</p>
+        <p className="text-muted-foreground text-sm">{message ?? t("ANALYTICS_LOAD_FAILED")}</p>
         <a href={retryHref} className="hover:bg-muted inline-flex min-h-11 items-center rounded-md border px-3 text-sm font-medium">
-          Muat ulang bagian ini
+          {t("reload")}
         </a>
       </div>
     </SectionCard>

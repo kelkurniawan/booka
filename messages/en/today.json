@@ -1,0 +1,84 @@
+{
+  "title": "Today",
+  "viewPage": "View page",
+  "manualBooking": "Manual booking",
+  "copyLink": "Copy booking page link",
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link.",
+  "actionList": {
+    "title": "Needs action",
+    "viewAll": "View all",
+    "empty": "Nothing needs follow-up.",
+    "pastUnmarked": "{count, plural, one {# booking has not been marked as attended} other {# bookings have not been marked as attended}}",
+    "pastUnmarkedHint": "Mark them so your no-show report and revenue stay accurate",
+    "markNow": "Mark now",
+    "viewBooking": "View booking",
+    "kindRequest": "Request",
+    "kindUnpaid": "Unpaid",
+    "autoReject": ", automatically declined at {time}",
+    "payNow": ". Pay {amount} now, by {time}",
+    "confirmReject": "Decline this request?",
+    "reject": "Decline",
+    "approveAndBill": "Approve and send invoice",
+    "approve": "Approve",
+    "remindWhatsapp": "Remind via WhatsApp"
+  },
+  "agenda": {
+    "title": "Today's agenda",
+    "count": "{count, plural, one {# booking} other {# bookings}}",
+    "empty": "No bookings yet today.",
+    "addManual": "Add a manual booking",
+    "now": "Now {time}",
+    "attended": "Attended",
+    "noShow": "No-show",
+    "markAttended": "Mark attended"
+  },
+  "gettingStarted": {
+    "hide": "Hide",
+    "shortTitle": "Getting started",
+    "progress": "{done} of {total} done",
+    "title": "Getting started with Marky",
+    "progressHint": "{done} of {total} done. Take it one step at a time.",
+    "tour": "Dashboard tour",
+    "progressLabel": "Getting started progress",
+    "allDone": "All steps done. Your page is ready to take bookings.",
+    "doneSr": "Done:",
+    "done": "Done",
+    "markDone": "Mark as done"
+  },
+  "sections": {
+    "loadError": "Could not load {name}. Reload the page.",
+    "names": {
+      "guide": "the getting started guide",
+      "actions": "the action list",
+      "agenda": "the agenda",
+      "onSite": "on-site payments",
+      "week": "the 7-day summary"
+    }
+  },
+  "side": {
+    "onSiteTitle": "To collect on site today",
+    "onSiteEmpty": "Nothing to collect on site today.",
+    "onSiteSummary": "{count, plural, one {# booking} other {# bookings}}, {amount} already marked as paid",
+    "weekTitle": "Last 7 days",
+    "weekBookings": "Bookings",
+    "weekQris": "Received via QRIS",
+    "weekOnSite": "Paid on site",
+    "weekNoShow": "No-shows",
+    "openAnalytics": "Open analytics"
+  },
+  "setupAlerts": {
+    "quotaFullTitle": "You have used all {limit} transactions this month",
+    "quotaFullBody": "Your booking page will turn away new orders until next month. <link>Upgrade to the Pro plan</link> to accept unlimited orders.",
+    "notReadyTitle": "Your booking page is not ready to take orders yet"
+  },
+  "profileNudge": {
+    "title": "Tell us more about your business",
+    "description": "Help us tailor Marky to your business. A few short questions, all optional.",
+    "fillNow": "Fill in now",
+    "dialogTitle": "Almost there",
+    "dialogDescription": "You can skip everything at any time.",
+    "later": "Maybe later",
+    "categoryIntro": "Before you continue, tell us what kind of business you run."
+  }
+}

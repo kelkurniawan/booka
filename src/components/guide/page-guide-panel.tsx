@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Video } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { GUIDE_PAGES } from "@/lib/guide/content";
+import { guideFor } from "@/lib/guide/content";
 import type { GuidePageKey } from "@/types/database";
 
 import type { GuideActionResult } from "@/app/dashboard/guide-actions";
@@ -31,14 +32,16 @@ export function PageGuidePanel({
   checklistDismissed: boolean;
   onRestoreChecklist: () => Promise<GuideActionResult>;
 }) {
-  const guide = GUIDE_PAGES[page];
+  const t = useTranslations("guide");
+  const tc = useTranslations("common");
+  const guide = guideFor(page, t);
   const [pending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
 
   const restore = () =>
     startTransition(async () => {
       const result = await onRestoreChecklist();
-      setError(result.ok ? null : (result.message ?? "Gagal menyimpan. Coba lagi."));
+      setError(result.ok ? null : (result.message ?? tc("errors.saveFailed")));
       if (result.ok) onOpenChange(false);
     });
 
@@ -46,7 +49,7 @@ export function PageGuidePanel({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:w-[380px] data-[side=right]:sm:max-w-[380px]">
         <SheetHeader>
-          <SheetTitle>Panduan: {guide.title}</SheetTitle>
+          <SheetTitle>{t("panel.title", { title: guide.title })}</SheetTitle>
           <SheetDescription>{guide.summary}</SheetDescription>
           {guide.note ? <p className="text-muted-foreground text-sm">{guide.note}</p> : null}
         </SheetHeader>
@@ -59,7 +62,7 @@ export function PageGuidePanel({
           ) : (
             <div className="text-muted-foreground flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm">
               <Video aria-hidden className="size-5" />
-              Video panduan belum tersedia.
+              {t("panel.videoMissing")}
             </div>
           )}
           <ol className="space-y-3 text-sm">
@@ -70,7 +73,7 @@ export function PageGuidePanel({
             ))}
           </ol>
           <Button type="button" className="min-h-11" onClick={onStartTour}>
-            Mulai tur halaman ini
+            {t("panel.startTour")}
           </Button>
           {page === "today" && checklistDismissed ? (
             <Button
@@ -80,7 +83,7 @@ export function PageGuidePanel({
               disabled={pending}
               onClick={restore}
             >
-              Tampilkan lagi panduan memulai
+              {t("panel.restoreChecklist")}
             </Button>
           ) : null}
           {error ? (

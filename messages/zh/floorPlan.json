@@ -1,0 +1,93 @@
+{
+  "title": "桌位图",
+  "description": "设置区域和桌位，避免预约数量超过实际容量。",
+  "actions": {
+    "saveFailed": "保存设置失败，请重试。",
+    "invalidTable": "桌位数据无效。",
+    "layoutFailed": "保存桌位图失败，请重试。"
+  },
+  "capacity": {
+    "title": "容量",
+    "description": "Marky 限制每个时段预约数量的方式。",
+    "modeLegend": "预约计算方式",
+    "modes": {
+      "NONE": {
+        "label": "关闭",
+        "description": "每个时段只接受一个预约，与普通服务相同。"
+      },
+      "AREA": {
+        "label": "每小时总座位数",
+        "description": "按座位总数限制预约，不使用桌位图。"
+      },
+      "TABLE": {
+        "label": "使用桌位图",
+        "description": "Marky 按桌位计算。客户可以自选桌位，也可以由系统分配。"
+      }
+    },
+    "keepOld": "已有的预约仍沿用旧的方式。",
+    "seatsLabel": "每小时容量",
+    "seatsUnit": "座位",
+    "holdLabel": "迟到时保留桌位",
+    "minutesUnit": "分钟",
+    "autoJoin": "大团体自动并桌",
+    "needsService": "请将服务标记为桌位预约，此容量设置才会生效。<link>打开服务</link>",
+    "failedTitle": "保存失败",
+    "saved": "更改已保存"
+  },
+  "editor": {
+    "region": "桌位图编辑器",
+    "areaTablist": "区域",
+    "areaTab": "{name}，{count} 张桌位",
+    "addArea": "添加区域",
+    "renameArea": "重命名区域",
+    "deleteArea": "删除区域",
+    "addRound": "添加圆桌",
+    "addRect": "添加方桌",
+    "viewPlan": "查看桌位图",
+    "viewList": "查看列表",
+    "emptyArea": "此区域还没有桌位。",
+    "colName": "名称",
+    "colArea": "区域",
+    "colSeats": "座位",
+    "colOnline": "在线",
+    "colActions": "操作",
+    "editTableAria": "编辑桌位 {name}",
+    "seatsExact": "{max} 个座位",
+    "seatsRange": "{min} 至 {max} 个座位",
+    "tableAria": "桌位 {name}，{seats}，第 {col} 列，第 {row} 行",
+    "announce": "桌位 {name} 位于第 {col} 列，第 {row} 行",
+    "dragHint": "拖动桌位，或选中后用方向键移动。",
+    "tableTitle": "桌位 {name}",
+    "nameLabel": "名称或编号",
+    "guests": "客人人数",
+    "minimum": "最少",
+    "maximum": "最多",
+    "stepDecrease": "减少{label}",
+    "stepIncrease": "增加{label}",
+    "stepMinLabel": "最少人数",
+    "stepMaxLabel": "最多人数",
+    "col": "列",
+    "row": "行",
+    "width": "宽度（格）",
+    "height": "高度（格）",
+    "shape": "形状",
+    "round": "圆形",
+    "rect": "方形",
+    "note": "给客户的备注",
+    "bookableOnline": "可在线预约",
+    "joinWith": "可与以下桌位并桌",
+    "noOthers": "此区域还没有其他桌位。",
+    "deleteTable": "删除桌位",
+    "pickTable": "选择桌位以编辑详情。",
+    "summary": "{area}区域共 {tables} 张桌位，{seats} 个座位",
+    "noAreas": "还没有区域。请添加第一个区域，例如“室内”或“露台”。",
+    "save": "保存桌位图",
+    "unsaved": "有尚未保存的更改。",
+    "dialogAdd": "添加区域",
+    "dialogRename": "重命名区域",
+    "dialogDelete": "删除区域",
+    "deleteDescription": "保存桌位图时，区域 {name} 及其所有桌位将被删除。",
+    "nameHint": "区域名称最多 30 个字符。",
+    "areaNameLabel": "区域名称"
+  }
+}

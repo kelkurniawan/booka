@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { requireMerchant } from "@/lib/auth/session";
@@ -13,21 +14,25 @@ import { AdLinkForm } from "./ad-link-form";
 import { AdLinkTable, type AdLinkRow } from "./ad-link-table";
 import { PixelForm } from "./pixel-form";
 
-export const metadata: Metadata = { title: "Iklan" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ads.meta");
+  return { title: t("title") };
+}
 
 const DAY_MS = 86_400_000;
 // Di luar komponen supaya lint kemurnian tidak menandai Date.now().
 const currentMs = () => Date.now();
 
 const TABS = [
-  { label: "Tautan iklan", href: ROUTES.ads, pixel: false },
-  { label: "Pixel", href: `${ROUTES.ads}?tab=pixel`, pixel: true },
-];
+  { key: "links", href: ROUTES.ads, pixel: false },
+  { key: "pixel", href: `${ROUTES.ads}?tab=pixel`, pixel: true },
+] as const;
 
 export default async function AdsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
   const isPixel = tab === "pixel";
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("ads");
   const supabase = await createClient();
 
   // Domain sendiri yang sudah aktif dipakai sebagai asal tautan.
@@ -43,27 +48,23 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader
-        title="Iklan"
-        description={
-          isPixel
-            ? "Pasang pixel supaya Meta, TikTok, dan Google tahu iklan mana yang menghasilkan booking."
-            : "Satu tautan per iklan atau kanal, supaya Anda tahu mana yang menghasilkan booking."
-        }
+        title={t("header.title")}
+        description={isPixel ? t("header.descriptionPixel") : t("header.descriptionLinks")}
       />
-      <nav aria-label="Iklan" className="mt-6 flex gap-1 border-b" data-tour="ads-tabs">
-        {TABS.map((t) => {
-          const active = t.pixel === isPixel;
+      <nav aria-label={t("tabs.nav")} className="mt-6 flex gap-1 border-b" data-tour="ads-tabs">
+        {TABS.map((tab) => {
+          const active = tab.pixel === isPixel;
           return (
             <Link
-              key={t.href}
-              href={t.href}
+              key={tab.href}
+              href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "-mb-px inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium",
                 active ? "border-primary text-foreground" : "text-muted-foreground hover:text-foreground border-transparent",
               )}
             >
-              {t.label}
+              {t(`tabs.${tab.key}`)}
             </Link>
           );
         })}
@@ -73,18 +74,21 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   );
 }
 
-const loadError = (what: string) => (
-  <p role="alert" className="text-muted-foreground text-sm">
-    {what} belum bisa dimuat. Muat ulang halaman sebentar lagi.
-  </p>
-);
+const loadError = async (what: "pixel" | "links") => {
+  const t = await getTranslations("ads");
+  return (
+    <p role="alert" className="text-muted-foreground text-sm">
+      {t("loadError", { what: t(`loadWhat.${what}`) })}
+    </p>
+  );
+};
 
 async function PixelTab(userId: string, origin: string, username: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from("merchant_tracking").select("*").eq("merchant_id", userId).maybeSingle();
   if (error) {
     console.error("[iklan] gagal memuat pixel", { userId, error });
-    return loadError("Pengaturan pixel");
+    return loadError("pixel");
   }
   return (
     <PixelForm
@@ -103,6 +107,7 @@ async function PixelTab(userId: string, origin: string, username: string) {
 
 async function LinksTab(userId: string, origin: string, username: string, customDomain: boolean) {
   const supabase = await createClient();
+  const t = await getTranslations("ads");
   const now = currentMs();
   const [linksResult, statsResult, servicesResult, vouchersResult] = await Promise.all([
     supabase
@@ -128,7 +133,7 @@ async function LinksTab(userId: string, origin: string, username: string, custom
   const failure = linksResult.error ?? statsResult.error ?? servicesResult.error ?? vouchersResult.error;
   if (failure) {
     console.error("[iklan] gagal memuat tautan", { userId, error: failure });
-    return loadError("Tautan iklan");
+    return loadError("links");
   }
 
   const stats = new Map((statsResult.data ?? []).map((s) => [s.ad_link_id, s]));
@@ -156,7 +161,10 @@ async function LinksTab(userId: string, origin: string, username: string, custom
         services={servicesResult.data ?? []}
         vouchers={(vouchersResult.data ?? []).map((v) => ({
           code: v.code,
-          label: `${v.code}, diskon ${v.kind === "PERCENT" ? `${v.value}%` : `Rp${v.value.toLocaleString("id-ID")}`}`,
+          label:
+            v.kind === "PERCENT"
+              ? t("voucherPercent", { code: v.code, value: v.value })
+              : t("voucherFixed", { code: v.code, amount: `Rp${v.value.toLocaleString("id-ID")}` }),
         }))}
       />
       <AdLinkTable rows={rows} />

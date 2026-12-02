@@ -1,0 +1,198 @@
+{
+  "pro": "Pro",
+  "meta": {
+    "title": "Halaman saya"
+  },
+  "header": {
+    "title": "Halaman saya",
+    "description": "Atur tampilan halaman booking yang dilihat pelanggan."
+  },
+  "actions": {
+    "saveFailed": "Perubahan gagal disimpan. Coba lagi sebentar lagi.",
+    "themeSaved": "Tampilan tersimpan",
+    "profileSaveFailed": "Foto profil gagal disimpan.",
+    "profileSaved": "Foto profil tersimpan",
+    "faqUnreadable": "Data FAQ tidak terbaca.",
+    "faqSaved": "FAQ tersimpan"
+  },
+  "faq": {
+    "questionEmpty": "Pertanyaan belum diisi",
+    "questionShort": "Pertanyaan minimal 3 karakter",
+    "answerEmpty": "Jawaban belum diisi",
+    "empty": "Belum ada pertanyaan. Selama kosong, bagian FAQ tidak muncul sama sekali di halaman Anda.",
+    "questionPlaceholder": "Apakah bisa reschedule?",
+    "answerPlaceholder": "Bisa, hubungi kami lewat WhatsApp maksimal H-2.",
+    "questionLabel": "Pertanyaan {n}",
+    "deleteLabel": "Hapus pertanyaan {n}",
+    "answerLabel": "Jawaban {n}",
+    "up": "Naik",
+    "down": "Turun",
+    "add": "Tambah pertanyaan",
+    "max": "Maksimal {max} pertanyaan"
+  },
+  "motion": {
+    "pattern": "Pola",
+    "speed": "Kecepatan",
+    "slow": "Pelan",
+    "normal": "Normal",
+    "hint": "Pelanggan melihat tombol jeda di pojok kepala halaman. Gerakan berhenti sendiri saat \"kurangi gerakan\" atau hemat data aktif, dan saat tab tidak dilihat.",
+    "patterns": {
+      "BENTUK": {
+        "label": "Bentuk",
+        "hint": "Bentuk melayang dan berputar pelan"
+      },
+      "GELOMBANG": {
+        "label": "Gelombang",
+        "hint": "Ombak pelan bergulir di bawah layar"
+      },
+      "AURORA": {
+        "label": "Aurora",
+        "hint": "Cahaya lembut bergeser"
+      },
+      "PARTIKEL": {
+        "label": "Partikel",
+        "hint": "Titik kecil melayang naik"
+      }
+    }
+  },
+  "sections": {
+    "LINKS": "Tautan",
+    "PROMO": "Banner promo",
+    "SERVICES": "Layanan",
+    "FAQ": "Pertanyaan umum"
+  },
+  "sectionHints": {
+    "LINKS": "Tautan di bawah profil",
+    "promoStarter": "Banner promo tersedia di paket Pro",
+    "promoLive": "{count} banner tayang",
+    "promoNone": "Belum ada banner tayang",
+    "SERVICES": "Selalu tampil",
+    "faqCount": "{count} pertanyaan",
+    "faqEmpty": "Kosong, otomatis tersembunyi"
+  },
+  "sectionOrder": {
+    "moveUp": "Naikkan {label}",
+    "moveDown": "Turunkan {label}",
+    "show": "Tampil",
+    "showLabel": "Tampilkan {label}"
+  },
+  "brand": {
+    "logo": "Logo",
+    "logoHint": "PNG, JPG, atau WebP. Dipotong persegi.",
+    "cover": "Foto sampul",
+    "coverHint": "Dipotong ke rasio 3:1, 1200 x 400 px.",
+    "replace": "Ganti",
+    "upload": "Unggah",
+    "remove": "Hapus"
+  },
+  "buttonStyle": {
+    "title": "Gaya tombol",
+    "FILLED": "Penuh",
+    "OUTLINE": "Garis",
+    "SOFT": "Lembut"
+  },
+  "presets": {
+    "BERSIH": {
+      "label": "Bersih",
+      "description": "Netral dan rapi. Aman untuk bidang usaha apa pun."
+    },
+    "HANGAT": {
+      "label": "Hangat",
+      "description": "Krem lembut dengan aksen terakota. Cocok untuk MUA dan katering."
+    },
+    "MALAM": {
+      "label": "Malam",
+      "description": "Gelap dan tegas. Cocok untuk fotografer, barber, dan studio tato."
+    },
+    "PASTEL": {
+      "label": "Pastel",
+      "description": "Mint lembut dan bulat. Cocok untuk nail art, spa, dan kelas anak."
+    },
+    "BERANI": {
+      "label": "Berani",
+      "description": "Kontras tinggi dan bergaris tebal. Cocok untuk studio kreatif."
+    },
+    "ELEGAN": {
+      "label": "Elegan",
+      "description": "Hitam dan emas dengan serif tinggi. Cocok untuk wedding dan salon premium."
+    }
+  },
+  "fonts": {
+    "NETRAL": {
+      "label": "Netral",
+      "description": "Satu huruf untuk judul dan isi. Tenang dan mudah dibaca."
+    },
+    "KLASIK": {
+      "label": "Klasik",
+      "description": "Judul berserif tinggi dengan isi yang bersih."
+    },
+    "MODERN": {
+      "label": "Modern",
+      "description": "Judul bersudut tegas dengan isi yang ramah."
+    },
+    "HANGAT": {
+      "label": "Hangat",
+      "description": "Judul berserif lembut. Cocok untuk usaha yang personal."
+    },
+    "TEGAS": {
+      "label": "Tegas",
+      "description": "Satu huruf bersudut untuk judul dan isi. Berkarakter kuat."
+    },
+    "RAPI": {
+      "label": "Rapi",
+      "description": "Paling netral. Aman untuk teks panjang."
+    }
+  },
+  "editor": {
+    "profilePhoto": "Foto profil",
+    "changePhoto": "Ganti foto",
+    "removePhoto": "Hapus foto",
+    "photoHint": "JPG, PNG, atau WebP. Dipotong otomatis jadi persegi.",
+    "photoSaved": "Foto profil tersimpan",
+    "photoRemoved": "Foto profil dihapus",
+    "photoSaveFailed": "Foto profil gagal disimpan.",
+    "uploadFailed": "Gambar gagal diunggah.",
+    "brand": "Merek",
+    "theme": "Tema",
+    "accent": "Warna aksen",
+    "followTheme": "Ikut tema",
+    "accentHint": "Dipakai untuk tombol. Kalau kontrasnya kurang, warna tulisannya disesuaikan otomatis supaya tetap terbaca.",
+    "background": "Background",
+    "bgStyle": {
+      "SOLID": "Polos",
+      "GRADIENT": "Gradasi",
+      "IMAGE": "Foto",
+      "MOTION": "Bergerak"
+    },
+    "bgImageFirst": "Unggah foto di bawah dulu untuk bisa memilih background bergambar.",
+    "bgColor": "Warna background",
+    "uploadBg": "Unggah foto background",
+    "removeBg": "Hapus foto background",
+    "overlay": "Gelap overlay: {value}%",
+    "overlayHint": "Minimal 40% supaya tulisan tetap terbaca di atas foto.",
+    "font": "Huruf",
+    "fontDefaultHint": "Memakai pasangan huruf bawaan tema yang dipilih.",
+    "textSize": "Ukuran teks",
+    "scale": {
+      "KECIL": "Kecil",
+      "SEDANG": "Sedang",
+      "BESAR": "Besar"
+    },
+    "corner": "Sudut",
+    "corners": {
+      "TAJAM": "Tajam",
+      "LEMBUT": "Lembut",
+      "BULAT": "Bulat"
+    },
+    "order": "Susunan halaman",
+    "orderHint": "Atur urutan bagian di bawah profil. Tombol pesan selalu tampil di bawah layar.",
+    "save": "Simpan tampilan",
+    "unsaved": "Perubahan belum tersimpan. Pengunjung masih melihat versi lama.",
+    "viewPage": "Lihat halaman saya",
+    "faqTitle": "Pertanyaan umum",
+    "saveFaq": "Simpan FAQ",
+    "fixRed": "Lengkapi dulu baris yang ditandai merah.",
+    "tabEdit": "Atur",
+    "tabPreview": "Preview"
+  }
+}

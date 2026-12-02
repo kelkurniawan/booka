@@ -93,7 +93,7 @@ export type TourTarget =
   | "hours-days" | "dining-capacity" | "dining-editor" | "staff-list" | "payment-providers" | "payment-methods"
   | "table-orders-tabs"
   | "appearance-editor" | "appearance-preview" | "promo-tabs" | "domain-form" | "billing-plans"
-  | "settings-profile" | "settings-booking" | "settings-customer" | "settings-reminders" | "settings-account"
+  | "settings-profile" | "settings-booking" | "settings-customer" | "settings-reminders" | "settings-account" | "settings-language"
   | "links-editor" | "ads-tabs"
   | "court-tabs" | "court-date-nav" | "court-legend" | "court-grid" | "court-add-manual"
   | "court-list" | "court-profile" | "court-photos" | "court-venue" | "nav-courts"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
@@ -25,6 +26,7 @@ export function CoachmarkTour({
   open: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations("guide.tour");
   const isMobile = useIsMobile();
   const [index, setIndex] = React.useState(0);
   const [rect, setRect] = React.useState<Rect | null>(null);
@@ -74,7 +76,7 @@ export function CoachmarkTour({
   if (!step) return null;
   const total = steps.length;
   const last = index === total - 1;
-  const counter = `Langkah ${index + 1} dari ${total}`;
+  const counter = t("counter", { current: index + 1, total });
   const pos = isMobile
     ? undefined
     : placeTip(rect, tip, {
@@ -138,7 +140,7 @@ export function CoachmarkTour({
           )}
           <div className="flex items-center gap-2">
             <Button type="button" variant="ghost" className="min-h-11" onClick={onClose}>
-              {isMobile ? "Lewati" : "Lewati tur"}
+              {isMobile ? t("skipShort") : t("skip")}
             </Button>
             <div className="ml-auto flex gap-2">
               <Button
@@ -148,7 +150,7 @@ export function CoachmarkTour({
                 disabled={index === 0}
                 onClick={() => setIndex(index - 1)}
               >
-                Kembali
+                {t("back")}
               </Button>
               <Button
                 ref={nextRef}
@@ -156,7 +158,7 @@ export function CoachmarkTour({
                 className="min-h-11"
                 onClick={() => (last ? onClose() : setIndex(index + 1))}
               >
-                {last ? "Selesai" : "Lanjut"}
+                {last ? t("done") : t("next")}
               </Button>
             </div>
           </div>

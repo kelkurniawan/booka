@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
 import { Sparkles } from "lucide-react";
 
@@ -52,6 +53,8 @@ type Screen = "kategori" | "profil" | "kebutuhan";
  * kedua komponen itu dipasang.
  */
 export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean }) {
+  const t = useTranslations("today.profileNudge");
+  const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [screen, setScreen] = useState<Screen>(missingProfile ? "kategori" : "profil");
   const [profilDraft, setProfilDraft] = useState<{
@@ -85,7 +88,7 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
       // Jalur sukses berakhir lewat redirect() di dalam action, jadi baris di
       // bawah ini hanya tercapai kalau upsert-nya gagal.
       if (result.status !== "success") {
-        setSkipError(result.message ?? "Gagal menyimpan. Coba lagi.");
+        setSkipError(result.message ?? tc("errors.saveFailed"));
       }
     });
   }
@@ -93,12 +96,9 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
   return (
     <Alert>
       <Sparkles aria-hidden />
-      <AlertTitle>Kenali usaha Anda lebih dalam</AlertTitle>
+      <AlertTitle>{t("title")}</AlertTitle>
       <AlertDescription>
-        <p>
-          Bantu kami menyesuaikan Marky untuk usaha Anda. Beberapa pertanyaan
-          singkat, semuanya opsional.
-        </p>
+        <p>{t("description")}</p>
         {skipError ? (
           <p role="alert" className="text-destructive text-sm">
             {skipError}
@@ -108,15 +108,13 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm" className="min-h-11 w-fit">
-                Isi sekarang
+                {t("fillNow")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
               <DialogHeader>
-                <DialogTitle>Sedikit lagi</DialogTitle>
-                <DialogDescription>
-                  Semuanya boleh dilewati kapan saja.
-                </DialogDescription>
+                <DialogTitle>{t("dialogTitle")}</DialogTitle>
+                <DialogDescription>{t("dialogDescription")}</DialogDescription>
               </DialogHeader>
 
               {screen === "kategori" ? (
@@ -149,7 +147,7 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
             onClick={handleNantiSaja}
           >
             {skipping ? <Spinner /> : null}
-            Nanti saja
+            {t("later")}
           </Button>
         </div>
       </AlertDescription>
@@ -172,6 +170,7 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
  * ikonnya -- lihat komentar CATEGORY_ICONS di step-usaha.tsx.
  */
 function KategoriStep({ onSaved }: { onSaved: () => void }) {
+  const t = useTranslations("today.profileNudge");
   const [state, formAction] = useActionState(saveProfileFromDashboard, INITIAL_STATE);
   const [category, setCategory] = useState<BusinessCategory | null>(null);
   const [typeSlug, setTypeSlug] = useState<string | null>(null);
@@ -190,9 +189,7 @@ function KategoriStep({ onSaved }: { onSaved: () => void }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-6">
-      <p className="text-muted-foreground text-sm">
-        Sebelum lanjut, ceritakan dulu bidang usaha Anda.
-      </p>
+      <p className="text-muted-foreground text-sm">{t("categoryIntro")}</p>
 
       <StepUsaha
         answers={answers}
@@ -215,12 +212,13 @@ function KategoriStep({ onSaved }: { onSaved: () => void }) {
 }
 
 function KategoriSubmitButton({ disabled }: { disabled: boolean }) {
+  const tc = useTranslations("common");
   const { pending } = useFormStatus();
 
   return (
     <Button type="submit" size="lg" disabled={pending || disabled} className="min-h-11 w-full">
       {pending ? <Spinner /> : null}
-      Lanjut
+      {tc("actions.next")}
     </Button>
   );
 }

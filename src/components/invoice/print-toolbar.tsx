@@ -8,13 +8,9 @@ import { Button } from "@/components/ui/button";
 import { INVOICE_FORMATS, type InvoiceFormat } from "@/lib/invoice/doc";
 import { cn } from "@/lib/utils";
 
-const STORAGE_KEY = "marky:invoice-format";
+import { PRINT_LABELS, type PrintToolbarLabels } from "./labels";
 
-const LABEL: Record<InvoiceFormat, string> = {
-  a4: "Invoice A4",
-  "80": "Struk kasir 80 mm",
-  "58": "Struk kasir 58 mm",
-};
+const STORAGE_KEY = "marky:invoice-format";
 
 /**
  * Bilah format dan cetak; tidak ikut tercetak. Unduh PDF memakai dialog cetak
@@ -28,6 +24,7 @@ export function PrintToolbar({
   basePath,
   explicit = false,
   backHref,
+  labels = PRINT_LABELS,
 }: {
   format?: InvoiceFormat;
   /** Alamat halaman tanpa query; format ditambahkan sebagai `?format=`. */
@@ -35,6 +32,8 @@ export function PrintToolbar({
   /** Format datang dari URL; bila tidak, pakai format yang diingat. */
   explicit?: boolean;
   backHref: string;
+  /** Halaman pengunjung memakai bawaan Indonesia; dashboard mengirim teks terjemahan. */
+  labels?: PrintToolbarLabels;
 }) {
   const router = useRouter();
   const hrefFor = (f: InvoiceFormat) => `${basePath}?format=${f}`;
@@ -56,7 +55,7 @@ export function PrintToolbar({
   return (
     <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-neutral-100 p-3 text-sm text-neutral-950">
       {format && basePath ? (
-        <div role="group" aria-label="Format cetak" className="flex flex-wrap rounded-[10px] bg-neutral-200 p-[3px]">
+        <div role="group" aria-label={labels.formatGroup} className="flex flex-wrap rounded-[10px] bg-neutral-200 p-[3px]">
           {INVOICE_FORMATS.map((f) => (
             <Link
               key={f}
@@ -68,20 +67,20 @@ export function PrintToolbar({
                 f === format ? "bg-white font-semibold text-neutral-950" : "text-neutral-700",
               )}
             >
-              {LABEL[f]}
+              {labels[f]}
             </Link>
           ))}
         </div>
       ) : null}
       <div className="ml-auto flex flex-wrap gap-2">
         <Button asChild variant="ghost" className="min-h-11">
-          <Link href={backHref}>Kembali</Link>
+          <Link href={backHref}>{labels.back}</Link>
         </Button>
         <Button variant="outline" className="min-h-11 bg-white" onClick={() => window.print()}>
-          Cetak
+          {labels.print}
         </Button>
         <Button className="min-h-11" onClick={() => window.print()}>
-          Unduh PDF
+          {labels.pdf}
         </Button>
       </div>
     </div>

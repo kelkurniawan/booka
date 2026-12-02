@@ -1,4 +1,5 @@
 import { findBusinessType } from "@/lib/business/catalog";
+import type { OnboardingT } from "./catalog-text";
 import type { createClient } from "@/lib/supabase/server";
 import type { CompleteOnboardingValues } from "@/lib/validations/onboarding";
 
@@ -17,6 +18,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export async function saveOnboarding(
   supabase: Supabase,
   data: CompleteOnboardingValues,
+  t: OnboardingT,
 ): Promise<OnboardingState | null> {
   // Sport diambil dari katalog server, bukan dari payload klien.
   const court = data.court;
@@ -54,40 +56,40 @@ export async function saveOnboarding(
     if (error.code === "23505") {
       return {
         status: "error",
-        message: "Username baru saja diambil orang lain. Coba yang lain.",
-        fieldErrors: { username: "Username sudah dipakai" },
+        message: t("actions.usernameJustTaken"),
+        fieldErrors: { username: t("actions.usernameTakenShort") },
       };
     }
     // 23514 check_violation dipakai trigger reject_reserved_username.
     if (error.code === "23514") {
       return {
         status: "error",
-        message: "Username tidak dapat digunakan.",
-        fieldErrors: { username: "Username ini dipakai sistem" },
+        message: t("actions.usernameUnusable"),
+        fieldErrors: { username: t("actions.usernameReserved") },
       };
     }
     // 23P01 exclusion_violation -- jam kerja tumpang tindih.
     if (error.code === "23P01") {
       return {
         status: "error",
-        message: "Jam kerja yang dipilih tumpang tindih. Periksa kembali.",
-        fieldErrors: { hours: "Jam kerja tumpang tindih" },
+        message: t("actions.hoursOverlap"),
+        fieldErrors: { hours: t("actions.hoursOverlapShort") },
       };
     }
     // 22023 data sewa tidak valid (CHECK services_court_* lewat save_court_service).
     if (error.code === "22023") {
       return {
         status: "error",
-        message: "Pengaturan sewa lapangan tidak valid. Periksa kembali.",
-        fieldErrors: { service: "Pengaturan sewa tidak valid" },
+        message: t("actions.courtInvalid"),
+        fieldErrors: { service: t("actions.courtInvalidShort") },
       };
     }
     // 42501 sesi/kepemilikan ditolak di dalam RPC.
     if (error.code === "42501") {
-      return { status: "error", message: "Sesi berakhir. Muat ulang halaman lalu masuk lagi." };
+      return { status: "error", message: t("actions.sessionExpiredLogin") };
     }
     console.error("[onboarding] complete_onboarding gagal", error);
-    return { status: "error", message: "Gagal menyimpan data. Coba lagi." };
+    return { status: "error", message: t("actions.saveDataFailed") };
   }
   return null;
 }

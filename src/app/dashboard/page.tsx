@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -23,17 +24,23 @@ import {
 import { ProfileNudge } from "./profile-nudge";
 import { SetupAlerts } from "./setup-alerts";
 
-export const metadata: Metadata = { title: "Hari ini" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("today"))("title") };
+}
 
 export default async function DashboardPage() {
-  const { merchant } = await requireMerchant();
+  const [{ merchant }, t, locale] = await Promise.all([
+    requireMerchant(),
+    getTranslations("today"),
+    getLocale(),
+  ]);
   const pagePath = ROUTES.merchantPage(merchant.username);
 
   return (
     <>
       <PageHeader
-        title="Hari ini"
-        description={formatLongDate(new Date())}
+        title={t("title")}
+        description={formatLongDate(new Date(), locale)}
         action={
           <div className="flex items-center gap-2">
             <Button
@@ -42,11 +49,11 @@ export default async function DashboardPage() {
               className="hidden h-11 md:inline-flex"
             >
               <Link href={pagePath} target="_blank" rel="noopener noreferrer">
-                Lihat halaman
+                {t("viewPage")}
               </Link>
             </Button>
             <Button asChild className="hidden h-11 md:inline-flex" data-tour="new-booking">
-              <Link href={ROUTES.newBooking}>Booking manual</Link>
+              <Link href={ROUTES.newBooking}>{t("manualBooking")}</Link>
             </Button>
             <CopyLinkButton path={pagePath} />
           </div>

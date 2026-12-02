@@ -1,7 +1,9 @@
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
+import type { PrintToolbarLabels } from "@/components/invoice/labels";
 import { PrintToolbar } from "@/components/invoice/print-toolbar";
 import { Receipt } from "@/components/invoice/receipt";
 import { InvoiceView } from "@/components/orders/invoice-view";
@@ -11,7 +13,9 @@ import { ORDER_COLUMNS, type OrderWithDetails } from "@/lib/orders/load";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Invoice" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("tableOrders"))("invoicePageTitle") };
+}
 
 export default async function MerchantInvoicePage({
   params,
@@ -52,6 +56,17 @@ export default async function MerchantInvoicePage({
   const details: OrderWithDetails = { ...order.data, items: items.data, invoiceId: invoice.id, hasDuplicate: false };
   const raw = typeof query.format === "string" ? query.format : undefined;
   const format = parseInvoiceFormat(raw);
+  // Hanya bilah cetak yang diterjemahkan; dokumen invoice tetap Indonesia (dilihat pelanggan).
+  const t = await getTranslations("bookings");
+  const labels: PrintToolbarLabels = {
+    a4: t("invoice.a4"),
+    "80": t("invoice.receipt80"),
+    "58": t("invoice.receipt58"),
+    formatGroup: t("invoice.formatGroup"),
+    back: t("invoice.back"),
+    print: t("invoice.print"),
+    pdf: t("invoice.pdf"),
+  };
 
   return (
     <div className="flex w-full max-w-[480px] flex-col gap-4">
@@ -60,6 +75,7 @@ export default async function MerchantInvoicePage({
         basePath={`${ROUTES.tableOrders}/invoice/${id}`}
         explicit={raw !== undefined}
         backHref={`${ROUTES.tableOrders}?tab=invoice`}
+        labels={labels}
       />
       {format === "a4" ? (
         <InvoiceView invoice={invoice} order={details} payment={payment?.data ?? null} />

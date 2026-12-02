@@ -1,0 +1,198 @@
+{
+  "pro": "Pro",
+  "meta": {
+    "title": "マイページ"
+  },
+  "header": {
+    "title": "マイページ",
+    "description": "お客様に表示される予約ページの見た目を設定します。"
+  },
+  "actions": {
+    "saveFailed": "変更を保存できませんでした。しばらくしてからもう一度お試しください。",
+    "themeSaved": "デザインを保存しました",
+    "profileSaveFailed": "プロフィール写真を保存できませんでした。",
+    "profileSaved": "プロフィール写真を保存しました",
+    "faqUnreadable": "FAQのデータを読み取れませんでした。",
+    "faqSaved": "FAQを保存しました"
+  },
+  "faq": {
+    "questionEmpty": "質問が未入力です",
+    "questionShort": "質問は3文字以上で入力してください",
+    "answerEmpty": "回答が未入力です",
+    "empty": "まだ質問がありません。空の間は、ページにFAQセクションがまったく表示されません。",
+    "questionPlaceholder": "日程の変更はできますか？",
+    "answerPlaceholder": "はい、2日前までにWhatsAppでご連絡ください。",
+    "questionLabel": "質問 {n}",
+    "deleteLabel": "質問 {n} を削除",
+    "answerLabel": "回答 {n}",
+    "up": "上へ",
+    "down": "下へ",
+    "add": "質問を追加",
+    "max": "最大 {max} 件の質問"
+  },
+  "motion": {
+    "pattern": "パターン",
+    "speed": "速度",
+    "slow": "ゆっくり",
+    "normal": "標準",
+    "hint": "お客様にはページ上部の隅に一時停止ボタンが表示されます。「視覚効果を減らす」またはデータセーバーがオンのとき、およびタブが表示されていないときは、動きが自動的に止まります。",
+    "patterns": {
+      "BENTUK": {
+        "label": "シェイプ",
+        "hint": "シェイプがゆっくり浮かんで回ります"
+      },
+      "GELOMBANG": {
+        "label": "ウェーブ",
+        "hint": "画面の下でゆるやかな波が流れます"
+      },
+      "AURORA": {
+        "label": "オーロラ",
+        "hint": "やわらかな光がゆっくり移ろいます"
+      },
+      "PARTIKEL": {
+        "label": "パーティクル",
+        "hint": "小さな点が上へ漂います"
+      }
+    }
+  },
+  "sections": {
+    "LINKS": "リンク",
+    "PROMO": "プロモバナー",
+    "SERVICES": "サービス",
+    "FAQ": "よくある質問"
+  },
+  "sectionHints": {
+    "LINKS": "プロフィールの下のリンク",
+    "promoStarter": "プロモバナーはProプランでご利用いただけます",
+    "promoLive": "{count} 件のバナーを公開中",
+    "promoNone": "公開中のバナーはまだありません",
+    "SERVICES": "常に表示",
+    "faqCount": "{count} 件の質問",
+    "faqEmpty": "空のため自動的に非表示"
+  },
+  "sectionOrder": {
+    "moveUp": "{label}を上へ",
+    "moveDown": "{label}を下へ",
+    "show": "表示",
+    "showLabel": "{label}を表示"
+  },
+  "brand": {
+    "logo": "ロゴ",
+    "logoHint": "PNG、JPG、WebP に対応。正方形にトリミングされます。",
+    "cover": "カバー写真",
+    "coverHint": "3:1 の比率（1200 x 400 px）にトリミングされます。",
+    "replace": "変更",
+    "upload": "アップロード",
+    "remove": "削除"
+  },
+  "buttonStyle": {
+    "title": "ボタンのスタイル",
+    "FILLED": "塗りつぶし",
+    "OUTLINE": "アウトライン",
+    "SOFT": "ソフト"
+  },
+  "presets": {
+    "BERSIH": {
+      "label": "クリーン",
+      "description": "ニュートラルで整った印象。どんな業種にも合います。"
+    },
+    "HANGAT": {
+      "label": "ウォーム",
+      "description": "やわらかなクリーム色にテラコッタのアクセント。メイクアップアーティストやケータリングにぴったりです。"
+    },
+    "MALAM": {
+      "label": "ナイト",
+      "description": "ダークで力強い印象。フォトグラファー、理容店、タトゥースタジオにぴったりです。"
+    },
+    "PASTEL": {
+      "label": "パステル",
+      "description": "やわらかなミントカラーと丸みのあるデザイン。ネイル、スパ、子ども向けクラスにぴったりです。"
+    },
+    "BERANI": {
+      "label": "ボールド",
+      "description": "高コントラストと太い線。クリエイティブスタジオにぴったりです。"
+    },
+    "ELEGAN": {
+      "label": "エレガント",
+      "description": "黒と金、背の高いセリフ体。ウェディングやプレミアムサロンにぴったりです。"
+    }
+  },
+  "fonts": {
+    "NETRAL": {
+      "label": "ニュートラル",
+      "description": "見出しと本文に同じ書体を使用。落ち着いていて読みやすい印象です。"
+    },
+    "KLASIK": {
+      "label": "クラシック",
+      "description": "背の高いセリフ体の見出しとすっきりした本文。"
+    },
+    "MODERN": {
+      "label": "モダン",
+      "description": "角のはっきりした見出しと親しみやすい本文。"
+    },
+    "HANGAT": {
+      "label": "ウォーム",
+      "description": "やわらかなセリフ体の見出し。パーソナルなお店にぴったりです。"
+    },
+    "TEGAS": {
+      "label": "力強い",
+      "description": "見出しと本文に同じ角のある書体を使用。個性の強い印象です。"
+    },
+    "RAPI": {
+      "label": "すっきり",
+      "description": "最もニュートラル。長い文章にも安心です。"
+    }
+  },
+  "editor": {
+    "profilePhoto": "プロフィール写真",
+    "changePhoto": "写真を変更",
+    "removePhoto": "写真を削除",
+    "photoHint": "JPG、PNG、WebP に対応。自動的に正方形にトリミングされます。",
+    "photoSaved": "プロフィール写真を保存しました",
+    "photoRemoved": "プロフィール写真を削除しました",
+    "photoSaveFailed": "プロフィール写真を保存できませんでした。",
+    "uploadFailed": "画像をアップロードできませんでした。",
+    "brand": "ブランド",
+    "theme": "テーマ",
+    "accent": "アクセントカラー",
+    "followTheme": "テーマに合わせる",
+    "accentHint": "ボタンに使われます。コントラストが足りない場合は、読みやすいように文字色が自動で調整されます。",
+    "background": "背景",
+    "bgStyle": {
+      "SOLID": "単色",
+      "GRADIENT": "グラデーション",
+      "IMAGE": "写真",
+      "MOTION": "アニメーション"
+    },
+    "bgImageFirst": "写真の背景を選ぶには、まず下で写真をアップロードしてください。",
+    "bgColor": "背景色",
+    "uploadBg": "背景写真をアップロード",
+    "removeBg": "背景写真を削除",
+    "overlay": "オーバーレイの濃さ：{value}%",
+    "overlayHint": "写真の上の文字が読みやすいように、最低 40% です。",
+    "font": "書体",
+    "fontDefaultHint": "選択したテーマの標準の書体の組み合わせを使います。",
+    "textSize": "文字サイズ",
+    "scale": {
+      "KECIL": "小",
+      "SEDANG": "中",
+      "BESAR": "大"
+    },
+    "corner": "角",
+    "corners": {
+      "TAJAM": "シャープ",
+      "LEMBUT": "ソフト",
+      "BULAT": "丸み"
+    },
+    "order": "ページの構成",
+    "orderHint": "プロフィールの下のセクションの順序を設定します。予約ボタンは常に画面の下に表示されます。",
+    "save": "デザインを保存",
+    "unsaved": "変更はまだ保存されていません。訪問者には以前のバージョンが表示されています。",
+    "viewPage": "ページを見る",
+    "faqTitle": "よくある質問",
+    "saveFaq": "FAQを保存",
+    "fixRed": "赤で示された行を先に入力してください。",
+    "tabEdit": "編集",
+    "tabPreview": "プレビュー"
+  }
+}

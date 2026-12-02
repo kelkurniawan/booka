@@ -9738,3 +9738,42 @@ select pg_temp.is79('t110g hasil akhir username',
   'demo-kelas,biasa110-baru');
 rollback;
 delete from auth.users where id::text like 'bababab0-%';
+
+-- ===========================================================================
+-- 111. Bahasa dashboard merchant (20261206000100)
+-- ===========================================================================
+insert into auth.users (id, email) values
+  ('bbbbbbb0-0000-0000-0000-000000000001', 'bahasa111@example.com'),
+  ('bbbbbbb0-0000-0000-0000-000000000002', 'lain111@example.com');
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = 'bbbbbbb0-0000-0000-0000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set locale = 'fr' where id = 'bbbbbbb0-0000-0000-0000-000000000001'$q$,
+  '23514', 't111a CHECK menolak bahasa di luar id/en/zh/ja');
+select pg_temp.expect_ok(
+  $q$update public.merchants set locale = 'ja' where id = 'bbbbbbb0-0000-0000-0000-000000000001'$q$,
+  't111b authenticated boleh mengubah locale miliknya');
+select pg_temp.is79('t111c locale tersimpan',
+  (select locale from public.merchants where id = 'bbbbbbb0-0000-0000-0000-000000000001'), 'ja');
+-- Hak update hanya per kolom: kolom lain (tier) tetap tertutup.
+select pg_temp.expect_fail_code(
+  $q$update public.merchants set subscription_tier = 'STUDIO' where id = 'bbbbbbb0-0000-0000-0000-000000000001'$q$,
+  '42501', 't111d authenticated tetap tidak bisa mengubah subscription_tier');
+do $$ declare n integer; begin
+  update public.merchants set locale = 'en' where id = 'bbbbbbb0-0000-0000-0000-000000000002';
+  get diagnostics n = row_count;
+  perform set_config('t111.n', n::text, true);
+end $$;
+select pg_temp.is79('t111g update locale merchant lain mengenai 0 baris', current_setting('t111.n'), '0');
+reset role;
+-- Backfill: migration memberi 'id' ke baris yang sudah ada; baris baru sesudahnya null.
+select pg_temp.is79('t111e baris baru bahasa null sampai dipilih',
+  (select coalesce(locale, 'NULL') from public.merchants where id = 'bbbbbbb0-0000-0000-0000-000000000002'), 'NULL');
+select pg_temp.is79('t111h locale merchant lain tetap null',
+  (select coalesce(locale, 'NULL') from public.merchants where id = 'bbbbbbb0-0000-0000-0000-000000000002'), 'NULL');
+select pg_temp.is79('t111f anon tidak punya hak baca locale',
+  (select has_column_privilege('anon', 'public.merchants', 'locale', 'select')::text), 'false');
+rollback;
+delete from auth.users where id::text like 'bbbbbbb0-%';

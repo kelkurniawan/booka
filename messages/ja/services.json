@@ -1,0 +1,216 @@
+{
+  "title": "サービス",
+  "description": "お客様が予約できるサービスの一覧です。料金と所要時間も表示されます。",
+  "add": "サービスを追加",
+  "limit": {
+    "title": "Starter プランではサービスは1件までです",
+    "upgrade": "Pro プランにアップグレード",
+    "rest": "すると、複数のサービスを追加できます。"
+  },
+  "empty": {
+    "title": "サービスはまだありません",
+    "description": "最初のサービスを追加すると、お客様が予約ページから予約できるようになります。"
+  },
+  "env": {
+    "INDOOR": "屋内",
+    "OUTDOOR": "屋外",
+    "OUTDOOR_BERATAP": "屋根付き屋外"
+  },
+  "usedBy": "{names}で使用中",
+  "days": {
+    "mon": "月曜日",
+    "tue": "火曜日",
+    "wed": "水曜日",
+    "thu": "木曜日",
+    "fri": "金曜日",
+    "sat": "土曜日",
+    "sun": "日曜日"
+  },
+  "daysShort": {
+    "mon": "月",
+    "tue": "火",
+    "wed": "水",
+    "thu": "木",
+    "fri": "金",
+    "sat": "土",
+    "sun": "日"
+  },
+  "duration": {
+    "minutes": "{minutes}分",
+    "hours": "{hours}時間",
+    "hoursMinutes": "{hours}時間{minutes}分",
+    "decimalHours": "{value, number}時間"
+  },
+  "table": {
+    "price": "料金",
+    "duration": "所要時間",
+    "active": "有効",
+    "perHour": "/時間",
+    "partySize": "{min}〜{max}名",
+    "inactive": "無効",
+    "deactivate": "サービスを無効にする",
+    "activate": "サービスを有効にする",
+    "menu": "サービスメニュー",
+    "toggleFailed": "サービスの状態を変更できませんでした。",
+    "deleted": "サービスを削除しました",
+    "deleteFailed": "サービスを削除できませんでした。",
+    "deleteTitle": "「{name}」を削除しますか？",
+    "deleteDescription": "このサービスは予約ページから表示されなくなります。すでにある予約には影響しません。",
+    "deleteConfirm": "サービスを削除"
+  },
+  "form": {
+    "editTitle": "サービスを編集",
+    "dialogDescription": "このサービスは、料金と所要時間とともに予約ページに表示されます。",
+    "name": "サービス名",
+    "namePlaceholder": "ブライダルメイク",
+    "descriptionLabel": "説明（任意）",
+    "descriptionPlaceholder": "お客様が受けられる内容を簡単に書いてください",
+    "price": "料金（Rp）",
+    "priceHint": "数字のみ入力してください。ピリオドや「Rp」は不要です。",
+    "duration": "所要時間（分）",
+    "durationHint": "5〜480分。",
+    "limitTitle": "サービスの上限に達しました",
+    "failedTitle": "保存できませんでした",
+    "upgrade": "Pro プランにアップグレード",
+    "updated": "サービスを更新しました",
+    "added": "サービスを追加しました",
+    "uploadFailed": "{total}件中{failed}件のファイルをアップロードできませんでした。{reason}サービス自体は保存されています。「編集」メニューからもう一度追加してください。",
+    "uploadReason": "（原因：{reason}）",
+    "saveChanges": "変更を保存",
+    "waitingMedia": "写真・動画の処理が終わるまでお待ちください..."
+  },
+  "payment": {
+    "legend": "お客様はいつ支払いますか？",
+    "fit": "おすすめ：{fit}",
+    "modes": {
+      "FULL": {
+        "title": "予約時に全額を支払う",
+        "description": "料金の全額を QRIS で支払います。急なキャンセルを最も防げます。",
+        "fit": "レッスン、撮影、イベントのチケット"
+      },
+      "DEPOSIT": {
+        "title": "予約時に前金、残りは現地で支払う",
+        "description": "お客様が料金の一部を支払って日時を確保します。",
+        "fit": "メイクアップアーティスト、サロン、フォトグラファー、機材レンタル"
+      },
+      "ON_SITE": {
+        "title": "現地で支払う",
+        "description": "オンライン決済なしの無料予約です。お客様はすぐに予約が確定します。",
+        "fit": "レストラン、カフェ、理容室、クリニック"
+      },
+      "REQUEST": {
+        "title": "先にリクエスト、承認後に支払う",
+        "description": "お客様がリクエストを送ります。空き状況を確認して、承認または辞退します。",
+        "fit": "ウェディング、ケータリング、会場レンタル"
+      }
+    },
+    "depositSize": "前金の金額",
+    "depositSizeOptional": "前金の金額（任意）",
+    "depositTypeAria": "前金の種類",
+    "requestHint": "空欄にすると、承認後に全額の支払いをお願いします。",
+    "depositSummary": "お客様は予約時に{now}、現地で{onSite}を支払います。",
+    "requestInfo": "予約メニューで承認すると、お客様に支払いリンクが届きます。24時間以内に返答がないリクエストは自動的に辞退されます。",
+    "onSiteOff": "現地払いは設定でオフになっています。オンに戻すまで、このサービスは全額の支払いが必要です。",
+    "noShow": {
+      "title": "無断キャンセルを減らす",
+      "limit": "1つの WhatsApp 番号につき、有効な予約は最大{max}件までです。",
+      "noLimit": "番号ごとの有効な予約数に上限はありません。",
+      "deposit": "以前に来店されなかった番号は、次回の予約で事前払いが必要です。",
+      "change": "設定で変更"
+    },
+    "shown": "お客様ページでの表示：<value>{label}</value>"
+  },
+  "court": {
+    "title": "コートのレンタル",
+    "intro": "お客様はプレー時間とコートを選びます。料金は1時間単位で計算されます。",
+    "pricePerHour": "1時間あたりの料金（Rp）",
+    "priceHint": "ピーク時間帯以外に適用されます。",
+    "startEvery": "開始時刻の間隔",
+    "unit30": "30分",
+    "unit60": "1時間",
+    "minLabel": "最短のプレー時間",
+    "maxLabel": "最長のプレー時間",
+    "summary": "お客様が選べる時間：{options}。開始時刻は{unit}ごとです。",
+    "usedTitle": "使用するコート",
+    "usedHint": "1つのコートを複数のサービスで使えます。スケジュールは1つなので、二重予約にはなりません。",
+    "newNameLabel": "新しいコート名",
+    "newNamePlaceholder": "新しいコート名（例：コート4）",
+    "addCourt": "コートを追加"
+  },
+  "peak": {
+    "title": "ピーク時間帯の料金",
+    "intro": "これらのルール以外の時間帯には、上の1時間あたりの料金が適用されます。同じ曜日でルールが重なることはできません。",
+    "ruleAria": "ルール{n}",
+    "daysAria": "曜日",
+    "startAria": "開始",
+    "endAria": "終了",
+    "priceAria": "1時間あたりの料金",
+    "to": "〜",
+    "perHour": "/時間",
+    "deleteAria": "ルール{n}を削除",
+    "add": "ルールを追加",
+    "listSeparator": "、",
+    "listLast": "、",
+    "overlap": "{days}の{start}〜{end}は、すでにルール{rule}に含まれています。終了時刻を変更するか、曜日を外してください。"
+  },
+  "checker": {
+    "title": "料金を確認",
+    "intro": "お客様に表示される料金を、上のルールから計算します。",
+    "day": "曜日",
+    "start": "開始",
+    "length": "時間",
+    "segmentPeak": "{from}〜{to}、ピーク時間帯",
+    "segmentNormal": "{from}〜{to}、通常料金",
+    "total": "合計"
+  },
+  "reservation": {
+    "legend": "人数（任意）",
+    "min": "最小",
+    "max": "最大",
+    "reserveTable": "テーブル予約",
+    "seatDuration": "滞在時間（分）",
+    "seatHint": "1件の予約がテーブルまたは席を使う時間です。"
+  },
+  "media": {
+    "heading": "写真と動画",
+    "deleteAria": "メディアを削除",
+    "addImage": "画像を追加",
+    "addVideo": "動画を追加",
+    "videoPro": "動画は Pro プラン限定",
+    "hint": "任意。1つのサービスにつき画像は最大{max}枚、動画は1本までです。動画は最大20MB・30秒で、ポスター画像は自動で作成されます。",
+    "quotaFull": "画像の上限に達しています。",
+    "imageAdded": "画像を追加しました",
+    "imageUploadFailed": "画像をアップロードできませんでした。",
+    "imageProcessFailed": "画像を処理できませんでした。",
+    "videoAdded": "動画を追加しました",
+    "videoUploadFailed": "動画をアップロードできませんでした。",
+    "videoProcessFailed": "動画を処理できませんでした。"
+  },
+  "errors": {
+    "checkAgain": "入力内容をもう一度ご確認ください",
+    "notFound": "サービスが見つかりません。",
+    "deleteFailed": "サービスを削除できませんでした。もう一度お試しください。",
+    "toggleFailed": "サービスの状態を変更できませんでした。もう一度お試しください。",
+    "mediaSaveFailed": "メディアを保存できませんでした。しばらくしてからもう一度お試しください。",
+    "mediaNotFound": "メディアが見つかりません。",
+    "mediaDeleteFailed": "メディアを削除できませんでした。",
+    "courtNameRequired": "コート名を入力してください",
+    "courtNameMax": "コート名は40文字までです",
+    "limit": "Starter プランではサービスは1件までです。プランをアップグレードすると、サービスを追加できます。",
+    "deposit": "前金が正しくありません。1〜90のパーセント、または料金より小さい固定額を入力してください。",
+    "neutralCheck": "サービスの入力内容が正しくありません。料金、前金、レンタル設定を確認してください。",
+    "saveFailed": "サービスを保存できませんでした。もう一度お試しください。",
+    "updateFailed": "変更を保存できませんでした。もう一度お試しください。",
+    "rentalFailed": "名前と料金は保存されましたが、レンタル設定を保存できませんでした：{reason}",
+    "court": {
+      "generic": "レンタルサービスを保存できませんでした。もう一度お試しください。",
+      "23P01": "同じ曜日でピーク時間帯のルールが重なっています。時間を変更するか、曜日を外してください。",
+      "42501": "この操作を行う権限がありません。",
+      "22023": "レンタルのデータが正しくありません。入力内容を確認してもう一度お試しください。",
+      "23514": "レンタル設定が正しくありません。プレー時間と開始時刻を確認してください。",
+      "23503": "選択したコートが一致しません。ページを再読み込みしてもう一度お試しください。",
+      "23505": "そのコート名はすでに使われています。別の名前にしてください。",
+      "P0001": "Starter プランではサービスは1件までです。プランをアップグレードすると、サービスを追加できます。"
+    }
+  }
+}

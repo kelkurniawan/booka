@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,7 +21,6 @@ import {
   FLOOR_COLS,
   FLOOR_ROWS,
   moveTableByKey,
-  seatRangeLabel,
   TABLE_MAX_CELLS,
   TABLE_MIN_CELLS,
 } from "@/lib/booking/reservation";
@@ -77,13 +77,14 @@ function Stepper({
   max: number;
   onChange: (v: number) => void;
 }) {
+  const t = useTranslations("floorPlan.editor");
   return (
     <div className="flex items-center gap-1">
       <Button
         type="button"
         variant="outline"
         className="min-h-11 min-w-11"
-        aria-label={`Kurangi ${label}`}
+        aria-label={t("stepDecrease", { label })}
         disabled={value <= min}
         onClick={() => onChange(value - 1)}
       >
@@ -96,7 +97,7 @@ function Stepper({
         type="button"
         variant="outline"
         className="min-h-11 min-w-11"
-        aria-label={`Tambah ${label}`}
+        aria-label={t("stepIncrease", { label })}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
       >
@@ -150,6 +151,10 @@ export function FloorPlanEditor({
   initialTables: Table[];
   save: (input: DiningLayoutInput) => Promise<SaveResult>;
 }) {
+  const tx = useTranslations("floorPlan.editor");
+  const tc = useTranslations("common");
+  const seatRange = (min: number, max: number) =>
+    min === max ? tx("seatsExact", { max }) : tx("seatsRange", { min, max });
   const [areas, setAreas] = useState(initialAreas);
   const [tables, setTables] = useState(initialTables);
   const [areaId, setAreaId] = useState<string | null>(initialAreas[0]?.id ?? null);
@@ -181,7 +186,7 @@ export function FloorPlanEditor({
   };
   const patch = (id: string, change: Partial<Table>) =>
     edit(tables.map((t) => (t.id === id ? fit({ ...t, ...change }) : t)));
-  const say = (t: Table) => setAnnounce(`Meja ${t.name} di kolom ${t.grid_x + 1}, baris ${t.grid_y + 1}`);
+  const say = (t: Table) => setAnnounce(tx("announce", { name: t.name, col: t.grid_x + 1, row: t.grid_y + 1 }));
 
   function addTable(shape: Table["shape"]) {
     if (!area) return;
@@ -295,11 +300,11 @@ export function FloorPlanEditor({
 
   const seatTotal = inArea.reduce((sum, t) => sum + t.max_seats, 0);
   const label = (t: Table) =>
-    `Meja ${t.name}, ${seatRangeLabel(t.min_seats, t.max_seats)}, kolom ${t.grid_x + 1}, baris ${t.grid_y + 1}`;
+    tx("tableAria", { name: t.name, seats: seatRange(t.min_seats, t.max_seats), col: t.grid_x + 1, row: t.grid_y + 1 });
   const others = selected ? tables.filter((t) => t.area_id === selected.area_id && t.id !== selected.id) : [];
 
   return (
-    <section aria-label="Editor denah" className="flex flex-col gap-4" data-tour="dining-editor">
+    <section aria-label={tx("region")} className="flex flex-col gap-4" data-tour="dining-editor">
       {error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{error}</AlertDescription>
@@ -307,7 +312,7 @@ export function FloorPlanEditor({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Area" className="border-border flex flex-wrap gap-1 rounded-md border p-1">
+        <div role="tablist" aria-label={tx("areaTablist")} className="border-border flex flex-wrap gap-1 rounded-md border p-1">
           {areas.map((a) => {
             const on = a.id === area?.id;
             return (
@@ -325,7 +330,7 @@ export function FloorPlanEditor({
                   setSelectedId(null);
                 }}
               >
-                {`${a.name}, ${tables.filter((t) => t.area_id === a.id).length} meja`}
+                {tx("areaTab", { name: a.name, count: tables.filter((t) => t.area_id === a.id).length })}
               </button>
             );
           })}
@@ -340,7 +345,7 @@ export function FloorPlanEditor({
             setDialog({ kind: "add" });
           }}
         >
-          Tambah area
+          {tx("addArea")}
         </Button>
         {area ? (
           <>
@@ -353,10 +358,10 @@ export function FloorPlanEditor({
                 setDialog({ kind: "rename" });
               }}
             >
-              Ganti nama area
+              {tx("renameArea")}
             </Button>
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog({ kind: "delete" })}>
-              Hapus area
+              {tx("deleteArea")}
             </Button>
           </>
         ) : null}
@@ -366,10 +371,10 @@ export function FloorPlanEditor({
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" className="min-h-11" disabled={tables.length >= 100} onClick={() => addTable("ROUND")}>
-              Tambah meja bulat
+              {tx("addRound")}
             </Button>
             <Button type="button" variant="outline" className="min-h-11" disabled={tables.length >= 100} onClick={() => addTable("RECT")}>
-              Tambah meja kotak
+              {tx("addRect")}
             </Button>
             <Button
               type="button"
@@ -378,7 +383,7 @@ export function FloorPlanEditor({
               aria-pressed={list}
               onClick={() => setList((v) => !v)}
             >
-              {list ? "Lihat denah" : "Lihat daftar"}
+              {list ? tx("viewPlan") : tx("viewList")}
             </Button>
           </div>
 
@@ -386,17 +391,17 @@ export function FloorPlanEditor({
             <div className="flex flex-col gap-2">
               {list ? (
                 inArea.length === 0 ? (
-                  <p className="text-muted-foreground border-border rounded-md border p-4 text-sm">Belum ada meja di area ini.</p>
+                  <p className="text-muted-foreground border-border rounded-md border p-4 text-sm">{tx("emptyArea")}</p>
                 ) : (
                   <div className="border-border overflow-x-auto rounded-md border">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="text-muted-foreground border-border border-b text-left">
-                          <th scope="col" className="p-3 font-medium">Nama</th>
-                          <th scope="col" className="p-3 font-medium">Area</th>
-                          <th scope="col" className="p-3 font-medium">Kursi</th>
-                          <th scope="col" className="p-3 font-medium">Online</th>
-                          <th scope="col" className="p-3"><span className="sr-only">Aksi</span></th>
+                          <th scope="col" className="p-3 font-medium">{tx("colName")}</th>
+                          <th scope="col" className="p-3 font-medium">{tx("colArea")}</th>
+                          <th scope="col" className="p-3 font-medium">{tx("colSeats")}</th>
+                          <th scope="col" className="p-3 font-medium">{tx("colOnline")}</th>
+                          <th scope="col" className="p-3"><span className="sr-only">{tx("colActions")}</span></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -404,17 +409,17 @@ export function FloorPlanEditor({
                           <tr key={t.id} className={cn("border-border border-b last:border-0", t.id === selectedId && "bg-muted")}>
                             <th scope="row" className="p-3 text-left font-bold">{t.name}</th>
                             <td className="p-3">{area.name}</td>
-                            <td className="p-3">{seatRangeLabel(t.min_seats, t.max_seats)}</td>
-                            <td className="p-3">{t.bookable_online ? "Ya" : "Tidak"}</td>
+                            <td className="p-3">{seatRange(t.min_seats, t.max_seats)}</td>
+                            <td className="p-3">{t.bookable_online ? tc("yes") : tc("no")}</td>
                             <td className="p-3 text-right">
                               <Button
                                 type="button"
                                 variant="outline"
                                 className="min-h-11"
-                                aria-label={`Ubah meja ${t.name}`}
+                                aria-label={tx("editTableAria", { name: t.name })}
                                 onClick={() => setSelectedId(t.id)}
                               >
-                                Ubah
+                                {tc("actions.edit")}
                               </Button>
                             </td>
                           </tr>
@@ -467,16 +472,16 @@ export function FloorPlanEditor({
                   ))}
                 </div>
               )}
-              <p className="text-muted-foreground text-sm">Seret meja, atau pilih lalu geser dengan tombol panah.</p>
+              <p className="text-muted-foreground text-sm">{tx("dragHint")}</p>
               <p aria-live="polite" className="sr-only">{announce}</p>
             </div>
 
             <div className="border-border flex flex-col gap-4 rounded-md border p-4">
               {selected ? (
                 <>
-                  <h3 className="font-heading text-base font-medium">{`Meja ${selected.name}`}</h3>
+                  <h3 className="font-heading text-base font-medium">{tx("tableTitle", { name: selected.name })}</h3>
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="meja-nama">Nama atau nomor</Label>
+                    <Label htmlFor="meja-nama">{tx("nameLabel")}</Label>
                     <Input
                       id="meja-nama"
                       className="min-h-11"
@@ -486,24 +491,24 @@ export function FloorPlanEditor({
                     />
                   </div>
                   <fieldset className="flex flex-col gap-2">
-                    <legend className="mb-1 text-sm font-medium">Jumlah tamu</legend>
+                    <legend className="mb-1 text-sm font-medium">{tx("guests")}</legend>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm">Minimum</span>
-                      <Stepper label="minimum" value={selected.min_seats} min={1} max={selected.max_seats} onChange={(v) => patch(selected.id, { min_seats: v })} />
+                      <span className="text-sm">{tx("minimum")}</span>
+                      <Stepper label={tx("stepMinLabel")} value={selected.min_seats} min={1} max={selected.max_seats} onChange={(v) => patch(selected.id, { min_seats: v })} />
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm">Maksimum</span>
-                      <Stepper label="maksimum" value={selected.max_seats} min={selected.min_seats} max={50} onChange={(v) => patch(selected.id, { max_seats: v })} />
+                      <span className="text-sm">{tx("maximum")}</span>
+                      <Stepper label={tx("stepMaxLabel")} value={selected.max_seats} min={selected.min_seats} max={50} onChange={(v) => patch(selected.id, { max_seats: v })} />
                     </div>
                   </fieldset>
                   <div className="grid grid-cols-2 gap-3">
-                    <NumberField id="meja-kolom" label="Kolom" min={1} max={FLOOR_COLS} value={selected.grid_x + 1} onChange={(v) => patch(selected.id, { grid_x: v - 1 })} />
-                    <NumberField id="meja-baris" label="Baris" min={1} max={FLOOR_ROWS} value={selected.grid_y + 1} onChange={(v) => patch(selected.id, { grid_y: v - 1 })} />
-                    <NumberField id="meja-lebar" label="Lebar (sel)" min={TABLE_MIN_CELLS} max={TABLE_MAX_CELLS} value={selected.grid_w} onChange={(v) => patch(selected.id, { grid_w: v })} />
-                    <NumberField id="meja-tinggi" label="Tinggi (sel)" min={TABLE_MIN_CELLS} max={TABLE_MAX_CELLS} value={selected.grid_h} onChange={(v) => patch(selected.id, { grid_h: v })} />
+                    <NumberField id="meja-kolom" label={tx("col")} min={1} max={FLOOR_COLS} value={selected.grid_x + 1} onChange={(v) => patch(selected.id, { grid_x: v - 1 })} />
+                    <NumberField id="meja-baris" label={tx("row")} min={1} max={FLOOR_ROWS} value={selected.grid_y + 1} onChange={(v) => patch(selected.id, { grid_y: v - 1 })} />
+                    <NumberField id="meja-lebar" label={tx("width")} min={TABLE_MIN_CELLS} max={TABLE_MAX_CELLS} value={selected.grid_w} onChange={(v) => patch(selected.id, { grid_w: v })} />
+                    <NumberField id="meja-tinggi" label={tx("height")} min={TABLE_MIN_CELLS} max={TABLE_MAX_CELLS} value={selected.grid_h} onChange={(v) => patch(selected.id, { grid_h: v })} />
                   </div>
                   <fieldset className="flex gap-2">
-                    <legend className="mb-1 text-sm font-medium">Bentuk</legend>
+                    <legend className="mb-1 text-sm font-medium">{tx("shape")}</legend>
                     {(["ROUND", "RECT"] as const).map((s) => (
                       <Button
                         key={s}
@@ -514,12 +519,12 @@ export function FloorPlanEditor({
                         data-active={selected.shape === s}
                         onClick={() => patch(selected.id, { shape: s })}
                       >
-                        {s === "ROUND" ? "Bulat" : "Kotak"}
+                        {s === "ROUND" ? tx("round") : tx("rect")}
                       </Button>
                     ))}
                   </fieldset>
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="meja-catatan">Catatan untuk pelanggan</Label>
+                    <Label htmlFor="meja-catatan">{tx("note")}</Label>
                     <Input
                       id="meja-catatan"
                       className="min-h-11"
@@ -529,7 +534,7 @@ export function FloorPlanEditor({
                     />
                   </div>
                   <div className="flex min-h-11 items-center justify-between gap-3">
-                    <Label htmlFor="meja-online">Bisa dipesan online</Label>
+                    <Label htmlFor="meja-online">{tx("bookableOnline")}</Label>
                     <Switch
                       id="meja-online"
                       checked={selected.bookable_online}
@@ -537,9 +542,9 @@ export function FloorPlanEditor({
                     />
                   </div>
                   <fieldset className="flex flex-col gap-1">
-                    <legend className="mb-1 text-sm font-medium">Boleh digabung dengan</legend>
+                    <legend className="mb-1 text-sm font-medium">{tx("joinWith")}</legend>
                     {others.length === 0 ? (
-                      <p className="text-muted-foreground text-sm">Belum ada meja lain di area ini.</p>
+                      <p className="text-muted-foreground text-sm">{tx("noOthers")}</p>
                     ) : (
                       others.map((o) => {
                         const on = selected.joinable_with.includes(o.id);
@@ -558,7 +563,7 @@ export function FloorPlanEditor({
                                 })
                               }
                             />
-                            {`Meja ${o.name}`}
+                            {tx("tableTitle", { name: o.name })}
                           </label>
                         );
                       })
@@ -570,29 +575,29 @@ export function FloorPlanEditor({
                     className="min-h-11"
                     onClick={() => removeTable(selected.id)}
                   >
-                    Hapus meja
+                    {tx("deleteTable")}
                   </Button>
                 </>
               ) : (
-                <p className="text-muted-foreground text-sm">Pilih meja untuk mengubah detailnya.</p>
+                <p className="text-muted-foreground text-sm">{tx("pickTable")}</p>
               )}
             </div>
           </div>
 
-          <p className="text-sm font-medium">{`${inArea.length} meja, ${seatTotal} kursi di area ${area.name}`}</p>
+          <p className="text-sm font-medium">{tx("summary", { tables: inArea.length, seats: seatTotal, area: area.name })}</p>
         </>
       ) : (
         <p className="text-muted-foreground border-border rounded-md border p-4 text-sm">
-          Belum ada area. Tambahkan area pertama, misalnya Dalam atau Teras.
+          {tx("noAreas")}
         </p>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" className="min-h-11" disabled={pending || !dirty} onClick={submit}>
           {pending ? <Spinner /> : null}
-          Simpan denah
+          {tx("save")}
         </Button>
-        {dirty ? <span className="text-muted-foreground text-sm">Ada perubahan yang belum disimpan.</span> : null}
+        {dirty ? <span className="text-muted-foreground text-sm">{tx("unsaved")}</span> : null}
       </div>
 
       <Dialog open={dialog !== null} onOpenChange={(o) => !o && setDialog(null)}>
@@ -600,17 +605,17 @@ export function FloorPlanEditor({
           <form onSubmit={submitDialog} className="flex flex-col gap-4">
             <DialogHeader>
               <DialogTitle>
-                {dialog?.kind === "add" ? "Tambah area" : dialog?.kind === "rename" ? "Ganti nama area" : "Hapus area"}
+                {dialog?.kind === "add" ? tx("dialogAdd") : dialog?.kind === "rename" ? tx("dialogRename") : tx("dialogDelete")}
               </DialogTitle>
               <DialogDescription>
                 {dialog?.kind === "delete"
-                  ? `Area ${area?.name ?? ""} dan semua mejanya dihapus saat Anda menyimpan denah.`
-                  : "Nama area maksimal 30 karakter."}
+                  ? tx("deleteDescription", { name: area?.name ?? "" })
+                  : tx("nameHint")}
               </DialogDescription>
             </DialogHeader>
             {dialog?.kind !== "delete" ? (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="area-nama">Nama area</Label>
+                <Label htmlFor="area-nama">{tx("areaNameLabel")}</Label>
                 <Input
                   id="area-nama"
                   className="min-h-11"
@@ -622,7 +627,7 @@ export function FloorPlanEditor({
             ) : null}
             <DialogFooter>
               <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog(null)}>
-                Batal
+                {tc("actions.cancel")}
               </Button>
               <Button
                 type="submit"
@@ -630,7 +635,7 @@ export function FloorPlanEditor({
                 className="min-h-11"
                 disabled={dialog?.kind !== "delete" && !areaName.trim()}
               >
-                {dialog?.kind === "delete" ? "Hapus area" : "Simpan"}
+                {dialog?.kind === "delete" ? tx("dialogDelete") : tc("actions.save")}
               </Button>
             </DialogFooter>
           </form>

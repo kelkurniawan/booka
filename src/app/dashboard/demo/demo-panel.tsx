@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import type { DemoActionResult } from "@/lib/demo/owner";
+import { errorText } from "@/lib/i18n-errors";
 import { DEMO_SECTOR_INFO, type DemoSector } from "@/lib/demo/sectors";
 import { ROUTES } from "@/lib/routes";
 
@@ -23,13 +25,17 @@ const RUN: Record<Action, (sector: DemoSector) => Promise<DemoActionResult>> = {
   reset: resetDemoAccount,
 };
 
-const DONE: Record<Action, string> = {
-  create: "Akun demo dibuat.",
-  enter: "",
-  reset: "Data demo disiapkan ulang.",
+/** Kunci teks toast sukses di namespace demo.panel; masuk berpindah halaman, jadi tanpa toast. */
+const DONE: Record<Action, "created" | "resetDone" | null> = {
+  create: "created",
+  enter: null,
+  reset: "resetDone",
 };
 
 export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created: boolean }[] }) {
+  const t = useTranslations("demo.panel");
+  const ts = useTranslations("demo.sectors");
+  const te = useTranslations("errors");
   const [running, setRunning] = useState<{ sector: DemoSector; action: Action } | null>(null);
   const [noSandbox, setNoSandbox] = useState<DemoSector | null>(null);
   const [, startTransition] = useTransition();
@@ -44,16 +50,18 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
         result = await RUN[action](sector);
       } catch (error) {
         unstable_rethrow(error);
-        toast.error("Gagal menjalankan aksi demo. Coba lagi.");
+        toast.error(t("actionFailed"));
         return;
       } finally {
         setRunning(null);
       }
       if (!result.ok) {
-        toast.error(result.message);
+        // Kode galat dari aksi, bukan teks Indonesia mentah.
+        toast.error(errorText(te, result.error, "BK117"));
         return;
       }
-      if (DONE[action]) toast.success(DONE[action]);
+      const done = DONE[action];
+      if (done) toast.success(t(done));
       setNoSandbox(result.sandboxCopied === false ? sector : null);
     });
   };
@@ -79,8 +87,8 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 <div className="min-w-40 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{info.label}</span>
-                    {created ? <Badge>Siap</Badge> : <Badge variant="outline">Belum dibuat</Badge>}
+                    <span className="font-medium">{ts(sector)}</span>
+                    {created ? <Badge>{t("ready")}</Badge> : <Badge variant="outline">{t("notCreated")}</Badge>}
                   </div>
                   {created ? (
                     <a
@@ -98,19 +106,18 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
                 <div className="flex flex-wrap gap-2">
                   {created ? (
                     <>
-                      {button("enter", "Masuk", "default")}
-                      {button("reset", "Siapkan ulang", "outline")}
+                      {button("enter", t("enter"), "default")}
+                      {button("reset", t("reset"), "outline")}
                     </>
                   ) : (
-                    button("create", "Buat", "default")
+                    button("create", t("create"), "default")
                   )}
                 </div>
               </div>
               {noSandbox === sector ? (
                 <Alert>
                   <AlertDescription>
-                    Pasang kunci sandbox di akun utama dulu. Data demo sudah disiapkan, tetapi pembayaran
-                    di akun ini belum bisa dicoba sampai kunci sandbox terpasang, lalu tekan Siapkan ulang.
+                    {t("noSandbox")}
                   </AlertDescription>
                 </Alert>
               ) : null}

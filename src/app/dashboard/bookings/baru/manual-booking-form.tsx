@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -15,7 +16,7 @@ import { ROUTES } from "@/lib/routes";
 import type { TableMode } from "@/types/database";
 
 import { createManualBooking } from "../actions";
-import { type ManualBookingInput, type ManualBookingResult, manualBookingErrorMessage } from "../manual-booking";
+import type { ManualBookingInput, ManualBookingResult } from "../manual-booking";
 import { SlotField } from "../slot-field";
 
 type ServiceOption = {
@@ -36,6 +37,9 @@ export type CourtFormInfo = {
   linksByService: Record<string, string[]>;
   rulesByService: Record<string, CourtPriceRule[]>;
 };
+
+/** Kode galat RPC yang berarti jam atau tempat sudah terisi: daftar jam diambil ulang. */
+const CONFLICT_CODES = ["23P01", "BK060", "BK061", "BK070", "BK072"];
 
 const SELECT_CLASS =
   "border-input bg-background focus-visible:ring-ring/50 min-h-11 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-3";
@@ -65,6 +69,7 @@ export function ManualBookingForm({
   /** Bisa diganti di Storybook. */
   action?: (input: ManualBookingInput) => Promise<ManualBookingResult>;
 }) {
+  const t = useTranslations("bookings");
   const router = useRouter();
   const [serviceId, setServiceId] = useState(prefill?.serviceId ?? services[0]?.id ?? "");
   const [party, setParty] = useState("");
@@ -101,11 +106,11 @@ export function ManualBookingForm({
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (needsParty && !partyNumber) {
-      setMessage("Isi jumlah tamu dulu.");
+      setMessage(t("form.needParty"));
       return;
     }
     if (!startISO) {
-      setMessage("Pilih jam dulu.");
+      setMessage(t("form.needTime"));
       return;
     }
     setMessage(null);
@@ -125,13 +130,7 @@ export function ManualBookingForm({
       if (result.ok) router.push(`${ROUTES.bookings}?tab=mendatang&b=${result.id}`);
       else {
         setMessage(result.message);
-        if (
-          result.message === manualBookingErrorMessage("23P01") ||
-          result.message === manualBookingErrorMessage("BK060") ||
-          result.message === manualBookingErrorMessage("BK061") ||
-          result.message === manualBookingErrorMessage("BK070") ||
-          result.message === manualBookingErrorMessage("BK072")
-        ) {
+        if (result.code && CONFLICT_CODES.includes(result.code)) {
           setStartISO(null);
           setSlotsRound((n) => n + 1);
         }
@@ -142,7 +141,7 @@ export function ManualBookingForm({
   return (
     <form onSubmit={submit} className="flex max-w-xl flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="mb-service">Layanan</Label>
+        <Label htmlFor="mb-service">{t("form.service")}</Label>
         <select id="mb-service" className={SELECT_CLASS} value={serviceId} onChange={(e) => {
             setServiceId(e.target.value);
             setCourtId("");
@@ -152,14 +151,14 @@ export function ManualBookingForm({
           }}>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} ({s.duration_minutes} menit)
+              {t("form.serviceOption", { name: s.name, minutes: s.duration_minutes })}
             </option>
           ))}
         </select>
       </div>
       {needsParty ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="mb-party">Jumlah tamu</Label>
+          <Label htmlFor="mb-party">{t("form.party")}</Label>
           <Input
             id="mb-party"
             type="number"
@@ -179,12 +178,12 @@ export function ManualBookingForm({
       ) : null}
       {staff.length > 0 && !seat && !isCourt ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="mb-staff">Staf</Label>
+          <Label htmlFor="mb-staff">{t("form.staff")}</Label>
           <select id="mb-staff" className={SELECT_CLASS} value={staffId} onChange={(e) => {
               setStaffId(e.target.value);
               setStartISO(null);
             }}>
-            <option value="">Siapa saja</option>
+            <option value="">{t("form.anyStaff")}</option>
             {staff.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -196,9 +195,9 @@ export function ManualBookingForm({
       {isCourt ? (
         <>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="mb-court">Lapangan</Label>
+            <Label htmlFor="mb-court">{t("form.court")}</Label>
             <select id="mb-court" className={SELECT_CLASS} value={courtId} onChange={(e) => { setCourtId(e.target.value); setStartISO(null); }}>
-              <option value="">Mana saja</option>
+              <option value="">{t("form.anyCourt")}</option>
               {serviceCourts.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -207,7 +206,7 @@ export function ManualBookingForm({
             </select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="mb-duration">Lama main</Label>
+            <Label htmlFor="mb-duration">{t("form.duration")}</Label>
             <select id="mb-duration" className={SELECT_CLASS} value={effectiveDuration ?? ""} onChange={(e) => { setDuration(Number(e.target.value)); setStartISO(null); }}>
               {durations.map((m) => (
                 <option key={m} value={m}>
@@ -219,7 +218,7 @@ export function ManualBookingForm({
         </>
       ) : null}
       <div className="flex flex-col gap-2">
-        <Label htmlFor="mb-date">Tanggal</Label>
+        <Label htmlFor="mb-date">{t("form.date")}</Label>
         <Input
           id="mb-date"
           type="date"
@@ -234,7 +233,7 @@ export function ManualBookingForm({
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label id="mb-jam-label">Jam</Label>
+        <Label id="mb-jam-label">{t("form.time")}</Label>
         <SlotField
           key={slotsRound}
           username={username}
@@ -260,29 +259,30 @@ export function ManualBookingForm({
               durationMinutes: effectiveDuration,
               unitMinutes: unit,
             });
-            return `Harga ${formatRupiah(total)}${segments.some((x) => x.peak) ? ", termasuk jam ramai" : ""}`;
+            const amount = formatRupiah(total);
+            return segments.some((x) => x.peak) ? t("form.priceWithPeak", { amount }) : t("form.price", { amount });
           })()}
         </p>
       ) : null}
       {showTables ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="mb-table">Meja</Label>
+          <Label htmlFor="mb-table">{t("form.table")}</Label>
           <select id="mb-table" className={SELECT_CLASS} value={tableId} onChange={(e) => setTableId(e.target.value)}>
-            <option value="">Pilihkan otomatis</option>
-            {tables.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.max_seats} kursi)
+            <option value="">{t("form.autoTable")}</option>
+            {tables.map((tb) => (
+              <option key={tb.id} value={tb.id}>
+                {t("form.tableOption", { name: tb.name, seats: tb.max_seats })}
               </option>
             ))}
           </select>
         </div>
       ) : null}
       <div className="flex flex-col gap-2">
-        <Label htmlFor="mb-name">Nama pelanggan</Label>
+        <Label htmlFor="mb-name">{t("form.customerName")}</Label>
         <Input id="mb-name" className="min-h-11" value={name} onChange={(e) => setName(e.target.value)} required />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="mb-wa">WhatsApp</Label>
+        <Label htmlFor="mb-wa">{t("form.whatsapp")}</Label>
         <Input
           id="mb-wa"
           type="tel"
@@ -296,12 +296,12 @@ export function ManualBookingForm({
       </div>
       {needsParty ? (
         <div className="flex flex-col gap-2">
-          <Label htmlFor="mb-note">Catatan (opsional)</Label>
+          <Label htmlFor="mb-note">{t("form.noteOptional")}</Label>
           <Input id="mb-note" className="min-h-11" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       ) : null}
       <p className="text-muted-foreground text-sm">
-        Dicatat sebagai bayar di tempat. Tandai lunas di detail booking setelah pelanggan membayar.
+        {t("form.onSiteNote")}
       </p>
       {message ? (
         <p role="alert" className="border-border bg-muted rounded-md border px-3 py-2 text-sm">
@@ -310,7 +310,7 @@ export function ManualBookingForm({
       ) : null}
       <Button type="submit" disabled={pending} className="min-h-11 w-full sm:w-auto">
         {pending ? <Spinner /> : null}
-        Simpan booking
+        {t("form.save")}
       </Button>
     </form>
   );

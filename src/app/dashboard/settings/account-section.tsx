@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Download, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -32,16 +33,18 @@ import { deleteAccount, type DeleteAccountState } from "./account-actions";
 const INITIAL_STATE: DeleteAccountState = { status: "idle" };
 
 function DeleteSubmit({ disabled }: { disabled: boolean }) {
+  const t = useTranslations("settings.account");
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant="destructive" disabled={disabled || pending}>
-      {pending ? <Spinner /> : <Trash2 />} Hapus permanen
+      {pending ? <Spinner /> : <Trash2 />} {t("deletePermanent")}
     </Button>
   );
 }
 
 /** Ekspor data dan hapus akun -- hak merchant atas datanya sendiri (UU PDP). */
 export function AccountSection({ username }: { username: string }) {
+  const t = useTranslations("settings.account");
   const [state, formAction] = useActionState(deleteAccount, INITIAL_STATE);
   const [confirmation, setConfirmation] = useState("");
   const matches = confirmation.trim().toLowerCase() === username;
@@ -50,16 +53,13 @@ export function AccountSection({ username }: { username: string }) {
     <div className="flex max-w-lg flex-col gap-4" data-tour="settings-account">
       <Card>
         <CardHeader>
-          <CardTitle>Unduh data Anda</CardTitle>
-          <CardDescription>
-            Salinan profil, layanan, jam kerja, FAQ, dan seluruh riwayat booking dalam satu
-            berkas JSON.
-          </CardDescription>
+          <CardTitle>{t("downloadTitle")}</CardTitle>
+          <CardDescription>{t("downloadDescription")}</CardDescription>
         </CardHeader>
         <CardFooter>
           <Button variant="outline" asChild>
             <a href="/dashboard/settings/ekspor" download>
-              <Download /> Unduh data
+              <Download /> {t("downloadButton")}
             </a>
           </Button>
         </CardFooter>
@@ -67,31 +67,28 @@ export function AccountSection({ username }: { username: string }) {
 
       <Card className="border-destructive/50">
         <CardHeader>
-          <CardTitle>Hapus akun</CardTitle>
-          <CardDescription>
-            Akun, halaman booking, layanan, riwayat booking, dan semua foto yang Anda unggah
-            dihapus permanen. Tindakan ini tidak bisa dibatalkan.
-          </CardDescription>
+          <CardTitle>{t("deleteTitle")}</CardTitle>
+          <CardDescription>{t("deleteDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive">
-                <Trash2 /> Hapus akun
+                <Trash2 /> {t("deleteButton")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <form action={formAction} className="flex flex-col gap-4">
                 <DialogHeader>
-                  <DialogTitle>Hapus akun secara permanen?</DialogTitle>
-                  <DialogDescription>
-                    Tautan Marky Anda langsung berhenti berfungsi. Unduh data Anda dulu bila
-                    masih membutuhkannya.
-                  </DialogDescription>
+                  <DialogTitle>{t("dialogTitle")}</DialogTitle>
+                  <DialogDescription>{t("dialogDescription")}</DialogDescription>
                 </DialogHeader>
                 <Field>
                   <FieldLabel htmlFor="confirmation">
-                    Ketik <span className="font-mono">{username}</span> untuk konfirmasi
+                    {t.rich("confirmLabel", {
+                      username,
+                      mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                    })}
                   </FieldLabel>
                   <Input
                     id="confirmation"

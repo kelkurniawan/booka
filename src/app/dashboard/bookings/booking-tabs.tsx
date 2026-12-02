@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { BOOKING_TABS, type BookingTab } from "@/lib/booking/dashboard";
@@ -24,10 +25,11 @@ export function BookingTabs({
   size: number;
   bayar?: BookingsPayFilter | null;
 }) {
+  const t = useTranslations("bookings");
   return (
-    <nav aria-label="Kelompok booking" data-tour="booking-tabs" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+    <nav aria-label={t("tabs.aria")} data-tour="booking-tabs" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
       <ul className="flex min-w-max gap-5 border-b">
-        {BOOKING_TABS.map(({ tab, label }) => {
+        {BOOKING_TABS.map(({ tab }) => {
           const count = tab === "ACTION" ? counts?.action : tab === "UPCOMING" ? counts?.upcoming : undefined;
           const isActive = tab === active;
           return (
@@ -42,7 +44,7 @@ export function BookingTabs({
                     : "text-muted-foreground hover:text-foreground border-transparent",
                 )}
               >
-                {label}
+                {t(`tabs.${tab}`)}
                 {count !== undefined ? (
                   <span className="text-muted-foreground tabular-nums">{count}</span>
                 ) : null}

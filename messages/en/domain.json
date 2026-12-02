@@ -1,0 +1,48 @@
+{
+  "page": {
+    "title": "Domain",
+    "description": "Your booking page at your own address, e.g. booking.salonanda.id.",
+    "lockedDescription": "Your booking page at your own address.",
+    "studioTitle": "Studio plan feature",
+    "studioBody": "Use an address like booking.salonanda.id for your booking page, without the Marky link in front of it.",
+    "viewStudio": "View the Studio plan",
+    "notEnabledTitle": "Not enabled yet",
+    "notEnabledBody": "This feature needs configuration by the Marky admin (VERCEL_API_TOKEN and VERCEL_PROJECT_ID). Contact us if you see this message."
+  },
+  "manager": {
+    "installTitle": "Set up a domain",
+    "installDescription": "You need a domain you have already bought (e.g. at Niagahoster, Rumahweb, or Cloudflare) and access to its DNS settings. A subdomain like booking.salonanda.id is the easiest.",
+    "placeholder": "booking.salonanda.id",
+    "inputAria": "Domain name",
+    "install": "Set up",
+    "active": "Active",
+    "pendingDns": "Waiting for DNS",
+    "activeBody": "The /{username} page now also opens at https://{domain}.",
+    "dnsInstruction": "Add the following two records in your domain's DNS settings, then press Check.",
+    "colType": "Type",
+    "colName": "Name",
+    "colValue": "Value",
+    "txtNote": "The TXT record proves this domain belongs to you. DNS changes can take a few minutes up to a few hours.",
+    "check": "Check",
+    "release": "Remove domain"
+  },
+  "actions": {
+    "notConfigured": "The custom domain feature has not been enabled by the Marky admin yet.",
+    "marky": "This domain belongs to Marky and cannot be used.",
+    "usedElsewhere": "This domain is already used by another booking page.",
+    "releaseFirst": "Remove your old domain before setting up a new one.",
+    "studioOnly": "Custom domains are only on the Studio plan.",
+    "registerFailed": "Could not register the domain. Please try again.",
+    "vercelRejected": "Vercel rejected this domain. Check the spelling or try again.",
+    "noDomain": "No domain has been registered yet.",
+    "alreadyActive": "The domain is already active.",
+    "txtMissing": "The verification TXT record was not found yet. DNS changes can take a few hours.",
+    "statusFailed": "Could not check the domain status. Please try again.",
+    "misconfigured": "The CNAME/A record does not point to Marky yet. DNS changes can take a few hours.",
+    "verifying": "Vercel is still verifying this domain. Try again in a few minutes.",
+    "activeElsewhere": "This domain is already active for another merchant.",
+    "activateFailed": "Could not activate the domain. Please try again.",
+    "activated": "The domain is active. Your booking page can now be opened through this domain.",
+    "releaseFailed": "Could not remove the domain. Please try again."
+  }
+}

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Bar, FOCUS } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 // Urutan papan: jeruk, madu, delima, plum, lalu abu (chart-6 khusus pesanan meja).
 const COLORS: (Color | 0)[] = [1, 2, 3, 4, 0];
@@ -23,13 +24,15 @@ export function TopServices({
   selectedId: string | null;
   hrefFor: Record<string, string>;
 }) {
+  const ax = useAx();
+  const { t } = ax;
   const max = Math.max(0, ...services.map((s) => s.revenue));
   return (
     <SectionCard
       id="analitik-layanan"
-      title="Layanan teratas"
-      sub="Menurut uang masuk. Klik untuk menyaring halaman."
-      empty={services.length === 0 ? "Belum ada layanan yang dibayar di periode ini." : undefined}
+      title={t("titles.services")}
+      sub={t("services.sub")}
+      empty={services.length === 0 ? t("services.empty") : undefined}
     >
       <div className="flex flex-col gap-1">
         {services.map((s, i) => {
@@ -46,8 +49,8 @@ export function TopServices({
               <span className="truncate">{s.name}</span>
               <Bar width={max > 0 ? (s.revenue / max) * 100 : 0} color={on ? 1 : COLORS[i] ?? 0} className="col-span-2 row-start-2 md:col-span-1 md:row-start-auto" />
               <span className="flex flex-col items-end leading-tight tabular-nums">
-                <strong>{rpShort(s.revenue)}</strong>
-                <span className="text-muted-foreground text-xs">{num(s.confirmed)} booking</span>
+                <strong>{rpShort(s.revenue, ax)}</strong>
+                <span className="text-muted-foreground text-xs">{t("services.bookings", { count: s.confirmed })}</span>
               </span>
             </>
           );
@@ -61,9 +64,9 @@ export function TopServices({
         })}
       </div>
       <DataTable
-        caption="Layanan teratas menurut uang masuk"
-        head={["Layanan", "Uang masuk", "Booking"]}
-        rows={services.map((s) => [s.name, rpFull(s.revenue), num(s.confirmed)])}
+        caption={t("services.caption")}
+        head={[t("services.headService"), t("services.headRevenue"), t("services.headBookings")]}
+        rows={services.map((s) => [s.name, rpFull(s.revenue), num(s.confirmed, ax)])}
       />
     </SectionCard>
   );

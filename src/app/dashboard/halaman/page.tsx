@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { requireMerchant } from "@/lib/auth/session";
@@ -12,10 +13,14 @@ import { AppearanceEditor } from "./appearance-editor";
 // Di luar komponen supaya lint kemurnian tidak menandai Date.now().
 const currentMs = () => Date.now();
 
-export const metadata: Metadata = { title: "Halaman saya" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("page.meta");
+  return { title: t("title") };
+}
 
 export default async function AppearancePage() {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("page.header");
   const supabase = await createClient();
 
   const [themeResult, profilResult, servicesResult, faqsResult, settingsResult, linksResult, contactsResult] = await Promise.all([
@@ -82,8 +87,8 @@ export default async function AppearancePage() {
   return (
     <>
       <PageHeader
-        title="Halaman saya"
-        description="Atur tampilan halaman booking yang dilihat pelanggan."
+        title={t("title")}
+        description={t("description")}
       />
       <AppearanceEditor
         tier={merchant.subscription_tier}

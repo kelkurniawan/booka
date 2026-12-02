@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 /** Tabel cadangan setiap grafik, tersembunyi dalam <details>. */
 export function DataTable({
   caption,
@@ -8,11 +10,12 @@ export function DataTable({
   head: string[];
   rows: (string | number)[][];
 }) {
+  const t = useTranslations("analytics.card");
   if (rows.length === 0) return null;
   return (
     <details className="text-sm">
       <summary className="text-muted-foreground hover:text-foreground flex min-h-11 cursor-pointer items-center text-xs">
-        Lihat sebagai tabel
+        {t("viewAsTable")}
       </summary>
       <div className="overflow-x-auto">
         <table className="w-full text-left tabular-nums">

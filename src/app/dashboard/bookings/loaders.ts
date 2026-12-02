@@ -1,4 +1,4 @@
-import { channelLabel } from "@/lib/analytics/funnel";
+import { type ChannelLabel, channelLabel } from "@/lib/analytics/funnel";
 import type { BookingTab } from "@/lib/booking/dashboard";
 import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
 import { createClient } from "@/lib/supabase/server";
@@ -28,7 +28,7 @@ export async function loadSelectedBooking(rawId: string | undefined, merchantId:
 }
 
 /** Asal booking untuk panel; null bila tak ada atribusi. */
-export async function loadOrigin(bookingId: string, merchantId: string): Promise<{ label: string; adLinkName: string | null } | null> {
+export async function loadOrigin(bookingId: string, merchantId: string): Promise<{ label: ChannelLabel; adLinkName: string | null } | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("bookings")

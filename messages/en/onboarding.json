@@ -1,0 +1,567 @@
+{
+  "pageTitle": "Complete your profile",
+  "titles": {
+    "usaha": {
+      "title": "What field is your business in?",
+      "description": "Used to prepare suitable sample services."
+    },
+    "layanan": {
+      "title": "Your first service",
+      "description": "Just one is enough to get started. You can add more services anytime."
+    },
+    "jam": {
+      "title": "When are you open?",
+      "description": "You can set this in more detail for each day later under Opening hours."
+    },
+    "identitas": {
+      "title": "Your booking link",
+      "description": "Customers just open this link to book a time slot and pay the deposit."
+    },
+    "sukses": {
+      "title": "Congratulations, your Marky is ready"
+    },
+    "profil": {
+      "title": "Almost there",
+      "description": "Five short questions, and you can skip all of them."
+    },
+    "kebutuhan": {
+      "title": "Almost there",
+      "description": "Five short questions, and you can skip all of them."
+    }
+  },
+  "back": "Back",
+  "next": "Next",
+  "skip": "Skip",
+  "save": "Save",
+  "saveFailed": "Could not save. Please try again.",
+  "progress": {
+    "ariaLabel": "Initial setup progress",
+    "step": "Step {current} of {total}"
+  },
+  "usaha": {
+    "categoriesAria": "Business field",
+    "typeHeading": "The type of business that fits best",
+    "typesAria": "Business type"
+  },
+  "layanan": {
+    "pickHeading": "Pick a service or write your own",
+    "templatesAria": "Service templates",
+    "courtDescription": "Two sample courts are set up right away",
+    "minutes": "{count} min",
+    "customLabel": "Write your own",
+    "customDescription": "Your service is not on the list",
+    "nameLabel": "Service name",
+    "namePlaceholder": "Haircut",
+    "nameHint": "You can add other services later.",
+    "durationLabel": "Duration (minutes)",
+    "courtDurationHint": "Minimum play time. Customers can choose up to {max} minutes.",
+    "durationHint": "Between 5 and 480 minutes.",
+    "priceLabel": "Price (Rp)",
+    "priceLabelCourt": "Price per hour (Rp)",
+    "priceDefaultHint": "You can change this anytime under Services."
+  },
+  "jam": {
+    "presetsAria": "Opening hours",
+    "presets": {
+      "kerja": {
+        "label": "Monday - Friday",
+        "description": "09:00 - 17:00"
+      },
+      "seninSabtu": {
+        "label": "Monday - Saturday",
+        "description": "09:00 - 18:00"
+      },
+      "setiapHari": {
+        "label": "Every day",
+        "description": "10:00 - 20:00"
+      }
+    },
+    "customLabel": "Set your own",
+    "customDescription": "Choose the days and hours",
+    "daysLabel": "Open days",
+    "startLabel": "Start time",
+    "endLabel": "End time",
+    "endHint": "Applies to all selected days."
+  },
+  "identitas": {
+    "fullNameLabel": "Business name",
+    "fullNamePlaceholder": "Mawar Studio",
+    "fullNameHint": "The name customers see on the booking page.",
+    "usernameLabel": "Booking page address",
+    "usernamePlaceholder": "mawar-studio",
+    "usernameHint": "3 to 30 characters. Lowercase letters, numbers, and hyphens. You can change it later in Settings.",
+    "whatsappLabel": "WhatsApp number",
+    "whatsappHint": "Used for notifications of incoming bookings. Not shown to the public.",
+    "serviceFixTitle": "The service needs fixing",
+    "serviceFixButton": "Fix service",
+    "hoursFixTitle": "The working hours need fixing",
+    "hoursFixButton": "Fix working hours",
+    "submit": "Finish",
+    "submitting": "Setting up your booking page"
+  },
+  "sukses": {
+    "intro": "Your booking page is now live. Share this link with your customers.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "ask": "Want to help us tailor Marky to your business? Five short questions, completely optional.",
+    "continue": "Continue, 30 seconds"
+  },
+  "profil": {
+    "teamSizeAria": "Team size",
+    "teamSize": {
+      "SENDIRI": "Just me",
+      "KECIL_2_5": "2-5 people",
+      "MENENGAH_6_15": "6-15 people",
+      "BESAR_15_PLUS": "More than 15 people"
+    },
+    "provinceLabel": "Province",
+    "provincePlaceholder": "Select a province"
+  },
+  "kebutuhan": {
+    "channelHeading": "How do customers book with you right now?",
+    "channelAria": "Current booking channels",
+    "channels": {
+      "WHATSAPP": "WhatsApp chat",
+      "INSTAGRAM_DM": "Instagram DM",
+      "TELEPON": "Phone",
+      "DATANG_LANGSUNG": "Walk-in",
+      "APLIKASI_LAIN": "Another app or website",
+      "BELUM_ADA": "Not taking bookings yet"
+    },
+    "goalsHeading": "What do you most want to solve? (up to {max})",
+    "goalsAria": "Main challenges",
+    "goals": {
+      "NO_SHOW": "Customers cancel or don't show up",
+      "DP_SULIT": "Hard to ask for a deposit upfront",
+      "JADWAL_BENTROK": "Schedule clashes or double bookings",
+      "CHAT_BERULANG": "Tired of answering the same questions",
+      "HALAMAN_RAPI": "No tidy page to share yet",
+      "LAPORAN_PEMASUKAN": "Hard to see my income"
+    },
+    "sourceHeading": "Where did you hear about Marky?",
+    "sourceAria": "How you heard about Marky",
+    "sources": {
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TEMAN": "A friend or recommendation",
+      "GOOGLE": "Google search",
+      "KOMUNITAS": "A community or group",
+      "LAINNYA": "Other"
+    }
+  },
+  "actions": {
+    "invalidUsername": "Invalid",
+    "sessionExpiredReload": "Your session has expired. Please reload the page.",
+    "usernameReserved": "This username is reserved by the system",
+    "usernameTaken": "This username is already taken by another merchant",
+    "checkAgain": "Please check your entries again",
+    "checkChoices": "Please check your selections again",
+    "missingProfile": "Your business profile is incomplete. Please fill in your business field first.",
+    "pickCategory": "Choose your business field",
+    "usernameJustTaken": "That username was just taken by someone else. Try another one.",
+    "usernameTakenShort": "Username is already taken",
+    "usernameUnusable": "This username cannot be used.",
+    "hoursOverlap": "The selected working hours overlap. Please check again.",
+    "hoursOverlapShort": "Working hours overlap",
+    "courtInvalid": "The court rental settings are invalid. Please check again.",
+    "courtInvalidShort": "Rental settings are invalid",
+    "sessionExpiredLogin": "Your session has expired. Reload the page and sign in again.",
+    "saveDataFailed": "Could not save the data. Please try again."
+  },
+  "catalog": {
+    "priceHint": {
+      "typical": "Typically {range}",
+      "perHour": "Price per hour. Typically {range}"
+    },
+    "categories": {
+      "KECANTIKAN": "Beauty & Personal Care",
+      "KESEHATAN": "Health & Fitness",
+      "FOTOGRAFI": "Photography & Videography",
+      "ACARA": "Makeup & Event Services",
+      "PENDIDIKAN": "Education & Courses",
+      "HEWAN": "Pet Care",
+      "OTOMOTIF": "Automotive",
+      "SERVIS": "Repair & Services",
+      "KONSULTASI": "Professional Consulting",
+      "OLAHRAGA": "Sports & Court Rental",
+      "LAINNYA": "Other"
+    },
+    "types": {
+      "salonRambut": "Hair salon",
+      "barbershop": "Barbershop",
+      "nailArt": "Nail art",
+      "eyelashAlis": "Eyelash & eyebrow",
+      "facialSkincare": "Facial & skincare",
+      "spaPijat": "Spa & massage",
+      "klinik": "Clinic & doctor's practice",
+      "fisioterapi": "Physiotherapy",
+      "pijatTerapi": "Therapeutic massage",
+      "personalTrainer": "Personal trainer",
+      "yogaPilates": "Yoga/Pilates studio",
+      "konsultasiGizi": "Nutrition consultation",
+      "studioFoto": "Photo studio",
+      "prewedding": "Pre-wedding",
+      "dokumentasiAcara": "Event coverage",
+      "fotoProduk": "Product photography",
+      "videografi": "Videography",
+      "mua": "Makeup artist (MUA)",
+      "dekorasi": "Decoration",
+      "weddingOrganizer": "Wedding organizer",
+      "sewaBusana": "Outfit rental",
+      "katering": "Catering",
+      "hiburanMusik": "Entertainment & music",
+      "lesAkademik": "Academic private tutoring",
+      "kursusMusik": "Music lessons",
+      "kursusBahasa": "Language courses",
+      "mengaji": "Quran recitation",
+      "kursusKeterampilan": "Skills courses",
+      "bimbinganKarier": "Career coaching",
+      "groomingHewan": "Grooming",
+      "klinikHewan": "Vet clinic",
+      "penitipanHewan": "Pet boarding",
+      "pelatihanHewan": "Training",
+      "bengkelMobil": "Car workshop",
+      "bengkelMotor": "Motorcycle workshop",
+      "salonDetailing": "Car salon & detailing",
+      "cuciKendaraan": "Vehicle wash",
+      "servisAcMobil": "Car AC service",
+      "servisAc": "AC service",
+      "servisElektronik": "Electronics repair",
+      "servisGadget": "Gadget repair",
+      "laundry": "Laundry",
+      "kebersihanRumah": "Home cleaning",
+      "tukangRenovasi": "Handyman & renovation",
+      "psikologKonseling": "Psychologist & counseling",
+      "konsultanBisnis": "Business consultant",
+      "konsultanPajak": "Tax consultant",
+      "notarisHukum": "Notary & legal",
+      "desainKreatif": "Design & creative",
+      "padel": "Padel",
+      "futsal": "Futsal",
+      "miniSoccer": "Mini soccer",
+      "badminton": "Badminton",
+      "tenis": "Tennis"
+    },
+    "templates": {
+      "salonRambut": {
+        "1": "Haircut",
+        "2": "Wash & blow-dry",
+        "3": "Hair coloring",
+        "4": "Hair smoothing",
+        "5": "Creambath"
+      },
+      "barbershop": {
+        "1": "Haircut",
+        "2": "Haircut + hair wash",
+        "3": "Beard shave",
+        "4": "Hair coloring"
+      },
+      "nailArt": {
+        "1": "Manicure",
+        "2": "Pedicure",
+        "3": "Gel nail art",
+        "4": "Nail extensions",
+        "5": "Gel/acrylic removal"
+      },
+      "eyelashAlis": {
+        "1": "Eyebrow embroidery",
+        "2": "Eyelash extensions",
+        "3": "Lash lift",
+        "4": "Eyebrow threading",
+        "5": "Eyebrow tinting"
+      },
+      "facialSkincare": {
+        "1": "Basic facial",
+        "2": "Chemical peeling",
+        "3": "Microdermabrasion",
+        "4": "Blackhead extraction",
+        "5": "Skincare mask"
+      },
+      "spaPijat": {
+        "1": "Relaxation massage",
+        "2": "Body scrub",
+        "3": "Foot reflexology spa",
+        "4": "Facial acupressure",
+        "5": "Couples spa package"
+      },
+      "klinik": {
+        "1": "General practitioner consultation",
+        "2": "Routine health check",
+        "3": "Vaccination",
+        "4": "Basic medical check-up",
+        "5": "Specialist consultation"
+      },
+      "fisioterapi": {
+        "1": "Initial physiotherapy assessment",
+        "2": "Sports injury therapy",
+        "3": "Post-stroke therapy",
+        "4": "Back pain therapy",
+        "5": "Child development therapy"
+      },
+      "pijatTerapi": {
+        "1": "Traditional massage",
+        "2": "Sports injury massage",
+        "3": "Cupping therapy",
+        "4": "Foot reflexology",
+        "5": "Prenatal massage"
+      },
+      "personalTrainer": {
+        "1": "Personal training session",
+        "2": "Weight loss program",
+        "3": "Muscle building training",
+        "4": "Training program consultation"
+      },
+      "yogaPilates": {
+        "1": "Group yoga class",
+        "2": "Group Pilates class",
+        "3": "Private yoga session",
+        "4": "Prenatal yoga"
+      },
+      "konsultasiGizi": {
+        "1": "Initial nutrition consultation",
+        "2": "Diet program planning",
+        "3": "Follow-up nutrition consultation",
+        "4": "Eating habits evaluation"
+      },
+      "studioFoto": {
+        "1": "Individual studio photo session",
+        "2": "Family photo session",
+        "3": "Concept/themed photo session",
+        "4": "Extra photo prints & editing"
+      },
+      "prewedding": {
+        "1": "Indoor pre-wedding package",
+        "2": "Outdoor pre-wedding package",
+        "3": "Custom concept pre-wedding package",
+        "4": "Engagement photo session"
+      },
+      "dokumentasiAcara": {
+        "1": "Wedding coverage (half day)",
+        "2": "Birthday coverage",
+        "3": "Corporate event coverage",
+        "4": "Graduation coverage"
+      },
+      "fotoProduk": {
+        "1": "Catalog product photos",
+        "2": "Marketplace product photos",
+        "3": "Product photos with a model",
+        "4": "Short product video"
+      },
+      "videografi": {
+        "1": "Wedding video (highlights)",
+        "2": "Business profile video",
+        "3": "Event documentation video",
+        "4": "Social media content video"
+      },
+      "mua": {
+        "1": "Graduation makeup",
+        "2": "Party makeup",
+        "3": "Bridal makeup",
+        "4": "Pre-wedding makeup",
+        "5": "On-site touch-up"
+      },
+      "dekorasi": {
+        "1": "Birthday decoration",
+        "2": "Wedding decoration",
+        "3": "Balloon decoration",
+        "4": "Photo backdrop decoration"
+      },
+      "weddingOrganizer": {
+        "1": "Wedding ceremony package",
+        "2": "Full wedding package",
+        "3": "Event planning consultation",
+        "4": "Day-of coordination"
+      },
+      "sewaBusana": {
+        "1": "Party gown rental",
+        "2": "Wedding suit rental",
+        "3": "Kebaya rental",
+        "4": "Children's outfit rental"
+      },
+      "katering": {
+        "1": "Boxed meal catering",
+        "2": "Buffet catering",
+        "3": "Snack box catering",
+        "4": "Tumpeng catering"
+      },
+      "hiburanMusik": {
+        "1": "Live acoustic music",
+        "2": "Event backing band",
+        "3": "Event MC",
+        "4": "Event DJ"
+      },
+      "lesAkademik": {
+        "1": "Private math tutoring",
+        "2": "Private tutoring for all subjects",
+        "3": "Entrance exam preparation",
+        "4": "Basic reading, writing & arithmetic for kids"
+      },
+      "kursusMusik": {
+        "1": "Piano lessons",
+        "2": "Guitar lessons",
+        "3": "Vocal lessons",
+        "4": "Drum lessons"
+      },
+      "kursusBahasa": {
+        "1": "English course",
+        "2": "Mandarin course",
+        "3": "TOEFL/IELTS preparation course",
+        "4": "Language course for children"
+      },
+      "mengaji": {
+        "1": "Private Quran recitation lessons",
+        "2": "Quran tahsin (recitation improvement)",
+        "3": "Quran tahfidz (memorization)",
+        "4": "Children's Quran recitation class"
+      },
+      "kursusKeterampilan": {
+        "1": "Sewing course",
+        "2": "Cooking course",
+        "3": "Painting course",
+        "4": "Basic computer course"
+      },
+      "bimbinganKarier": {
+        "1": "CV & LinkedIn consultation",
+        "2": "Job interview simulation",
+        "3": "Career planning consultation",
+        "4": "Public speaking training"
+      },
+      "groomingHewan": {
+        "1": "Cat bath & brushing",
+        "2": "Dog bath & brushing",
+        "3": "Pet nail trimming",
+        "4": "Full grooming (bath, fur trim, nails)"
+      },
+      "klinikHewan": {
+        "1": "Veterinarian consultation",
+        "2": "Pet vaccination",
+        "3": "Spaying/neutering",
+        "4": "Pet health check"
+      },
+      "penitipanHewan": {
+        "1": "Daycare",
+        "2": "Overnight boarding",
+        "3": "Boarding with grooming",
+        "4": "Pet pick-up & drop-off"
+      },
+      "pelatihanHewan": {
+        "1": "Basic obedience training",
+        "2": "Behavior problem training",
+        "3": "Pet socialization session",
+        "4": "Advanced training (tricks & commands)"
+      },
+      "bengkelMobil": {
+        "1": "Routine service",
+        "2": "Engine oil change",
+        "3": "Engine tune-up",
+        "4": "Brake service",
+        "5": "Wheel alignment & balancing"
+      },
+      "bengkelMotor": {
+        "1": "Motorcycle routine service",
+        "2": "Motorcycle oil change",
+        "3": "Motorcycle tire change",
+        "4": "Motorcycle electrical service"
+      },
+      "salonDetailing": {
+        "1": "Car detailing wash",
+        "2": "Car body polishing",
+        "3": "Car coating",
+        "4": "Car carpet & seat cleaning"
+      },
+      "cuciKendaraan": {
+        "1": "Standard car wash",
+        "2": "Standard motorcycle wash",
+        "3": "Car wash + wax",
+        "4": "Tire shine"
+      },
+      "servisAcMobil": {
+        "1": "Standard car AC service",
+        "2": "Car AC refrigerant refill",
+        "3": "AC compressor replacement",
+        "4": "AC evaporator cleaning"
+      },
+      "servisAc": {
+        "1": "Home AC cleaning",
+        "2": "Home AC refrigerant refill",
+        "3": "AC repair",
+        "4": "New AC installation"
+      },
+      "servisElektronik": {
+        "1": "TV repair",
+        "2": "Refrigerator repair",
+        "3": "Washing machine repair",
+        "4": "Fan repair"
+      },
+      "servisGadget": {
+        "1": "Phone screen replacement",
+        "2": "Phone battery replacement",
+        "3": "Laptop repair",
+        "4": "Software reinstallation"
+      },
+      "laundry": {
+        "1": "Regular wash by the kilo",
+        "2": "Express wash by the kilo (same day)",
+        "3": "Shoe cleaning",
+        "4": "Blanket/bed cover cleaning"
+      },
+      "kebersihanRumah": {
+        "1": "Regular home cleaning",
+        "2": "General cleaning",
+        "3": "Sofa cleaning",
+        "4": "Mattress cleaning"
+      },
+      "tukangRenovasi": {
+        "1": "Minor home repairs",
+        "2": "Room painting",
+        "3": "Tile installation",
+        "4": "Leaky roof repair"
+      },
+      "psikologKonseling": {
+        "1": "Individual psychologist consultation",
+        "2": "Couples counseling",
+        "3": "Child & teen consultation",
+        "4": "Group therapy"
+      },
+      "konsultanBisnis": {
+        "1": "Business strategy consultation",
+        "2": "Business plan drafting",
+        "3": "Business finance consultation",
+        "4": "Startup mentoring"
+      },
+      "konsultanPajak": {
+        "1": "Personal tax consultation",
+        "2": "Business tax consultation",
+        "3": "Annual tax return filing",
+        "4": "Tax audit assistance"
+      },
+      "notarisHukum": {
+        "1": "Legal consultation",
+        "2": "Notarial deed preparation",
+        "3": "Document legalization",
+        "4": "Contract drafting assistance"
+      },
+      "desainKreatif": {
+        "1": "Logo design",
+        "2": "Social media content design",
+        "3": "Product packaging design",
+        "4": "Branding consultation"
+      },
+      "padel": {
+        "1": "Padel court rental"
+      },
+      "futsal": {
+        "1": "Futsal court rental"
+      },
+      "miniSoccer": {
+        "1": "Mini soccer court rental"
+      },
+      "badminton": {
+        "1": "Badminton court rental"
+      },
+      "tenis": {
+        "1": "Tennis court rental"
+      }
+    }
+  }
+}

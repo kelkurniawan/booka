@@ -1,0 +1,186 @@
+{
+  "layout": {
+    "title": "Promotions"
+  },
+  "tabs": {
+    "nav": "Promotions",
+    "banner": "Banners",
+    "voucher": "Vouchers"
+  },
+  "meta": {
+    "banner": "Banners",
+    "voucher": "Vouchers"
+  },
+  "upsell": {
+    "title": "A Pro plan feature",
+    "description": "Add promo banners and discount vouchers to your booking page with the Pro or Studio plan.",
+    "early": " During the early period, all features are free.",
+    "cta": "View plans"
+  },
+  "loadError": {
+    "banner": "Banners could not be loaded. Please reload the page in a moment.",
+    "voucher": "Vouchers could not be loaded. Please reload the page in a moment."
+  },
+  "bannerActions": {
+    "checkInput": "Please check your entries again",
+    "maxLive": "A maximum of 3 banners can be live at the same time. Adjust the schedule, save as a draft, or end another banner first.",
+    "voucherNotFound": "The voucher must be public and belong to you.",
+    "serviceNotFound": "Service not found.",
+    "saveFailed": "Could not save the banner. Please try again.",
+    "updated": "Banner updated",
+    "created": "Banner created",
+    "deleteFailed": "Could not delete the banner. Please try again."
+  },
+  "bannerStatus": {
+    "Tayang": "Live",
+    "Terjadwal": "Scheduled",
+    "Selesai": "Ended",
+    "Draf": "Draft"
+  },
+  "validity": {
+    "unlimited": "No limit",
+    "sameMonth": "{start} to {end}",
+    "range": "{start} to {end}",
+    "from": "From {date}",
+    "until": "Until {date}"
+  },
+  "bannerList": {
+    "heading": "Manage promo banners",
+    "hint": "Shown above the service list. A maximum of {max} banners can be live at once.",
+    "new": "New banner",
+    "empty": "No banners yet. Create your first banner to announce a promo on your booking page.",
+    "order": "Display order",
+    "defaultLabel": "Banner",
+    "edit": "Edit banner {label}",
+    "moveUp": "Move {label} up",
+    "moveDown": "Move {label} down",
+    "moveFailed": "The banner order could not be changed. Please try again.",
+    "endedNote": "Banners are hidden automatically after their end date.",
+    "sheetEdit": "Edit banner",
+    "sheetDescription": "Shown above the service list on the booking page."
+  },
+  "bannerForm": {
+    "colors": {
+      "ACCENT": "Theme accent",
+      "DARK": "Dark",
+      "SOFT": "Soft"
+    },
+    "targets": {
+      "NONE": "No button",
+      "VOUCHER": "Public voucher",
+      "SERVICE": "Service",
+      "URL": "Other link"
+    },
+    "uploadFailed": "The image could not be uploaded.",
+    "previewTitleFallback": "Banner title",
+    "fromTemplate": "From template",
+    "uploadImage": "Upload image",
+    "tag": "Small label",
+    "title": "Title",
+    "body": "Description",
+    "color": "Color",
+    "colorHint": "Taken from your page theme, so the text contrast is already safe.",
+    "image": "Banner image",
+    "chosen": "Selected: {name}",
+    "imageHint": "3:1 ratio, at least 1200 x 400 px. JPG, PNG, or WebP.",
+    "alt": "Alt text",
+    "altHint": "Required. Write the text shown in the image, for screen readers.",
+    "buttonTo": "Button links to",
+    "cta": "Button text",
+    "voucher": "Voucher",
+    "chooseVoucher": "Choose a voucher",
+    "voucherOption": "Voucher {code}",
+    "noPublicVoucher": "No public vouchers yet.",
+    "service": "Service",
+    "chooseService": "Choose a service",
+    "serviceOption": "Service: {name}",
+    "link": "Link",
+    "start": "Start date",
+    "end": "End date",
+    "previewPhone": "Phone preview",
+    "pickImage": "Choose an image to see the preview.",
+    "saveDraft": "Save draft",
+    "saveSchedule": "Save and schedule",
+    "delete": "Delete",
+    "deleted": "Banner deleted",
+    "deleteFailed": "Could not delete the banner.",
+    "deleteTitle": "Delete this banner?",
+    "deleteDescription": "The banner disappears from the booking page immediately and cannot be restored.",
+    "cancel": "Cancel",
+    "deleteConfirm": "Delete banner"
+  },
+  "voucherActions": {
+    "checkInput": "Please check your entries again",
+    "serviceMissing": "One or more services could not be found.",
+    "codeTaken": "This code is already used by another voucher.",
+    "saveFailed": "Could not save the voucher. Please try again.",
+    "updated": "Voucher updated",
+    "created": "Voucher created",
+    "deleteFailed": "Could not delete the voucher. Please try again."
+  },
+  "voucherStatus": {
+    "Aktif": "Active",
+    "Terjadwal": "Scheduled",
+    "Berakhir": "Expired",
+    "Habis": "Used up"
+  },
+  "voucherSummary": {
+    "percent": "{value}% off",
+    "maxDiscount": ", up to {amount}",
+    "fixed": "{amount} off",
+    "minSpend": ", min. {amount}"
+  },
+  "voucherList": {
+    "heading": "All vouchers",
+    "description": "Discount codes customers type in when booking.",
+    "monthStats": "{amount} in discounts given this month, from {count, plural, one {# booking} other {# bookings}} that used a voucher.",
+    "create": "Create voucher",
+    "empty": "No vouchers yet. Create your first discount code for your customers.",
+    "colCode": "Code",
+    "colDiscount": "Discount",
+    "colUsed": "Used",
+    "colValid": "Valid",
+    "colStatus": "Status",
+    "edit": "Edit voucher {code}",
+    "usedOf": "{used} of {quota}",
+    "public": "Shown on the page",
+    "secret": "Secret code",
+    "sheetEdit": "Edit voucher"
+  },
+  "voucherForm": {
+    "scopeMin": "Choose at least one service",
+    "example": "Example: {name} {price} becomes {final} (save {saved}).",
+    "code": "Code",
+    "random": "Random",
+    "codeHint": "4 to 16 letters or numbers. Not case sensitive.",
+    "kind": "Discount type",
+    "percent": "Percent",
+    "fixed": "Fixed amount",
+    "valuePercent": "Percent",
+    "valueFixed": "Amount (Rp)",
+    "maxDiscount": "Max discount",
+    "noLimit": "No limit",
+    "minSpend": "Min. spend",
+    "noMin": "No minimum",
+    "appliesTo": "Applies to",
+    "allServices": "All services",
+    "someServices": "Choose some…",
+    "noActiveServices": "No active services yet.",
+    "quota": "Total quota",
+    "start": "Start",
+    "end": "End",
+    "onePerPhone": "Once per WhatsApp number",
+    "newOnly": "New customers only",
+    "showOnPage": "Show on the booking page",
+    "publicHint": "Customers see this voucher in the last step of booking.",
+    "secretHint": "Secret code: only customers who type the code can use this voucher. At least 6 characters.",
+    "payNote": "Deposit services: the deposit is calculated from the price after the discount. Pay on site: the discount is recorded on the booking so staff charge the correct price.",
+    "save": "Save voucher",
+    "cancel": "Cancel",
+    "delete": "Delete voucher",
+    "deleted": "Voucher deleted",
+    "deleteFailed": "Could not delete the voucher.",
+    "deleteTitle": "Delete voucher {code}?",
+    "deleteDescription": "Customers can no longer use it. Past bookings keep their discount."
+  }
+}

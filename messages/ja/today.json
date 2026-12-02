@@ -1,0 +1,84 @@
+{
+  "title": "今日",
+  "viewPage": "ページを見る",
+  "manualBooking": "手動で予約",
+  "copyLink": "予約ページのリンクをコピー",
+  "linkCopied": "リンクをコピーしました",
+  "linkCopyFailed": "リンクをコピーできませんでした。",
+  "actionList": {
+    "title": "要対応",
+    "viewAll": "すべて見る",
+    "empty": "対応が必要なものはありません。",
+    "pastUnmarked": "来店が未記録の予約が{count}件あります",
+    "pastUnmarkedHint": "ノーショー（無断キャンセル）の集計と売上を正確にするため、記録してください",
+    "markNow": "今すぐ記録",
+    "viewBooking": "予約を見る",
+    "kindRequest": "リクエスト",
+    "kindUnpaid": "未払い",
+    "autoReject": "、{time}に自動的に却下されます",
+    "payNow": "。{time}までに{amount}をお支払いください",
+    "confirmReject": "本当に断りますか？",
+    "reject": "断る",
+    "approveAndBill": "承認して請求書を送る",
+    "approve": "承認",
+    "remindWhatsapp": "WhatsAppでリマインド"
+  },
+  "agenda": {
+    "title": "今日の予定",
+    "count": "予約{count}件",
+    "empty": "今日の予約はまだありません。",
+    "addManual": "予約を手動で登録",
+    "now": "現在 {time}",
+    "attended": "来店済み",
+    "noShow": "来店なし",
+    "markAttended": "来店を記録"
+  },
+  "gettingStarted": {
+    "hide": "非表示",
+    "shortTitle": "はじめにガイド",
+    "progress": "{total}件中{done}件完了",
+    "title": "Markyはじめにガイド",
+    "progressHint": "{total}件中{done}件完了。少しずつ進めて大丈夫です。",
+    "tour": "ダッシュボードツアー",
+    "progressLabel": "はじめにガイドの進捗",
+    "allDone": "すべてのステップが完了しました。ページは予約を受け付ける準備ができています。",
+    "doneSr": "完了：",
+    "done": "完了",
+    "markDone": "完了にする"
+  },
+  "sections": {
+    "loadError": "{name}を読み込めませんでした。ページを再読み込みしてください。",
+    "names": {
+      "guide": "はじめにガイド",
+      "actions": "対応リスト",
+      "agenda": "予定",
+      "onSite": "店頭での支払い",
+      "week": "直近7日間のまとめ"
+    }
+  },
+  "side": {
+    "onSiteTitle": "本日店頭で受け取る金額",
+    "onSiteEmpty": "本日店頭で受け取る金額はありません。",
+    "onSiteSummary": "予約{count}件、{amount}が支払い済みに設定されています",
+    "weekTitle": "直近7日間",
+    "weekBookings": "予約",
+    "weekQris": "QRIS入金",
+    "weekOnSite": "店頭支払い",
+    "weekNoShow": "来店なし",
+    "openAnalytics": "分析を開く"
+  },
+  "setupAlerts": {
+    "quotaFullTitle": "今月の取引上限{limit}件に達しました",
+    "quotaFullBody": "来月まで、予約ページは新しいご注文をお受けできません。<link>Proプランにアップグレード</link>すると、無制限にご注文を受けられます。",
+    "notReadyTitle": "予約ページはまだご注文を受け付けられる状態ではありません"
+  },
+  "profileNudge": {
+    "title": "お店についてもう少し教えてください",
+    "description": "Markyをお店に合わせて調整するためのご協力をお願いします。簡単な質問がいくつかあります（すべて任意です）。",
+    "fillNow": "今すぐ回答する",
+    "dialogTitle": "あと少しです",
+    "dialogDescription": "いつでもスキップできます。",
+    "later": "あとで",
+    "categoryIntro": "先に進む前に、お店の業種を教えてください。"
+  }
+}

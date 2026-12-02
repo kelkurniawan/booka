@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Globe } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -22,29 +23,28 @@ import { createClient } from "@/lib/supabase/server";
 
 import { DomainManager } from "./domain-manager";
 
-export const metadata: Metadata = { title: "Domain" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("domain.page"))("title") };
+}
 
 export default async function DomainPage() {
-  const { user, merchant } = await requireMerchant();
+  const [{ user, merchant }, t] = await Promise.all([requireMerchant(), getTranslations("domain.page")]);
 
   if (merchant.subscription_tier !== "STUDIO") {
     return (
       <>
-        <PageHeader title="Domain" description="Halaman booking di alamat Anda sendiri." />
+        <PageHeader title={t("title")} description={t("lockedDescription")} />
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Globe />
             </EmptyMedia>
-            <EmptyTitle>Fitur paket Studio</EmptyTitle>
-            <EmptyDescription>
-              Pakai alamat seperti booking.salonanda.id untuk halaman booking Anda, tanpa
-              tautan Marky di depannya.
-            </EmptyDescription>
+            <EmptyTitle>{t("studioTitle")}</EmptyTitle>
+            <EmptyDescription>{t("studioBody")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href={ROUTES.billing}>Lihat paket Studio</Link>
+              <Link href={ROUTES.billing}>{t("viewStudio")}</Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -73,17 +73,11 @@ export default async function DomainPage() {
 
   return (
     <>
-      <PageHeader
-        title="Domain"
-        description="Halaman booking Anda di alamat sendiri, mis. booking.salonanda.id."
-      />
+      <PageHeader title={t("title")} description={t("description")} />
       {vercelConfig() ? null : (
         <Alert>
-          <AlertTitle>Belum diaktifkan</AlertTitle>
-          <AlertDescription>
-            Fitur ini butuh konfigurasi dari admin Marky (VERCEL_API_TOKEN dan
-            VERCEL_PROJECT_ID). Hubungi kami bila Anda melihat pesan ini.
-          </AlertDescription>
+          <AlertTitle>{t("notEnabledTitle")}</AlertTitle>
+          <AlertDescription>{t("notEnabledBody")}</AlertDescription>
         </Alert>
       )}
       <DomainManager

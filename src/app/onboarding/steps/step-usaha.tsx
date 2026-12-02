@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
+import { useTranslations } from "next-intl";
 import {
   Briefcase,
   Camera,
@@ -19,6 +20,7 @@ import { OptionCard, OptionCardGroup } from "@/components/ui/option-card";
 import { BUSINESS_CATEGORIES, typesForCategory } from "@/lib/business/catalog";
 import type { BusinessCategory } from "@/types/database";
 
+import { categoryLabel, typeLabel } from "../catalog-text";
 import type { WizardAnswers } from "../wizard-state";
 
 /**
@@ -61,12 +63,13 @@ export function StepUsaha({
   onSelectCategory: (category: BusinessCategory) => void;
   onSelectType: (slug: string) => void;
 }) {
+  const t = useTranslations("onboarding");
   const category = answers.category;
   const types = category ? typesForCategory(category) : [];
 
   return (
     <div className="flex flex-col gap-8">
-      <OptionCardGroup aria-label="Bidang usaha">
+      <OptionCardGroup aria-label={t("usaha.categoriesAria")}>
         {BUSINESS_CATEGORIES.map((entry) => {
           const Icon = CATEGORY_ICONS[entry.id];
           return (
@@ -77,7 +80,7 @@ export function StepUsaha({
               checked={category === entry.id}
               onSelect={() => onSelectCategory(entry.id)}
               icon={<Icon className="size-5" />}
-              label={entry.label}
+              label={categoryLabel(t, entry)}
             />
           );
         })}
@@ -85,8 +88,8 @@ export function StepUsaha({
 
       {types.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">Jenis usaha yang paling mendekati</h2>
-          <OptionCardGroup aria-label="Jenis usaha">
+          <h2 className="text-sm font-medium">{t("usaha.typeHeading")}</h2>
+          <OptionCardGroup aria-label={t("usaha.typesAria")}>
             {types.map((type) => (
               <OptionCard
                 key={type.slug}
@@ -94,7 +97,7 @@ export function StepUsaha({
                 value={type.slug}
                 checked={answers.typeSlug === type.slug}
                 onSelect={() => onSelectType(type.slug)}
-                label={type.label}
+                label={typeLabel(t, type)}
               />
             ))}
           </OptionCardGroup>

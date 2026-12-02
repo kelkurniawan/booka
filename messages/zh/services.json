@@ -1,0 +1,216 @@
+{
+  "title": "服务",
+  "description": "客户可以预约的服务列表，包含价格和时长。",
+  "add": "添加服务",
+  "limit": {
+    "title": "Starter 套餐最多只能有 1 项服务",
+    "upgrade": "升级到 Pro 套餐",
+    "rest": "即可添加多项服务。"
+  },
+  "empty": {
+    "title": "还没有服务",
+    "description": "添加您的第一项服务，客户就可以通过您的预约页面开始预约。"
+  },
+  "env": {
+    "INDOOR": "室内",
+    "OUTDOOR": "室外",
+    "OUTDOOR_BERATAP": "有顶棚的室外"
+  },
+  "usedBy": "{names} 正在使用",
+  "days": {
+    "mon": "星期一",
+    "tue": "星期二",
+    "wed": "星期三",
+    "thu": "星期四",
+    "fri": "星期五",
+    "sat": "星期六",
+    "sun": "星期日"
+  },
+  "daysShort": {
+    "mon": "周一",
+    "tue": "周二",
+    "wed": "周三",
+    "thu": "周四",
+    "fri": "周五",
+    "sat": "周六",
+    "sun": "周日"
+  },
+  "duration": {
+    "minutes": "{minutes} 分钟",
+    "hours": "{hours} 小时",
+    "hoursMinutes": "{hours} 小时 {minutes} 分钟",
+    "decimalHours": "{value, number} 小时"
+  },
+  "table": {
+    "price": "价格",
+    "duration": "时长",
+    "active": "启用",
+    "perHour": "/小时",
+    "partySize": "{min} 至 {max} 人",
+    "inactive": "已停用",
+    "deactivate": "停用服务",
+    "activate": "启用服务",
+    "menu": "服务菜单",
+    "toggleFailed": "无法更改服务状态。",
+    "deleted": "服务已删除",
+    "deleteFailed": "无法删除服务。",
+    "deleteTitle": "删除“{name}”？",
+    "deleteDescription": "该服务将从您的预约页面消失。已有的预约不受影响。",
+    "deleteConfirm": "删除服务"
+  },
+  "form": {
+    "editTitle": "编辑服务",
+    "dialogDescription": "该服务会连同价格和时长显示在您的预约页面上。",
+    "name": "服务名称",
+    "namePlaceholder": "新娘化妆",
+    "descriptionLabel": "说明（选填）",
+    "descriptionPlaceholder": "简单介绍客户能获得什么",
+    "price": "价格（Rp）",
+    "priceHint": "只填数字，不要加点号或“Rp”。",
+    "duration": "时长（分钟）",
+    "durationHint": "5 至 480 分钟。",
+    "limitTitle": "已达到服务数量上限",
+    "failedTitle": "保存失败",
+    "upgrade": "升级到 Pro 套餐",
+    "updated": "服务已更新",
+    "added": "服务已添加",
+    "uploadFailed": "{total} 个文件中有 {failed} 个上传失败。{reason}服务本身已保存，请通过“编辑”菜单重新添加。",
+    "uploadReason": "（原因：{reason}）",
+    "saveChanges": "保存更改",
+    "waitingMedia": "正在等待照片/视频处理完成..."
+  },
+  "payment": {
+    "legend": "客户什么时候付款？",
+    "fit": "适合：{fit}",
+    "modes": {
+      "FULL": {
+        "title": "预约时全额付款",
+        "description": "全部费用通过 QRIS 支付。最能避免临时取消。",
+        "fit": "课程、拍照、活动门票"
+      },
+      "DEPOSIT": {
+        "title": "预约时付定金，余款到店支付",
+        "description": "客户先支付部分费用来锁定时间。",
+        "fit": "化妆师、美容院、摄影师、设备租赁"
+      },
+      "ON_SITE": {
+        "title": "到店支付",
+        "description": "免费预约，无需在线付款。客户立即确认。",
+        "fit": "餐厅、咖啡馆、理发店、诊所"
+      },
+      "REQUEST": {
+        "title": "先提交申请，批准后付款",
+        "description": "客户提交申请。您确认是否有空位，然后批准或拒绝。",
+        "fit": "婚礼、餐饮外烩、场地租赁"
+      }
+    },
+    "depositSize": "定金金额",
+    "depositSizeOptional": "定金金额（选填）",
+    "depositTypeAria": "定金类型",
+    "requestHint": "留空则表示批准后要求全额付款。",
+    "depositSummary": "客户在预约时支付 {now}，到店支付 {onSite}。",
+    "requestInfo": "您在“预约”菜单中批准后，客户会收到付款链接。24 小时内未回复的申请将自动拒绝。",
+    "onSiteOff": "“到店支付”在设置中已关闭。重新开启之前，此服务要求全额付款。",
+    "noShow": {
+      "title": "减少爽约",
+      "limit": "每个 WhatsApp 号码最多同时有 {max} 个有效预约。",
+      "noLimit": "不限制每个号码的有效预约数量。",
+      "deposit": "曾经爽约的号码在下次预约时必须提前付款。",
+      "change": "在设置中更改"
+    },
+    "shown": "客户页面上显示：<value>{label}</value>"
+  },
+  "court": {
+    "title": "场地租赁",
+    "intro": "客户选择使用时长和场地。价格按小时计算。",
+    "pricePerHour": "每小时价格（Rp）",
+    "priceHint": "非高峰时段使用。",
+    "startEvery": "开始时间间隔",
+    "unit30": "30 分钟",
+    "unit60": "1 小时",
+    "minLabel": "最短使用时长",
+    "maxLabel": "最长使用时长",
+    "summary": "客户可以选择：{options}。开始时间间隔为 {unit}。",
+    "usedTitle": "使用的场地",
+    "usedHint": "一个场地可以供多项服务使用。它只有一份日程，因此不会被重复预约。",
+    "newNameLabel": "新场地名称",
+    "newNamePlaceholder": "新场地名称，例如 4 号场地",
+    "addCourt": "添加场地"
+  },
+  "peak": {
+    "title": "高峰时段价格",
+    "intro": "不在这些规则内的时段，按上方的每小时价格计算。同一天的规则不能重叠。",
+    "ruleAria": "规则 {n}",
+    "daysAria": "日期",
+    "startAria": "开始",
+    "endAria": "结束",
+    "priceAria": "每小时价格",
+    "to": "至",
+    "perHour": "每小时",
+    "deleteAria": "删除规则 {n}",
+    "add": "添加规则",
+    "listSeparator": "、",
+    "listLast": "和",
+    "overlap": "{days} {start} 至 {end} 已包含在规则 {rule} 中。请修改结束时间或取消这些日期。"
+  },
+  "checker": {
+    "title": "查看价格",
+    "intro": "客户将看到的价格，根据上方的规则计算。",
+    "day": "星期",
+    "start": "开始",
+    "length": "时长",
+    "segmentPeak": "{from} 至 {to}，高峰时段",
+    "segmentNormal": "{from} 至 {to}，普通价格",
+    "total": "合计"
+  },
+  "reservation": {
+    "legend": "客人人数（选填）",
+    "min": "最少",
+    "max": "最多",
+    "reserveTable": "餐桌预约",
+    "seatDuration": "用餐时长（分钟）",
+    "seatHint": "一次预约占用餐桌或座位的时间。"
+  },
+  "media": {
+    "heading": "照片和视频",
+    "deleteAria": "删除媒体",
+    "addImage": "添加图片",
+    "addVideo": "添加视频",
+    "videoPro": "视频仅限 Pro 套餐",
+    "hint": "选填。每项服务最多 {max} 张图片和 1 个视频。视频最大 20MB、最长 30 秒；封面会自动生成。",
+    "quotaFull": "图片数量已达上限。",
+    "imageAdded": "图片已添加",
+    "imageUploadFailed": "图片上传失败。",
+    "imageProcessFailed": "图片处理失败。",
+    "videoAdded": "视频已添加",
+    "videoUploadFailed": "视频上传失败。",
+    "videoProcessFailed": "视频处理失败。"
+  },
+  "errors": {
+    "checkAgain": "请重新检查您填写的内容",
+    "notFound": "找不到该服务。",
+    "deleteFailed": "无法删除服务，请重试。",
+    "toggleFailed": "无法更改服务状态，请重试。",
+    "mediaSaveFailed": "媒体保存失败，请稍后再试。",
+    "mediaNotFound": "找不到该媒体。",
+    "mediaDeleteFailed": "媒体删除失败。",
+    "courtNameRequired": "请填写场地名称",
+    "courtNameMax": "场地名称最多 40 个字符",
+    "limit": "Starter 套餐只能有 1 项服务。升级套餐即可添加更多服务。",
+    "deposit": "定金无效。请填写 1 至 90 的百分比，或小于价格的固定金额。",
+    "neutralCheck": "服务内容无效。请检查价格、定金和租赁设置。",
+    "saveFailed": "无法保存服务，请重试。",
+    "updateFailed": "无法保存更改，请重试。",
+    "rentalFailed": "名称和价格已保存，但租赁设置保存失败：{reason}",
+    "court": {
+      "generic": "无法保存租赁服务，请重试。",
+      "23P01": "同一天的高峰时段规则重叠。请修改时间或取消该日期。",
+      "42501": "您没有权限执行此操作。",
+      "22023": "租赁数据无效。请检查填写内容后重试。",
+      "23514": "租赁设置无效。请检查使用时长和开始时间。",
+      "23503": "所选场地不匹配。请刷新页面后重试。",
+      "23505": "该场地名称已被使用。请换一个名称。",
+      "P0001": "Starter 套餐只能有 1 项服务。升级套餐即可添加更多服务。"
+    }
+  }
+}

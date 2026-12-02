@@ -1,0 +1,305 @@
+{
+  "page": {
+    "title": "Bookings",
+    "manual": "Manual booking",
+    "searchInvalid": "Invalid search."
+  },
+  "loading": "Loading page…",
+  "tabs": {
+    "aria": "Booking groups",
+    "ACTION": "Needs action",
+    "UPCOMING": "Upcoming",
+    "HISTORY": "History",
+    "CANCELLED": "Cancelled"
+  },
+  "filters": {
+    "placeholder": "Example: BK-7F3A21",
+    "searchAria": "Search by booking code, name, or WhatsApp",
+    "search": "Search",
+    "payGroup": "Payment filter",
+    "all": "All",
+    "owed": "Balance not yet collected"
+  },
+  "pay": {
+    "LUNAS": "Paid",
+    "free": "No charge",
+    "DP": "Deposit",
+    "BELUM_BAYAR": "Unpaid",
+    "PERMINTAAN": "Request",
+    "dpAmount": "Deposit {amount}",
+    "noteQris": "Waiting for QRIS, {minutes, plural, one {# minute} other {# minutes}} left",
+    "noteRest": "{amount} balance due on site",
+    "attended": "Attended",
+    "noShow": "No-show"
+  },
+  "status": {
+    "PENDING": "Awaiting payment",
+    "PAID": "Paid",
+    "CONFIRMED": "Confirmed",
+    "REQUESTED": "Needs approval",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired"
+  },
+  "mode": {
+    "FULL": "Full payment online",
+    "DEPOSIT": "Deposit online, balance on site",
+    "ON_SITE": "Pay on site",
+    "REQUEST": "Needs approval"
+  },
+  "method": {
+    "CASH": "Cash",
+    "QRIS": "QRIS",
+    "TRANSFER": "Transfer"
+  },
+  "refund": {
+    "label": "Refund due",
+    "afterCancel": "Paid after cancellation, refund the payment",
+    "twice": "Paid twice, refund one payment"
+  },
+  "table": {
+    "code": "Code",
+    "time": "Time",
+    "customer": "Customer",
+    "service": "Service",
+    "payment": "Payment",
+    "manual": "Manual",
+    "seat": "{count, plural, one {# guest} other {# guests}}",
+    "seatWithTable": "{count, plural, one {# guest} other {# guests}}, Table {table}"
+  },
+  "day": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "relative": "{rel}, {date}"
+  },
+  "list": {
+    "loadFailed": "Could not load the booking list",
+    "loadFailedHint": "Reload this page to try again.",
+    "reload": "Reload page",
+    "noMatchCode": "No booking matches that code or name.",
+    "noMatchPay": "No bookings with this payment status.",
+    "hintCode": "Check the spelling. Codes always start with BK-.",
+    "hintPay": "Try another payment group.",
+    "clearSearch": "Clear search",
+    "clearFilter": "Clear filter",
+    "addManual": "Add a manual booking",
+    "empty": {
+      "ACTION": "All done. Nothing needs your attention.",
+      "UPCOMING": "No upcoming bookings yet.",
+      "HISTORY": "No booking history yet.",
+      "CANCELLED": "No cancelled bookings."
+    }
+  },
+  "shell": {
+    "close": "Close details",
+    "title": "Booking details",
+    "description": "Information and actions for the selected booking."
+  },
+  "slots": {
+    "pickService": "Choose a service first.",
+    "loadFailed": "Could not load times.",
+    "retry": "Try again",
+    "none": "No free times on this date.",
+    "time": "Time",
+    "zone": "Western Indonesia Time (WIB)",
+    "period": {
+      "PAGI": "Morning",
+      "SIANG": "Midday",
+      "SORE": "Afternoon",
+      "MALAM": "Evening"
+    }
+  },
+  "notif": {
+    "line": "{kind} via {channel}, {status}",
+    "kind": {
+      "BOOKING_PAID_MERCHANT": "Notice to you",
+      "BOOKING_PAID_CUSTOMER": "Confirmation to customer",
+      "REMINDER_CUSTOMER": "Day-before reminder to customer",
+      "REMINDER_CUSTOMER_SAME_DAY": "Same-day reminder to customer",
+      "BOOKING_RESCHEDULED_MERCHANT": "Notice of reschedule by customer",
+      "BOOKING_CANCELLED_MERCHANT": "Notice of cancellation by customer",
+      "BOOKING_CONFIRMED_MERCHANT": "Notice to you",
+      "BOOKING_CONFIRMED_CUSTOMER": "Confirmation to customer",
+      "BOOKING_REQUESTED_MERCHANT": "Request to you",
+      "BOOKING_APPROVED_CUSTOMER": "Payment link to customer",
+      "BOOKING_REJECTED_CUSTOMER": "Rejection to customer"
+    },
+    "channel": {
+      "EMAIL": "email",
+      "WHATSAPP": "WhatsApp",
+      "PUSH": "phone notification"
+    },
+    "status": {
+      "SENT": "sent",
+      "PENDING": "sending",
+      "FAILED": "failed",
+      "SKIPPED": "skipped"
+    }
+  },
+  "timeline": {
+    "title": "History",
+    "loadFailed": "Could not load the message history.",
+    "manual": "Recorded manually",
+    "viaPage": "Created via booking page",
+    "dpPaid": "Deposit paid",
+    "paidOnline": "Paid online",
+    "paidOnSite": "Paid on site",
+    "paidOnSiteWith": "Paid on site, {method}",
+    "attended": "Marked as attended",
+    "noShow": "Marked as no-show",
+    "cancelled": "Cancelled",
+    "cancelledByMerchant": "Cancelled by you",
+    "cancelledExpired": "Cancelled: deposit not paid in time",
+    "cancelledRequestExpired": "Cancelled: request not answered in time",
+    "cancelledRequestRejected": "Cancelled: request declined by you",
+    "cancelledWithReason": "Cancelled: {reason}"
+  },
+  "channel": {
+    "igBio": "Instagram bio",
+    "metaAds": "Instagram or Facebook ad",
+    "tiktokAds": "TikTok ad",
+    "waStatus": "WhatsApp status",
+    "direct": "Direct or other"
+  },
+  "detail": {
+    "refundNote": "The money goes straight to your payment gateway account. Refund it from the gateway dashboard or by manual transfer.",
+    "code": "Booking code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codeHint": "Same as the code on the customer page and on the invoice.",
+    "chatWhatsapp": "Chat on WhatsApp",
+    "schedule": "Schedule",
+    "service": "Service",
+    "court": "Court",
+    "staff": "Staff",
+    "guests": "Guests",
+    "table": "Table",
+    "note": "Customer note",
+    "from": "Came from",
+    "created": "Created",
+    "sourceManual": "Manual",
+    "sourcePage": "Booking page",
+    "payment": "Payment",
+    "dpPaidLine": "Deposit {dp} paid, {rest} balance on site",
+    "dpUnpaidLine": "Deposit {dp} not paid yet, {rest} balance on site",
+    "voucher": "Voucher {code}",
+    "total": "Total",
+    "paid": "Paid so far",
+    "rest": "Balance",
+    "awaitingConfirm": "Awaiting confirmation",
+    "confirmPaid": "Mark {amount} as paid by {method}?",
+    "cancel": "Cancel",
+    "yes": "Yes",
+    "onSiteMethod": "On-site payment method",
+    "markPaid": "Mark as paid",
+    "downloadInvoice": "Download invoice",
+    "rejectAsk": "Decline this request?",
+    "rejectConfirm": "Yes, decline",
+    "reject": "Decline",
+    "approveSend": "Approve and send invoice",
+    "approve": "Approve",
+    "attended": "Attended",
+    "noShow": "No-show",
+    "rescheduledTo": "Schedule changed to {when}",
+    "notifyWhatsapp": "Tell the customer on WhatsApp",
+    "reschedule": "Reschedule",
+    "newDate": "New date",
+    "anyCourt": "Any court",
+    "newTime": "New time",
+    "saveSchedule": "Save schedule",
+    "markAttended": "Mark as attended",
+    "moveSlot": "Change time or court",
+    "cancelBooking": "Cancel booking",
+    "attendFrom": "Attendance can be marked from 1 hour before the schedule.",
+    "noShowFrom": "No-show can be marked from the scheduled time.",
+    "rescheduleLeft": "Reschedules left: {remaining} of {max}.",
+    "rescheduleDone": "Already rescheduled {max} times.",
+    "cancelAsk": "Cancel the booking for {name}? This time slot will be released and other customers can book it. This cannot be undone.",
+    "cancelPaidNote": "The customer's deposit for this booking has already gone into your payment gateway account, so cancelling here does not refund it automatically. If a refund is needed, do it manually from your payment gateway dashboard.",
+    "back": "Back",
+    "cancelYes": "Yes, cancel"
+  },
+  "actions": {
+    "invalid": "Invalid booking.",
+    "codeWarning": "The customer's payment code can still be used until it expires. If the customer has already paid, the booking is marked Refund due.",
+    "cancelFailed": "Could not cancel the booking. Try again.",
+    "alreadyCancelled": "This booking was already cancelled or could not be found.",
+    "enablePayments": "Enable payments in the Payments menu before approving a paid request.",
+    "saveFailed": "Could not save. Try again.",
+    "invalidMethod": "Invalid payment method.",
+    "rpc": {
+      "BK030": "This request was already answered or could not be found.",
+      "BK031": "This request has expired.",
+      "BK032": "This booking has no unpaid on-site balance.",
+      "BK037": "This service's deposit is above the QRIS limit of Rp10.000.000. Lower the deposit under Services, then approve again.",
+      "BK033": "Attendance can only be marked close to the scheduled time."
+    }
+  },
+  "errors": {
+    "manual": {
+      "invalid": "Please check the form again.",
+      "P0002": "This month's transaction quota is used up. Upgrade your plan under Subscription to add more bookings.",
+      "23P01": "That time is already taken. Choose another time.",
+      "BK001": "That time is outside opening hours. Choose another time.",
+      "P0006": "That time has already passed. Choose another time.",
+      "BK035": "The limit of 50 manual bookings per day has been reached. Try again tomorrow."
+    },
+    "reschedule": {
+      "invalid": "Invalid schedule.",
+      "generic": "Could not save. Try again.",
+      "BK034": "This booking cannot be rescheduled.",
+      "BK036": "This booking has already been rescheduled 3 times.",
+      "BK001": "That time is outside opening hours. Choose another time.",
+      "BK003": "The staff member for this booking is no longer active.",
+      "23P01": "That time is already taken. Choose another time.",
+      "P0006": "That time has already passed. Choose another time.",
+      "BK060": "Seats or tables at that time are full. Choose another time.",
+      "BK061": "That table is already taken at the new time. Choose another time.",
+      "BK072": "All courts are full at the new time. Choose another time.",
+      "BK070": "The selected court is not available at the new time. Choose another court or time.",
+      "BK063": "The number of guests is outside this service's limits."
+    }
+  },
+  "form": {
+    "needParty": "Enter the number of guests first.",
+    "needTime": "Choose a time first.",
+    "service": "Service",
+    "serviceOption": "{name} ({minutes} min)",
+    "party": "Number of guests",
+    "staff": "Staff",
+    "anyStaff": "Anyone",
+    "court": "Court",
+    "anyCourt": "Any court",
+    "duration": "Playing time",
+    "date": "Date",
+    "time": "Time",
+    "price": "Price {amount}",
+    "priceWithPeak": "Price {amount}, including peak hours",
+    "table": "Table",
+    "autoTable": "Choose automatically",
+    "tableOption": "{name} ({seats, plural, one {# seat} other {# seats}})",
+    "customerName": "Customer name",
+    "whatsapp": "WhatsApp",
+    "noteOptional": "Note (optional)",
+    "onSiteNote": "Recorded as pay on site. Mark it as paid in the booking details after the customer pays.",
+    "save": "Save booking"
+  },
+  "new": {
+    "title": "Manual booking",
+    "description": "Record a booking from a phone call or a walk-in customer.",
+    "loadFailed": "Could not load services. Reload the page.",
+    "noServiceTitle": "Add a service first",
+    "noServiceHint": "A manual booking needs at least one active service.",
+    "toServices": "Go to Services"
+  },
+  "invoice": {
+    "title": "Booking invoice",
+    "a4": "A4 invoice",
+    "receipt80": "80 mm receipt",
+    "receipt58": "58 mm receipt",
+    "formatGroup": "Print format",
+    "back": "Back",
+    "print": "Print",
+    "pdf": "Download PDF"
+  }
+}

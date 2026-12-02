@@ -193,6 +193,12 @@ Kontak contoh akun demo (`DEMO_CUSTOMER_PHONE_PREFIX`, email `.invalid`) tidak p
 notifikasi; username akun demo hanya bisa diganti service_role (trigger, BK118), kata sandinya diputar
 tiap Buat, Siapkan ulang, dan Masuk.
 
+Bahasa merchant (DECISIONS #50): dashboard dan onboarding tersedia dalam `id`, `en`,
+`zh`, `ja`, dipilih di Pengaturan dan disimpan di `merchants.locale` (kosong: bahasa
+pengunjung dari proxy). Halaman pengunjung, invoice, CSV, dan pesan ke pelanggan tetap
+Indonesia sampai rilis 2. Terjemahan en/zh/ja dibuat AI, tinjauan penutur asli
+menyusul. Migration `20261206000100` wajib diterapkan ke produksi SEBELUM deploy.
+
 ## Stack
 
 Next.js 16 (App Router) · Tailwind v4 · shadcn/ui (preset radix-nova) ·
@@ -265,8 +271,14 @@ murni — `next/font/google` hanya berfungsi di dalam pipeline build Next dan
 membuat modul pengimpornya gagal di `npm run test:unit`; data pasangan fontnya
 ada di `font-pairs.ts`.
 
-**Bahasa UI: Indonesia.** Komentar kode juga Indonesia. Nama variabel, tabel,
-dan kolom tetap Inggris.
+**Bahasa UI lewat katalog.** Teks UI di wilayah merchant (`/dashboard`,
+`/onboarding`) tidak ditulis langsung di komponen, melainkan di
+`messages/<locale>/<namespace>.json` (next-intl). `id` adalah sumber dan sama
+persis dengan teks lama; `en`, `zh`, `ja` wajib punya kunci dan argumen ICU
+identik (tes kesetaraan), dengan istilah sesuai `messages/GLOSSARY.md`.
+Direktori baru di wilayah merchant wajib masuk `src/i18n/extracted-dirs.ts`.
+Halaman pengunjung tetap Indonesia sampai rilis 2. Komentar kode juga
+Indonesia. Nama variabel, tabel, dan kolom tetap Inggris.
 
 **Setiap perubahan skema wajib diuji** dengan `npm run docker:test` sebelum
 dianggap selesai. Harness-nya menerapkan seluruh migration ke Postgres asli dan

@@ -1,4 +1,7 @@
+import { getTranslations } from "next-intl/server";
 import { NextResponse } from "next/server";
+
+import { errorText } from "@/lib/i18n-errors";
 
 import { ORDER_COLUMNS } from "@/lib/orders/load";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +22,13 @@ import { createClient } from "@/lib/supabase/server";
  * tidak pernah keluar dari server) dan `access_token` booking (tautan
  * status milik pelanggan, bukan data merchant).
  */
-export const GET = () => handleExport();
+export async function GET() {
+  const res = await handleExport();
+  if (res.status !== 401 && res.status !== 500) return res;
+  // Badan galat JSON tampil langsung ke merchant: diterjemahkan dari kodenya, status tidak berubah.
+  const te = await getTranslations("errors");
+  return NextResponse.json({ error: errorText(te, res.status === 401 ? "NOT_ALLOWED" : "EXPORT_FAILED", "EXPORT_FAILED") }, { status: res.status });
+}
 
 /** Isi GET; klien disuntikkan supaya bisa diuji tanpa DB. */
 export async function handleExport(createSupabase: () => Promise<Pick<Awaited<ReturnType<typeof createClient>>, "auth" | "from">> = createClient) {

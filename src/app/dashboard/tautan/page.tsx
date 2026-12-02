@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { requireMerchant } from "@/lib/auth/session";
@@ -8,10 +9,14 @@ import { resolveTheme } from "@/lib/theme/resolve";
 
 import { LinksEditor } from "./links-editor";
 
-export const metadata: Metadata = { title: "Tautan dan sosmed" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("links.meta");
+  return { title: t("title") };
+}
 
 export default async function LinksPage() {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("links");
   const supabase = await createClient();
 
   const [themeResult, linksResult, profilResult, contactsResult] = await Promise.all([
@@ -30,7 +35,7 @@ export default async function LinksPage() {
     console.error("[tautan] gagal memuat", { userId: user.id, error: failure });
     return (
       <p role="alert" className="text-muted-foreground text-sm">
-        Tautan belum bisa dimuat. Muat ulang halaman sebentar lagi.
+        {t("loadError")}
       </p>
     );
   }
@@ -39,8 +44,8 @@ export default async function LinksPage() {
   return (
     <>
       <PageHeader
-        title="Tautan dan sosmed"
-        description="Satu halaman untuk bio Instagram dan TikTok: tautan penting Anda tampil di atas tombol booking."
+        title={t("header.title")}
+        description={t("header.description")}
       />
       <div data-tour="links-editor">
       <LinksEditor

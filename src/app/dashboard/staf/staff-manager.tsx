@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Clock, Plus, Trash2, UserRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -34,15 +35,18 @@ import { StaffProfileDialog, type StaffProfileRow } from "./staff-profile-dialog
 type Hours = { day_of_week: DayOfWeek; start_time: string; end_time: string };
 type StaffRow = StaffProfileRow & { is_active: boolean; hours: Hours[] };
 
-const DAYS: { day: DayOfWeek; label: string }[] = [
-  { day: 1, label: "Senin" },
-  { day: 2, label: "Selasa" },
-  { day: 3, label: "Rabu" },
-  { day: 4, label: "Kamis" },
-  { day: 5, label: "Jumat" },
-  { day: 6, label: "Sabtu" },
-  { day: 7, label: "Minggu" },
+type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+const DAYS: { day: DayOfWeek; key: DayKey }[] = [
+  { day: 1, key: "mon" },
+  { day: 2, key: "tue" },
+  { day: 3, key: "wed" },
+  { day: 4, key: "thu" },
+  { day: 5, key: "fri" },
+  { day: 6, key: "sat" },
+  { day: 7, key: "sun" },
 ];
+
+type StaffT = ReturnType<typeof useTranslations<"staff">>;
 
 function report(result: StaffActionResult, success?: string) {
   if (result.ok) {
@@ -53,11 +57,17 @@ function report(result: StaffActionResult, success?: string) {
 }
 
 /** Ringkasan jam kerja untuk baris daftar, mis. "Sen 09:00–17:00, Sel …". */
-function hoursSummary(hours: Hours[]): string {
-  if (hours.length === 0) return "Ikut jam kerja usaha";
+function hoursSummary(hours: Hours[], t: StaffT): string {
+  if (hours.length === 0) return t("manager.followsBusinessHours");
   return [...hours]
     .sort((a, b) => a.day_of_week - b.day_of_week)
-    .map((h) => `${DAYS[h.day_of_week - 1].label.slice(0, 3)} ${h.start_time} sampai ${h.end_time}`)
+    .map((h) =>
+      t("manager.hoursItem", {
+        day: t(`daysShort.${DAYS[h.day_of_week - 1].key}`),
+        start: h.start_time,
+        end: h.end_time,
+      }),
+    )
     .join(", ");
 }
 
@@ -70,6 +80,7 @@ export function StaffManager({
   merchantId: string;
   themeStyle: React.CSSProperties;
 }) {
+  const t = useTranslations("staff");
   const [name, setName] = useState("");
   const [pending, startTransition] = useTransition();
   const [editingHours, setEditingHours] = useState<StaffRow | null>(null);
@@ -81,7 +92,7 @@ export function StaffManager({
     event.preventDefault();
     startTransition(async () => {
       const result = await createStaff(name);
-      report(result, "Staf ditambahkan");
+      report(result, t("manager.added"));
       if (result.ok) setName("");
     });
   }
@@ -92,18 +103,18 @@ export function StaffManager({
         <Input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Nama staf, mis. Dewi"
+          placeholder={t("manager.namePlaceholder")}
           maxLength={60}
-          aria-label="Nama staf baru"
+          aria-label={t("manager.newNameAria")}
         />
         <Button type="submit" disabled={pending || name.trim().length === 0}>
-          {pending ? <Spinner /> : <Plus />} Tambah
+          {pending ? <Spinner /> : <Plus />} {t("manager.add")}
         </Button>
       </form>
 
       {staff.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          Belum ada staf. Selama kosong, semua booking masuk ke satu kalender seperti biasa.
+          {t("manager.empty")}
         </p>
       ) : (
         <div className="flex flex-col gap-3" data-tour="staff-list">
@@ -145,6 +156,8 @@ function StaffCard({
   onEditHours: () => void;
   onEditProfile: () => void;
 }) {
+  const t = useTranslations("staff");
+  const common = useTranslations("common");
   const [name, setName] = useState(member.name);
   const [pending, startTransition] = useTransition();
   const dirty = name.trim() !== member.name;
@@ -154,12 +167,12 @@ function StaffCard({
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2">
           {member.name}
-          {member.is_active ? null : <Badge variant="outline">Nonaktif</Badge>}
+          {member.is_active ? null : <Badge variant="outline">{t("manager.inactive")}</Badge>}
         </CardTitle>
         <label className="text-muted-foreground flex items-center gap-2 text-sm">
-          Menerima booking
+          {t("manager.acceptsBookings")}
           <Switch
-            aria-label={`${member.name} menerima booking`}
+            aria-label={t("manager.acceptsAria", { name: member.name })}
             checked={member.is_active}
             disabled={pending}
             onCheckedChange={(checked) =>
@@ -174,36 +187,36 @@ function StaffCard({
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={60}
-            aria-label={`Nama ${member.name}`}
+            aria-label={t("manager.nameAria", { name: member.name })}
           />
           <Button
             variant="outline"
             disabled={!dirty || pending}
             onClick={() =>
-              startTransition(async () => report(await updateStaff(member.id, { name }), "Nama disimpan"))
+              startTransition(async () => report(await updateStaff(member.id, { name }), t("manager.nameSaved")))
             }
           >
-            Simpan
+            {common("actions.save")}
           </Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-muted-foreground text-sm">{hoursSummary(member.hours)}</p>
+          <p className="text-muted-foreground text-sm">{hoursSummary(member.hours, t)}</p>
           <div className="flex gap-2">
             <Button variant="outline" className="min-h-11" onClick={onEditProfile}>
-              <UserRound /> Profil
+              <UserRound /> {t("manager.profile")}
             </Button>
             <Button variant="outline" className="min-h-11" onClick={onEditHours}>
-              <Clock /> Atur jam
+              <Clock /> {t("manager.setHours")}
             </Button>
             <Button
               variant="ghost"
               size="sm"
               disabled={pending}
               onClick={() =>
-                startTransition(async () => report(await deleteStaff(member.id), "Staf dihapus"))
+                startTransition(async () => report(await deleteStaff(member.id), t("manager.deleted")))
               }
             >
-              <Trash2 /> Hapus
+              <Trash2 /> {common("actions.delete")}
             </Button>
           </div>
         </div>
@@ -213,6 +226,8 @@ function StaffCard({
 }
 
 function HoursDialog({ member, onClose }: { member: StaffRow; onClose: () => void }) {
+  const t = useTranslations("staff");
+  const common = useTranslations("common");
   const initial = new Map(member.hours.map((h) => [h.day_of_week, h]));
   const [custom, setCustom] = useState(member.hours.length > 0);
   const [rows, setRows] = useState(
@@ -236,12 +251,12 @@ function HoursDialog({ member, onClose }: { member: StaffRow; onClose: () => voi
           .map((row) => ({ day_of_week: row.day, start_time: row.start, end_time: row.end }))
       : [];
     if (custom && payload.length === 0) {
-      toast.error("Pilih minimal satu hari kerja, atau ikuti jam kerja usaha.");
+      toast.error(t("hours.pickOne"));
       return;
     }
     startTransition(async () => {
       const result = await saveStaffHours(member.id, payload);
-      report(result, "Jam kerja disimpan");
+      report(result, t("hours.saved"));
       if (result.ok) onClose();
     });
   }
@@ -250,16 +265,14 @@ function HoursDialog({ member, onClose }: { member: StaffRow; onClose: () => voi
     <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Jam kerja {member.name}</DialogTitle>
-          <DialogDescription>
-            Booking untuk {member.name} hanya bisa dibuat di jam ini.
-          </DialogDescription>
+          <DialogTitle>{t("hours.title", { name: member.name })}</DialogTitle>
+          <DialogDescription>{t("hours.description", { name: member.name })}</DialogDescription>
         </DialogHeader>
 
         <label className="flex items-center justify-between gap-2 text-sm">
-          Jam kerja sendiri, bukan ikut jam usaha
+          {t("hours.custom")}
           <Switch
-            aria-label="Jam kerja sendiri"
+            aria-label={t("hours.customAria")}
             checked={custom}
             onCheckedChange={setCustom}
           />
@@ -278,7 +291,7 @@ function HoursDialog({ member, onClose }: { member: StaffRow; onClose: () => voi
                     checked={row.enabled}
                     onChange={(event) => patch(row.day, { enabled: event.target.checked })}
                   />
-                  {DAYS[row.day - 1].label}
+                  {t(`days.${DAYS[row.day - 1].key}`)}
                 </label>
                 <Input
                   type="time"
@@ -286,29 +299,29 @@ function HoursDialog({ member, onClose }: { member: StaffRow; onClose: () => voi
                   disabled={!row.enabled}
                   className="min-w-0"
                   onChange={(event) => patch(row.day, { start: event.target.value })}
-                  aria-label={`Jam mulai ${DAYS[row.day - 1].label}`}
+                  aria-label={t("hours.startAria", { day: t(`days.${DAYS[row.day - 1].key}`) })}
                 />
-                <span aria-hidden>sampai</span>
+                <span aria-hidden>{t("hours.to")}</span>
                 <Input
                   type="time"
                   value={row.end}
                   disabled={!row.enabled}
                   className="min-w-0"
                   onChange={(event) => patch(row.day, { end: event.target.value })}
-                  aria-label={`Jam selesai ${DAYS[row.day - 1].label}`}
+                  aria-label={t("hours.endAria", { day: t(`days.${DAYS[row.day - 1].key}`) })}
                 />
               </li>
             ))}
           </ul>
         ) : (
           <p className="text-muted-foreground text-sm">
-            {member.name} bekerja di semua jam buka usaha (halaman Jam kerja).
+            {t("hours.followsAll", { name: member.name })}
           </p>
         )}
 
         <DialogFooter>
           <Button onClick={handleSave} disabled={pending}>
-            {pending ? <Spinner /> : null} Simpan
+            {pending ? <Spinner /> : null} {common("actions.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

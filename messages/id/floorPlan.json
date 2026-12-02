@@ -1,0 +1,93 @@
+{
+  "title": "Denah meja",
+  "description": "Atur area dan meja agar reservasi tidak melebihi tempat yang ada.",
+  "actions": {
+    "saveFailed": "Gagal menyimpan pengaturan. Coba lagi.",
+    "invalidTable": "Data meja tidak valid.",
+    "layoutFailed": "Gagal menyimpan denah, coba lagi."
+  },
+  "capacity": {
+    "title": "Kapasitas",
+    "description": "Cara Marky membatasi jumlah reservasi di satu jam.",
+    "modeLegend": "Cara menghitung reservasi",
+    "modes": {
+      "NONE": {
+        "label": "Mati",
+        "description": "Setiap jam hanya untuk satu booking, seperti layanan biasa."
+      },
+      "AREA": {
+        "label": "Total kursi per jam",
+        "description": "Reservasi dibatasi jumlah kursi, tanpa denah."
+      },
+      "TABLE": {
+        "label": "Pakai denah meja",
+        "description": "Marky menghitung per meja. Pelanggan bisa memilih meja atau dipilihkan."
+      }
+    },
+    "keepOld": "Reservasi yang sudah ada tetap memakai cara lama.",
+    "seatsLabel": "Kapasitas per jam",
+    "seatsUnit": "kursi",
+    "holdLabel": "Meja ditahan jika telat",
+    "minutesUnit": "menit",
+    "autoJoin": "Gabung meja otomatis untuk rombongan",
+    "needsService": "Tandai layanan sebagai reservasi meja agar kapasitas ini dipakai. <link>Buka Layanan</link>",
+    "failedTitle": "Gagal menyimpan",
+    "saved": "Perubahan tersimpan"
+  },
+  "editor": {
+    "region": "Editor denah",
+    "areaTablist": "Area",
+    "areaTab": "{name}, {count} meja",
+    "addArea": "Tambah area",
+    "renameArea": "Ganti nama area",
+    "deleteArea": "Hapus area",
+    "addRound": "Tambah meja bulat",
+    "addRect": "Tambah meja kotak",
+    "viewPlan": "Lihat denah",
+    "viewList": "Lihat daftar",
+    "emptyArea": "Belum ada meja di area ini.",
+    "colName": "Nama",
+    "colArea": "Area",
+    "colSeats": "Kursi",
+    "colOnline": "Online",
+    "colActions": "Aksi",
+    "editTableAria": "Ubah meja {name}",
+    "seatsExact": "{max} kursi",
+    "seatsRange": "{min} sampai {max} kursi",
+    "tableAria": "Meja {name}, {seats}, kolom {col}, baris {row}",
+    "announce": "Meja {name} di kolom {col}, baris {row}",
+    "dragHint": "Seret meja, atau pilih lalu geser dengan tombol panah.",
+    "tableTitle": "Meja {name}",
+    "nameLabel": "Nama atau nomor",
+    "guests": "Jumlah tamu",
+    "minimum": "Minimum",
+    "maximum": "Maksimum",
+    "stepDecrease": "Kurangi {label}",
+    "stepIncrease": "Tambah {label}",
+    "stepMinLabel": "minimum",
+    "stepMaxLabel": "maksimum",
+    "col": "Kolom",
+    "row": "Baris",
+    "width": "Lebar (sel)",
+    "height": "Tinggi (sel)",
+    "shape": "Bentuk",
+    "round": "Bulat",
+    "rect": "Kotak",
+    "note": "Catatan untuk pelanggan",
+    "bookableOnline": "Bisa dipesan online",
+    "joinWith": "Boleh digabung dengan",
+    "noOthers": "Belum ada meja lain di area ini.",
+    "deleteTable": "Hapus meja",
+    "pickTable": "Pilih meja untuk mengubah detailnya.",
+    "summary": "{tables} meja, {seats} kursi di area {area}",
+    "noAreas": "Belum ada area. Tambahkan area pertama, misalnya Dalam atau Teras.",
+    "save": "Simpan denah",
+    "unsaved": "Ada perubahan yang belum disimpan.",
+    "dialogAdd": "Tambah area",
+    "dialogRename": "Ganti nama area",
+    "dialogDelete": "Hapus area",
+    "deleteDescription": "Area {name} dan semua mejanya dihapus saat Anda menyimpan denah.",
+    "nameHint": "Nama area maksimal 30 karakter.",
+    "areaNameLabel": "Nama area"
+  }
+}

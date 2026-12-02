@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ExternalLink, ImageUp, Loader2, Lock, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -22,8 +24,8 @@ import { MEDIA_LIMITS, validateImageFile } from "@/lib/media/limits";
 import { mediaFileName, mediaPathFromUrl, removeMedia, uploadMedia } from "@/lib/media/upload";
 import { publicMediaUrl } from "@/lib/media/url";
 import { ROUTES } from "@/lib/routes";
-import { FONT_PAIR_DESCRIPTIONS, FONT_PAIR_LABELS } from "@/lib/theme/font-pairs";
-import { CORNER_LABELS, isFreePreset, THEME_PRESETS } from "@/lib/theme/presets";
+import { FONT_PAIR_LABELS } from "@/lib/theme/font-pairs";
+import { isFreePreset, THEME_PRESETS } from "@/lib/theme/presets";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { normalizeSectionOrder, PAGE_SECTIONS, type PageSection } from "@/lib/theme/sections";
 import { cn } from "@/lib/utils";
@@ -74,29 +76,21 @@ const TEMA_KOSONG: DraftTema = {
   background_motion_speed: "SLOW",
 };
 
-const SKALA: { nilai: TextScale; label: string }[] = [
-  { nilai: "KECIL", label: "Kecil" },
-  { nilai: "SEDANG", label: "Sedang" },
-  { nilai: "BESAR", label: "Besar" },
-];
+const SKALA: TextScale[] = ["KECIL", "SEDANG", "BESAR"];
 
 const SUDUT: CornerStyle[] = ["TAJAM", "LEMBUT", "BULAT"];
 
-const GAYA_LATAR: { nilai: BackgroundStyle; label: string }[] = [
-  { nilai: "SOLID", label: "Polos" },
-  { nilai: "GRADIENT", label: "Gradasi" },
-  { nilai: "IMAGE", label: "Foto" },
-  { nilai: "MOTION", label: "Bergerak" },
-];
+const GAYA_LATAR: BackgroundStyle[] = ["SOLID", "GRADIENT", "IMAGE", "MOTION"];
 
 /** Kunci kecil bertanda Pro untuk kontrol yang belum terbuka di paket Starter. */
 function GemboksPro({ aktif }: { aktif: boolean }) {
+  const t = useTranslations("page");
   if (!aktif) return null;
   return (
     <Link href={ROUTES.billing} className="inline-flex items-center gap-1">
       <Badge variant="secondary" className="gap-1">
         <Lock className="size-3" />
-        Pro
+        {t("pro")}
       </Badge>
     </Link>
   );
@@ -133,6 +127,9 @@ export function AppearanceEditor({
   links: Pick<MerchantLink, "id" | "label" | "url">[];
   contacts: { instagram: string | null; tiktok: string | null; whatsapp: string | null } | null;
 }) {
+  const t = useTranslations("page");
+  const tf = useTranslations("page.faq");
+  const tv = useTranslations("validation");
   const starter = tier === "STARTER";
 
   const [tema, setTema] = useState<DraftTema>(() =>
@@ -224,7 +221,7 @@ export function AppearanceEditor({
     return () => window.removeEventListener("beforeunload", cegah);
   }, [adaPerubahan]);
 
-  const faqErrors = validasiFaqs(faqs);
+  const faqErrors = validasiFaqs(faqs, tf);
   const faqTidakValid = Object.keys(faqErrors).length > 0;
 
   // Preview memakai resolver yang sama dengan halaman publik, termasuk
@@ -265,7 +262,7 @@ export function AppearanceEditor({
   ): Promise<void> {
     const galat = validateImageFile(file);
     if (galat) {
-      toast.error(galat);
+      toast.error(validationText(tv, galat));
       return;
     }
 
@@ -298,9 +295,9 @@ export function AppearanceEditor({
           // menampilkan foto baru akan berbohong soal apa yang dilihat
           // pelanggan.
           setAvatarUrl(avatarUrl);
-          throw new Error(hasil.message ?? "Foto profil gagal disimpan.");
+          throw new Error(hasil.message ?? t("editor.photoSaveFailed"));
         }
-        toast.success("Foto profil tersimpan");
+        toast.success(t("editor.photoSaved"));
         // Berkas lama baru dihapus setelah penggantinya benar-benar mendarat.
         if (avatarLama) await removeMedia([avatarLama]);
       } else {
@@ -317,7 +314,7 @@ export function AppearanceEditor({
       // Berkas sudah terlanjur mendarat tapi rangkaiannya gagal -- bersihkan,
       // jangan tinggalkan berkas yatim di bucket.
       if (pathBaru) await removeMedia([pathBaru]);
-      toast.error(error instanceof Error ? error.message : "Gambar gagal diunggah.");
+      toast.error(error instanceof Error ? validationText(tv, error.message, t("editor.uploadFailed")) : t("editor.uploadFailed"));
     } finally {
       setMengunggah(null);
     }
@@ -330,21 +327,24 @@ export function AppearanceEditor({
   }
 
   const hintBagian: Record<PageSection, string> = {
-    LINKS: "Tautan di bawah profil",
+    LINKS: t("sectionHints.LINKS"),
     PROMO: starter
-      ? "Banner promo tersedia di paket Pro"
+      ? t("sectionHints.promoStarter")
       : banners.length > 0
-        ? `${banners.length} banner tayang`
-        : "Belum ada banner tayang",
-    SERVICES: "Selalu tampil",
-    FAQ: faqPreview.length > 0 ? `${faqPreview.length} pertanyaan` : "Kosong, otomatis tersembunyi",
+        ? t("sectionHints.promoLive", { count: banners.length })
+        : t("sectionHints.promoNone"),
+    SERVICES: t("sectionHints.SERVICES"),
+    FAQ:
+      faqPreview.length > 0
+        ? t("sectionHints.faqCount", { count: faqPreview.length })
+        : t("sectionHints.faqEmpty"),
   };
 
   const panel = (
     <div className="flex max-w-lg flex-col gap-8">
       {/* 1. Foto profil */}
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Foto profil</h2>
+        <h2 className="text-sm font-medium">{t("editor.profilePhoto")}</h2>
         <div className="flex items-center gap-4">
           <div className="border-border size-16 shrink-0 overflow-hidden rounded-full border">
             {avatarUrl ? (
@@ -376,7 +376,7 @@ export function AppearanceEditor({
                 ) : (
                   <ImageUp className="size-4" />
                 )}
-                Ganti foto
+                {t("editor.changePhoto")}
               </span>
             </label>
             {avatarUrl ? (
@@ -405,18 +405,18 @@ export function AppearanceEditor({
                       // Google OAuth bukan milik bucket ini, dan
                       // mediaPathFromUrl mengembalikan null untuknya.
                       if (lama) await removeMedia([lama]);
-                      toast.success("Foto profil dihapus");
+                      toast.success(t("editor.photoRemoved"));
                     }
                     setMenghapusAvatar(false);
                   });
                 }}
               >
                 <Trash2 className="size-4" />
-                Hapus foto
+                {t("editor.removePhoto")}
               </Button>
             ) : null}
             <p className="text-muted-foreground text-xs">
-              JPG, PNG, atau WebP. Dipotong otomatis jadi persegi.
+              {t("editor.photoHint")}
             </p>
           </div>
         </div>
@@ -447,7 +447,7 @@ export function AppearanceEditor({
 
         {/* Merek */}
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">Merek</h2>
+          <h2 className="text-sm font-medium">{t("editor.brand")}</h2>
           <BrandFields
             logoUrl={tema.logo_path ? publicMediaUrl(tema.logo_path) : null}
             coverUrl={tema.cover_path ? publicMediaUrl(tema.cover_path) : null}
@@ -460,7 +460,7 @@ export function AppearanceEditor({
 
         {/* 2. Tema */}
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">Tema</h2>
+          <h2 className="text-sm font-medium">{t("editor.theme")}</h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {(Object.keys(THEME_PRESETS) as ThemePreset[]).map((key) => {
               const def = THEME_PRESETS[key];
@@ -489,20 +489,20 @@ export function AppearanceEditor({
                     />
                   </span>
                   <span className="flex items-center justify-between gap-1 text-xs font-medium">
-                    {def.label}
+                    {t(`presets.${key}.label`)}
                     <GemboksPro aktif={terkunci} />
                   </span>
                 </button>
               );
             })}
           </div>
-          <FieldDescription>{THEME_PRESETS[tema.preset].description}</FieldDescription>
+          <FieldDescription>{t(`presets.${tema.preset}.description`)}</FieldDescription>
         </section>
 
         {/* 3. Warna aksen */}
         <Field>
           <FieldLabel className="flex items-center gap-2">
-            Warna aksen <GemboksPro aktif={starter} />
+            {t("editor.accent")} <GemboksPro aktif={starter} />
           </FieldLabel>
           <div className="flex items-center gap-2">
             <Input
@@ -513,7 +513,7 @@ export function AppearanceEditor({
               onChange={(e) =>
                 setTema((lama) => ({ ...lama, accent: e.target.value.toLowerCase() }))
               }
-              aria-label="Warna aksen"
+              aria-label={t("editor.accent")}
             />
             <Button
               type="button"
@@ -522,43 +522,40 @@ export function AppearanceEditor({
               disabled={starter || tema.accent === null}
               onClick={() => setTema((lama) => ({ ...lama, accent: null }))}
             >
-              Ikut tema
+              {t("editor.followTheme")}
             </Button>
           </div>
-          <FieldDescription>
-            Dipakai untuk tombol. Kalau kontrasnya kurang, warna tulisannya
-            disesuaikan otomatis supaya tetap terbaca.
-          </FieldDescription>
+          <FieldDescription>{t("editor.accentHint")}</FieldDescription>
         </Field>
 
         {/* 4. Background */}
         <section className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 text-sm font-medium">
-            Background <GemboksPro aktif={starter} />
+            {t("editor.background")} <GemboksPro aktif={starter} />
           </h2>
           <div className="flex gap-2">
             {GAYA_LATAR.map((gaya) => (
               <Button
-                key={gaya.nilai}
+                key={gaya}
                 type="button"
                 size="sm"
-                variant={tema.background_style === gaya.nilai ? "default" : "outline"}
+                variant={tema.background_style === gaya ? "default" : "outline"}
                 // "Foto" tidak bisa dipilih sebelum gambarnya ada. Sebelumnya
                 // tombolnya bisa ditekan tapi tidak melakukan apa-apa, yang
                 // terbaca seperti aplikasi rusak.
                 disabled={
-                  starter || (gaya.nilai === "IMAGE" && !tema.background_image_path)
+                  starter || (gaya === "IMAGE" && !tema.background_image_path)
                 }
-                onClick={() => setTema((lama) => ({ ...lama, background_style: gaya.nilai }))}
+                onClick={() => setTema((lama) => ({ ...lama, background_style: gaya }))}
               >
-                {gaya.label}
+                {t(`editor.bgStyle.${gaya}`)}
               </Button>
             ))}
           </div>
 
           {!starter && !tema.background_image_path ? (
             <FieldDescription>
-              Unggah foto di bawah dulu untuk bisa memilih background bergambar.
+              {t("editor.bgImageFirst")}
             </FieldDescription>
           ) : null}
 
@@ -585,7 +582,7 @@ export function AppearanceEditor({
                     background_color: e.target.value.toLowerCase(),
                   }))
                 }
-                aria-label="Warna background"
+                aria-label={t("editor.bgColor")}
               />
               <Button
                 type="button"
@@ -594,7 +591,7 @@ export function AppearanceEditor({
                 disabled={tema.background_color === null}
                 onClick={() => setTema((lama) => ({ ...lama, background_color: null }))}
               >
-                Ikut tema
+                {t("editor.followTheme")}
               </Button>
             </div>
           ) : null}
@@ -619,7 +616,7 @@ export function AppearanceEditor({
                   ) : (
                     <ImageUp className="size-4" />
                   )}
-                  Unggah foto background
+                  {t("editor.uploadBg")}
                 </span>
               </label>
 
@@ -640,13 +637,13 @@ export function AppearanceEditor({
                     }}
                   >
                     <Trash2 className="size-4" />
-                    Hapus foto background
+                    {t("editor.removeBg")}
                   </Button>
 
                   {tema.background_style === "IMAGE" ? (
                     <Field>
                       <FieldLabel htmlFor="overlay">
-                        Gelap overlay: {tema.background_overlay}%
+                        {t("editor.overlay", { value: tema.background_overlay })}
                       </FieldLabel>
                       <input
                         id="overlay"
@@ -663,7 +660,7 @@ export function AppearanceEditor({
                         }
                       />
                       <FieldDescription>
-                        Minimal 40% supaya tulisan tetap terbaca di atas foto.
+                        {t("editor.overlayHint")}
                       </FieldDescription>
                     </Field>
                   ) : null}
@@ -676,7 +673,7 @@ export function AppearanceEditor({
         {/* 5. Font */}
         <Field>
           <FieldLabel className="flex items-center gap-2">
-            Huruf <GemboksPro aktif={starter} />
+            {t("editor.font")} <GemboksPro aktif={starter} />
           </FieldLabel>
           <Select
             disabled={starter}
@@ -692,37 +689,37 @@ export function AppearanceEditor({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="IKUT_TEMA">Ikut tema</SelectItem>
+              <SelectItem value="IKUT_TEMA">{t("editor.followTheme")}</SelectItem>
               {(Object.keys(FONT_PAIR_LABELS) as FontPair[]).map((pair) => (
                 <SelectItem key={pair} value={pair}>
-                  {FONT_PAIR_LABELS[pair]}
+                  {t(`fonts.${pair}.label`)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <FieldDescription>
             {tema.font_pair
-              ? FONT_PAIR_DESCRIPTIONS[tema.font_pair]
-              : "Memakai pasangan huruf bawaan tema yang dipilih."}
+              ? t(`fonts.${tema.font_pair}.description`)
+              : t("editor.fontDefaultHint")}
           </FieldDescription>
         </Field>
 
         {/* 6. Ukuran teks */}
         <section className="flex flex-col gap-2">
           <h2 className="flex items-center gap-2 text-sm font-medium">
-            Ukuran teks <GemboksPro aktif={starter} />
+            {t("editor.textSize")} <GemboksPro aktif={starter} />
           </h2>
           <div className="flex gap-2">
             {SKALA.map((skala) => (
               <Button
-                key={skala.nilai}
+                key={skala}
                 type="button"
                 size="sm"
-                variant={tema.text_scale === skala.nilai ? "default" : "outline"}
+                variant={tema.text_scale === skala ? "default" : "outline"}
                 disabled={starter}
-                onClick={() => setTema((lama) => ({ ...lama, text_scale: skala.nilai }))}
+                onClick={() => setTema((lama) => ({ ...lama, text_scale: skala }))}
               >
-                {skala.label}
+                {t(`editor.scale.${skala}`)}
               </Button>
             ))}
           </div>
@@ -730,7 +727,7 @@ export function AppearanceEditor({
 
         {/* 7. Sudut */}
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium">Sudut</h2>
+          <h2 className="text-sm font-medium">{t("editor.corner")}</h2>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -738,7 +735,7 @@ export function AppearanceEditor({
               variant={tema.corner_style === null ? "default" : "outline"}
               onClick={() => setTema((lama) => ({ ...lama, corner_style: null }))}
             >
-              Ikut tema
+              {t("editor.followTheme")}
             </Button>
             {SUDUT.map((sudut) => (
               <Button
@@ -748,7 +745,7 @@ export function AppearanceEditor({
                 variant={tema.corner_style === sudut ? "default" : "outline"}
                 onClick={() => setTema((lama) => ({ ...lama, corner_style: sudut }))}
               >
-                {CORNER_LABELS[sudut]}
+                {t(`editor.corners.${sudut}`)}
               </Button>
             ))}
           </div>
@@ -763,9 +760,9 @@ export function AppearanceEditor({
 
         {/* Susunan halaman */}
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">Susunan halaman</h2>
+          <h2 className="text-sm font-medium">{t("editor.order")}</h2>
           <FieldDescription>
-            Atur urutan bagian di bawah profil. Tombol pesan selalu tampil di bawah layar.
+            {t("editor.orderHint")}
           </FieldDescription>
           <SectionOrderField
             order={normalizeSectionOrder(tema.section_order)}
@@ -780,17 +777,17 @@ export function AppearanceEditor({
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={temaPending || !temaBerubah}>
             {temaPending ? <Loader2 className="size-4 animate-spin" /> : null}
-            Simpan tampilan
+            {t("editor.save")}
           </Button>
           {temaBerubah ? (
             <span className="text-muted-foreground text-xs">
-              Perubahan belum tersimpan. Pengunjung masih melihat versi lama.
+              {t("editor.unsaved")}
             </span>
           ) : null}
           <Button asChild variant="outline">
             <a href={ROUTES.merchantPage(username)} target="_blank" rel="noreferrer">
               <ExternalLink className="size-4" />
-              Lihat halaman saya
+              {t("editor.viewPage")}
             </a>
           </Button>
         </div>
@@ -798,7 +795,7 @@ export function AppearanceEditor({
 
       {/* 8. FAQ */}
       <form action={kirimFaqs} className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Pertanyaan umum</h2>
+        <h2 className="text-sm font-medium">{t("editor.faqTitle")}</h2>
         <input
           type="hidden"
           name="faqs"
@@ -814,11 +811,11 @@ export function AppearanceEditor({
             disabled={faqPending || faqTidakValid}
           >
             {faqPending ? <Loader2 className="size-4 animate-spin" /> : null}
-            Simpan FAQ
+            {t("editor.saveFaq")}
           </Button>
           {faqTidakValid ? (
             <span className="text-muted-foreground text-xs">
-              Lengkapi dulu baris yang ditandai merah.
+              {t("editor.fixRed")}
             </span>
           ) : null}
         </div>
@@ -860,7 +857,7 @@ export function AppearanceEditor({
             aria-pressed={tampilan === nilai}
             onClick={() => setTampilan(nilai)}
           >
-            {nilai === "atur" ? "Atur" : "Preview"}
+            {nilai === "atur" ? t("editor.tabEdit") : t("editor.tabPreview")}
           </Button>
         ))}
       </div>

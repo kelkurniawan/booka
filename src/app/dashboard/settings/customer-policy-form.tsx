@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -20,23 +21,24 @@ const INITIAL: BookingSettingsState = { status: "idle" };
 
 /** Tombol simpan + pesan hasil, dipakai ketiga kartu pengaturan pelanggan. */
 export function SaveFooter({ state, disabled }: { state: BookingSettingsState; disabled?: boolean }) {
+  const t = useTranslations("settings");
   const { pending } = useFormStatus();
   return (
     <>
       {state.status === "error" ? (
         <Alert>
-          <AlertTitle>Gagal menyimpan</AlertTitle>
+          <AlertTitle>{t("saveFailed")}</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}
       <div className="flex min-h-11 flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending || disabled}>
           {pending ? <Spinner /> : null}
-          Simpan perubahan
+          {t("saveChanges")}
         </Button>
         {state.status === "success" ? (
           <p role="status" className="text-muted-foreground text-sm">
-            Perubahan tersimpan
+            {t("saved")}
           </p>
         ) : null}
       </div>
@@ -51,6 +53,7 @@ export function CustomerPolicyForm({
   settings: ManageSettings;
   action?: SettingsAction;
 }) {
+  const t = useTranslations("settings.customerPolicy");
   const [state, formAction] = useActionState(action, INITIAL);
   const [reschedule, setReschedule] = useState(settings.allow_customer_reschedule);
   const [cancel, setCancel] = useState(settings.allow_customer_cancel);
@@ -58,15 +61,15 @@ export function CustomerPolicyForm({
   return (
     <Card className="max-w-lg" data-tour="settings-customer">
       <CardHeader>
-        <CardTitle>Ubah jadwal &amp; batal oleh pelanggan</CardTitle>
-        <CardDescription>Pelanggan mengelola booking dari tautan di pesan konfirmasi mereka.</CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form action={formAction} className="flex flex-col gap-5">
           <div className="flex flex-col gap-3">
             <div className="flex min-h-11 items-center justify-between gap-4">
               <label htmlFor="allow_customer_reschedule" className="text-sm font-medium">
-                Pelanggan boleh ubah jadwal sendiri
+                {t("rescheduleLabel")}
               </label>
               <Switch
                 id="allow_customer_reschedule"
@@ -77,9 +80,9 @@ export function CustomerPolicyForm({
             </div>
             {reschedule ? (
               <div className="flex flex-col gap-2 text-sm">
-                <HoursRow label="Paling lambat" name="reschedule_min_hours" value={settings.reschedule_min_hours} />
+                <HoursRow name="reschedule_min_hours" value={settings.reschedule_min_hours} />
                 <div className="flex min-h-11 flex-wrap items-center gap-2">
-                  <span>Maksimal</span>
+                  <span>{t("max")}</span>
                   <Input
                     name="max_reschedules"
                     type="number"
@@ -87,10 +90,10 @@ export function CustomerPolicyForm({
                     min={1}
                     max={5}
                     defaultValue={settings.max_reschedules}
-                    aria-label="Maksimal ubah jadwal"
+                    aria-label={t("maxAria")}
                     className="w-20"
                   />
-                  <span>kali</span>
+                  <span>{t("times")}</span>
                 </div>
               </div>
             ) : (
@@ -101,13 +104,13 @@ export function CustomerPolicyForm({
           <div className="flex flex-col gap-3">
             <div className="flex min-h-11 items-center justify-between gap-4">
               <label htmlFor="allow_customer_cancel" className="text-sm font-medium">
-                Pelanggan boleh batal sendiri
+                {t("cancelLabel")}
               </label>
               <Switch id="allow_customer_cancel" name="allow_customer_cancel" checked={cancel} onCheckedChange={setCancel} />
             </div>
             {cancel ? (
               <div className="text-sm">
-                <HoursRow label="Paling lambat" name="cancel_min_hours" value={settings.cancel_min_hours} />
+                <HoursRow name="cancel_min_hours" value={settings.cancel_min_hours} />
               </div>
             ) : (
               <HiddenKeep name="cancel_min_hours" value={settings.cancel_min_hours} />
@@ -116,7 +119,7 @@ export function CustomerPolicyForm({
 
           <div className="flex flex-col gap-1.5 text-sm">
             <label htmlFor="policy_text" className="font-medium">
-              Kebijakan yang dilihat pelanggan
+              {t("policyLabel")}
             </label>
             <Textarea
               id="policy_text"
@@ -124,9 +127,9 @@ export function CustomerPolicyForm({
               rows={3}
               maxLength={500}
               defaultValue={settings.policy_text ?? ""}
-              placeholder="DP tidak dikembalikan jika dibatalkan, tetapi bisa dipakai untuk jadwal baru."
+              placeholder={t("policyPlaceholder")}
             />
-            <p className="text-muted-foreground">Pengembalian DP tidak diproses otomatis. Uang ada di akun payment Anda.</p>
+            <p className="text-muted-foreground">{t("policyHint")}</p>
           </div>
 
           <SaveFooter state={state} />
@@ -136,10 +139,11 @@ export function CustomerPolicyForm({
   );
 }
 
-function HoursRow({ label, name, value }: { label: string; name: string; value: number }) {
+function HoursRow({ name, value }: { name: string; value: number }) {
+  const t = useTranslations("settings.customerPolicy");
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-2">
-      <span>{label}</span>
+      <span>{t("latest")}</span>
       <Input
         name={name}
         type="number"
@@ -147,10 +151,10 @@ function HoursRow({ label, name, value }: { label: string; name: string; value: 
         min={0}
         max={168}
         defaultValue={value}
-        aria-label={`${label} (jam sebelum jadwal)`}
+        aria-label={t("latestAria")}
         className="w-20"
       />
-      <span>jam sebelum jadwal</span>
+      <span>{t("hoursSuffix")}</span>
     </div>
   );
 }

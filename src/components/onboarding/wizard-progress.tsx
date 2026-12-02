@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { REQUIRED_STEP_COUNT } from "@/app/onboarding/wizard-state";
 
 /**
@@ -5,6 +7,7 @@ import { REQUIRED_STEP_COUNT } from "@/app/onboarding/wizard-state";
  * melewati garis finis (layar sukses / blok opsional) dan barnya penuh.
  */
 export function WizardProgress({ current }: { current: number | null }) {
+  const t = useTranslations("onboarding");
   const selesai = current ?? REQUIRED_STEP_COUNT;
   const persen = Math.round((selesai / REQUIRED_STEP_COUNT) * 100);
 
@@ -16,7 +19,7 @@ export function WizardProgress({ current }: { current: number | null }) {
         aria-valuemin={1}
         aria-valuemax={REQUIRED_STEP_COUNT}
         aria-valuenow={selesai}
-        aria-label="Kemajuan pengaturan awal"
+        aria-label={t("progress.ariaLabel")}
       >
         <div
           className="bg-primary h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
@@ -25,7 +28,7 @@ export function WizardProgress({ current }: { current: number | null }) {
       </div>
       {current === null ? null : (
         <p className="text-muted-foreground text-xs">
-          Langkah {current} dari {REQUIRED_STEP_COUNT}
+          {t("progress.step", { current, total: REQUIRED_STEP_COUNT })}
         </p>
       )}
     </div>

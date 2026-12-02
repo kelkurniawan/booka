@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { NextIntlClientProvider } from "next-intl";
+
+import staff from "../../../../messages/id/staff.json";
+import common from "../../../../messages/id/common.json";
 import { sampleTheme } from "@/components/booking-page/fixtures";
 import { themeToCssVars } from "@/lib/theme/css";
 
@@ -22,6 +26,13 @@ const meta = {
   title: "Dashboard/Profil staf",
   component: StaffProfileDialog,
   parameters: { layout: "fullscreen" },
+  decorators: [
+    (Story) => (
+      <NextIntlClientProvider locale="id" messages={{ staff, common }}>
+        <Story />
+      </NextIntlClientProvider>
+    ),
+  ],
   args: {
     merchantId: "m1",
     member: KOSONG,

@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "title": "Ads"
+  },
+  "header": {
+    "title": "Ads",
+    "descriptionPixel": "Install the pixel so Meta, TikTok, and Google know which ads generate bookings.",
+    "descriptionLinks": "One link per ad or channel, so you know which ones generate bookings."
+  },
+  "tabs": {
+    "nav": "Ads",
+    "links": "Ad links",
+    "pixel": "Pixel"
+  },
+  "loadError": "{what} could not be loaded. Please reload the page in a moment.",
+  "loadWhat": {
+    "pixel": "Pixel settings",
+    "links": "Ad links"
+  },
+  "voucherPercent": "{code}, {value}% off",
+  "voucherFixed": "{code}, {amount} off",
+  "channels": {
+    "IG_BIO": "Instagram bio",
+    "META_ADS": "Instagram or Facebook ads",
+    "TIKTOK_ADS": "TikTok ads",
+    "WA_STATUS": "WhatsApp Status",
+    "OTHER": "Other"
+  },
+  "actions": {
+    "generic": "Changes could not be saved. Please try again in a moment.",
+    "checkInput": "Please check your entries again",
+    "voucherNotFound": "Voucher not found. Choose a voucher from your list."
+  },
+  "form": {
+    "title": "Create link",
+    "name": "Link name",
+    "nameHint": "(only visible to you)",
+    "namePlaceholder": "December graduation TikTok ad",
+    "placedOn": "Placed on",
+    "destination": "Visitors go straight to",
+    "home": "Main page",
+    "serviceOption": "Service: {name}",
+    "voucher": "Attached voucher",
+    "optional": "(optional)",
+    "noVoucher": "No voucher",
+    "urlLabel": "Link to place",
+    "copied": "Copied",
+    "copy": "Copy",
+    "fullLink": "Full link with UTM, for Ads Manager",
+    "cancel": "Cancel",
+    "save": "Save link",
+    "saved": "Link saved",
+    "copyFailed": "The link could not be copied. Copy it manually from the box above.",
+    "qrTitle": "QR code for printing",
+    "qrAria": "QR code for this link",
+    "scanTo": "Scan to go straight to {dest}.",
+    "scanToVoucher": "Scan to go straight to {dest} with the voucher attached.",
+    "destHome": "the main page",
+    "scanUnsaved": "Save the link first so the QR code can be downloaded. The final address may differ if the name is already taken."
+  },
+  "qr": {
+    "png": "Download PNG",
+    "svg": "Download SVG"
+  },
+  "table": {
+    "copied": "Link copied",
+    "copyFailed": "The link could not be copied",
+    "archived": "Link archived",
+    "title": "Saved links",
+    "last30": "Last 30 days",
+    "empty": "No links yet. Create one for your Instagram bio first, then one more for each ad.",
+    "colName": "Name",
+    "colPlaced": "Placed on",
+    "colViews": "Visits",
+    "colBookings": "Bookings",
+    "colPaid": "Paid",
+    "colRevenue": "Paid revenue",
+    "colActions": "Actions",
+    "copy": "Copy",
+    "copyAria": "Copy link {name}",
+    "qr": "QR",
+    "qrAria": "View QR code for {name}",
+    "archive": "Archive",
+    "archiveAria": "Archive {name}",
+    "qrDialog": "QR code {name}",
+    "qrFor": "QR code for {name}"
+  },
+  "pixel": {
+    "saved": "Pixel settings saved",
+    "save": "Save",
+    "saving": "Saving...",
+    "enable": "Enable {title} pixel",
+    "cards": {
+      "meta": {
+        "title": "Meta (Instagram and Facebook)",
+        "placeholder": "15 or 16 digits",
+        "where": "Found in Events Manager, under Data sources."
+      },
+      "tiktok": {
+        "title": "TikTok",
+        "placeholder": "20 letters and digits",
+        "where": "Found in TikTok Events Manager, under Web events."
+      },
+      "ga4": {
+        "title": "Google Analytics 4",
+        "placeholder": "G-XXXXXXXXXX",
+        "where": "Found in Admin, Data streams, then choose the web stream."
+      }
+    },
+    "pixelId": "Pixel ID",
+    "measurementId": "Measurement ID",
+    "eventsTitle": "Events sent",
+    "eventsNote": "Marky sends standard event names, so you can use them right away as ad conversion goals.",
+    "colPage": "On the booking page",
+    "colGa": "Google Analytics 4",
+    "events": {
+      "view": {
+        "what": "Opening the page",
+        "note": "Every visit"
+      },
+      "service": {
+        "what": "Choosing a service",
+        "note": "Includes the service name and price"
+      },
+      "checkout": {
+        "what": "Continuing to personal details",
+        "note": "A time slot has been chosen"
+      },
+      "booked": {
+        "what": "Booking created",
+        "note": "Includes pay-on-site bookings"
+      },
+      "paid": {
+        "what": "QRIS payment successful",
+        "note": "Includes the value in rupiah"
+      }
+    },
+    "privacyTitle": "What is sent to ad platforms",
+    "privacyBody": "The pixel is loaded on your booking page and payment page, not in the dashboard. Marky only sends the event type, service name, and booking value. Marky does not send customer names, WhatsApp numbers, or notes. The platform's script can read form fields if automatic matching is on in your ad account. Turn off Automatic Advanced Matching in Meta Events Manager and TikTok Events Manager. Do not put a secret voucher code in a ?kode= link that has the pixel installed, because the page address is sent to the platform too.",
+    "testTitle": "Check that the pixel works",
+    "testBody": "Open your booking page, then look at the Test events menu in Meta Events Manager or TikTok Events Manager. Events appear within a few seconds.",
+    "openPage": "Open my booking page",
+    "soon": "Coming soon",
+    "soonBody": "Send events from the server (Conversions API) so they are still recorded even when visitors use an ad blocker."
+  }
+}

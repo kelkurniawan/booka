@@ -2,9 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { requireMerchant } from "@/lib/auth/session";
-import { linksErrorMessage } from "@/lib/funnel/links-errors";
+import { linksErrorKey } from "@/lib/funnel/links-errors";
+import { errorText, validationText } from "@/lib/i18n-errors";
 import { applyPlacement } from "@/lib/funnel/link-placement";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -20,8 +22,12 @@ export type SaveLinksResult = { ok: true } | { ok: false; message: string };
 
 export async function saveMerchantLinks(input: SaveLinksInput): Promise<SaveLinksResult> {
   const { user, merchant } = await requireMerchant();
+  const t = await getTranslations("links.actions");
   const parsed = saveLinksInputSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Periksa kembali isian Anda" };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return { ok: false, message: issue ? validationText(await getTranslations("validation"), issue.message) : t("checkInput") };
+  }
 
   const supabase = await createClient();
   const { data: theme, error: themeError } = await supabase
@@ -31,7 +37,7 @@ export async function saveMerchantLinks(input: SaveLinksInput): Promise<SaveLink
     .maybeSingle();
   if (themeError) {
     console.error("[tautan] gagal memuat urutan bagian", themeError);
-    return { ok: false, message: "Perubahan gagal disimpan. Coba lagi sebentar lagi." };
+    return { ok: false, message: t("saveFailed") };
   }
 
   const { error } = await supabase.rpc("save_merchant_links", {
@@ -48,7 +54,7 @@ export async function saveMerchantLinks(input: SaveLinksInput): Promise<SaveLink
   });
   if (error) {
     console.error("[tautan] gagal menyimpan", error);
-    return { ok: false, message: linksErrorMessage(error.code) };
+    return { ok: false, message: errorText(await getTranslations("errors"), linksErrorKey(error.code), "LINKS_GENERIC") };
   }
 
   if (merchant.username) revalidatePath(ROUTES.merchantPage(merchant.username));

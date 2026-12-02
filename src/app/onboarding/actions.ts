@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 
+import { validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { usernameSchema } from "@/lib/validations/merchant";
@@ -34,9 +36,10 @@ export type UsernameCheck =
 
 /** Dipanggil sambil merchant mengetik, untuk memberi umpan balik langsung. */
 export async function checkUsernameAvailability(raw: string): Promise<UsernameCheck> {
+  const t = await getTranslations("onboarding");
   const parsed = usernameSchema.safeParse(raw);
   if (!parsed.success) {
-    return { available: false, reason: parsed.error.issues[0]?.message ?? "Tidak valid" };
+    return { available: false, reason: validationText(await getTranslations("validation"), parsed.error.issues[0]?.message ?? "", t("actions.invalidUsername")) };
   }
 
   const username = parsed.data;
@@ -47,7 +50,7 @@ export async function checkUsernameAvailability(raw: string): Promise<UsernameCh
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { available: false, reason: "Sesi berakhir. Muat ulang halaman." };
+    return { available: false, reason: t("actions.sessionExpiredReload") };
   }
 
   const [{ data: reserved }, { data: taken }] = await Promise.all([
@@ -56,12 +59,12 @@ export async function checkUsernameAvailability(raw: string): Promise<UsernameCh
   ]);
 
   if (reserved) {
-    return { available: false, reason: "Username ini dipakai sistem" };
+    return { available: false, reason: t("actions.usernameReserved") };
   }
 
   // Merchant yang mengklaim ulang username miliknya sendiri tetap dianggap boleh.
   if (taken && taken.id !== user.id) {
-    return { available: false, reason: "Username sudah dipakai merchant lain" };
+    return { available: false, reason: t("actions.usernameTaken") };
   }
 
   return { available: true };
@@ -84,6 +87,7 @@ export async function completeOnboarding(
   _prevState: OnboardingState,
   formData: FormData,
 ): Promise<OnboardingState> {
+  const t = await getTranslations("onboarding");
   let answers: Record<string, unknown> = {};
   const rawAnswers = formData.get("answers");
   if (typeof rawAnswers === "string" && rawAnswers.length > 0) {
@@ -107,6 +111,7 @@ export async function completeOnboarding(
 
   if (!parsed.success) {
     const fieldErrors: OnboardingState["fieldErrors"] = {};
+    const tv = await getTranslations("validation");
     for (const issue of parsed.error.issues) {
       const key = issue.path[0];
       if (
@@ -116,10 +121,10 @@ export async function completeOnboarding(
         key === "service" ||
         key === "hours"
       ) {
-        fieldErrors[key] ??= issue.message;
+        fieldErrors[key] ??= validationText(tv, issue.message);
       } else if (key === "court") {
         // Alert "Layanan perlu diperbaiki" di form hanya membaca `service`.
-        fieldErrors.service ??= issue.message;
+        fieldErrors.service ??= validationText(tv, issue.message);
       }
     }
     // Zod bisa gagal di path yang tidak punya field renderable di form ini
@@ -129,7 +134,7 @@ export async function completeOnboarding(
     // tertutup dan tombol "Selesai" terlihat seperti tidak melakukan apa-apa.
     return {
       status: "error",
-      message: "Periksa kembali isian Anda",
+      message: t("actions.checkAgain"),
       fieldErrors: Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined,
     };
   }
@@ -143,8 +148,17 @@ export async function completeOnboarding(
     redirect(ROUTES.login);
   }
 
-  const failed = await saveOnboarding(supabase, parsed.data);
+  const failed = await saveOnboarding(supabase, parsed.data, t);
   if (failed) return failed;
+
+  // Bahasa yang dipakai wizard menjadi pilihan awal; tidak menimpa pilihan yang sudah ada.
+  // Gagal di sini tidak membatalkan onboarding (kolom tetap null, bahasa mengikuti pengunjung).
+  const { error: localeError } = await supabase
+    .from("merchants")
+    .update({ locale: await getLocale() })
+    .eq("id", user.id)
+    .is("locale", null);
+  if (localeError) console.error("[onboarding] gagal mengisi bahasa awal", { userId: user.id, localeError });
 
   // Sengaja TIDAK redirect ke dashboard di sini -- wizard menampilkan layar
   // sukses dulu, baru merchant lanjut sendiri (atau ke blok opsional).
@@ -174,6 +188,7 @@ export async function saveOptionalProfile(
   _prevState: OnboardingState,
   formData: FormData,
 ): Promise<OnboardingState> {
+  const t = await getTranslations("onboarding");
   const parsed = optionalProfileSchema.safeParse({
     team_size: formData.get("team_size") || null,
     province: formData.get("province") || null,
@@ -183,7 +198,7 @@ export async function saveOptionalProfile(
   });
 
   if (!parsed.success) {
-    return { status: "error", message: "Periksa kembali pilihan Anda" };
+    return { status: "error", message: t("actions.checkChoices") };
   }
 
   const supabase = await createClient();
@@ -222,7 +237,7 @@ export async function saveOptionalProfile(
     .maybeSingle();
 
   if (error) {
-    return { status: "error", message: "Gagal menyimpan. Coba lagi." };
+    return { status: "error", message: t("saveFailed") };
   }
 
   if (!data) {
@@ -233,7 +248,7 @@ export async function saveOptionalProfile(
     // complete_onboarding tidak pernah dipanggil ulang untuk merchant lama.
     return {
       status: "missing_profile",
-      message: "Profil usaha belum lengkap. Lengkapi bidang usaha dulu.",
+      message: t("actions.missingProfile"),
     };
   }
 
@@ -266,6 +281,7 @@ export async function saveOptionalProfile(
  * saveProfileFromDashboard di bawah.
  */
 export async function skipOptionalProfile(): Promise<OnboardingState> {
+  const t = await getTranslations("onboarding");
   const supabase = await createClient();
   const {
     data: { user },
@@ -283,7 +299,7 @@ export async function skipOptionalProfile(): Promise<OnboardingState> {
   );
 
   if (error) {
-    return { status: "error", message: "Gagal menyimpan. Coba lagi." };
+    return { status: "error", message: t("saveFailed") };
   }
 
   redirect(ROUTES.dashboard);
@@ -316,13 +332,14 @@ export async function saveProfileFromDashboard(
   _prevState: OnboardingState,
   formData: FormData,
 ): Promise<OnboardingState> {
+  const t = await getTranslations("onboarding");
   const parsed = businessStepSchema.safeParse({
     business_category: formData.get("business_category"),
     business_type_slug: formData.get("business_type_slug") || null,
   });
 
   if (!parsed.success) {
-    return { status: "error", message: "Pilih bidang usaha Anda" };
+    return { status: "error", message: t("actions.pickCategory") };
   }
 
   const supabase = await createClient();
@@ -342,7 +359,7 @@ export async function saveProfileFromDashboard(
   );
 
   if (error) {
-    return { status: "error", message: "Gagal menyimpan. Coba lagi." };
+    return { status: "error", message: t("saveFailed") };
   }
 
   revalidatePath(ROUTES.dashboard);

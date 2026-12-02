@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { validationText } from "@/lib/i18n-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -9,7 +12,6 @@ import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-vie
 import { requireMerchant } from "@/lib/auth/session";
 import { codeToIdRange } from "@/lib/booking/booking-code";
 import {
-  COLUMN_HINT,
   hourWindow,
   pickColumnMode,
   scheduleColumns,
@@ -17,12 +19,15 @@ import {
   type ScheduleViewKind as View,
 } from "@/lib/booking/schedule-columns";
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
-import { formatLongDate } from "@/lib/format";
+import type { Locale } from "@/i18n/locales";
+import { formatDate, formatLongDate } from "@/lib/format";
+import { LOCALE_TAG } from "@/i18n/locales";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { bookingSearchSchema } from "@/lib/validations/booking";
 import { cn } from "@/lib/utils";
 
+import { gridLabels } from "../lapangan/grid-labels";
 import {
   buildScheduleGrid,
   countsText,
@@ -41,7 +46,10 @@ import { BookingsFilters } from "../bookings/bookings-filters";
 import { applyBookingFilters } from "../bookings/bookings-query";
 import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts } from "../bookings/loaders";
 
-export const metadata: Metadata = { title: "Jadwal" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("schedule");
+  return { title: t("title") };
+}
 
 /** Satu query per sumber; booking satu query untuk seluruh rentang. Semua difilter merchant_id. */
 async function loadSchedule(merchantId: string, rangeStart: string, rangeEnd: string) {
@@ -94,14 +102,19 @@ async function findBooking(merchantId: string, term: string, rangeStart: string,
   return { failed: false, hit: data?.[0] ?? null };
 }
 
+type ScheduleT = Awaited<ReturnType<typeof getTranslations<"schedule">>>;
+
 /** "23 sampai 29 November" atau "30 November sampai 6 Desember". */
-function weekLabel(days: string[]): string {
+function weekLabel(days: string[], locale: Locale, t: ScheduleT): string {
+  if (locale !== "id") {
+    return t("weekRange", { from: formatDate(`${days[0]}T12:00:00+07:00`, locale), to: formatDate(`${days[6]}T12:00:00+07:00`, locale) });
+  }
   const short = (d: string) =>
     formatLongDate(`${d}T12:00:00+07:00`)
       .replace(/^\S+, /, "")
       .replace(/ \d{4}$/, "");
   const [first, last] = [short(days[0]), short(days[6])];
-  return `${first.split(" ")[1] === last.split(" ")[1] ? first.split(" ")[0] : first} sampai ${last}`;
+  return t("weekRange", { from: first.split(" ")[1] === last.split(" ")[1] ? first.split(" ")[0] : first, to: last });
 }
 
 export default async function SchedulePage({
@@ -115,6 +128,10 @@ export default async function SchedulePage({
     q?: string;
   }>;
 }) {
+  const t = await getTranslations("schedule");
+  const tCourts = await getTranslations("courts");
+  const tEnv = await getTranslations("courts.environment");
+  const locale = (await getLocale()) as Locale;
   const raw = await searchParams;
   const { user, merchant } = await requireMerchant();
   const todayISO = jakartaDateISO(new Date());
@@ -135,13 +152,13 @@ export default async function SchedulePage({
 
   const header = (
     <PageHeader
-      title="Jadwal"
+      title={t("title")}
       action={
         <Link
           href={ROUTES.newBooking}
           className="bg-primary text-primary-foreground inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium"
         >
-          Booking manual
+          {t("manual")}
         </Link>
       }
     />
@@ -159,12 +176,12 @@ export default async function SchedulePage({
       <>
         {header}
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border p-4 text-sm">
-          <span className="flex-1">Jadwal gagal dimuat. Periksa koneksi, lalu coba lagi.</span>
+          <span className="flex-1">{t("loadFailed")}</span>
           <Link
             href={`${ROUTES.schedule}?date=${dateISO}${requested ? `&view=${requested}` : ""}`}
             className="inline-flex h-11 items-center rounded-lg border px-3"
           >
-            Coba lagi
+            {t("retry")}
           </Link>
         </div>
       </>
@@ -193,13 +210,13 @@ export default async function SchedulePage({
   // Pencarian: kode di tanggal lain membuka tanggalnya; hasil dibuka di panel detail.
   const rawQ = raw.q ?? "";
   const searchParsed = rawQ ? bookingSearchSchema.safeParse(rawQ) : null;
-  let searchMessage = searchParsed && !searchParsed.success ? (searchParsed.error.issues[0]?.message ?? "Pencarian tidak valid.") : null;
+  let searchMessage = searchParsed && !searchParsed.success ? validationText(await getTranslations("validation"), searchParsed.error.issues[0]?.message ?? "", t("searchInvalid")) : null;
   if (searchParsed?.success && searchParsed.data) {
     const { failed, hit } = await findBooking(user.id, searchParsed.data, range.start, range.end);
     if (hit) redirect(href({ date: jakartaDateISO(new Date(hit.start_datetime)), bayar: null, b: hit.id }));
     searchMessage = failed
-      ? "Pencarian gagal. Periksa koneksi, lalu coba lagi."
-      : "Tidak ada booking dengan kode, nama, atau WhatsApp itu di rentang ini.";
+      ? t("searchFailed")
+      : t("searchNone");
   }
 
   // Bandingkan instant, bukan string: Postgres mengirim "+00:00", toISOString memakai "Z".
@@ -224,13 +241,29 @@ export default async function SchedulePage({
   const nowMs = new Date().getTime();
   // Jumlah menit baris dan kolom nonaktif hanya dari booking yang masih menahan jam.
   const holding = bookings.filter((b) => holdsSlot(b, nowMs));
-  const { byDay, columns, columnOf } = scheduleColumns({
+  const built = scheduleColumns({
     mode,
     view,
     dateISO,
     sources: { courts: data.courts, tables: data.tables, staff: data.staff },
     bookings: holding,
   });
+  const { byDay, columnOf } = built;
+  // scheduleColumns menghasilkan teks Indonesia; hanya id kolom yang dipakai logika, jadi nama dan catatan diganti di sini.
+  const tag = LOCALE_TAG[locale];
+  const dayFmt = (id: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(tag, { ...options, timeZone: "UTC" }).format(new Date(`${id}T12:00:00Z`));
+  const columns =
+    locale === "id"
+      ? built.columns
+      : built.columns.map((col) => {
+          if (byDay) return { ...col, name: dayFmt(col.id, { weekday: "long" }), note: dayFmt(col.id, { day: "numeric", month: "short" }) };
+          const court = mode === "court" ? data.courts.find((x) => x.id === col.id) : undefined;
+          if (court) return { ...col, note: tEnv(court.environment) };
+          const table = mode === "table" ? data.tables.find((x) => x.id === col.id) : undefined;
+          return table ? { ...col, note: t("tableSeats", { count: table.max_seats }) } : col;
+        });
+  const labels = gridLabels(tCourts);
 
   const dows = new Set(view === "minggu" ? [1, 2, 3, 4, 5, 6, 7] : [isoDayOfWeek(dateISO)]);
   const { startHour, endHour } = fitHours(hourWindow(data.windows.filter((w) => dows.has(w.day_of_week))), holding, nowMs);
@@ -238,7 +271,7 @@ export default async function SchedulePage({
   const offHour = (iso: string) => new Date(iso).getUTCMinutes() !== 0;
   const rowMinutes =
     data.services.some((s) => s.court_unit_minutes === 30) || holding.some((b) => offHour(b.startISO) || offHour(b.endISO)) ? 30 : 60;
-  const grid = buildScheduleGrid({ columns, bookings, columnOf, startHour, endHour, rowMinutes, paymentFilter: bayar, nowMs });
+  const grid = buildScheduleGrid({ columns, bookings, columnOf, startHour, endHour, rowMinutes, paymentFilter: bayar, nowMs }, labels);
   const visible = grid.columns.some((col) => col.blocks.length > 0);
 
   const selected = await loadSelectedBooking(raw.b, user.id);
@@ -257,7 +290,8 @@ export default async function SchedulePage({
     return `${ROUTES.newBooking}?date=${date}${court}&time=${time}`;
   };
   const step = view === "minggu" ? 7 : 1;
-  const dateLabel = view === "minggu" ? weekLabel(week) : formatLongDate(`${dateISO}T12:00:00+07:00`).replace(/ \d{4}$/, "");
+  const dayText = formatLongDate(`${dateISO}T12:00:00+07:00`, locale);
+  const dateLabel = view === "minggu" ? weekLabel(week, locale, t) : locale === "id" ? dayText.replace(/ \d{4}$/, "") : dayText;
   const navBtn = "inline-flex size-11 items-center justify-center rounded-lg border";
   const seg = (on: boolean) =>
     cn("inline-flex h-11 items-center rounded-md px-4 text-sm font-medium", on ? "bg-background shadow-sm" : "text-muted-foreground");
@@ -268,23 +302,23 @@ export default async function SchedulePage({
       {header}
       {/* Ringkasan J1 di bawah judul: kalimat status bayar, lalu alasan pilihan kolom. */}
       <div data-tour="schedule-summary" className="text-muted-foreground -mt-4 space-y-1 text-sm">
-        {c.total > 0 ? <p>{countsText(c)}</p> : null}
+        {c.total > 0 ? <p>{countsText(c, labels.counts)}</p> : null}
         {/* Kalimat kolom hanya di tampilan bawaan mode, karena tampilan lain memakai kolom berbeda. */}
-        {view === defaultView ? <p>{COLUMN_HINT[mode]}</p> : null}
+        {view === defaultView ? <p>{t(`columnHint.${mode}`)}</p> : null}
       </div>
 
       <div data-tour="schedule-range" className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Tampilan" className="bg-muted inline-flex rounded-lg p-0.5">
+        <div role="group" aria-label={t("view")} className="bg-muted inline-flex rounded-lg p-0.5">
           <Link href={href({ view: "hari" })} aria-current={view === "hari" ? "true" : undefined} className={seg(view === "hari")}>
-            Hari
+            {t("viewDay")}
           </Link>
           <Link href={href({ view: "minggu" })} aria-current={view === "minggu" ? "true" : undefined} className={seg(view === "minggu")}>
-            Minggu
+            {t("viewWeek")}
           </Link>
         </div>
         <Link
           href={href({ date: shiftDateISO(dateISO, -step) })}
-          aria-label={view === "minggu" ? "Minggu sebelumnya" : "Hari sebelumnya"}
+          aria-label={view === "minggu" ? t("prevWeek") : t("prevDay")}
           className={navBtn}
         >
           <ChevronLeft className="size-4" />
@@ -292,13 +326,13 @@ export default async function SchedulePage({
         <span className="min-w-40 text-center font-semibold">{dateLabel}</span>
         <Link
           href={href({ date: shiftDateISO(dateISO, step) })}
-          aria-label={view === "minggu" ? "Minggu berikutnya" : "Hari berikutnya"}
+          aria-label={view === "minggu" ? t("nextWeek") : t("nextDay")}
           className={navBtn}
         >
           <ChevronRight className="size-4" />
         </Link>
         <Link href={href({ date: todayISO })} className="inline-flex h-11 items-center rounded-lg border px-3 text-sm">
-          Hari ini
+          {t("today")}
         </Link>
       </div>
 
@@ -328,23 +362,23 @@ export default async function SchedulePage({
       <div className={selected ? "lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6" : undefined}>
         {c.total === 0 ? (
           <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8">
-            <strong>Belum ada booking di rentang ini</strong>
+            <strong>{t("emptyTitle")}</strong>
             <span className="text-muted-foreground text-sm">
-              Booking baru dari halaman Anda langsung muncul di sini. Anda juga bisa mencatat booking yang masuk lewat WhatsApp.
+              {t("emptyHint")}
             </span>
             <Link
               href={ROUTES.newBooking}
               className="bg-primary text-primary-foreground inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium"
             >
-              Booking manual
+              {t("manual")}
             </Link>
           </div>
         ) : !visible ? (
           <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8">
-            <strong>Tidak ada booking dengan status bayar ini.</strong>
-            <span className="text-muted-foreground text-sm">Coba pilih kelompok pembayaran lain.</span>
+            <strong>{t("noPayTitle")}</strong>
+            <span className="text-muted-foreground text-sm">{t("noPayHint")}</span>
             <Link href={href({ bayar: null })} className="inline-flex h-11 items-center rounded-lg border px-4 text-sm font-medium">
-              Hapus filter
+              {t("clearFilter")}
             </Link>
           </div>
         ) : (
@@ -374,7 +408,7 @@ export default async function SchedulePage({
               notifications={notifications}
               origin={origin}
               courts={serviceCourts}
-              labels={{ markPaid: "Tandai sisa sudah dibayar" }}
+              labels={{ markPaid: t("markRestPaid") }}
               actions={{
                 cancel: cancelBooking,
                 decide: decideRequest,

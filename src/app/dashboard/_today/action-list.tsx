@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
   buildBookingsHref,
   DEFAULT_PAGE_SIZE,
-  refundNotice,
   type BookingListItem,
 } from "@/app/dashboard/bookings/booking-state";
+import { refundText } from "@/app/dashboard/bookings/booking-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -35,19 +36,20 @@ export function ActionList({
   pastUnmarked: number;
   onDecide: (id: string, approve: boolean) => Promise<ActionResult>;
 }) {
+  const t = useTranslations("today.actionList");
   const empty = items.length === 0 && refunds.length === 0 && pastUnmarked === 0;
   return (
     <section aria-labelledby="today-action" className="rounded-xl border">
       <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <h2 id="today-action" className="text-base font-semibold">
-          Perlu tindakan <span className="text-muted-foreground font-normal">{total}</span>
+          {t("title")} <span className="text-muted-foreground font-normal">{total}</span>
         </h2>
         <Link href={ACTION_HREF} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
-          Lihat semua
+          {t("viewAll")}
         </Link>
       </header>
       {empty ? (
-        <p className="text-muted-foreground px-4 py-6 text-sm">Tidak ada yang perlu ditindaklanjuti.</p>
+        <p className="text-muted-foreground px-4 py-6 text-sm">{t("empty")}</p>
       ) : (
         <ul className="divide-y">
           {refunds.map((b) => (
@@ -59,13 +61,13 @@ export function ActionList({
           {pastUnmarked > 0 ? (
             <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-medium">{pastUnmarked} booking belum ditandai hadir</p>
+                <p className="font-medium">{t("pastUnmarked", { count: pastUnmarked })}</p>
                 <p className="text-muted-foreground text-sm">
-                  Tandai agar laporan tidak datang dan pendapatan akurat
+                  {t("pastUnmarkedHint")}
                 </p>
               </div>
               <Button asChild variant="outline" className="h-11 w-full sm:w-auto">
-                <Link href={ACTION_HREF}>Tandai sekarang</Link>
+                <Link href={ACTION_HREF}>{t("markNow")}</Link>
               </Button>
             </li>
           ) : null}
@@ -76,7 +78,8 @@ export function ActionList({
 }
 
 function RefundRow({ booking: b }: { booking: BookingListItem }) {
-  const notice = refundNotice(b);
+  const t = useTranslations("today.actionList");
+  const notice = refundText(useTranslations("bookings"), b);
   if (!notice) return null;
   const href = buildBookingsHref({ tab: b.status === "CANCELLED" ? "CANCELLED" : "UPCOMING", q: "", page: 1, size: DEFAULT_PAGE_SIZE, b: b.id });
   return (
@@ -91,7 +94,7 @@ function RefundRow({ booking: b }: { booking: BookingListItem }) {
         <p className="text-muted-foreground text-sm">{notice.text}</p>
       </div>
       <Button asChild variant="outline" className="h-11 w-full sm:w-auto">
-        <Link href={href}>Lihat booking</Link>
+        <Link href={href}>{t("viewBooking")}</Link>
       </Button>
     </li>
   );
@@ -104,6 +107,9 @@ function ActionRow({
   booking: BookingListItem;
   onDecide: (id: string, approve: boolean) => Promise<ActionResult>;
 }) {
+  const t = useTranslations("today.actionList");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirmReject, setConfirmReject] = useState(false);
@@ -128,7 +134,7 @@ function ActionRow({
     start(async () => {
       const result = await onDecide(b.id, approve);
       if (result.ok) router.refresh();
-      else setError(result.message ?? "Gagal menyimpan. Coba lagi.");
+      else setError(result.message ?? tc("errors.saveFailed"));
       setConfirmReject(false);
       setPressed(null);
     });
@@ -140,19 +146,19 @@ function ActionRow({
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             {kind === "REQUEST" ? (
-              <Badge variant="outline">Permintaan</Badge>
+              <Badge variant="outline">{t("kindRequest")}</Badge>
             ) : (
-              <Badge variant="secondary">Belum bayar</Badge>
+              <Badge variant="secondary">{t("kindUnpaid")}</Badge>
             )}
             <p className="truncate font-medium">
               {b.service_name}, {b.customer_name}
             </p>
           </div>
           <p className="text-muted-foreground text-sm">
-            {formatDateTime(b.start_datetime)}
-            {kind === "REQUEST" ? `, otomatis ditolak pukul ${formatTime(b.expires_at)}` : null}
+            {formatDateTime(b.start_datetime, locale)}
+            {kind === "REQUEST" ? t("autoReject", { time: formatTime(b.expires_at) }) : null}
             {kind === "UNPAID"
-              ? `. Bayar sekarang ${formatRupiah(b.amount_due_now)} sampai pukul ${formatTime(b.expires_at)}`
+              ? t("payNow", { amount: formatRupiah(b.amount_due_now), time: formatTime(b.expires_at) })
               : null}
           </p>
         </div>
@@ -160,22 +166,22 @@ function ActionRow({
           <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button variant="outline" className="h-11" disabled={pending} onClick={() => decide(false)}>
               {pending && pressed === "reject" ? <Spinner /> : null}
-              {confirmReject ? "Yakin tolak?" : "Tolak"}
+              {confirmReject ? t("confirmReject") : t("reject")}
             </Button>
             {confirmReject && !pending ? (
               <Button variant="ghost" className="h-11" onClick={() => setConfirmReject(false)}>
-                Batal
+                {tc("actions.cancel")}
               </Button>
             ) : null}
             <Button className="h-auto min-h-11 whitespace-normal" disabled={pending} onClick={() => decide(true)}>
               {pending && pressed === "approve" ? <Spinner /> : null}
-              {b.amount_due_now > 0 ? "Setujui dan kirim tagihan" : "Setujui"}
+              {b.amount_due_now > 0 ? t("approveAndBill") : t("approve")}
             </Button>
           </div>
         ) : (
           <Button asChild variant="outline" className="h-11 w-full sm:w-auto">
             <a href={unpaidReminderLink(b)} target="_blank" rel="noopener noreferrer">
-              Ingatkan lewat WhatsApp
+              {t("remindWhatsapp")}
             </a>
           </Button>
         )}

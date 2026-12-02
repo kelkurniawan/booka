@@ -2,41 +2,43 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
+import { validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { availabilitySchema } from "@/lib/validations/availability";
 import type { DayOfWeek } from "@/types/database";
 
-import { DAY_LABELS, WEEKDAYS } from "./availability-state";
+import { DAY_KEYS, WEEKDAYS } from "./availability-state";
 import type { AvailabilityFormState, CopyToWeekdaysResult } from "./availability-state";
 
-/** Pesan ramah untuk error 23P01 (exclusion violation) dari constraint availability_no_overlap. */
-const OVERLAP_MESSAGE =
-  "Rentang jam ini tumpang tindih dengan rentang yang sudah ada di hari itu.";
+type AvailabilityT = Awaited<ReturnType<typeof getTranslations<"availability">>>;
 
-function toFieldErrors(error: z.ZodError): AvailabilityFormState {
+async function toFieldErrors(error: z.ZodError, t: AvailabilityT): Promise<AvailabilityFormState> {
+  const tv = await getTranslations("validation");
   const fieldErrors: AvailabilityFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
     if (key === "day_of_week" || key === "start_time" || key === "end_time") {
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= validationText(tv, issue.message);
     }
   }
-  return { status: "error", message: "Periksa kembali isian Anda", fieldErrors };
+  return { status: "error", message: t("errors.checkAgain"), fieldErrors };
 }
 
 export async function addSlot(
   _prevState: AvailabilityFormState,
   formData: FormData,
 ): Promise<AvailabilityFormState> {
+  const t = await getTranslations("availability");
   const parsed = availabilitySchema.safeParse({
     day_of_week: formData.get("day_of_week"),
     start_time: formData.get("start_time"),
     end_time: formData.get("end_time"),
   });
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const supabase = await createClient();
   const {
@@ -57,9 +59,9 @@ export async function addSlot(
   if (error) {
     // 23P01 — exclusion violation dari constraint availability_no_overlap.
     if (error.code === "23P01") {
-      return { status: "error", message: OVERLAP_MESSAGE };
+      return { status: "error", message: t("errors.overlap") };
     }
-    return { status: "error", message: "Gagal menyimpan jam kerja. Coba lagi." };
+    return { status: "error", message: t("errors.saveFailed") };
   }
 
   revalidatePath(ROUTES.availability);
@@ -67,6 +69,7 @@ export async function addSlot(
 }
 
 export async function removeSlot(id: string): Promise<{ ok: boolean; message?: string }> {
+  const t = await getTranslations("availability");
   const supabase = await createClient();
   const {
     data: { user },
@@ -84,7 +87,7 @@ export async function removeSlot(id: string): Promise<{ ok: boolean; message?: s
     .eq("merchant_id", user.id);
 
   if (error) {
-    return { ok: false, message: "Gagal menghapus jam kerja. Coba lagi." };
+    return { ok: false, message: t("errors.deleteFailed") };
   }
 
   revalidatePath(ROUTES.availability);
@@ -111,6 +114,8 @@ export async function removeSlot(id: string): Promise<{ ok: boolean; message?: s
  * tersalin sebelum berhenti, bukan menyiratkan seluruh operasi gagal total.
  */
 export async function copyToWeekdays(sourceDay: DayOfWeek): Promise<CopyToWeekdaysResult> {
+  const t = await getTranslations("availability");
+  const dayName = (day: DayOfWeek) => t(`days.${DAY_KEYS[day]}`);
   const supabase = await createClient();
   const {
     data: { user },
@@ -128,7 +133,7 @@ export async function copyToWeekdays(sourceDay: DayOfWeek): Promise<CopyToWeekda
     return {
       ok: false,
       skippedDays: [],
-      message: "Gagal membaca jam kerja hari ini. Coba lagi.",
+      message: t("errors.readFailed"),
     };
   }
 
@@ -136,7 +141,7 @@ export async function copyToWeekdays(sourceDay: DayOfWeek): Promise<CopyToWeekda
     return {
       ok: false,
       skippedDays: [],
-      message: "Belum ada rentang jam pada hari ini untuk disalin.",
+      message: t("errors.nothingToCopy"),
     };
   }
 
@@ -174,8 +179,11 @@ export async function copyToWeekdays(sourceDay: DayOfWeek): Promise<CopyToWeekda
         skippedDays,
         message:
           copiedDays.length > 0
-            ? `Disalin ke ${copiedDays.map((d) => DAY_LABELS[d]).join(", ")}, tapi gagal menyalin ke ${DAY_LABELS[day]}. Coba lagi untuk hari yang tersisa.`
-            : "Gagal menyalin jam kerja. Coba lagi.",
+            ? t("errors.copyPartial", {
+                copied: copiedDays.map(dayName).join(t("listSeparator")),
+                failed: dayName(day),
+              })
+            : t("errors.copyFailed"),
       };
     }
     copiedDays.push(day);
@@ -187,7 +195,7 @@ export async function copyToWeekdays(sourceDay: DayOfWeek): Promise<CopyToWeekda
     return {
       ok: false,
       skippedDays,
-      message: "Semua hari kerja lain sudah punya rentang jam yang tumpang tindih.",
+      message: t("errors.allOverlap"),
     };
   }
 
@@ -195,13 +203,13 @@ export async function copyToWeekdays(sourceDay: DayOfWeek): Promise<CopyToWeekda
     return {
       ok: true,
       skippedDays,
-      message: `Disalin, tapi ${skippedDays.map((day) => DAY_LABELS[day]).join(", ")} dilewati karena tumpang tindih.`,
+      message: t("errors.copiedSkipped", { days: skippedDays.map(dayName).join(t("listSeparator")) }),
     };
   }
 
   return {
     ok: true,
     skippedDays: [],
-    message: "Jam kerja disalin ke semua hari kerja.",
+    message: t("errors.copied"),
   };
 }

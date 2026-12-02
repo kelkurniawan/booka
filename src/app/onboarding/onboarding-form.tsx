@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowRight, Check } from "lucide-react";
 
@@ -69,6 +70,7 @@ export function OnboardingForm({
    */
   onSuccess: (username: string) => void;
 }) {
+  const t = useTranslations("onboarding");
   const [state, formAction] = useActionState(completeOnboarding, INITIAL_STATE);
 
   const [fullName, setFullName] = useState(defaultFullName);
@@ -129,7 +131,7 @@ export function OnboardingForm({
       <input type="hidden" name="answers" value={JSON.stringify(answersToPayload(answers))} />
 
       <Field data-invalid={Boolean(state.fieldErrors?.full_name)}>
-        <FieldLabel htmlFor="full_name">Nama usaha</FieldLabel>
+        <FieldLabel htmlFor="full_name">{t("identitas.fullNameLabel")}</FieldLabel>
         <Input
           id="full_name"
           name="full_name"
@@ -148,20 +150,20 @@ export function OnboardingForm({
               whatsappNumber,
             });
           }}
-          placeholder="Studio Mawar"
+          placeholder={t("identitas.fullNamePlaceholder")}
           autoComplete="organization"
           maxLength={80}
           required
           aria-invalid={Boolean(state.fieldErrors?.full_name)}
         />
-        <FieldDescription>Nama yang dilihat pelanggan di halaman booking.</FieldDescription>
+        <FieldDescription>{t("identitas.fullNameHint")}</FieldDescription>
         {state.fieldErrors?.full_name ? (
           <FieldError>{state.fieldErrors.full_name}</FieldError>
         ) : null}
       </Field>
 
       <Field data-invalid={Boolean(usernameError)}>
-        <FieldLabel htmlFor="username">Alamat halaman booking</FieldLabel>
+        <FieldLabel htmlFor="username">{t("identitas.usernameLabel")}</FieldLabel>
         <div className="flex items-center gap-0 rounded-md border shadow-xs focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20">
           <span className="text-muted-foreground shrink-0 pl-3 text-sm select-none">
             {displayHost}/
@@ -181,7 +183,7 @@ export function OnboardingForm({
                 whatsappNumber,
               });
             }}
-            placeholder="studio-mawar"
+            placeholder={t("identitas.usernamePlaceholder")}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -203,15 +205,12 @@ export function OnboardingForm({
         {usernameError ? (
           <FieldError>{usernameError}</FieldError>
         ) : (
-          <FieldDescription>
-            3 sampai 30 karakter. Huruf kecil, angka, dan tanda hubung. Bisa diubah nanti
-            di Pengaturan.
-          </FieldDescription>
+          <FieldDescription>{t("identitas.usernameHint")}</FieldDescription>
         )}
       </Field>
 
       <Field data-invalid={Boolean(state.fieldErrors?.whatsapp_number)}>
-        <FieldLabel htmlFor="whatsapp_number">Nomor WhatsApp</FieldLabel>
+        <FieldLabel htmlFor="whatsapp_number">{t("identitas.whatsappLabel")}</FieldLabel>
         <Input
           id="whatsapp_number"
           name="whatsapp_number"
@@ -228,9 +227,7 @@ export function OnboardingForm({
           required
           aria-invalid={Boolean(state.fieldErrors?.whatsapp_number)}
         />
-        <FieldDescription>
-          Dipakai untuk notifikasi booking masuk. Tidak ditampilkan ke publik.
-        </FieldDescription>
+        <FieldDescription>{t("identitas.whatsappHint")}</FieldDescription>
         {state.fieldErrors?.whatsapp_number ? (
           <FieldError>{state.fieldErrors.whatsapp_number}</FieldError>
         ) : null}
@@ -247,7 +244,7 @@ export function OnboardingForm({
       {state.fieldErrors?.service ? (
         <Alert variant="destructive">
           <AlertCircle aria-hidden />
-          <AlertTitle>Layanan perlu diperbaiki</AlertTitle>
+          <AlertTitle>{t("identitas.serviceFixTitle")}</AlertTitle>
           <AlertDescription>
             <p>{state.fieldErrors.service}</p>
             {onBackToStep ? (
@@ -258,7 +255,7 @@ export function OnboardingForm({
                 className="mt-2 min-h-11 w-fit"
                 onClick={() => onBackToStep("layanan")}
               >
-                Perbaiki layanan
+                {t("identitas.serviceFixButton")}
               </Button>
             ) : null}
           </AlertDescription>
@@ -268,7 +265,7 @@ export function OnboardingForm({
       {state.fieldErrors?.hours ? (
         <Alert variant="destructive">
           <AlertCircle aria-hidden />
-          <AlertTitle>Jam kerja perlu diperbaiki</AlertTitle>
+          <AlertTitle>{t("identitas.hoursFixTitle")}</AlertTitle>
           <AlertDescription>
             <p>{state.fieldErrors.hours}</p>
             {onBackToStep ? (
@@ -279,7 +276,7 @@ export function OnboardingForm({
                 className="mt-2 min-h-11 w-fit"
                 onClick={() => onBackToStep("jam")}
               >
-                Perbaiki jam kerja
+                {t("identitas.hoursFixButton")}
               </Button>
             ) : null}
           </AlertDescription>
@@ -298,18 +295,19 @@ export function OnboardingForm({
 }
 
 function SubmitButton({ disabled }: { disabled: boolean }) {
+  const t = useTranslations("onboarding");
   const { pending } = useFormStatus();
 
   return (
     <>
       <Button type="submit" disabled={pending || disabled} className="min-h-11 w-full">
         {pending ? <Spinner /> : null}
-        Selesai
+        {t("identitas.submit")}
         {pending ? null : <ArrowRight />}
       </Button>
       {pending ? (
         <div className="bg-background/95 fixed inset-0 z-50 flex items-center justify-center">
-          <MarkyLoader label="Menyiapkan halaman booking Anda" />
+          <MarkyLoader label={t("identitas.submitting")} />
         </div>
       ) : null}
     </>

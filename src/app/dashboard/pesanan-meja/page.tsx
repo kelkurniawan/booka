@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -16,14 +17,16 @@ import { MenuTab } from "./menu-tab";
 import { SettingsTab } from "./settings-tab";
 import { TablesTab } from "./tables-tab";
 
-export const metadata: Metadata = { title: "Pesanan meja" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("tableOrders"))("title") };
+}
 
 const TABS = [
-  { tab: "pesanan", label: "Pesanan" },
-  { tab: "menu", label: "Menu" },
-  { tab: "meja", label: "Meja dan QR" },
-  { tab: "invoice", label: "Invoice" },
-  { tab: "pengaturan", label: "Pengaturan" },
+  { tab: "pesanan", key: "orders" },
+  { tab: "menu", key: "menu" },
+  { tab: "meja", key: "tables" },
+  { tab: "invoice", key: "invoices" },
+  { tab: "pengaturan", key: "settings" },
 ] as const;
 
 type Tab = (typeof TABS)[number]["tab"];
@@ -34,6 +37,7 @@ export default async function TableOrdersPage({
   searchParams: Promise<{ tab?: string; q?: string }>;
 }) {
   const params = await searchParams;
+  const t = await getTranslations("tableOrders");
   const { user, merchant } = await requireMerchant();
   const supabase = await createClient();
 
@@ -50,32 +54,32 @@ export default async function TableOrdersPage({
   }
 
   // Belum dinyalakan: mulai dari pengaturan.
-  const tab: Tab = TABS.find((t) => t.tab === params.tab)?.tab ?? (settings.ordering_enabled ? "pesanan" : "pengaturan");
+  const tab: Tab = TABS.find((x) => x.tab === params.tab)?.tab ?? (settings.ordering_enabled ? "pesanan" : "pengaturan");
 
   return (
     <>
-      <PageHeader title="Pesanan meja" description="Tamu memindai QR di meja, memesan, lalu memantau pesanannya." />
+      <PageHeader title={t("title")} description={t("description")} />
       {merchant.subscription_tier === "STARTER" ? (
         <Alert>
-          <AlertTitle>Paket Pro atau Studio</AlertTitle>
-          <AlertDescription>Anda bisa menyiapkan menu dan meja, tetapi pesanan belum bisa dinyalakan.</AlertDescription>
+          <AlertTitle>{t("starterTitle")}</AlertTitle>
+          <AlertDescription>{t("starterBody")}</AlertDescription>
         </Alert>
       ) : null}
-      <nav aria-label="Bagian pesanan meja" data-tour="table-orders-tabs" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <nav aria-label={t("tabsLabel")} data-tour="table-orders-tabs" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <ul className="flex min-w-max gap-5 border-b">
-          {TABS.map((t) => (
-            <li key={t.tab}>
+          {TABS.map((item) => (
+            <li key={item.tab}>
               <Link
-                href={`${ROUTES.tableOrders}?tab=${t.tab}`}
-                aria-current={t.tab === tab ? "page" : undefined}
+                href={`${ROUTES.tableOrders}?tab=${item.tab}`}
+                aria-current={item.tab === tab ? "page" : undefined}
                 className={cn(
                   "-mb-px inline-flex h-11 items-center border-b-2 text-sm whitespace-nowrap",
-                  t.tab === tab
+                  item.tab === tab
                     ? "border-foreground font-medium"
                     : "text-muted-foreground hover:text-foreground border-transparent",
                 )}
               >
-                {t.label}
+                {t(`tabs.${item.key}`)}
               </Link>
             </li>
           ))}

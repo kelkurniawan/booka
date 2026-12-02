@@ -1,4 +1,5 @@
 import { Construction } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Empty,
@@ -22,6 +23,7 @@ export function PhasePlaceholder({
   title: string;
   scope: string[];
 }) {
+  const t = useTranslations("shell.phase");
   return (
     <Empty className="border-dashed">
       <EmptyHeader>
@@ -29,7 +31,7 @@ export function PhasePlaceholder({
           <Construction />
         </EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>Dijadwalkan pada {phase}.</EmptyDescription>
+        <EmptyDescription>{t("scheduled", { phase })}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <ul className="text-muted-foreground mx-auto max-w-sm space-y-1 text-left text-sm">

@@ -1,0 +1,55 @@
+{
+  "title": "Jadwal",
+  "manual": "Booking manual",
+  "loading": "Memuat jadwal...",
+  "loadFailed": "Jadwal gagal dimuat. Periksa koneksi, lalu coba lagi.",
+  "retry": "Coba lagi",
+  "searchInvalid": "Pencarian tidak valid.",
+  "searchFailed": "Pencarian gagal. Periksa koneksi, lalu coba lagi.",
+  "searchNone": "Tidak ada booking dengan kode, nama, atau WhatsApp itu di rentang ini.",
+  "weekRange": "{from} sampai {to}",
+  "view": "Tampilan",
+  "viewDay": "Hari",
+  "viewWeek": "Minggu",
+  "prevWeek": "Minggu sebelumnya",
+  "prevDay": "Hari sebelumnya",
+  "nextWeek": "Minggu berikutnya",
+  "nextDay": "Hari berikutnya",
+  "today": "Hari ini",
+  "emptyTitle": "Belum ada booking di rentang ini",
+  "emptyHint": "Booking baru dari halaman Anda langsung muncul di sini. Anda juga bisa mencatat booking yang masuk lewat WhatsApp.",
+  "noPayTitle": "Tidak ada booking dengan status bayar ini.",
+  "noPayHint": "Coba pilih kelompok pembayaran lain.",
+  "clearFilter": "Hapus filter",
+  "markRestPaid": "Tandai sisa sudah dibayar",
+  "all": "Semua",
+  "pickColumn": "Pilih kolom",
+  "noneFor": "Tidak ada booking untuk {name}.",
+  "peak": "Jam ramai",
+  "addAria": "Tambah booking {column} jam {time}",
+  "legend": {
+    "aria": "Arti tanda",
+    "LUNAS": {
+      "name": "Lunas"
+    },
+    "DP": {
+      "name": "DP dibayar",
+      "rest": ", sisa di tempat"
+    },
+    "BELUM_BAYAR": {
+      "name": "Belum bayar",
+      "rest": ", di tempat atau menunggu QRIS"
+    },
+    "PERMINTAAN": {
+      "name": "Permintaan",
+      "rest": ", belum dikonfirmasi"
+    }
+  },
+  "tableSeats": "{count} kursi",
+  "columnHint": {
+    "court": "Kolom per lapangan.",
+    "table": "Kolom per meja, karena reservasi Anda memakai mode per meja.",
+    "staff": "Kolom per staf, karena layanan Anda memakai staf.",
+    "day": "Usaha Anda tidak membagi jadwal per staf, jadi satu minggu tampil sekaligus."
+  }
+}

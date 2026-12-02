@@ -20,7 +20,9 @@ export async function uploadMedia(
     .upload(path, blob, { contentType, upsert: false });
 
   if (error) {
-    throw new Error(`Gagal mengunggah berkas: ${error.message}`);
+    // Teks Storage mentah hanya ke log; yang sampai ke merchant adalah kalimat katalog `validation.media.uploadFailed`.
+    console.error("[media] unggah gagal", error);
+    throw new Error("Gagal mengunggah berkas.");
   }
 }
 

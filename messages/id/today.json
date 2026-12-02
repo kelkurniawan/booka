@@ -1,0 +1,84 @@
+{
+  "title": "Hari ini",
+  "viewPage": "Lihat halaman",
+  "manualBooking": "Booking manual",
+  "copyLink": "Salin tautan halaman booking",
+  "linkCopied": "Tautan disalin",
+  "linkCopyFailed": "Gagal menyalin tautan.",
+  "actionList": {
+    "title": "Perlu tindakan",
+    "viewAll": "Lihat semua",
+    "empty": "Tidak ada yang perlu ditindaklanjuti.",
+    "pastUnmarked": "{count} booking belum ditandai hadir",
+    "pastUnmarkedHint": "Tandai agar laporan tidak datang dan pendapatan akurat",
+    "markNow": "Tandai sekarang",
+    "viewBooking": "Lihat booking",
+    "kindRequest": "Permintaan",
+    "kindUnpaid": "Belum bayar",
+    "autoReject": ", otomatis ditolak pukul {time}",
+    "payNow": ". Bayar sekarang {amount} sampai pukul {time}",
+    "confirmReject": "Yakin tolak?",
+    "reject": "Tolak",
+    "approveAndBill": "Setujui dan kirim tagihan",
+    "approve": "Setujui",
+    "remindWhatsapp": "Ingatkan lewat WhatsApp"
+  },
+  "agenda": {
+    "title": "Agenda hari ini",
+    "count": "{count} booking",
+    "empty": "Belum ada booking hari ini.",
+    "addManual": "Catat booking manual",
+    "now": "Sekarang {time}",
+    "attended": "Hadir",
+    "noShow": "Tidak datang",
+    "markAttended": "Tandai hadir"
+  },
+  "gettingStarted": {
+    "hide": "Sembunyikan",
+    "shortTitle": "Panduan memulai",
+    "progress": "{done} dari {total} selesai",
+    "title": "Panduan memulai Marky",
+    "progressHint": "{done} dari {total} selesai. Bisa dicicil.",
+    "tour": "Tur dashboard",
+    "progressLabel": "Kemajuan panduan memulai",
+    "allDone": "Semua langkah selesai. Halaman Anda siap menerima booking.",
+    "doneSr": "Selesai:",
+    "done": "Selesai",
+    "markDone": "Tandai selesai"
+  },
+  "sections": {
+    "loadError": "Gagal memuat {name}. Muat ulang halaman.",
+    "names": {
+      "guide": "panduan memulai",
+      "actions": "daftar tindakan",
+      "agenda": "agenda",
+      "onSite": "tagihan di tempat",
+      "week": "ringkasan 7 hari"
+    }
+  },
+  "side": {
+    "onSiteTitle": "Ditagih di tempat hari ini",
+    "onSiteEmpty": "Tidak ada tagihan di tempat hari ini.",
+    "onSiteSummary": "{count} booking, {amount} sudah ditandai lunas",
+    "weekTitle": "7 hari terakhir",
+    "weekBookings": "Booking",
+    "weekQris": "Masuk via QRIS",
+    "weekOnSite": "Dibayar di tempat",
+    "weekNoShow": "Tidak datang",
+    "openAnalytics": "Buka analitik"
+  },
+  "setupAlerts": {
+    "quotaFullTitle": "Kuota {limit} transaksi bulan ini sudah habis",
+    "quotaFullBody": "Halaman booking Anda menolak pesanan baru sampai bulan depan. <link>Naik ke paket Pro</link> untuk menerima pesanan tanpa batas.",
+    "notReadyTitle": "Halaman booking Anda belum siap menerima pesanan"
+  },
+  "profileNudge": {
+    "title": "Kenali usaha Anda lebih dalam",
+    "description": "Bantu kami menyesuaikan Marky untuk usaha Anda. Beberapa pertanyaan singkat, semuanya opsional.",
+    "fillNow": "Isi sekarang",
+    "dialogTitle": "Sedikit lagi",
+    "dialogDescription": "Semuanya boleh dilewati kapan saja.",
+    "later": "Nanti saja",
+    "categoryIntro": "Sebelum lanjut, ceritakan dulu bidang usaha Anda."
+  }
+}

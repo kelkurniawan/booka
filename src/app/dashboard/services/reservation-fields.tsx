@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ export function ReservationFields({
   /** Reservasi meja menyala mematikan sewa lapangan (CHECK services_court_xor_seat). */
   onReserveChange?: (on: boolean) => void;
 }) {
+  const t = useTranslations("services.reservation");
   const [reserve, setReserve] = useState(service?.seat_duration_minutes != null);
   const hasValues =
     service != null &&
@@ -33,10 +35,10 @@ export function ReservationFields({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-sm font-medium">Jumlah tamu (opsional)</legend>
+      <legend className="mb-1 text-sm font-medium">{t("legend")}</legend>
       <div className="grid grid-cols-2 gap-4">
         <Field data-invalid={Boolean(errors?.partyMin)}>
-          <FieldLabel htmlFor="partyMin">Minimal</FieldLabel>
+          <FieldLabel htmlFor="partyMin">{t("min")}</FieldLabel>
           <Input
             id="partyMin"
             name="partyMin"
@@ -50,7 +52,7 @@ export function ReservationFields({
           {errors?.partyMin ? <FieldError>{errors.partyMin}</FieldError> : null}
         </Field>
         <Field data-invalid={Boolean(errors?.partyMax)}>
-          <FieldLabel htmlFor="partyMax">Maksimal</FieldLabel>
+          <FieldLabel htmlFor="partyMax">{t("max")}</FieldLabel>
           <Input
             id="partyMax"
             name="partyMax"
@@ -77,12 +79,12 @@ export function ReservationFields({
           className="size-4"
         />
         <label htmlFor="reserve_table" className="inline-flex min-h-11 flex-1 items-center">
-          Reservasi meja
+          {t("reserveTable")}
         </label>
       </div>
       {reserve ? (
         <Field data-invalid={Boolean(errors?.seatDurationMinutes)}>
-          <FieldLabel htmlFor="seatDurationMinutes">Lama duduk (menit)</FieldLabel>
+          <FieldLabel htmlFor="seatDurationMinutes">{t("seatDuration")}</FieldLabel>
           <Input
             id="seatDurationMinutes"
             name="seatDurationMinutes"
@@ -97,7 +99,7 @@ export function ReservationFields({
           {errors?.seatDurationMinutes ? (
             <FieldError>{errors.seatDurationMinutes}</FieldError>
           ) : (
-            <FieldDescription>Berapa lama satu reservasi menempati meja atau kursi.</FieldDescription>
+            <FieldDescription>{t("seatHint")}</FieldDescription>
           )}
         </Field>
       ) : null}

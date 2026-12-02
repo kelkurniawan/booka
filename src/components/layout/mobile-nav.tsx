@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarRange, Ellipsis, LayoutList, Plus, Sun, type LucideIcon } from "lucide-react";
@@ -16,6 +17,7 @@ export function ActionBadge({
   count: number | null;
   className?: string;
 }) {
+  const t = useTranslations("shell.nav");
   if (!count) return null;
   return (
     <span
@@ -25,7 +27,7 @@ export function ActionBadge({
       )}
     >
       {count > 99 ? "99+" : count}
-      <span className="sr-only"> perlu tindakan</span>
+      <span className="sr-only">{` ${t("needsAction")}`}</span>
     </span>
   );
 }
@@ -65,6 +67,7 @@ function NavLink({
 }
 
 export function MobileNav({ actionCount }: { actionCount: number | null }) {
+  const t = useTranslations("shell.nav");
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const onBookings =
@@ -72,15 +75,15 @@ export function MobileNav({ actionCount }: { actionCount: number | null }) {
 
   return (
     <nav
-      aria-label="Navigasi utama"
+      aria-label={t("main")}
       data-print="hidden"
       className="bg-background fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {/* Papan J2: Hari ini, Jadwal, Booking, Lainnya. Halaman dan Lapangan lewat Lainnya. */}
-      <NavLink href={ROUTES.dashboard} label="Hari ini" icon={Sun} active={pathname === ROUTES.dashboard} tour="nav-today" />
+      <NavLink href={ROUTES.dashboard} label={t("today")} icon={Sun} active={pathname === ROUTES.dashboard} tour="nav-today" />
       <NavLink
         href={ROUTES.schedule}
-        label="Jadwal"
+        label={t("schedule")}
         icon={CalendarRange}
         active={pathname === ROUTES.schedule}
         tour="nav-schedule-mobile"
@@ -88,7 +91,7 @@ export function MobileNav({ actionCount }: { actionCount: number | null }) {
       <div className="flex items-center justify-center">
         <Link
           href={ROUTES.newBooking}
-          aria-label="Tambah booking manual"
+          aria-label={t("addBooking")}
           aria-current={pathname === ROUTES.newBooking ? "page" : undefined}
           data-tour="new-booking"
           className="bg-primary text-primary-foreground focus-visible:ring-ring focus-visible:ring-offset-background -mt-4 flex size-12 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -98,7 +101,7 @@ export function MobileNav({ actionCount }: { actionCount: number | null }) {
       </div>
       <NavLink
         href={ROUTES.bookings}
-        label="Booking"
+        label={t("bookings")}
         icon={LayoutList}
         active={onBookings}
         tour="nav-bookings"
@@ -110,7 +113,7 @@ export function MobileNav({ actionCount }: { actionCount: number | null }) {
         className={cn(ITEM, "text-muted-foreground")}
       >
         <Ellipsis className="size-5" />
-        Lainnya
+        {t("more")}
       </button>
     </nav>
   );

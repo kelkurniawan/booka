@@ -1,8 +1,10 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 
 import { requireMerchant } from "@/lib/auth/session";
+import { validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import type { CourtPhotoInput, CourtProfileInput, VenueLayoutInput } from "@/lib/validations/court";
@@ -21,11 +23,22 @@ function refresh(username: string) {
   revalidatePath(ROUTES.merchantPage(username));
 }
 
+/** Pesan bawaan court-ops (Indonesia) diganti teks bahasa merchant; pesan zod khusus lewat katalog `validation`. */
+async function localize<T extends { ok: boolean }>(r: T): Promise<T> {
+  const f = r as unknown as ops.Fail;
+  if (f.ok || !(f.code in ops.MSG)) return r;
+  if (f.error !== ops.MSG[f.code as keyof typeof ops.MSG]) {
+    return { ...r, error: validationText(await getTranslations("validation"), f.error) };
+  }
+  const t = await getTranslations("courts.errors");
+  return { ...r, error: t(f.code as keyof typeof ops.MSG) };
+}
+
 async function run<T extends { ok: boolean }>(fn: (c: Awaited<ReturnType<typeof ctx>>) => Promise<T>): Promise<T> {
   const c = await ctx();
   const r = await fn(c);
   if (r.ok) refresh(c.username);
-  return r;
+  return localize(r);
 }
 
 export async function createCourt(name: string) {

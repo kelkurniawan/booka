@@ -1,11 +1,14 @@
+import { getTranslations } from "next-intl/server";
+
 import { PageHeader } from "@/components/layout/page-header";
 
 import { PromoTabs } from "./promo-tabs";
 
-export default function PromosiLayout({ children }: { children: React.ReactNode }) {
+export default async function PromosiLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("promo.layout");
   return (
     <>
-      <PageHeader title="Promosi" />
+      <PageHeader title={t("title")} />
       <PromoTabs />
       {children}
     </>

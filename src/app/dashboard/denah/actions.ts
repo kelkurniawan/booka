@@ -1,8 +1,9 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 
-import { mapBookingError } from "@/lib/booking/errors";
+import { errorText, validationText } from "@/lib/i18n-errors";
 import { requireMerchant } from "@/lib/auth/session";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -15,9 +16,17 @@ import {
 
 export async function saveCapacitySettings(
   input: CapacitySettingsInput,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true } | { ok: false; error: string; field?: "seats" }> {
   const parsed = capacitySettingsSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    // Bidang kapasitas dikenali dari path isu Zod, bukan dari teks pesannya.
+    return {
+      ok: false,
+      error: validationText(await getTranslations("validation"), issue.message),
+      field: issue.path[0] === "seatsPerSlot" ? "seats" : undefined,
+    };
+  }
   const v = parsed.data;
 
   const { user, merchant } = await requireMerchant();
@@ -35,7 +44,7 @@ export async function saveCapacitySettings(
     .eq("merchant_id", user.id)
     .select("merchant_id");
 
-  if (error || !data?.length) return { ok: false, error: "Gagal menyimpan pengaturan. Coba lagi." };
+  if (error || !data?.length) return { ok: false, error: (await getTranslations("floorPlan.actions"))("saveFailed") };
 
   revalidatePath(ROUTES.floorPlan);
   revalidatePath(ROUTES.merchantPage(merchant.username));
@@ -46,7 +55,9 @@ export async function saveDiningLayout(
   input: DiningLayoutInput,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const parsed = diningLayoutSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  if (!parsed.success) {
+    return { ok: false, error: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
+  }
 
   const { merchant } = await requireMerchant();
   const supabase = await createClient();
@@ -57,11 +68,11 @@ export async function saveDiningLayout(
 
   if (error) {
     if (error.code === "BK062" || error.code === "BK064") {
-      return { ok: false, error: mapBookingError(error.code).message };
+      return { ok: false, error: errorText(await getTranslations("errors"), error.code, "bookingFailed") };
     }
-    if (error.code === "23514" || error.code === "22P02") return { ok: false, error: "Data meja tidak valid." };
+    if (error.code === "23514" || error.code === "22P02") return { ok: false, error: (await getTranslations("floorPlan.actions"))("invalidTable") };
     console.error("save_dining_layout gagal", error);
-    return { ok: false, error: "Gagal menyimpan denah, coba lagi." };
+    return { ok: false, error: (await getTranslations("floorPlan.actions"))("layoutFailed") };
   }
 
   revalidatePath(ROUTES.floorPlan);

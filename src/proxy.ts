@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { detectVisitorLocale } from "@/i18n/detect";
 import { handleCustomDomain } from "@/lib/domains/proxy";
 import { isAppHost } from "@/lib/domains/routing";
 import { buildCsp } from "@/lib/security-headers";
@@ -21,6 +22,18 @@ export async function proxy(request: NextRequest) {
   const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development" });
   request.headers.set("x-nonce", nonce);
   request.headers.set("content-security-policy", csp);
+  // Dibaca src/i18n/request.ts. Dipasang sebelum percabangan supaya domain sendiri ikut membawanya,
+  // dan selalu ditimpa supaya nilai kiriman klien tidak pernah dipakai.
+  request.headers.set("x-pathname", request.nextUrl.pathname);
+  request.headers.set(
+    "x-visitor-locale",
+    detectVisitorLocale({
+      cookie: request.cookies.get("NEXT_LOCALE")?.value,
+      country: request.headers.get("x-vercel-ip-country"),
+      acceptLanguage: request.headers.get("accept-language"),
+      userAgent: request.headers.get("user-agent"),
+    }),
+  );
 
   const response = await route(request);
   response.headers.set("Content-Security-Policy", csp);
@@ -50,8 +63,10 @@ export const config = {
      *     root; tanpa pengecualian ini ia dihitung sebagai halaman
      *     /[username] dan melewati updateSession (Keputusan 14)
      *   - route handler di /api (menangani sesinya sendiri; membiarkannya
-     *     lewat sini akan menambah satu round-trip ke Auth per webhook)
+     *     lewat sini akan menambah satu round-trip ke Auth per webhook).
+     *     Hanya segmen /api utuh: username berawalan "api" (/apik-salon)
+     *     tetap butuh nonce CSP, sesi, dan header bahasa.
      */
-    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest)$).*)",
+    "/((?!api(?:/|$)|_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest)$).*)",
   ],
 };

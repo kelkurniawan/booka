@@ -3,8 +3,10 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Film, ImageUp, Loader2, Lock, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { validationText } from "@/lib/i18n-errors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldDescription } from "@/components/ui/field";
@@ -141,6 +143,8 @@ async function siapkanVideo(file: File): Promise<DraftMedia | string> {
  * memori lewat `draft`/`onDraftChange` sampai layanannya disimpan).
  */
 export function ServiceMediaField(props: ServiceMediaFieldProps) {
+  const t = useTranslations("services.media");
+  const tv = useTranslations("validation");
   const { merchantId, tier } = props;
   const starter = tier === "STARTER";
   const [media, setMedia] = useState<ServiceMedia[]>(
@@ -173,7 +177,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
     try {
       const hasil = await siapkanGambar(file);
       if (typeof hasil === "string") {
-        toast.error(hasil);
+        toast.error(validationText(tv, hasil));
         return;
       }
 
@@ -224,15 +228,15 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
             created_at: new Date().toISOString(),
           },
         ]);
-        toast.success("Gambar ditambahkan");
+        toast.success(t("imageAdded"));
       } catch (error) {
         if (path) await removeMedia([path]);
-        toast.error(error instanceof Error ? error.message : "Gambar gagal diunggah.");
+        toast.error(error instanceof Error ? validationText(tv, error.message, t("imageUploadFailed")) : t("imageUploadFailed"));
       }
     } catch (error) {
       // Menangkap galat dari siapkanGambar (validasi/kompresi) -- try/catch
       // di atas hanya menangani galat unggah, bukan galat pemrosesan berkas.
-      toast.error(error instanceof Error ? error.message : "Gambar gagal diproses.");
+      toast.error(error instanceof Error ? validationText(tv, error.message, t("imageProcessFailed")) : t("imageProcessFailed"));
     } finally {
       setSibuk(null);
       props.onBusyChange?.(false);
@@ -248,7 +252,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
     try {
       const hasil = await siapkanVideo(file);
       if (typeof hasil === "string") {
-        toast.error(hasil);
+        toast.error(validationText(tv, hasil));
         return;
       }
 
@@ -263,7 +267,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
 
       const posterBlob = hasil.posterBlob;
       if (!posterBlob) {
-        toast.error("Video gagal diunggah.");
+        toast.error(t("videoUploadFailed"));
         return;
       }
 
@@ -311,15 +315,15 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
             created_at: new Date().toISOString(),
           },
         ]);
-        toast.success("Video ditambahkan");
+        toast.success(t("videoAdded"));
       } catch (error) {
         if (berkas.length > 0) await removeMedia(berkas);
-        toast.error(error instanceof Error ? error.message : "Video gagal diunggah.");
+        toast.error(error instanceof Error ? validationText(tv, error.message, t("videoUploadFailed")) : t("videoUploadFailed"));
       }
     } catch (error) {
       // Menangkap galat dari siapkanVideo (poster/validasi) -- try/catch di
       // atas hanya menangani galat unggah, bukan galat pemrosesan berkas.
-      toast.error(error instanceof Error ? error.message : "Video gagal diproses.");
+      toast.error(error instanceof Error ? validationText(tv, error.message, t("videoProcessFailed")) : t("videoProcessFailed"));
     } finally {
       setSibuk(null);
       props.onBusyChange?.(false);
@@ -373,7 +377,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-sm font-medium">Foto dan video</span>
+      <span className="text-sm font-medium">{t("heading")}</span>
 
       {thumbnailItems.length > 0 ? (
         <ul className="grid grid-cols-3 gap-2">
@@ -398,7 +402,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
                 className="absolute top-1 right-1 bg-black/60 text-white hover:bg-black/80"
                 onClick={item.onHapus}
                 disabled={item.disabled}
-                aria-label="Hapus media"
+                aria-label={t("deleteAria")}
               >
                 <Trash2 className="size-3" />
               </Button>
@@ -432,7 +436,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
             ) : (
               <ImageUp className="size-4" />
             )}
-            Tambah gambar
+            {t("addImage")}
           </span>
         </label>
 
@@ -440,7 +444,7 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
           <Link href={ROUTES.billing} className="inline-flex items-center gap-1">
             <Badge variant="secondary" className="gap-1">
               <Lock className="size-3" />
-              Video khusus Pro
+              {t("videoPro")}
             </Badge>
           </Link>
         ) : (
@@ -468,16 +472,15 @@ export function ServiceMediaField(props: ServiceMediaFieldProps) {
               ) : (
                 <Film className="size-4" />
               )}
-              Tambah video
+              {t("addVideo")}
             </span>
           </label>
         )}
       </div>
 
       <FieldDescription>
-        Opsional. Maksimal {MEDIA_LIMITS.maxServiceImages} gambar dan 1 video per
-        layanan. Video maksimal 20MB dan 30 detik; posternya dibuat otomatis.
-        {gambarPenuh ? " Kuota gambar sudah penuh." : ""}
+        {t("hint", { max: MEDIA_LIMITS.maxServiceImages })}
+        {gambarPenuh ? t("quotaFull") : ""}
       </FieldDescription>
     </div>
   );

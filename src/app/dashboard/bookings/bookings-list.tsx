@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, Inbox, SearchX } from "lucide-react";
@@ -28,13 +29,6 @@ import {
 import { applyBookingFilters, bookingsSource } from "./bookings-query";
 import { BookingsTable } from "./bookings-table";
 
-const EMPTY_TEXT: Record<BookingTab, string> = {
-  ACTION: "Semua beres. Tidak ada yang perlu ditindaklanjuti.",
-  UPCOMING: "Belum ada booking mendatang.",
-  HISTORY: "Belum ada riwayat booking.",
-  CANCELLED: "Tidak ada booking yang dibatalkan.",
-};
-
 /**
  * Daftar booking satu tab, dipaginasi. `tab`/`searchTerm` SUDAH divalidasi
  * page.tsx (pencarian menolak `, . ( ) % \`, jadi aman untuk sintaks `.or()`
@@ -55,6 +49,7 @@ export async function BookingsList({
   pageSize: number;
   selectedId: string | null;
 }) {
+  const t = await getTranslations("bookings");
   const { user } = await requireMerchant();
   const supabase = await createClient();
 
@@ -136,12 +131,12 @@ export async function BookingsList({
           <EmptyMedia variant="icon">
             <AlertTriangle />
           </EmptyMedia>
-          <EmptyTitle>Gagal memuat daftar booking</EmptyTitle>
-          <EmptyDescription>Muat ulang halaman ini untuk mencoba lagi.</EmptyDescription>
+          <EmptyTitle>{t("list.loadFailed")}</EmptyTitle>
+          <EmptyDescription>{t("list.loadFailedHint")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button asChild variant="outline">
-            <Link href={buildBookingsHref({ tab, q: searchTerm, bayar, page, size: pageSize })}>Muat ulang halaman</Link>
+            <Link href={buildBookingsHref({ tab, q: searchTerm, bayar, page, size: pageSize })}>{t("list.reload")}</Link>
           </Button>
         </EmptyContent>
       </Empty>
@@ -158,16 +153,16 @@ export async function BookingsList({
               <SearchX />
             </EmptyMedia>
             <EmptyTitle>
-              {searching ? "Tidak ada booking dengan kode atau nama itu." : "Tidak ada booking dengan status bayar ini."}
+              {searching ? t("list.noMatchCode") : t("list.noMatchPay")}
             </EmptyTitle>
             <EmptyDescription>
-              {searching ? "Periksa lagi hurufnya, kode selalu diawali BK-." : "Coba pilih kelompok pembayaran lain."}
+              {searching ? t("list.hintCode") : t("list.hintPay")}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild variant="outline" className="h-11">
               <Link href={buildBookingsHref({ tab, q: searching ? "" : searchTerm, bayar: searching ? bayar : null, page: 1, size: pageSize })}>
-                {searching ? "Hapus pencarian" : "Hapus filter"}
+                {searching ? t("list.clearSearch") : t("list.clearFilter")}
               </Link>
             </Button>
           </EmptyContent>
@@ -181,12 +176,12 @@ export async function BookingsList({
           <EmptyMedia variant="icon">
             <Inbox />
           </EmptyMedia>
-          <EmptyTitle>{EMPTY_TEXT[tab]}</EmptyTitle>
+          <EmptyTitle>{t(`list.empty.${tab}`)}</EmptyTitle>
         </EmptyHeader>
         {tab === "UPCOMING" ? (
           <EmptyContent>
             <Button asChild className="h-11">
-              <Link href={ROUTES.newBooking}>Catat booking manual</Link>
+              <Link href={ROUTES.newBooking}>{t("list.addManual")}</Link>
             </Button>
           </EmptyContent>
         ) : null}

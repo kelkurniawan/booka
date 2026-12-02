@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/routes";
 
 const TABS = [
-  { label: "Banner", href: ROUTES.promoBanners },
-  { label: "Voucher", href: ROUTES.promoVouchers },
-];
+  { key: "banner", href: ROUTES.promoBanners },
+  { key: "voucher", href: ROUTES.promoVouchers },
+] as const;
 
 export function PromoTabs() {
   const pathname = usePathname();
+  const t = useTranslations("promo.tabs");
   return (
-    <nav aria-label="Promosi" className="flex gap-1 border-b" data-tour="promo-tabs">
+    <nav aria-label={t("nav")} className="flex gap-1 border-b" data-tour="promo-tabs">
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (
@@ -29,7 +31,7 @@ export function PromoTabs() {
                 : "text-muted-foreground hover:text-foreground border-transparent",
             )}
           >
-            {tab.label}
+            {t(tab.key)}
           </Link>
         );
       })}

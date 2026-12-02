@@ -1,0 +1,48 @@
+{
+  "page": {
+    "title": "ドメイン",
+    "description": "ご自身のアドレスで予約ページを公開できます（例：booking.salonanda.id）。",
+    "lockedDescription": "ご自身のアドレスで予約ページを公開できます。",
+    "studioTitle": "Studio プランの機能",
+    "studioBody": "予約ページに booking.salonanda.id のようなアドレスを使えます。Marky のリンクは付きません。",
+    "viewStudio": "Studio プランを見る",
+    "notEnabledTitle": "まだ有効になっていません",
+    "notEnabledBody": "この機能には Marky 管理者による設定（VERCEL_API_TOKEN と VERCEL_PROJECT_ID）が必要です。このメッセージが表示された場合は、ご連絡ください。"
+  },
+  "manager": {
+    "installTitle": "ドメインを設定",
+    "installDescription": "購入済みのドメイン（例：Niagahoster、Rumahweb、Cloudflare など）と、その DNS 設定へのアクセス権が必要です。booking.salonanda.id のようなサブドメインが最も簡単です。",
+    "placeholder": "booking.salonanda.id",
+    "inputAria": "ドメイン名",
+    "install": "設定",
+    "active": "有効",
+    "pendingDns": "DNS 待ち",
+    "activeBody": "/{username} のページは https://{domain} でも開けるようになりました。",
+    "dnsInstruction": "ドメインの DNS 設定に次の 2 つのレコードを追加し、「確認」を押してください。",
+    "colType": "タイプ",
+    "colName": "名前",
+    "colValue": "値",
+    "txtNote": "TXT レコードは、このドメインがあなたのものであることを証明します。DNS の変更が反映されるまで、数分から数時間かかることがあります。",
+    "check": "確認",
+    "release": "ドメインを解除"
+  },
+  "actions": {
+    "notConfigured": "独自ドメイン機能は、Marky 管理者によってまだ有効にされていません。",
+    "marky": "このドメインは Marky のものであり、使用できません。",
+    "usedElsewhere": "このドメインは別の予約ページで既に使用されています。",
+    "releaseFirst": "新しいドメインを設定する前に、古いドメインを解除してください。",
+    "studioOnly": "独自ドメインは Studio プラン限定です。",
+    "registerFailed": "ドメインを登録できませんでした。もう一度お試しください。",
+    "vercelRejected": "Vercel がこのドメインを拒否しました。スペルを確認するか、もう一度お試しください。",
+    "noDomain": "登録されたドメインはまだありません。",
+    "alreadyActive": "ドメインは既に有効です。",
+    "txtMissing": "確認用の TXT レコードがまだ見つかりません。DNS の変更が反映されるまで数時間かかることがあります。",
+    "statusFailed": "ドメインの状態を確認できませんでした。もう一度お試しください。",
+    "misconfigured": "CNAME/A レコードがまだ Marky を指していません。DNS の変更が反映されるまで数時間かかることがあります。",
+    "verifying": "Vercel がまだこのドメインを検証中です。数分後にもう一度お試しください。",
+    "activeElsewhere": "このドメインは別の加盟店で既に有効になっています。",
+    "activateFailed": "ドメインを有効にできませんでした。もう一度お試しください。",
+    "activated": "ドメインが有効になりました。予約ページをこのドメインで開けるようになりました。",
+    "releaseFailed": "ドメインを解除できませんでした。もう一度お試しください。"
+  }
+}

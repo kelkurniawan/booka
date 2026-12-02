@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { COURT_ERROR_GENERIC, mapCourtError } from "./court-errors";
+import { createTranslator } from "use-intl/core";
+
+import { idMessages } from "../../../../messages/id";
+
+import { mapCourtError } from "./court-errors";
+
+const t = createTranslator({ locale: "id", messages: idMessages, namespace: "services" });
+const COURT_ERROR_GENERIC = "Gagal menyimpan layanan sewa. Coba lagi.";
 
 const cases: [string, string, RegExp][] = [
   ["23P01", "23P01", /tumpang tindih/],
@@ -15,11 +22,11 @@ const cases: [string, string, RegExp][] = [
 
 for (const [nama, kode, pola] of cases) {
   test(`mapCourtError ${nama}`, () => {
-    assert.match(mapCourtError(kode), pola);
+    assert.match(mapCourtError(kode, t), pola);
   });
 }
 
 test("mapCourtError kode tak dikenal memberi pesan umum tanpa teks mentah", () => {
-  assert.equal(mapCourtError("XX000"), COURT_ERROR_GENERIC);
-  assert.equal(mapCourtError(undefined), COURT_ERROR_GENERIC);
+  assert.equal(mapCourtError("XX000", t), COURT_ERROR_GENERIC);
+  assert.equal(mapCourtError(undefined, t), COURT_ERROR_GENERIC);
 });

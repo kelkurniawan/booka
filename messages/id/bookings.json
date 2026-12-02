@@ -1,0 +1,305 @@
+{
+  "page": {
+    "title": "Booking",
+    "manual": "Booking manual",
+    "searchInvalid": "Pencarian tidak valid."
+  },
+  "loading": "Memuat halaman…",
+  "tabs": {
+    "aria": "Kelompok booking",
+    "ACTION": "Perlu tindakan",
+    "UPCOMING": "Akan datang",
+    "HISTORY": "Riwayat",
+    "CANCELLED": "Dibatalkan"
+  },
+  "filters": {
+    "placeholder": "Contoh: BK-7F3A21",
+    "searchAria": "Cari kode booking, nama, atau WhatsApp",
+    "search": "Cari",
+    "payGroup": "Filter pembayaran",
+    "all": "Semua",
+    "owed": "Sisa belum ditagih"
+  },
+  "pay": {
+    "LUNAS": "Lunas",
+    "free": "Tanpa biaya",
+    "DP": "DP",
+    "BELUM_BAYAR": "Belum bayar",
+    "PERMINTAAN": "Permintaan",
+    "dpAmount": "DP {amount}",
+    "noteQris": "Menunggu QRIS, {minutes} menit lagi",
+    "noteRest": "Sisa {amount} di tempat",
+    "attended": "Hadir",
+    "noShow": "Tidak datang"
+  },
+  "status": {
+    "PENDING": "Menunggu pembayaran",
+    "PAID": "Dibayar",
+    "CONFIRMED": "Terkonfirmasi",
+    "REQUESTED": "Perlu persetujuan",
+    "CANCELLED": "Dibatalkan",
+    "EXPIRED": "Kedaluwarsa"
+  },
+  "mode": {
+    "FULL": "Bayar penuh online",
+    "DEPOSIT": "DP online, sisa di tempat",
+    "ON_SITE": "Bayar di tempat",
+    "REQUEST": "Perlu persetujuan"
+  },
+  "method": {
+    "CASH": "Tunai",
+    "QRIS": "QRIS",
+    "TRANSFER": "Transfer"
+  },
+  "refund": {
+    "label": "Kembalikan dana",
+    "afterCancel": "Dibayar setelah dibatalkan, kembalikan dana",
+    "twice": "Dibayar dua kali, kembalikan satu pembayaran"
+  },
+  "table": {
+    "code": "Kode",
+    "time": "Waktu",
+    "customer": "Pelanggan",
+    "service": "Layanan",
+    "payment": "Pembayaran",
+    "manual": "Manual",
+    "seat": "{count} orang",
+    "seatWithTable": "{count} orang, Meja {table}"
+  },
+  "day": {
+    "today": "Hari ini",
+    "tomorrow": "Besok",
+    "yesterday": "Kemarin",
+    "relative": "{rel}, {date}"
+  },
+  "list": {
+    "loadFailed": "Gagal memuat daftar booking",
+    "loadFailedHint": "Muat ulang halaman ini untuk mencoba lagi.",
+    "reload": "Muat ulang halaman",
+    "noMatchCode": "Tidak ada booking dengan kode atau nama itu.",
+    "noMatchPay": "Tidak ada booking dengan status bayar ini.",
+    "hintCode": "Periksa lagi hurufnya, kode selalu diawali BK-.",
+    "hintPay": "Coba pilih kelompok pembayaran lain.",
+    "clearSearch": "Hapus pencarian",
+    "clearFilter": "Hapus filter",
+    "addManual": "Catat booking manual",
+    "empty": {
+      "ACTION": "Semua beres. Tidak ada yang perlu ditindaklanjuti.",
+      "UPCOMING": "Belum ada booking mendatang.",
+      "HISTORY": "Belum ada riwayat booking.",
+      "CANCELLED": "Tidak ada booking yang dibatalkan."
+    }
+  },
+  "shell": {
+    "close": "Tutup detail",
+    "title": "Detail booking",
+    "description": "Informasi dan aksi untuk booking yang dipilih."
+  },
+  "slots": {
+    "pickService": "Pilih layanan dulu.",
+    "loadFailed": "Gagal memuat jam.",
+    "retry": "Coba lagi",
+    "none": "Tidak ada jam kosong di tanggal ini.",
+    "time": "Jam",
+    "zone": "Waktu Indonesia Barat",
+    "period": {
+      "PAGI": "Pagi",
+      "SIANG": "Siang",
+      "SORE": "Sore",
+      "MALAM": "Malam"
+    }
+  },
+  "notif": {
+    "line": "{kind} lewat {channel}, {status}",
+    "kind": {
+      "BOOKING_PAID_MERCHANT": "Pemberitahuan ke Anda",
+      "BOOKING_PAID_CUSTOMER": "Konfirmasi ke pelanggan",
+      "REMINDER_CUSTOMER": "Pengingat H-1 ke pelanggan",
+      "REMINDER_CUSTOMER_SAME_DAY": "Pengingat hari H ke pelanggan",
+      "BOOKING_RESCHEDULED_MERCHANT": "Pemberitahuan ubah jadwal oleh pelanggan",
+      "BOOKING_CANCELLED_MERCHANT": "Pemberitahuan batal oleh pelanggan",
+      "BOOKING_CONFIRMED_MERCHANT": "Pemberitahuan ke Anda",
+      "BOOKING_CONFIRMED_CUSTOMER": "Konfirmasi ke pelanggan",
+      "BOOKING_REQUESTED_MERCHANT": "Permintaan ke Anda",
+      "BOOKING_APPROVED_CUSTOMER": "Tautan bayar ke pelanggan",
+      "BOOKING_REJECTED_CUSTOMER": "Penolakan ke pelanggan"
+    },
+    "channel": {
+      "EMAIL": "email",
+      "WHATSAPP": "WhatsApp",
+      "PUSH": "Notifikasi HP"
+    },
+    "status": {
+      "SENT": "terkirim",
+      "PENDING": "sedang dikirim",
+      "FAILED": "gagal",
+      "SKIPPED": "dilewati"
+    }
+  },
+  "timeline": {
+    "title": "Riwayat",
+    "loadFailed": "Riwayat pesan gagal dimuat.",
+    "manual": "Dicatat manual",
+    "viaPage": "Dibuat lewat halaman booking",
+    "dpPaid": "DP dibayar",
+    "paidOnline": "Dibayar online",
+    "paidOnSite": "Lunas di tempat",
+    "paidOnSiteWith": "Lunas di tempat, {method}",
+    "attended": "Ditandai hadir",
+    "noShow": "Ditandai tidak datang",
+    "cancelled": "Dibatalkan",
+    "cancelledByMerchant": "Dibatalkan: Dibatalkan oleh merchant",
+    "cancelledExpired": "Dibatalkan: DP tidak dibayar dalam batas waktu",
+    "cancelledRequestExpired": "Dibatalkan: Permintaan tidak dijawab dalam batas waktu",
+    "cancelledRequestRejected": "Dibatalkan: Permintaan ditolak merchant",
+    "cancelledWithReason": "Dibatalkan: {reason}"
+  },
+  "channel": {
+    "igBio": "Bio Instagram",
+    "metaAds": "Iklan Instagram atau Facebook",
+    "tiktokAds": "Iklan TikTok",
+    "waStatus": "Status WhatsApp",
+    "direct": "Langsung atau lainnya"
+  },
+  "detail": {
+    "refundNote": "Uang masuk langsung ke akun payment gateway Anda. Kembalikan lewat dashboard gateway atau transfer manual.",
+    "code": "Kode booking",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "codeHint": "Sama dengan kode di halaman pelanggan dan di invoice.",
+    "chatWhatsapp": "Chat WhatsApp",
+    "schedule": "Jadwal",
+    "service": "Layanan",
+    "court": "Lapangan",
+    "staff": "Staf",
+    "guests": "Tamu",
+    "table": "Meja",
+    "note": "Catatan pelanggan",
+    "from": "Datang dari",
+    "created": "Dibuat",
+    "sourceManual": "Manual",
+    "sourcePage": "Halaman booking",
+    "payment": "Pembayaran",
+    "dpPaidLine": "DP {dp} lunas, sisa {rest} di tempat",
+    "dpUnpaidLine": "DP {dp} belum dibayar, sisa {rest} di tempat",
+    "voucher": "Voucher {code}",
+    "total": "Total",
+    "paid": "Sudah dibayar",
+    "rest": "Sisa",
+    "awaitingConfirm": "Menunggu konfirmasi",
+    "confirmPaid": "Tandai lunas {amount} dengan {method}?",
+    "cancel": "Batal",
+    "yes": "Ya",
+    "onSiteMethod": "Cara bayar di tempat",
+    "markPaid": "Tandai lunas",
+    "downloadInvoice": "Unduh invoice",
+    "rejectAsk": "Tolak permintaan ini?",
+    "rejectConfirm": "Yakin tolak",
+    "reject": "Tolak",
+    "approveSend": "Setujui dan kirim tagihan",
+    "approve": "Setujui",
+    "attended": "Hadir",
+    "noShow": "Tidak datang",
+    "rescheduledTo": "Jadwal diubah ke {when}",
+    "notifyWhatsapp": "Kabari pelanggan lewat WhatsApp",
+    "reschedule": "Jadwal ulang",
+    "newDate": "Tanggal baru",
+    "anyCourt": "Mana saja",
+    "newTime": "Jam baru",
+    "saveSchedule": "Simpan jadwal",
+    "markAttended": "Tandai hadir",
+    "moveSlot": "Pindah jam atau lapangan",
+    "cancelBooking": "Batalkan",
+    "attendFrom": "Kehadiran bisa ditandai mulai 1 jam sebelum jadwal.",
+    "noShowFrom": "Tidak datang bisa ditandai mulai jam jadwal.",
+    "rescheduleLeft": "Sisa jadwal ulang: {remaining} dari {max}.",
+    "rescheduleDone": "Sudah dijadwal ulang {max} kali.",
+    "cancelAsk": "Batalkan booking {name}? Slot jadwal ini akan dilepas dan bisa dipesan pelanggan lain. Tindakan ini tidak bisa dibatalkan.",
+    "cancelPaidNote": "DP pelanggan untuk booking ini sudah masuk ke akun payment gateway Anda, jadi membatalkan di sini tidak mengembalikan dananya secara otomatis. Kalau perlu refund, lakukan manual lewat dashboard payment gateway Anda.",
+    "back": "Kembali",
+    "cancelYes": "Ya, batalkan"
+  },
+  "actions": {
+    "invalid": "Booking tidak valid.",
+    "codeWarning": "Kode bayar pelanggan masih bisa dipakai sampai kedaluwarsa. Bila pelanggan terlanjur membayar, booking ditandai Kembalikan dana.",
+    "cancelFailed": "Gagal membatalkan booking. Coba lagi.",
+    "alreadyCancelled": "Booking ini sudah dibatalkan sebelumnya atau tidak ditemukan.",
+    "enablePayments": "Aktifkan pembayaran dulu di menu Pembayaran sebelum menyetujui permintaan berbayar.",
+    "saveFailed": "Gagal menyimpan. Coba lagi.",
+    "invalidMethod": "Metode pembayaran tidak valid.",
+    "rpc": {
+      "BK030": "Permintaan ini sudah dijawab atau tidak ditemukan.",
+      "BK031": "Permintaan ini sudah kedaluwarsa.",
+      "BK032": "Booking ini tidak punya tagihan di tempat yang belum lunas.",
+      "BK037": "DP layanan ini di atas batas QRIS Rp10.000.000. Kecilkan DP di Layanan, lalu setujui lagi.",
+      "BK033": "Kehadiran baru bisa ditandai mendekati jadwal."
+    }
+  },
+  "errors": {
+    "manual": {
+      "invalid": "Periksa lagi isian form.",
+      "P0002": "Kuota transaksi bulan ini sudah habis. Upgrade paket di menu Langganan untuk menambah booking.",
+      "23P01": "Jam itu sudah terisi. Pilih jam lain.",
+      "BK001": "Jam itu di luar jam buka. Pilih jam lain.",
+      "P0006": "Jam itu sudah lewat. Pilih jam lain.",
+      "BK035": "Batas 50 booking manual per hari tercapai. Coba lagi besok."
+    },
+    "reschedule": {
+      "invalid": "Jadwal tidak valid.",
+      "generic": "Gagal menyimpan. Coba lagi.",
+      "BK034": "Booking ini tidak bisa dijadwal ulang.",
+      "BK036": "Booking ini sudah dijadwal ulang 3 kali.",
+      "BK001": "Jam itu di luar jam buka. Pilih jam lain.",
+      "BK003": "Staf untuk booking ini sudah tidak aktif.",
+      "23P01": "Jam itu sudah terisi. Pilih jam lain.",
+      "P0006": "Jam itu sudah lewat. Pilih jam lain.",
+      "BK060": "Kursi atau meja di jam itu sudah penuh. Pilih jam lain.",
+      "BK061": "Meja itu sudah terisi di jam baru. Pilih jam lain.",
+      "BK072": "Semua lapangan penuh di jam baru. Pilih jam lain.",
+      "BK070": "Lapangan yang dipilih tidak tersedia di jam baru. Pilih lapangan atau jam lain.",
+      "BK063": "Jumlah tamu di luar batas layanan ini."
+    }
+  },
+  "form": {
+    "needParty": "Isi jumlah tamu dulu.",
+    "needTime": "Pilih jam dulu.",
+    "service": "Layanan",
+    "serviceOption": "{name} ({minutes} menit)",
+    "party": "Jumlah tamu",
+    "staff": "Staf",
+    "anyStaff": "Siapa saja",
+    "court": "Lapangan",
+    "anyCourt": "Mana saja",
+    "duration": "Lama main",
+    "date": "Tanggal",
+    "time": "Jam",
+    "price": "Harga {amount}",
+    "priceWithPeak": "Harga {amount}, termasuk jam ramai",
+    "table": "Meja",
+    "autoTable": "Pilihkan otomatis",
+    "tableOption": "{name} ({seats} kursi)",
+    "customerName": "Nama pelanggan",
+    "whatsapp": "WhatsApp",
+    "noteOptional": "Catatan (opsional)",
+    "onSiteNote": "Dicatat sebagai bayar di tempat. Tandai lunas di detail booking setelah pelanggan membayar.",
+    "save": "Simpan booking"
+  },
+  "new": {
+    "title": "Booking manual",
+    "description": "Catat booking dari telepon atau pelanggan yang datang langsung.",
+    "loadFailed": "Gagal memuat layanan. Muat ulang halaman.",
+    "noServiceTitle": "Tambahkan layanan dulu",
+    "noServiceHint": "Booking manual butuh minimal satu layanan aktif.",
+    "toServices": "Ke menu Layanan"
+  },
+  "invoice": {
+    "title": "Invoice booking",
+    "a4": "Invoice A4",
+    "receipt80": "Struk kasir 80 mm",
+    "receipt58": "Struk kasir 58 mm",
+    "formatGroup": "Format cetak",
+    "back": "Kembali",
+    "print": "Cetak",
+    "pdf": "Unduh PDF"
+  }
+}

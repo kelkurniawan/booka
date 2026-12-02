@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Check, MessageCircle } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -14,10 +15,13 @@ import {
 } from "@/components/ui/card";
 import { requireMerchant } from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env/client";
-import { COMING_SOON_LABEL, EARLY_ACCESS_DETAIL, EARLY_ACCESS_FREE, EARLY_ACCESS_NOTE, PLANS } from "@/lib/plans";
+import { EARLY_ACCESS_FREE, PLANS } from "@/lib/plans";
+import { earlyAccessText, planText } from "@/lib/plans-text";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Langganan" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("billing"))("title") };
+}
 
 export default async function BillingPage() {
   // requireMerchant() dibungkus cache() -- dashboard/layout.tsx sudah
@@ -25,13 +29,14 @@ export default async function BillingPage() {
   // round-trip auth atau query merchants baru. subscription_tier sudah ada
   // di hasilnya, jadi query merchants terpisah yang dulu ada di sini
   // dihapus.
-  const { merchant } = await requireMerchant();
+  const [{ merchant }, t] = await Promise.all([requireMerchant(), getTranslations("billing")]);
   const supabase = await createClient();
 
   // Angka kuota diambil dari fungsi yang sama dengan yang dipakai trigger
   // penegak batas -- lihat src/app/dashboard/page.tsx.
   const quotaResult = await supabase.rpc("my_quota_usage");
 
+  const early = earlyAccessText(t);
   const tier = merchant.subscription_tier;
   const quotaRow = quotaResult.data?.[0];
   const used = quotaRow?.used ?? 0;
@@ -50,16 +55,16 @@ export default async function BillingPage() {
   return (
     <>
       <PageHeader
-        title="Langganan"
-        description="Paket sewa sistem Marky. Terpisah dari pembayaran DP pelanggan Anda."
+        title={t("title")}
+        description={t("description")}
       />
 
       {EARLY_ACCESS_FREE ? (
         <Card>
           <CardHeader>
-            <CardTitle>{EARLY_ACCESS_NOTE}</CardTitle>
+            <CardTitle>{early.note}</CardTitle>
             <CardDescription>
-              Saat ini Anda memakai semua fitur tanpa biaya. {EARLY_ACCESS_DETAIL}
+              {t("earlyAccess", { detail: early.detail })}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -67,27 +72,29 @@ export default async function BillingPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Pemakaian bulan ini</CardTitle>
+          <CardTitle>{t("usage.title")}</CardTitle>
           <CardDescription>
             {quota === null
-              ? "Paket Anda tidak membatasi jumlah transaksi."
-              : "Kuota dihitung ulang setiap awal bulan."}
+              ? t("usage.unlimited")
+              : t("usage.resets")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-2xl font-semibold">
-            {quota === null ? `${used} transaksi` : `${used} / ${quota} transaksi`}
+            {quota === null ? t("usage.count", { used }) : t("usage.countOfQuota", { used, quota })}
           </p>
           {quotaFull ? (
             <p className="text-destructive mt-1 text-sm">
-              Kuota sudah habis. Halaman booking Anda menolak pesanan baru sampai bulan depan.
+              {t("usage.full")}
             </p>
           ) : null}
         </CardContent>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-3" data-tour="billing-plans">
-        {PLANS.map((plan) => (
+        {PLANS.map((source) => {
+          const plan = { ...source, ...planText(t, source) };
+          return (
           <Card
             key={plan.tier}
             className={plan.tier === tier ? "border-foreground border-2" : undefined}
@@ -95,7 +102,7 @@ export default async function BillingPage() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2">
                 {plan.name}
-                {plan.tier === tier ? <Badge>Paket Anda</Badge> : null}
+                {plan.tier === tier ? <Badge>{t("currentPlan")}</Badge> : null}
               </CardTitle>
               <CardDescription>
                 <span className="text-foreground text-2xl font-semibold">{plan.price}</span>{" "}
@@ -114,7 +121,7 @@ export default async function BillingPage() {
                       {feature.label}
                       {feature.comingSoon ? (
                         <Badge variant="outline" className="ml-1.5">
-                          {COMING_SOON_LABEL}
+                          {early.comingSoon}
                         </Badge>
                       ) : null}
                     </span>
@@ -123,22 +130,20 @@ export default async function BillingPage() {
               </ul>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
 
       {waLink ? (
         <Card>
           <CardHeader>
-            <CardTitle>Mau upgrade atau downgrade paket?</CardTitle>
-            <CardDescription>
-              Perubahan paket masih ditangani manual oleh tim kami, bukan lewat pembayaran
-              otomatis. Hubungi kami lewat WhatsApp dan kami bantu prosesnya.
-            </CardDescription>
+            <CardTitle>{t("change.title")}</CardTitle>
+            <CardDescription>{t("change.description")}</CardDescription>
           </CardHeader>
           <CardFooter>
             <Button asChild>
               <a href={waLink} target="_blank" rel="noopener noreferrer">
-                <MessageCircle /> Hubungi kami di WhatsApp
+                <MessageCircle /> {t("change.contact")}
               </a>
             </Button>
           </CardFooter>

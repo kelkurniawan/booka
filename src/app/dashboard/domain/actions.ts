@@ -3,8 +3,10 @@
 import { resolveTxt } from "node:dns/promises";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { validationText } from "@/lib/i18n-errors";
 import { vercelConfig } from "@/lib/domains/config";
 import { acceptedOwnershipRecords, matchesOwnership } from "@/lib/domains/ownership";
 import { isAppHost } from "@/lib/domains/routing";
@@ -26,19 +28,18 @@ async function sessionClient() {
   return { supabase, userId: user.id };
 }
 
-const NOT_CONFIGURED = "Fitur domain sendiri belum diaktifkan oleh admin Marky.";
-
 export async function registerDomain(input: string): Promise<DomainActionResult> {
+  const t = await getTranslations("domain.actions");
   const parsed = domainSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  if (!parsed.success) return { ok: false, message: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
   const domain = parsed.data;
 
   if (isAppHost(domain, serverEnv().appUrl)) {
-    return { ok: false, message: "Domain ini milik Marky dan tidak bisa dipakai." };
+    return { ok: false, message: t("marky") };
   }
 
   const config = vercelConfig();
-  if (!config) return { ok: false, message: NOT_CONFIGURED };
+  if (!config) return { ok: false, message: t("notConfigured") };
 
   const { supabase, userId } = await sessionClient();
 
@@ -52,15 +53,15 @@ export async function registerDomain(input: string): Promise<DomainActionResult>
     .eq("status", "ACTIVE")
     .neq("merchant_id", userId);
   if ((activeElsewhere ?? 0) > 0) {
-    return { ok: false, message: "Domain ini sudah dipakai halaman booking lain." };
+    return { ok: false, message: t("usedElsewhere") };
   }
 
   const { error } = await supabase.from("merchant_domains").insert({ merchant_id: userId, domain });
   if (error) {
-    if (error.code === "23505") return { ok: false, message: "Lepas dulu domain lama sebelum memasang yang baru." };
-    if (error.code === "BK010") return { ok: false, message: "Domain sendiri khusus paket Studio." };
+    if (error.code === "23505") return { ok: false, message: t("releaseFirst") };
+    if (error.code === "BK010") return { ok: false, message: t("studioOnly") };
     console.error("[domain] gagal mendaftarkan domain", { userId, error });
-    return { ok: false, message: "Gagal mendaftarkan domain. Coba lagi." };
+    return { ok: false, message: t("registerFailed") };
   }
 
   const added = await addProjectDomain(config, domain);
@@ -68,7 +69,7 @@ export async function registerDomain(input: string): Promise<DomainActionResult>
     // Baris tanpa domain di Vercel hanya membingungkan; batalkan.
     await supabase.from("merchant_domains").delete().eq("merchant_id", userId);
     console.error("[domain] Vercel menolak domain", { userId, domain, reason: added.message });
-    return { ok: false, message: "Vercel menolak domain ini. Periksa ejaannya atau coba lagi." };
+    return { ok: false, message: t("vercelRejected") };
   }
 
   revalidatePath(ROUTES.domain);
@@ -88,8 +89,9 @@ async function ownsDomain(domain: string, token: string): Promise<boolean> {
 }
 
 export async function checkDomain(): Promise<DomainActionResult> {
+  const t = await getTranslations("domain.actions");
   const config = vercelConfig();
-  if (!config) return { ok: false, message: NOT_CONFIGURED };
+  if (!config) return { ok: false, message: t("notConfigured") };
 
   const { supabase, userId } = await sessionClient();
   const { data: row } = await supabase
@@ -97,8 +99,8 @@ export async function checkDomain(): Promise<DomainActionResult> {
     .select("domain, status, verification_token")
     .eq("merchant_id", userId)
     .maybeSingle();
-  if (!row) return { ok: false, message: "Belum ada domain yang didaftarkan." };
-  if (row.status === "ACTIVE") return { ok: true, message: "Domain sudah aktif." };
+  if (!row) return { ok: false, message: t("noDomain") };
+  if (row.status === "ACTIVE") return { ok: true, message: t("alreadyActive") };
 
   const [owned, status] = await Promise.all([
     ownsDomain(row.domain, row.verification_token),
@@ -106,17 +108,17 @@ export async function checkDomain(): Promise<DomainActionResult> {
   ]);
 
   if (!owned) {
-    return { ok: false, message: "Record TXT verifikasi belum ditemukan. Perubahan DNS bisa butuh beberapa jam." };
+    return { ok: false, message: t("txtMissing") };
   }
   if (!status.ok) {
     console.error("[domain] gagal memeriksa status di Vercel", { userId, reason: status.message });
-    return { ok: false, message: "Gagal memeriksa status domain. Coba lagi." };
+    return { ok: false, message: t("statusFailed") };
   }
   if (status.value.misconfigured) {
-    return { ok: false, message: "Record CNAME/A belum mengarah ke Marky. Perubahan DNS bisa butuh beberapa jam." };
+    return { ok: false, message: t("misconfigured") };
   }
   if (!status.value.verified) {
-    return { ok: false, message: "Vercel masih memverifikasi domain ini. Coba lagi beberapa menit lagi." };
+    return { ok: false, message: t("verifying") };
   }
 
   // Status hanya boleh ditulis service role (lihat migration). Filter
@@ -127,16 +129,17 @@ export async function checkDomain(): Promise<DomainActionResult> {
     .eq("merchant_id", userId)
     .eq("domain", row.domain);
   if (error) {
-    if (error.code === "23505") return { ok: false, message: "Domain ini sudah aktif untuk merchant lain." };
+    if (error.code === "23505") return { ok: false, message: t("activeElsewhere") };
     console.error("[domain] gagal mengaktifkan domain", { userId, error });
-    return { ok: false, message: "Gagal mengaktifkan domain. Coba lagi." };
+    return { ok: false, message: t("activateFailed") };
   }
 
   revalidatePath(ROUTES.domain);
-  return { ok: true, message: "Domain aktif. Halaman booking Anda kini bisa dibuka lewat domain ini." };
+  return { ok: true, message: t("activated") };
 }
 
 export async function removeDomain(): Promise<DomainActionResult> {
+  const t = await getTranslations("domain.actions");
   const { supabase, userId } = await sessionClient();
   const { data: row } = await supabase
     .from("merchant_domains")
@@ -148,7 +151,7 @@ export async function removeDomain(): Promise<DomainActionResult> {
   const { error } = await supabase.from("merchant_domains").delete().eq("merchant_id", userId);
   if (error) {
     console.error("[domain] gagal melepas domain", { userId, error });
-    return { ok: false, message: "Gagal melepas domain. Coba lagi." };
+    return { ok: false, message: t("releaseFailed") };
   }
 
   // Lepas dari proyek Vercel hanya bila tidak ada merchant lain yang masih

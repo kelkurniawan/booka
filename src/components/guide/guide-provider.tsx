@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 
 import { markGuideSeen, setChecklistDismissed } from "@/app/dashboard/guide-actions";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { GUIDE_PAGES } from "@/lib/guide/content";
+import { guideFor } from "@/lib/guide/content";
 import { guidePageForPath, tourStepsFor, type TourStep } from "@/lib/guide/guide";
 import type { GuidePageKey } from "@/types/database";
 
@@ -35,6 +36,7 @@ export function GuideProvider({
   checklistDismissed: boolean;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("guide");
   const pathname = usePathname();
   const page = guidePageForPath(pathname);
   const isMobile = useIsMobile();
@@ -59,14 +61,14 @@ export function GuideProvider({
       // Tunggu satu frame supaya panel tertutup dan targetnya terukur benar.
       requestAnimationFrame(() => {
         const steps = tourStepsFor(
-          GUIDE_PAGES[key].tour,
+          guideFor(key, t).tour,
           isMobile ? "mobile" : "desktop",
           (t) => findTourTarget(t) !== null,
         );
         if (steps.length > 0) setTour({ page: key, steps });
       });
     },
-    [isMobile],
+    [isMobile, t],
   );
 
   const closeTour = () => {

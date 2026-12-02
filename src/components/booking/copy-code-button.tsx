@@ -7,7 +7,18 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Salin kode booking; teks berubah jadi "Tersalin" sebentar. */
-export function CopyCodeButton({ code, className }: { code: string; className?: string }) {
+export function CopyCodeButton({
+  code,
+  className,
+  copyLabel = "Salin",
+  copiedLabel = "Tersalin",
+}: {
+  code: string;
+  className?: string;
+  /** Halaman pengunjung memakai bawaan Indonesia; dashboard mengirim teks terjemahan. */
+  copyLabel?: string;
+  copiedLabel?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -26,7 +37,7 @@ export function CopyCodeButton({ code, className }: { code: string; className?: 
   return (
     <Button type="button" variant="outline" onClick={copy} className={cn("h-11 min-w-24", className)}>
       {copied ? <Check /> : <Copy />}
-      <span aria-live="polite">{copied ? "Tersalin" : "Salin"}</span>
+      <span aria-live="polite">{copied ? copiedLabel : copyLabel}</span>
     </Button>
   );
 }

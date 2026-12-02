@@ -1,0 +1,55 @@
+{
+  "title": "スケジュール",
+  "manual": "手動で予約を追加",
+  "loading": "スケジュールを読み込んでいます...",
+  "loadFailed": "スケジュールを読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "retry": "もう一度試す",
+  "searchInvalid": "検索内容が正しくありません。",
+  "searchFailed": "検索に失敗しました。接続を確認して、もう一度お試しください。",
+  "searchNone": "この期間に、そのコード・名前・WhatsApp の予約はありません。",
+  "weekRange": "{from}〜{to}",
+  "view": "表示",
+  "viewDay": "日",
+  "viewWeek": "週",
+  "prevWeek": "前の週",
+  "prevDay": "前の日",
+  "nextWeek": "次の週",
+  "nextDay": "次の日",
+  "today": "今日",
+  "emptyTitle": "この期間の予約はまだありません",
+  "emptyHint": "ページから入った新しい予約はすぐにここに表示されます。WhatsApp で届いた予約も記録できます。",
+  "noPayTitle": "この支払い状況の予約はありません。",
+  "noPayHint": "別の支払いグループをお試しください。",
+  "clearFilter": "絞り込みを解除",
+  "markRestPaid": "残額を支払い済みにする",
+  "all": "すべて",
+  "pickColumn": "列を選ぶ",
+  "noneFor": "{name} の予約はありません。",
+  "peak": "ピーク時間",
+  "addAria": "{column} の {time} に予約を追加",
+  "legend": {
+    "aria": "マークの意味",
+    "LUNAS": {
+      "name": "支払い済み"
+    },
+    "DP": {
+      "name": "前金支払い済み",
+      "rest": "、残りは現地で支払い"
+    },
+    "BELUM_BAYAR": {
+      "name": "未払い",
+      "rest": "、現地払いまたは QRIS の支払い待ち"
+    },
+    "PERMINTAAN": {
+      "name": "リクエスト",
+      "rest": "、未確認"
+    }
+  },
+  "tableSeats": "{count}席",
+  "columnHint": {
+    "court": "コートごとに列を分けています。",
+    "table": "テーブル予約がテーブル単位のため、テーブルごとに列を分けています。",
+    "staff": "サービスでスタッフを使っているため、スタッフごとに列を分けています。",
+    "day": "スタッフ別にスケジュールを分けていないため、1週間をまとめて表示します。"
+  }
+}

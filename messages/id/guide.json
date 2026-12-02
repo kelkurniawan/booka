@@ -1,0 +1,940 @@
+{
+  "panel": {
+    "title": "Panduan: {title}",
+    "videoMissing": "Video panduan belum tersedia.",
+    "startTour": "Mulai tur halaman ini",
+    "restoreChecklist": "Tampilkan lagi panduan memulai"
+  },
+  "button": {
+    "label": "Panduan halaman ini",
+    "unseen": ", belum dibuka"
+  },
+  "tour": {
+    "counter": "Langkah {current} dari {total}",
+    "skipShort": "Lewati",
+    "skip": "Lewati tur",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "done": "Selesai"
+  },
+  "checklist": {
+    "service": {
+      "title": "Tambah layanan pertama",
+      "body": "Nama, durasi, harga, dan cara bayar: lunas di muka, DP, bayar di tempat, atau ajukan dulu.",
+      "cta": "Buka Layanan"
+    },
+    "hours": {
+      "title": "Atur jam buka",
+      "body": "Hari dan jam Anda menerima pelanggan. Pelanggan hanya bisa memilih jam di dalam rentang ini.",
+      "cta": "Atur jam buka"
+    },
+    "payment": {
+      "title": "Pilih cara menerima uang",
+      "body": "Hubungkan Midtrans atau Xendit supaya pelanggan bisa membayar lunas atau DP lewat QRIS, langsung ke akun Anda. Belum siap? Pilih bayar di tempat di setiap layanan.",
+      "cta": "Buka Pembayaran"
+    },
+    "page": {
+      "title": "Rapikan tampilan halaman",
+      "body": "Foto profil atau logo, warna, dan latar halaman booking. Ini yang pertama dilihat pelanggan.",
+      "cta": "Buka Tampilan"
+    },
+    "share": {
+      "title": "Bagikan tautan halaman",
+      "body": "Pasang tautan di bio Instagram, TikTok, atau status WhatsApp. Langkah ini selesai saat Anda menyalin tautan atau booking online pertama masuk.",
+      "cta": "Salin tautan"
+    },
+    "booking": {
+      "title": "Terima booking pertama",
+      "body": "Coba pesan sendiri dari halaman Anda untuk melihat alurnya dari sisi pelanggan. Booking percobaan memegang jamnya dan ikut dihitung kuota bulanan; batalkan dari Booking bila perlu.",
+      "cta": "Buka halaman saya"
+    }
+  },
+  "pages": {
+    "today": {
+      "title": "Hari ini",
+      "summary": "Halaman pertama setiap pagi: siapa datang hari ini dan apa yang perlu Anda tindak lanjuti.",
+      "points": {
+        "1": {
+          "term": "Perlu tindakan",
+          "text": "Permintaan yang menunggu persetujuan (otomatis ditolak bila lewat batasnya), booking yang belum dibayar dengan tombol Ingatkan lewat WhatsApp, dan booking yang sudah lewat tetapi belum ditandai hadir atau tidak datang. Pembayaran yang masuk setelah booking dibatalkan, atau dua kali, muncul dengan lencana Kembalikan dana selama 30 hari."
+        },
+        "2": {
+          "term": "Agenda hari ini",
+          "text": "Daftar booking hari ini menurut jam, dengan status bayar yang sama seperti di halaman Booking. Tombol Tandai hadir aktif mulai satu jam sebelum jadwal."
+        },
+        "3": {
+          "term": "Ditagih di tempat hari ini",
+          "text": "Sisa pembayaran yang harus Anda terima langsung dari pelanggan yang datang hari ini."
+        },
+        "4": {
+          "term": "7 hari terakhir",
+          "text": "Ringkasan jumlah booking, uang masuk via QRIS, uang dibayar di tempat, dan yang tidak datang. Tautan Buka analitik ada di bawahnya."
+        },
+        "5": {
+          "term": "Booking manual",
+          "text": "Catat booking dari telepon atau pelanggan yang datang langsung supaya jadwalnya tidak bentrok."
+        },
+        "6": {
+          "term": "Tautan halaman",
+          "text": "Tombol salin tautan halaman booking ada di bagian atas. Di layar lebar ada juga tombol Lihat halaman."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Panduan memulai",
+          "body": "Enam langkah sampai booking pertama masuk. Ketuk satu langkah untuk melihat caranya."
+        },
+        "2": {
+          "title": "Tautan Anda ada di sini",
+          "body": "Ini alamat halaman booking Anda. Pasang di bio Instagram, TikTok, atau status WhatsApp supaya pelanggan bisa booking."
+        },
+        "3": {
+          "title": "Hari ini",
+          "body": "Halaman pertama setiap pagi: siapa datang hari ini dan apa yang perlu Anda cek."
+        },
+        "4": {
+          "title": "Booking",
+          "body": "Semua pesanan ada di sini. Buka satu booking untuk menandai hadir atau lunas, mengubah jadwal, atau membatalkan."
+        },
+        "5": {
+          "title": "Booking manual",
+          "body": "Pelanggan menelepon atau datang langsung? Catat di sini supaya jadwalnya tidak bentrok dengan booking online."
+        },
+        "6": {
+          "title": "Butuh bantuan?",
+          "body": "Setiap halaman punya tombol panduan berisi penjelasan singkat halaman itu. Tur ini bisa diulang dari sana."
+        }
+      }
+    },
+    "bookings": {
+      "title": "Booking",
+      "summary": "Semua pesanan pelanggan, dikelompokkan menurut apa yang perlu Anda lakukan.",
+      "points": {
+        "1": {
+          "term": "Empat tab",
+          "text": "Perlu tindakan, Akan datang, Riwayat, dan Dibatalkan. Angka di tab menunjukkan jumlah yang menunggu Anda."
+        },
+        "2": {
+          "term": "Cari booking",
+          "text": "Ketik kode booking (misalnya BK-7F3A21, huruf kecil atau tanpa BK- juga bisa), nama, atau nomor WhatsApp pelanggan di kolom pencarian."
+        },
+        "3": {
+          "term": "Filter pembayaran",
+          "text": "Chip Semua, Lunas, DP, Belum bayar, dan Permintaan menyaring daftar menurut status bayar. Chip Sisa belum ditagih menampilkan booking yang jadwalnya sudah lewat tetapi sisa bayar di tempatnya belum Anda tandai lunas, dari semua tab sekaligus. Angkanya menunjukkan jumlah booking di tiap kelompok. Tabel menampilkan kolom Kode dan Pembayaran untuk tiap pesanan."
+        },
+        "4": {
+          "term": "Panel detail",
+          "text": "Buka satu booking untuk melihat kode booking, jadwal, layanan, staf, jumlah tamu, meja, catatan pelanggan, dan rincian pembayaran termasuk voucher bila dipakai."
+        },
+        "5": {
+          "term": "Yang bisa Anda lakukan",
+          "text": "Setujui atau Tolak permintaan, Tandai lunas di tempat (pilih Tunai, QRIS, atau Transfer), Tandai hadir atau Tidak datang, Jadwal ulang lalu kabari pelanggan lewat WhatsApp, Unduh invoice (A4, atau struk kasir 80 mm dan 58 mm untuk printer kasir), dan Batalkan. Bila pelanggan sudah punya kode bayar, Batalkan juga membatalkan kodenya di gateway; kalau gagal Anda diberi peringatan dan pembayaran yang terlanjur masuk ditandai Kembalikan dana di panel booking."
+        },
+        "6": {
+          "term": "Tidak datang",
+          "text": "Baru bisa ditandai mulai jam jadwal booking itu."
+        },
+        "7": {
+          "term": "Booking manual",
+          "text": "Dicatat dari menu Booking manual dan langsung terkonfirmasi, dibayar di tempat."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Booking",
+          "body": "Semua pesanan pelanggan ada di sini. Pilih tab sesuai yang ingin Anda kerjakan."
+        },
+        "2": {
+          "title": "Empat tab",
+          "body": "Perlu tindakan, Akan datang, Riwayat, dan Dibatalkan. Mulai dari Perlu tindakan."
+        },
+        "3": {
+          "title": "Cari booking",
+          "body": "Ketik kode booking (misalnya BK-7F3A21), nama, atau nomor WhatsApp pelanggan untuk menemukan bookingnya. Chip di bawahnya menyaring menurut status bayar."
+        },
+        "4": {
+          "title": "Booking manual",
+          "body": "Catat booking dari telepon atau pelanggan yang datang langsung."
+        }
+      }
+    },
+    "schedule": {
+      "title": "Jadwal",
+      "summary": "Semua booking dalam satu kisi jam, dengan kolom yang dipilih otomatis dari cara usaha Anda membagi jadwal.",
+      "points": {
+        "1": {
+          "term": "Kolom otomatis",
+          "text": "Usaha sewa lapangan mendapat kolom per lapangan, restoran mode per meja mendapat kolom per meja, usaha dengan lebih dari satu staf mendapat kolom per staf, dan selain itu satu kolom per hari."
+        },
+        "2": {
+          "term": "Hari dan Minggu",
+          "text": "Pindah antara tampilan satu hari dan satu minggu. Tampilan Minggu selalu memakai satu kolom per hari, Senin sampai Minggu."
+        },
+        "3": {
+          "term": "Lainnya",
+          "text": "Booking yang tidak punya lapangan, meja, atau staf masuk kolom Lainnya di paling kanan. Kolom ini hanya muncul bila ada isinya."
+        },
+        "4": {
+          "term": "Status bayar",
+          "text": "Bentuk blok menunjukkan pembayaran: hitam penuh berarti lunas, setengah terisi berarti DP, garis tebal berarti belum bayar, dan garis putus-putus berarti permintaan."
+        },
+        "5": {
+          "term": "Cari dan saring",
+          "text": "Ketik kode booking seperti BK-7F3A21 atau nama pelanggan untuk membuka detailnya, termasuk bila booking itu ada di tanggal lain. Tombol saring menyembunyikan blok dengan status bayar lain."
+        },
+        "6": {
+          "term": "Di HP",
+          "text": "Jadwal tampil sebagai daftar urut jam. Pilih nama di atas daftar untuk melihat satu kolom saja."
+        }
+      },
+      "note": "Jam baris mengikuti jam buka di menu Jam buka, dan melebar sendiri bila ada booking di luar jam itu.",
+      "tour": {
+        "1": {
+          "title": "Jadwal",
+          "body": "Lihat siapa datang jam berapa, dan siapa yang sudah membayar, dalam satu tampilan."
+        },
+        "2": {
+          "title": "Ringkasan",
+          "body": "Jumlah booking di rentang ini menurut status bayar, dan alasan kolom jadwal dibagi seperti ini."
+        },
+        "3": {
+          "title": "Menu Jadwal",
+          "body": "Buka jadwal dari menu ini kapan saja."
+        },
+        "4": {
+          "title": "Menu Jadwal",
+          "body": "Ketuk Jadwal di menu bawah untuk membuka jadwal."
+        },
+        "5": {
+          "title": "Hari atau Minggu",
+          "body": "Pilih tampilan, lalu pindah tanggal dengan tombol panah."
+        },
+        "6": {
+          "title": "Cari dan saring",
+          "body": "Cari kode booking atau nama, atau tampilkan satu status bayar saja."
+        },
+        "7": {
+          "title": "Arti tanda",
+          "body": "Cocokkan bentuk blok di jadwal dengan keterangan ini."
+        },
+        "8": {
+          "title": "Kisi jadwal",
+          "body": "Klik booking untuk membuka detailnya, atau klik jam kosong untuk mencatat booking manual."
+        },
+        "9": {
+          "title": "Daftar jadwal",
+          "body": "Ketuk kartu booking untuk membuka detailnya."
+        }
+      }
+    },
+    "analytics": {
+      "title": "Analitik",
+      "summary": "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti, dalam waktu Indonesia Barat.",
+      "points": {
+        "1": {
+          "term": "Periode dan perbandingan",
+          "text": "Pilih 7 hari, 30 hari, 90 hari, atau 1 tahun. Bandingkan periode sebelumnya menampilkan naik atau turun di setiap kartu dan garis putus-putus di grafik Uang masuk."
+        },
+        "2": {
+          "term": "Kartu ringkasan",
+          "text": "Uang masuk, Belum tertagih, Booking terkonfirmasi, Tidak datang, Batal, dan Pelanggan kembali. Kartu Belum tertagih membuka filter Sisa belum ditagih di Booking."
+        },
+        "3": {
+          "term": "Uang masuk dan cara bayar",
+          "text": "Uang yang benar-benar diterima menurut tanggal terima, dipisah QRIS online, DP, bayar di tempat, dan pesanan meja. Di sebelahnya bagian per cara bayar dan sisa yang belum ditagih."
+        },
+        "4": {
+          "term": "Di mana pelanggan berhenti",
+          "text": "Langkah dari kunjungan sampai bayar, alasan booking batal, dan hari yang paling sering tidak datang, lengkap dengan saran."
+        },
+        "5": {
+          "term": "Saringan layanan",
+          "text": "Klik layanan di Layanan teratas untuk menyaring halaman. Bagian yang tidak ikut tersaring diberi tanda Tidak disaring per layanan."
+        },
+        "6": {
+          "term": "Data belum cukup",
+          "text": "Persentase dan perubahan baru muncul setelah ada 10 booking supaya tidak menyesatkan. Angka mentahnya tetap tampil."
+        }
+      },
+      "note": "Analitik khusus paket Studio. Unduh CSV mengekspor angka yang sama.",
+      "tour": {
+        "1": {
+          "title": "Analitik",
+          "body": "Uang yang masuk, uang yang belum masuk, dan di mana pelanggan berhenti untuk periode yang Anda pilih."
+        },
+        "2": {
+          "title": "Periode",
+          "body": "Pilih rentang waktu dan nyalakan perbandingan dengan periode sebelumnya."
+        },
+        "3": {
+          "title": "Ringkasan",
+          "body": "Enam kartu dengan perubahan dibanding periode sebelumnya. Belum tertagih membuka filter Sisa belum ditagih di Booking."
+        },
+        "4": {
+          "title": "Uang masuk",
+          "body": "Klik keterangan untuk menyembunyikan seri, klik batang untuk melihat angkanya."
+        },
+        "5": {
+          "title": "Saring per layanan",
+          "body": "Klik satu layanan untuk menyaring seluruh halaman. Hapus saringan lewat chip di atas."
+        }
+      }
+    },
+    "services": {
+      "title": "Layanan",
+      "summary": "Daftar layanan yang bisa dipesan pelanggan, lengkap dengan harga, durasi, dan cara bayarnya.",
+      "points": {
+        "1": {
+          "term": "Tambah layanan",
+          "text": "Isi nama, deskripsi (opsional), harga, dan durasi. Anda juga bisa melampirkan foto atau video sejak layanan dibuat."
+        },
+        "2": {
+          "term": "Kapan pelanggan membayar",
+          "text": "Bayar penuh saat booking, DP saat booking dengan sisanya di tempat, Bayar di tempat, atau Ajukan dulu lalu bayar setelah disetujui."
+        },
+        "3": {
+          "term": "Besar DP",
+          "text": "Isi dalam persen atau nominal rupiah. Pada Ajukan dulu, DP boleh dikosongkan, dan pelanggan diminta bayar penuh setelah Anda setujui."
+        },
+        "4": {
+          "term": "Aktif atau nonaktif",
+          "text": "Saklar di tiap baris menyembunyikan layanan dari halaman booking tanpa menghapusnya."
+        },
+        "5": {
+          "term": "Jumlah tamu dan lama duduk",
+          "text": "Kolom ini muncul bila Anda memakai kapasitas di menu Denah meja, untuk layanan reservasi."
+        },
+        "6": {
+          "term": "Sewa lapangan",
+          "text": "Nyalakan saklar Sewa lapangan. Harga adalah harga per jam di luar jam ramai. Pilih jam mulai tiap setengah jam atau tiap jam, lama main paling singkat dan paling lama, lapangan yang dipakai, dan Harga jam ramai per hari bila ada. Pelanggan memilih tanggal, lama main, jam, lalu lapangan."
+        }
+      },
+      "note": "Paket Starter dibatasi 1 layanan. Video layanan hanya untuk paket Pro dan Studio.",
+      "tour": {
+        "1": {
+          "title": "Layanan",
+          "body": "Atur apa yang bisa dipesan pelanggan, berapa harganya, dan kapan mereka membayar."
+        },
+        "2": {
+          "title": "Tambah layanan",
+          "body": "Mulai dari sini. Isi nama, harga, durasi, lalu pilih kapan pelanggan membayar."
+        },
+        "3": {
+          "title": "Daftar layanan",
+          "body": "Ubah, nonaktifkan, atau hapus layanan dari baris masing-masing."
+        }
+      }
+    },
+    "availability": {
+      "title": "Jam buka",
+      "summary": "Hari dan jam Anda menerima pelanggan. Pelanggan hanya bisa memilih jam di dalam rentang ini.",
+      "points": {
+        "1": {
+          "term": "Rentang jam per hari",
+          "text": "Tambahkan satu atau lebih rentang untuk setiap hari. Rentang yang tumpang tindih pada hari yang sama tidak diperbolehkan."
+        },
+        "2": {
+          "term": "Hari tanpa rentang",
+          "text": "Hari yang belum punya jam kerja tidak bisa dipesan."
+        },
+        "3": {
+          "term": "Salin ke semua hari kerja",
+          "text": "Pakai tombol ini untuk menyalin jam satu hari ke hari kerja lainnya."
+        },
+        "4": {
+          "term": "Staf",
+          "text": "Staf bisa punya jam kerja sendiri, diatur di menu Staf."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Jam buka",
+          "body": "Tentukan kapan pelanggan boleh memesan. Di luar rentang ini, jam tidak muncul di halaman booking."
+        },
+        "2": {
+          "title": "Jam tiap hari",
+          "body": "Tambahkan rentang jam untuk setiap hari, atau salin ke semua hari kerja."
+        }
+      }
+    },
+    "tableOrders": {
+      "title": "Pesanan meja",
+      "summary": "Tamu memindai QR di meja, memesan, lalu memantau pesanannya.",
+      "points": {
+        "1": {
+          "term": "Pesanan",
+          "text": "Kolom Baru, Diproses, dan Siap memperbarui sendiri. Pesanan bayar online baru bisa diproses setelah lunas. Selesai hanya untuk pesanan yang sudah lunas."
+        },
+        "2": {
+          "term": "Tandai lunas",
+          "text": "Untuk pembayaran di kasir, pilih metodenya lalu tekan Tandai lunas. Invoice terbit otomatis."
+        },
+        "3": {
+          "term": "Menu",
+          "text": "Buat kategori, tambahkan menu beserta harga dan foto, dan tekan Tandai habis saat stoknya kosong."
+        },
+        "4": {
+          "term": "Meja dan QR",
+          "text": "Buat beberapa meja sekaligus, cetak QR, dan pakai Ganti QR bila QR disalahgunakan."
+        },
+        "5": {
+          "term": "Invoice",
+          "text": "Cari dengan nomor invoice atau ID pembayaran. Pakai dialog cetak untuk menyimpan PDF."
+        },
+        "6": {
+          "term": "Pengaturan",
+          "text": "Nyalakan penerimaan pesanan, pilih cara bayar, atur pajak bila usaha Anda memungutnya, dan isi identitas invoice."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Pesanan meja",
+          "body": "Siapkan menu dan meja, nyalakan di Pengaturan, lalu pantau pesanan yang masuk."
+        },
+        "2": {
+          "title": "Bagian halaman",
+          "body": "Pesanan, Menu, Meja dan QR, Invoice, dan Pengaturan."
+        }
+      }
+    },
+    "floorPlan": {
+      "title": "Denah meja",
+      "summary": "Atur area dan meja agar reservasi tidak melebihi tempat yang ada.",
+      "points": {
+        "1": {
+          "term": "Mati",
+          "text": "Setiap jam hanya untuk satu booking, seperti layanan biasa."
+        },
+        "2": {
+          "term": "Total kursi per jam",
+          "text": "Reservasi dibatasi jumlah kursi yang Anda isi di Kapasitas per jam, tanpa denah."
+        },
+        "3": {
+          "term": "Pakai denah meja",
+          "text": "Marky menghitung per meja. Pelanggan bisa memilih meja atau dipilihkan. Denah muncul di bawah setelah Anda menyimpan pilihan ini."
+        },
+        "4": {
+          "term": "Area dan meja",
+          "text": "Tambah area (misalnya Dalam atau Teras), lalu Tambah meja bulat atau Tambah meja kotak. Isi nama, ukuran, catatan untuk pelanggan, dan apakah meja Bisa dipesan online. Tekan Simpan denah setelah selesai. Meja tidak boleh bertumpuk, dan meja atau area yang masih punya reservasi mendatang tidak bisa dihapus sampai reservasinya dipindah."
+        },
+        "5": {
+          "term": "Gabung meja",
+          "text": "Pilih meja mana yang Boleh digabung dengan meja terpilih, atau nyalakan Gabung meja otomatis untuk rombongan."
+        },
+        "6": {
+          "term": "Layanan reservasi",
+          "text": "Kapasitas hanya dipakai layanan yang ditandai sebagai reservasi meja di menu Layanan."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Denah meja",
+          "body": "Pilih cara Marky membatasi jumlah reservasi di satu jam, lalu atur mejanya bila perlu."
+        },
+        "2": {
+          "title": "Kapasitas",
+          "body": "Pilih Mati, Total kursi per jam, atau Pakai denah meja. Pengaturan lain menyesuaikan pilihan ini."
+        },
+        "3": {
+          "title": "Denah",
+          "body": "Tambah area dan meja, lalu tekan Simpan denah. Editor ini hanya muncul bila Anda memilih Pakai denah meja."
+        }
+      }
+    },
+    "staff": {
+      "title": "Staf",
+      "summary": "Jadwal dan booking terpisah untuk tiap staf, dengan profil yang dilihat pelanggan saat memilih jadwal.",
+      "points": {
+        "1": {
+          "term": "Tambah staf",
+          "text": "Ketik nama lalu tekan Tambah. Selama belum ada staf, semua booking masuk ke satu kalender seperti biasa."
+        },
+        "2": {
+          "term": "Menerima booking",
+          "text": "Saklar di tiap staf mengatur apakah staf itu bisa dipilih pelanggan."
+        },
+        "3": {
+          "term": "Jam kerja sendiri",
+          "text": "Staf bisa memakai jam kerja sendiri. Tanpa itu, staf ikut jam buka usaha."
+        },
+        "4": {
+          "term": "Profil",
+          "text": "Tombol Profil membuka foto, peran, perkenalan singkat, keahlian, dan klip pendek. Klip berformat GIF, MP4, WebM, atau MOV."
+        },
+        "5": {
+          "term": "Memilih staf",
+          "text": "Pelanggan memilih staf di bagian Dengan siapa? atau memilih Siapa saja."
+        }
+      },
+      "note": "Staf khusus paket Studio.",
+      "tour": {
+        "1": {
+          "title": "Staf",
+          "body": "Beri tiap staf jadwal dan profil sendiri supaya pelanggan bisa memilih orang yang mereka suka."
+        },
+        "2": {
+          "title": "Daftar staf",
+          "body": "Tambah staf, atur jam kerjanya, dan lengkapi profilnya dari sini."
+        }
+      }
+    },
+    "payments": {
+      "title": "Pembayaran",
+      "summary": "Hubungkan akun payment gateway Anda. DP pelanggan masuk langsung ke akun tersebut, bukan ke Marky.",
+      "points": {
+        "1": {
+          "term": "Midtrans dan Xendit",
+          "text": "Pilih salah satu penyedia. Kartu penyedia menampilkan statusnya: Belum terhubung, Terputus, atau Dipakai untuk booking baru."
+        },
+        "2": {
+          "term": "Server Key manual",
+          "text": "Tempel Server Key dari dashboard penyedia, pilih Sandbox untuk uji coba atau Production untuk transaksi sungguhan. Hanya empat karakter terakhir yang ditampilkan lagi."
+        },
+        "3": {
+          "term": "URL notifikasi pembayaran",
+          "text": "Alamat yang dipakai gateway untuk memberi tahu Marky bahwa DP sudah dibayar. Midtrans memakainya otomatis. Untuk Xendit, tempel di menu Settings lalu Webhooks. Tanpa itu booking yang sudah dibayar dibatalkan otomatis."
+        },
+        "4": {
+          "term": "Hubungkan via OAuth",
+          "text": "Tombol ini hanya muncul bila penyedia itu mendukungnya di Marky."
+        },
+        "5": {
+          "term": "Putuskan koneksi",
+          "text": "Melepas akun dari Marky. Peringatan merah muncul bila pembayaran sedang gagal."
+        },
+        "6": {
+          "term": "Metode yang bisa dipilih pelanggan",
+          "text": "Nyalakan atau matikan QRIS, virtual account, dompet digital, kartu, dan gerai. Metode yang tidak didukung gateway Anda tidak bisa dinyalakan. Metode utama tampil lebih dulu di halaman bayar. Nyalakan minimal satu metode."
+        },
+        "7": {
+          "term": "Bayar di tempat",
+          "text": "Layanan yang dibayar di tempat atau gratis tidak membutuhkan koneksi."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Pembayaran",
+          "body": "Uang pelanggan masuk langsung ke akun payment gateway Anda."
+        },
+        "2": {
+          "title": "Penyedia pembayaran",
+          "body": "Hubungkan Midtrans atau Xendit. Pakai Sandbox dulu untuk uji coba."
+        },
+        "3": {
+          "title": "Metode pembayaran",
+          "body": "Pilih metode yang boleh dipakai pelanggan dan tentukan metode utamanya."
+        }
+      }
+    },
+    "appearance": {
+      "title": "Tampilan",
+      "summary": "Atur tampilan halaman booking yang dilihat pelanggan. Pratinjau di samping sama dengan halaman publik.",
+      "points": {
+        "1": {
+          "term": "Foto profil, Logo, dan Foto sampul",
+          "text": "Foto profil dipotong persegi. Foto sampul dipotong rasio 3:1."
+        },
+        "2": {
+          "term": "Tema dan Warna aksen",
+          "text": "Pilih tema, lalu ubah warna aksen untuk tombol. Warna tulisan menyesuaikan kontras."
+        },
+        "3": {
+          "term": "Background",
+          "text": "Polos, Gradasi, Foto, atau Bergerak (Bentuk, Gelombang, Aurora, Partikel, dengan kecepatan Pelan atau Normal). Pengunjung punya tombol jeda untuk latar bergerak."
+        },
+        "4": {
+          "term": "Huruf, Ukuran teks, Sudut, dan Gaya tombol",
+          "text": "Pasangan huruf, ukuran Kecil, Sedang, atau Besar, bentuk sudut, serta tombol Penuh, Garis, atau Lembut."
+        },
+        "5": {
+          "term": "Urutan bagian",
+          "text": "Naikkan atau turunkan bagian di bawah profil, atau sembunyikan. Tombol pesan selalu tampil di bawah layar."
+        },
+        "6": {
+          "term": "Pertanyaan umum",
+          "text": "Tambah pertanyaan dan jawaban. Selama kosong, bagian ini tidak muncul sama sekali di halaman."
+        },
+        "7": {
+          "term": "Simpan tampilan",
+          "text": "Perubahan baru terlihat pengunjung setelah Anda menekan Simpan tampilan."
+        }
+      },
+      "note": "Paket Starter memakai tema gratis dan ada watermark Marky. Warna aksen, background, huruf, ukuran teks, sampul, dan gaya tombol ditandai Pro.",
+      "tour": {
+        "1": {
+          "title": "Tampilan",
+          "body": "Bentuk halaman booking Anda: foto, warna, huruf, dan urutan bagian."
+        },
+        "2": {
+          "title": "Editor",
+          "body": "Ubah pengaturan di sini. Bagian bertanda Pro terkunci di paket Starter."
+        },
+        "3": {
+          "title": "Pratinjau",
+          "body": "Tampilannya sama dengan halaman publik. Tekan Simpan tampilan supaya pengunjung ikut melihatnya."
+        }
+      }
+    },
+    "promo": {
+      "title": "Promosi",
+      "summary": "Banner di halaman booking dan voucher diskon untuk pelanggan.",
+      "points": {
+        "1": {
+          "term": "Banner",
+          "text": "Tampil di atas daftar layanan. Maksimal 3 banner tayang bersamaan. Buat dari template atau unggah gambar, lalu atur Mulai tayang dan Selesai."
+        },
+        "2": {
+          "term": "Tombol banner",
+          "text": "Pilih Tombol menuju: Tanpa tombol, Voucher publik, layanan, atau Tautan lain."
+        },
+        "3": {
+          "term": "Urutan tayang",
+          "text": "Naikkan atau turunkan banner untuk mengatur urutannya."
+        },
+        "4": {
+          "term": "Voucher",
+          "text": "Buat kode dengan potongan persen atau nominal. Atur Maks potongan, Min transaksi, Total kuota, tanggal, dan layanan tertentu."
+        },
+        "5": {
+          "term": "Syarat voucher",
+          "text": "Bisa dibatasi Satu kali per nomor WhatsApp dan Hanya untuk pelanggan baru."
+        },
+        "6": {
+          "term": "Publik atau rahasia",
+          "text": "Voucher publik tampil di langkah terakhir booking. Kode rahasia hanya bisa dipakai pelanggan yang mengetik kodenya, minimal 6 karakter."
+        },
+        "7": {
+          "term": "Layanan dengan DP",
+          "text": "DP dihitung dari harga setelah diskon."
+        }
+      },
+      "note": "Promosi khusus paket Pro dan Studio.",
+      "tour": {
+        "1": {
+          "title": "Promosi",
+          "body": "Pasang banner dan voucher diskon supaya pelanggan tertarik memesan."
+        },
+        "2": {
+          "title": "Banner dan Voucher",
+          "body": "Pindah antara daftar banner dan daftar voucher lewat tab ini."
+        }
+      }
+    },
+    "domain": {
+      "title": "Domain",
+      "summary": "Halaman booking Anda di alamat sendiri, misalnya booking.salonanda.id.",
+      "points": {
+        "1": {
+          "term": "Pasang domain",
+          "text": "Ketik nama domain lalu tekan Pasang."
+        },
+        "2": {
+          "term": "Dua record DNS",
+          "text": "Halaman menampilkan dua record yang harus Anda pasang di pengaturan DNS domain, lengkap dengan Tipe, Nama, dan Nilai."
+        },
+        "3": {
+          "term": "Record TXT",
+          "text": "Membuktikan domain itu milik Anda. Namanya diawali _marky."
+        },
+        "4": {
+          "term": "Periksa",
+          "text": "Tekan Periksa setelah record dipasang. Perubahan DNS bisa butuh waktu. Status berubah dari Menunggu DNS menjadi Aktif."
+        },
+        "5": {
+          "term": "Lepas domain",
+          "text": "Melepas domain dari halaman booking Anda."
+        }
+      },
+      "note": "Domain sendiri khusus paket Studio.",
+      "tour": {
+        "1": {
+          "title": "Domain",
+          "body": "Pakai alamat Anda sendiri untuk halaman booking."
+        },
+        "2": {
+          "title": "Pasang domain",
+          "body": "Ketik domain, pasang record yang ditampilkan di DNS, lalu tekan Periksa."
+        }
+      }
+    },
+    "demo": {
+      "title": "Akun demo",
+      "summary": "Satu akun contoh per jenis usaha untuk mendemokan Marky ke calon merchant, tanpa uang sungguhan.",
+      "points": {
+        "1": {
+          "term": "Buat",
+          "text": "Membuat akun demo sektor itu lengkap dengan halaman booking, layanan, dan riwayat booking contoh."
+        },
+        "2": {
+          "term": "Masuk",
+          "text": "Berpindah ke akun demo itu dan membuka dashboard-nya. Untuk kembali, keluar lalu masuk lagi ke akun utama Anda."
+        },
+        "3": {
+          "term": "Siapkan ulang",
+          "text": "Menghapus semua booking, pesanan, dan perubahan di akun demo itu, lalu mengisinya lagi dengan data contoh awal."
+        },
+        "4": {
+          "term": "Pembayaran sandbox",
+          "text": "Akun demo memakai kunci sandbox dari akun utama. Bila muncul peringatan kunci sandbox, pasang kuncinya di Pembayaran akun utama lalu tekan Siapkan ulang."
+        }
+      },
+      "note": "Halaman ini hanya tampil untuk akun pemilik demo.",
+      "tour": {
+        "1": {
+          "title": "Akun demo",
+          "body": "Buat, masuk, atau siapkan ulang akun demo per jenis usaha."
+        },
+        "2": {
+          "title": "Tujuh jenis usaha",
+          "body": "Setiap baris punya tautan halaman booking dan tombol Buat, Masuk, atau Siapkan ulang."
+        }
+      }
+    },
+    "links": {
+      "title": "Tautan dan sosmed",
+      "summary": "Satu halaman untuk bio Instagram dan TikTok: tautan penting Anda tampil di atas tombol booking.",
+      "points": {
+        "1": {
+          "term": "Tambah tautan",
+          "text": "Isi nama dan alamat tautan, misalnya portofolio, daftar harga, atau lokasi studio. Ikonnya dipilih otomatis dari alamat."
+        },
+        "2": {
+          "term": "Tampil atau sembunyi",
+          "text": "Matikan sebuah tautan untuk menyembunyikannya dari halaman tanpa menghapusnya."
+        },
+        "3": {
+          "term": "Ikon sosmed",
+          "text": "Saklar untuk menampilkan ikon Instagram, TikTok, dan WhatsApp di bawah nama usaha."
+        },
+        "4": {
+          "term": "Letak tautan",
+          "text": "Pilih tautan tampil di atas daftar layanan, di bawahnya, atau paling bawah setelah FAQ."
+        },
+        "5": {
+          "term": "Simpan",
+          "text": "Perubahan baru terlihat oleh pengunjung setelah Anda menekan Simpan."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Tautan dan sosmed",
+          "body": "Jadikan halaman booking Anda tujuan tunggal di bio Instagram dan TikTok."
+        },
+        "2": {
+          "title": "Editor tautan",
+          "body": "Tambah tautan, atur ikon sosmed, lalu tekan Simpan. Pratinjau di sebelahnya sama dengan halaman publik."
+        }
+      }
+    },
+    "ads": {
+      "title": "Iklan",
+      "summary": "Lacak iklan atau kanal mana yang menghasilkan booking, dan pasang pixel iklan.",
+      "points": {
+        "1": {
+          "term": "Tautan iklan",
+          "text": "Buat satu tautan per iklan atau kanal, misalnya bio Instagram, iklan TikTok, atau status WhatsApp. Pasang tautan itu di tempatnya."
+        },
+        "2": {
+          "term": "Tujuan dan voucher",
+          "text": "Pilih ke mana pengunjung langsung diarahkan, dan voucher yang otomatis terpasang bila ada."
+        },
+        "3": {
+          "term": "QR",
+          "text": "Setiap tautan punya kode QR yang bisa diunduh untuk materi cetak."
+        },
+        "4": {
+          "term": "Pixel",
+          "text": "Isi ID pixel Meta, TikTok, atau Google Analytics 4 di tab Pixel, lalu nyalakan platformnya satu per satu."
+        },
+        "5": {
+          "term": "Data yang dikirim",
+          "text": "Hanya jenis kejadian, nama layanan, dan nilai. Nama, nomor WhatsApp, dan catatan pelanggan tidak pernah dikirim ke platform iklan."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Iklan",
+          "body": "Tahu iklan mana yang berhasil, lalu bantu platform iklan belajar dari booking Anda."
+        },
+        "2": {
+          "title": "Tautan iklan dan Pixel",
+          "body": "Pindah antara daftar tautan iklan dan pengaturan pixel lewat tab ini."
+        }
+      }
+    },
+    "courts": {
+      "title": "Lapangan",
+      "summary": "Jadwal sewa per lapangan, plus tempat mengatur lapangan, foto, dan denah tempat Anda.",
+      "points": {
+        "1": {
+          "term": "Jadwal",
+          "text": "Tiap kolom adalah satu lapangan, tiap baris satu jam. Pindah tanggal lewat tombol di atas grid. Ketuk booking untuk melihat detail, dan pakai Booking manual untuk mencatat pesanan dari telepon."
+        },
+        "2": {
+          "term": "Arti tanda",
+          "text": "Keterangan di atas grid menjelaskan bentuk blok: Lunas, DP dibayar, Belum bayar, dan Permintaan. Jam yang sudah terisi tidak bisa dipesan lagi di lapangan itu."
+        },
+        "3": {
+          "term": "Lapangan dan denah",
+          "text": "Tab ini berisi daftar lapangan, profil, dan denah tempat. Tambah lapangan lalu isi jenis olahraga, lantai, dan fasilitasnya."
+        },
+        "4": {
+          "term": "Foto lapangan",
+          "text": "Satu lapangan maksimal 5 foto. Setiap foto wajib diberi teks alternatif, dan foto tanpa teks itu tidak tampil di halaman booking."
+        },
+        "5": {
+          "term": "Denah tempat",
+          "text": "Geser lapangan di denah supaya pelanggan melihat letaknya. Denah dan profil punya tombol Simpan masing-masing, jadi simpan keduanya bila Anda mengubah keduanya."
+        },
+        "6": {
+          "term": "Lapangan nonaktif",
+          "text": "Lapangan yang punya riwayat booking tidak dihapus, hanya dinonaktifkan. Lapangan nonaktif tidak bisa dipesan pelanggan."
+        }
+      },
+      "note": "Harga, lama main, dan jam ramai diatur di menu Layanan, pada layanan yang memakai Sewa lapangan.",
+      "tour": {
+        "1": {
+          "title": "Lapangan",
+          "body": "Lihat siapa main di lapangan mana dan jam berapa, lalu atur lapangan dan denah tempat Anda."
+        },
+        "2": {
+          "title": "Lapangan",
+          "body": "Menu ini hanya ada untuk usaha sewa lapangan. Dari sini Anda membuka jadwal harian dan mengatur lapangan."
+        },
+        "3": {
+          "title": "Dua tampilan",
+          "body": "Jadwal untuk booking harian. Lapangan dan denah untuk mengatur lapangan itu sendiri."
+        },
+        "4": {
+          "title": "Pilih tanggal",
+          "body": "Pindah hari untuk melihat jadwal sebelum dan sesudahnya."
+        },
+        "5": {
+          "title": "Grid jadwal",
+          "body": "Tiap kolom satu lapangan. Ketuk booking untuk membuka detailnya."
+        },
+        "6": {
+          "title": "Arti tanda",
+          "body": "Cocokkan bentuk blok di grid dengan keterangan ini."
+        },
+        "7": {
+          "title": "Booking manual",
+          "body": "Catat pesanan telepon atau yang datang langsung supaya jamnya tidak terpesan ganda."
+        },
+        "8": {
+          "title": "Daftar lapangan",
+          "body": "Tambah, ubah, urutkan, atau nonaktifkan lapangan dari sini."
+        },
+        "9": {
+          "title": "Profil lapangan",
+          "body": "Isi nama, olahraga, lantai, dan fasilitas. Tekan Simpan profil setelah selesai."
+        },
+        "10": {
+          "title": "Foto",
+          "body": "Unggah sampai 5 foto dan isi teks alternatifnya, kalau tidak foto tidak tampil."
+        },
+        "11": {
+          "title": "Denah tempat",
+          "body": "Geser lapangan ke posisinya, lalu tekan Simpan denah."
+        }
+      }
+    },
+    "billing": {
+      "title": "Langganan",
+      "summary": "Paket sewa sistem Marky. Terpisah dari pembayaran DP pelanggan Anda.",
+      "points": {
+        "1": {
+          "term": "Pemakaian bulan ini",
+          "text": "Jumlah transaksi dibandingkan kuota paket. Kuota dihitung ulang setiap awal bulan."
+        },
+        "2": {
+          "term": "Kuota habis",
+          "text": "Halaman booking menolak pesanan baru sampai bulan depan atau sampai paket naik."
+        },
+        "3": {
+          "term": "Paket Starter, Pro, dan Studio",
+          "text": "Kartu paket menampilkan fitur masing-masing dan menandai Paket Anda."
+        },
+        "4": {
+          "term": "Ganti paket",
+          "text": "Perubahan paket masih ditangani manual oleh tim Marky, belum lewat pembayaran di halaman ini."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Langganan",
+          "body": "Lihat pemakaian kuota dan bandingkan paket."
+        },
+        "2": {
+          "title": "Paket",
+          "body": "Bandingkan Starter, Pro, dan Studio. Paket Anda ditandai."
+        }
+      }
+    },
+    "settings": {
+      "title": "Pengaturan",
+      "summary": "Profil publik, aturan booking, kebijakan pelanggan, pengingat, dan data akun Anda.",
+      "points": {
+        "1": {
+          "term": "Profil",
+          "text": "Nama usaha, Bio, Nomor WhatsApp untuk notifikasi (tidak tampil ke publik), dan Alamat halaman booking. Mengubah alamat membuat tautan lama berhenti berfungsi."
+        },
+        "2": {
+          "term": "Booking tanpa bayar",
+          "text": "Izinkan bayar di tempat, pilih apakah booking langsung terkonfirmasi, batasi booking aktif per nomor WhatsApp, dan minta DP dari nomor yang pernah tidak datang."
+        },
+        "3": {
+          "term": "Ubah jadwal dan batal oleh pelanggan",
+          "text": "Atur boleh atau tidaknya pelanggan mengubah jadwal atau batal dari tautan pesan konfirmasi, batas jam paling lambat, dan kebijakan yang mereka lihat."
+        },
+        "4": {
+          "term": "Kontak dan media sosial",
+          "text": "Telepon, Email, Instagram, Threads, X, dan TikTok yang bisa dipakai pelanggan menghubungi Anda, serta Jam balas pesan."
+        },
+        "5": {
+          "term": "Pengingat untuk pelanggan",
+          "text": "Nyalakan WhatsApp, Email, atau Notifikasi HP, dengan pengingat H-1 sekitar pukul 08.00 dan Pagi hari jadwal. Pelanggan tetap bisa mematikannya sendiri."
+        },
+        "6": {
+          "term": "Bahasa",
+          "text": "Pilih bahasa dashboard: Bahasa Indonesia, English, 中文, atau 日本語. Halaman booking pelanggan tidak berubah."
+        },
+        "7": {
+          "term": "Akun",
+          "text": "Unduh data Anda atau Hapus akun. Penghapusan akun permanen."
+        }
+      },
+      "note": "Pengingat untuk pelanggan tersedia di paket Pro dan Studio.",
+      "tour": {
+        "1": {
+          "title": "Pengaturan",
+          "body": "Semua aturan usaha Anda ada di sini, dibagi per kartu."
+        },
+        "2": {
+          "title": "Profil",
+          "body": "Nama usaha, bio, nomor WhatsApp, dan alamat halaman booking."
+        },
+        "3": {
+          "title": "Booking tanpa bayar",
+          "body": "Atur bayar di tempat dan batas booking aktif per nomor WhatsApp."
+        },
+        "4": {
+          "title": "Ubah jadwal dan batal",
+          "body": "Tentukan apa yang boleh dilakukan pelanggan sendiri dari tautan pesanan mereka."
+        },
+        "5": {
+          "title": "Pengingat",
+          "body": "Pilih kanal pengingat yang ditawarkan ke pelanggan."
+        },
+        "6": {
+          "title": "Bahasa",
+          "body": "Pilih bahasa dashboard Anda. Tersimpan otomatis."
+        },
+        "7": {
+          "title": "Akun",
+          "body": "Unduh salinan data Anda atau hapus akun."
+        }
+      }
+    }
+  }
+}

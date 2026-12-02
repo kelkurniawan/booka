@@ -2,19 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z, type ZodError } from "zod";
 
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { courtServiceSchema, serviceSchema } from "@/lib/validations/service";
-import { isScopedMediaPath, PESAN_PATH_TIDAK_VALID } from "@/lib/media/path";
+import { dbMessageText, validationText } from "@/lib/i18n-errors";
+import { isScopedMediaPath } from "@/lib/media/path";
 import { serviceMediaSchema } from "@/lib/validations/service-media";
+
+import type { Translator } from "@/lib/i18n-errors";
 
 import { mapCourtError } from "./court-errors";
 import { createServiceRecord, updateServiceRecord } from "./save-service";
+import type { ServicesT } from "./types";
 import type { AddCourtResult, ServiceFormState } from "./service-state";
 
-function toFieldErrors(error: ZodError): ServiceFormState {
+function toFieldErrors(error: ZodError, t: ServicesT, tv: Translator): ServiceFormState {
   const fieldErrors: ServiceFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -29,10 +34,10 @@ function toFieldErrors(error: ZodError): ServiceFormState {
       key === "partyMax" ||
       key === "seatDurationMinutes"
     ) {
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= validationText(tv, issue.message);
     }
   }
-  return { status: "error", message: "Periksa kembali isian Anda", fieldErrors };
+  return { status: "error", message: t("errors.checkAgain"), fieldErrors };
 }
 
 /** Kotak "Sewa lapangan" menyala: durasi = lama main minimum, bidang restoran dikosongkan (CHECK services_court_xor_seat). */
@@ -56,11 +61,11 @@ function parseCourtForm(formData: FormData) {
   });
 }
 
-const COURT_FORM_ERROR: ServiceFormState = {
+const courtFormError = (t: ServicesT): ServiceFormState => ({
   status: "error",
-  message: "Periksa kembali isian Anda",
+  message: t("errors.checkAgain"),
   fieldErrors: {},
-};
+});
 
 function parseServiceForm(formData: FormData) {
   const rental = isRental(formData);
@@ -83,11 +88,13 @@ export async function createService(
   _prevState: ServiceFormState,
   formData: FormData,
 ): Promise<ServiceFormState> {
+  const t = await getTranslations("services");
+  const tv = await getTranslations("validation");
   const parsed = parseServiceForm(formData);
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t, tv);
   const courtParsed = isRental(formData) ? parseCourtForm(formData) : null;
   if (courtParsed && !courtParsed.success) {
-    return { ...COURT_FORM_ERROR, courtError: courtParsed.error.issues[0].message };
+    return { ...courtFormError(t), courtError: validationText(tv, courtParsed.error.issues[0].message) };
   }
 
   const supabase = await createClient();
@@ -97,7 +104,7 @@ export async function createService(
 
   if (!user) redirect(ROUTES.login);
 
-  const result = await createServiceRecord(supabase, user.id, parsed.data, courtParsed?.data ?? null);
+  const result = await createServiceRecord(supabase, user.id, parsed.data, courtParsed?.data ?? null, t);
   if (result.status === "success") {
     revalidatePath(ROUTES.services);
     revalidatePath(ROUTES.dashboard);
@@ -109,14 +116,16 @@ export async function updateService(
   _prevState: ServiceFormState,
   formData: FormData,
 ): Promise<ServiceFormState> {
+  const t = await getTranslations("services");
+  const tv = await getTranslations("validation");
   const id = formData.get("id")?.toString();
-  if (!id) return { status: "error", message: "Layanan tidak ditemukan." };
+  if (!id) return { status: "error", message: t("errors.notFound") };
 
   const parsed = parseServiceForm(formData);
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t, tv);
   const courtParsed = isRental(formData) ? parseCourtForm(formData) : null;
   if (courtParsed && !courtParsed.success) {
-    return { ...COURT_FORM_ERROR, courtError: courtParsed.error.issues[0].message };
+    return { ...courtFormError(t), courtError: validationText(tv, courtParsed.error.issues[0].message) };
   }
 
   const supabase = await createClient();
@@ -132,6 +141,7 @@ export async function updateService(
     id,
     parsed.data,
     courtParsed?.data ?? null,
+    t,
   );
   if (result.status === "success") revalidatePath(ROUTES.services);
   return result;
@@ -140,6 +150,7 @@ export async function updateService(
 export async function deleteService(
   id: string,
 ): Promise<{ ok: boolean; message?: string; paths?: string[] }> {
+  const t = await getTranslations("services");
   const supabase = await createClient();
   const {
     data: { user },
@@ -168,7 +179,7 @@ export async function deleteService(
     .eq("merchant_id", user.id);
 
   if (error) {
-    return { ok: false, message: "Gagal menghapus layanan. Coba lagi." };
+    return { ok: false, message: t("errors.deleteFailed") };
   }
 
   revalidatePath(ROUTES.services);
@@ -181,6 +192,7 @@ export async function toggleServiceActive(
   id: string,
   isActive: boolean,
 ): Promise<{ ok: boolean; message?: string }> {
+  const t = await getTranslations("services");
   const supabase = await createClient();
   const {
     data: { user },
@@ -195,7 +207,7 @@ export async function toggleServiceActive(
     .eq("merchant_id", user.id);
 
   if (error) {
-    return { ok: false, message: "Gagal mengubah status layanan. Coba lagi." };
+    return { ok: false, message: t("errors.toggleFailed") };
   }
 
   revalidatePath(ROUTES.services);
@@ -219,6 +231,8 @@ export type ServiceMediaActionResult = {
 export async function attachServiceMedia(
   formData: FormData,
 ): Promise<ServiceMediaActionResult> {
+  const t = await getTranslations("services");
+  const tv = await getTranslations("validation");
   const path = String(formData.get("path") ?? "");
   const posterPath = String(formData.get("poster_path") ?? "");
   const berkas = [path, posterPath].filter((p) => p !== "");
@@ -237,7 +251,7 @@ export async function attachServiceMedia(
   if (!parsed.success) {
     return {
       status: "error",
-      message: parsed.error.issues[0].message,
+      message: validationText(tv, parsed.error.issues[0].message),
       paths: berkas,
     };
   }
@@ -258,7 +272,7 @@ export async function attachServiceMedia(
       !isScopedMediaPath(parsed.data.poster_path, user.id));
 
   if (pathTidakValid) {
-    return { status: "error", message: PESAN_PATH_TIDAK_VALID, paths: berkas };
+    return { status: "error", message: tv("media.pathInvalid"), paths: berkas };
   }
 
   const { error } = await supabase
@@ -266,15 +280,14 @@ export async function attachServiceMedia(
     .insert({ merchant_id: user.id, ...parsed.data });
 
   if (error) {
-    // Trigger service_media_enforce_limit melempar P0001 dengan pesan yang
-    // sudah berbahasa Indonesia dan sudah menyebut sebabnya -- diteruskan apa
-    // adanya ketimbang ditulis ulang dan berisiko berbeda.
+    // Trigger service_media_enforce_limit melempar P0001 dengan pesan Indonesia; yang dikenal
+    // diterjemahkan lewat katalog `errors.db`, teks lain tidak pernah diteruskan.
     return {
       status: "error",
       message:
         error.code === "P0001"
-          ? error.message
-          : "Media gagal disimpan. Coba lagi sebentar lagi.",
+          ? dbMessageText(await getTranslations("errors"), error.message)
+          : t("errors.mediaSaveFailed"),
       paths: berkas,
     };
   }
@@ -287,8 +300,9 @@ export async function attachServiceMedia(
 export async function detachServiceMedia(
   formData: FormData,
 ): Promise<ServiceMediaActionResult> {
+  const t = await getTranslations("services");
   const id = String(formData.get("id") ?? "");
-  if (!id) return { status: "error", message: "Media tidak ditemukan.", paths: [] };
+  if (!id) return { status: "error", message: t("errors.mediaNotFound"), paths: [] };
 
   const supabase = await createClient();
   const {
@@ -307,7 +321,7 @@ export async function detachServiceMedia(
     .select("path, poster_path");
 
   if (error) {
-    return { status: "error", message: "Media gagal dihapus.", paths: [] };
+    return { status: "error", message: t("errors.mediaDeleteFailed"), paths: [] };
   }
 
   const terhapus = (data ?? []).flatMap((baris) =>
@@ -319,11 +333,13 @@ export async function detachServiceMedia(
   return { status: "success", paths: terhapus };
 }
 
-const courtNameSchema = z.string().trim().min(1, "Nama lapangan wajib diisi").max(40, "Nama lapangan maksimal 40 karakter");
+const courtNameSchema = (t: ServicesT) =>
+  z.string().trim().min(1, t("errors.courtNameRequired")).max(40, t("errors.courtNameMax"));
 
 /** "Tambah lapangan" inline di form layanan; manajer lengkap ada di Task 9. */
 export async function addCourt(name: string): Promise<AddCourtResult> {
-  const parsed = courtNameSchema.safeParse(name);
+  const t = await getTranslations("services");
+  const parsed = courtNameSchema(t).safeParse(name);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
 
   const supabase = await createClient();
@@ -339,8 +355,8 @@ export async function addCourt(name: string): Promise<AddCourtResult> {
     .select("id, name")
     .single();
 
-  if (error || !data) return { status: "error", message: mapCourtError(error?.code) };
+  if (error || !data) return { status: "error", message: mapCourtError(error?.code, t) };
 
   revalidatePath(ROUTES.services);
-  return { status: "success", court: { id: data.id, name: data.name, note: "Indoor" } };
+  return { status: "success", court: { id: data.id, name: data.name, note: t("env.INDOOR") } };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,14 +19,15 @@ import {
 import type { PaymentProvider } from "@/types/database";
 
 import { savePaymentMethods } from "./actions";
-import { PROVIDER_META } from "./payment-state";
+import { methodKey, PROVIDER_META } from "./payment-state";
 
-const GROUP_TITLE: Record<MethodGroup, string> = {
-  QRIS: "QRIS",
-  VA: "Transfer virtual account",
-  EWALLET: "Dompet digital",
-  HOSTED: "Dibayar di halaman gateway",
-};
+// Kunci katalog `payments.methods.group*` per kelompok metode.
+const GROUP_KEY = {
+  QRIS: "groupQris",
+  VA: "groupVa",
+  EWALLET: "groupEwallet",
+  HOSTED: "groupHosted",
+} as const satisfies Record<MethodGroup, string>;
 const GROUPS: MethodGroup[] = ["QRIS", "VA", "EWALLET", "HOSTED"];
 
 export type MethodLimitRow = { method: string; min_amount: number; max_amount: number };
@@ -45,6 +47,8 @@ export function PaymentMethodsCard({
   /** Batas nominal provider aktif, dari payment_method_limits (dimuat server). */
   limits: MethodLimitRow[];
 }) {
+  const t = useTranslations("payments.methods");
+  const tc = useTranslations("common");
   const [enabled, setEnabled] = useState<Set<string>>(
     // Metode bertanda gateway mulai mati; menyalakannya = nyalakan ulang eksplisit.
     new Set(initialMethods.filter((m) => !unavailable.includes(m))),
@@ -57,13 +61,10 @@ export function PaymentMethodsCard({
     return (
       <Card data-tour="payment-methods">
         <CardHeader>
-          <CardTitle>Metode pembayaran</CardTitle>
-          <CardDescription>
-            Hubungkan Midtrans atau Xendit di atas dulu. Setelah itu Anda bisa memilih metode yang
-            bisa dipakai pelanggan.
-          </CardDescription>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription>{t("needGateway")}</CardDescription>
           <Button asChild variant="outline" className="mt-2 w-fit">
-            <a href="#payment-providers">Hubungkan gateway</a>
+            <a href="#payment-providers">{t("connectGateway")}</a>
           </Button>
         </CardHeader>
       </Card>
@@ -79,7 +80,9 @@ export function PaymentMethodsCard({
   const ordered = effectiveDefault
     ? [effectiveDefault as PaymentMethod, ...active.filter((m) => m !== effectiveDefault)]
     : active;
-  const preview = ordered.map((m) => METHOD_INFO[m].label).join(", ");
+  // Label metode dibaca dari katalog; METHOD_INFO tetap sumber untuk halaman pelanggan (Indonesia).
+  const label = (m: string) => t(methodKey(m) as never);
+  const preview = ordered.map(label).join(t("listSeparator"));
 
   function toggle(method: string, on: boolean) {
     if (unavailable.includes(method)) {
@@ -103,24 +106,21 @@ export function PaymentMethodsCard({
       const result = await savePaymentMethods({ methods: active, defaultMethod: effectiveDefault,
         reenabled: active.filter((m) => reenabled.has(m)),
       });
-      if (result.ok) toast.success("Metode pembayaran disimpan.");
-      else toast.error(result.message ?? "Gagal menyimpan. Coba lagi.");
+      if (result.ok) toast.success(t("saved"));
+      else toast.error(result.message ?? tc("errors.saveFailed"));
     });
   }
 
   return (
     <Card data-tour="payment-methods">
       <CardHeader>
-        <CardTitle>Metode yang bisa dipilih pelanggan</CardTitle>
-        <CardDescription>
-          Matikan metode yang tidak ingin Anda terima. Biaya tiap transaksi dipotong gateway sesuai
-          kontrak Anda. Gateway terhubung: {gateway}.
-        </CardDescription>
+        <CardTitle>{t("chooseTitle")}</CardTitle>
+        <CardDescription>{t("chooseDescription", { gateway })}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {GROUPS.map((group) => (
           <section key={group} className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium">{GROUP_TITLE[group]}</h3>
+            <h3 className="text-sm font-medium">{t(GROUP_KEY[group])}</h3>
             <ul className="divide-y rounded-lg border">
               {PAYMENT_METHODS.filter((m) => METHOD_INFO[m].group === group).map((m) => {
                 const info = METHOD_INFO[m];
@@ -128,23 +128,26 @@ export function PaymentMethodsCard({
                 const flagged = !unsupported && unavailable.includes(m);
                 const limit = limits.find((l) => l.method === m);
                 const note = unsupported
-                  ? `Tidak tersedia di ${gateway}`
+                  ? t("unsupported", { gateway })
                   : flagged
-                    ? "Belum aktif di akun gateway Anda. Aktifkan di dashboard gateway lalu nyalakan lagi."
+                    ? t("flagged")
                     : limit
-                      ? `${formatRupiah(limit.min_amount)} sampai ${formatRupiah(limit.max_amount)}`
+                      ? t("limitRange", { min: formatRupiah(limit.min_amount), max: formatRupiah(limit.max_amount) })
                       : null;
                 return (
                   <li key={m} className="flex items-center justify-between gap-4 p-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">{info.label}</p>
+                      <p className="text-sm font-medium">{label(m)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {info.inline ? "Dibayar di halaman Marky" : "Dibayar di halaman gateway"}
-                        {note ? `. ${note}` : ""}
+                        {note
+                          ? t("noteJoin", { base: info.inline ? t("paidOnMarky") : t("paidOnGateway"), note })
+                          : info.inline
+                            ? t("paidOnMarky")
+                            : t("paidOnGateway")}
                       </p>
                     </div>
                     <Switch
-                      aria-label={info.label}
+                      aria-label={label(m)}
                       checked={!unsupported && enabled.has(m)}
                       disabled={unsupported || pending}
                       onCheckedChange={(on) => toggle(m, on)}
@@ -158,10 +161,10 @@ export function PaymentMethodsCard({
 
         <div className="flex flex-col gap-2">
           <label htmlFor="default-method" className="text-sm font-medium">
-            Metode utama
+            {t("defaultLabel")}
           </label>
           <p className="text-xs text-muted-foreground">
-            Bila diisi, pelanggan langsung melihat metode ini dan tetap bisa memilih yang lain.
+            {t("defaultHint")}
           </p>
           <select
             id="default-method"
@@ -170,29 +173,27 @@ export function PaymentMethodsCard({
             disabled={pending}
             onChange={(e) => setDefaultMethod(e.target.value || null)}
           >
-            <option value="">Tanpa metode utama</option>
+            <option value="">{t("noDefault")}</option>
             {active.map((m) => (
               <option key={m} value={m}>
-                {METHOD_INFO[m].label}
+                {label(m)}
               </option>
             ))}
           </select>
         </div>
 
         <div className="rounded-lg bg-muted p-3 text-sm">
-          <p className="text-xs text-muted-foreground">Yang dilihat pelanggan</p>
-          <p>{preview || "Belum ada metode aktif"}</p>
+          <p className="text-xs text-muted-foreground">{t("previewLabel")}</p>
+          <p>{preview || t("previewEmpty")}</p>
         </div>
       </CardContent>
       <CardFooter className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          {active.length === 0
-            ? "Nyalakan minimal satu metode supaya pelanggan bisa membayar."
-            : `${active.length} metode aktif`}
+          {active.length === 0 ? t("needOne") : t("activeCount", { count: active.length })}
         </p>
         <Button onClick={save} disabled={pending || active.length === 0}>
           {pending ? <Spinner /> : null}
-          Simpan
+          {tc("actions.save")}
         </Button>
       </CardFooter>
     </Card>

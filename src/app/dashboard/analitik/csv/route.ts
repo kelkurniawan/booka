@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { NextResponse } from "next/server";
 
 import { DAY_LONG } from "@/lib/analytics/view";
@@ -6,6 +7,7 @@ import * as load from "@/lib/analytics/load";
 import { parseAnalyticsParams, type AnalyticsParams } from "@/lib/analytics/params";
 import type { summarizeFunnel } from "@/lib/analytics/funnel";
 import type { Channels, Loss, Notifications, Orders, Overview, Resources, Revenue, Section, Timing } from "@/lib/analytics/types";
+import { errorText } from "@/lib/i18n-errors";
 import { createClient } from "@/lib/supabase/server";
 
 type Funnel = ReturnType<typeof summarizeFunnel>;
@@ -61,33 +63,33 @@ function build(r: Results): CsvSection[] {
     return { title, rows: sec.ok ? f(sec.data) : FAILED };
   };
   return [
-    S("Ringkasan periode ini", "overview", (d) => entries(d.current)),
-    S("Ringkasan periode sebelumnya", "overview", (d) => entries(d.previous)),
-    S("Pendapatan per ember waktu", "revenue", (d) => [
+    S("Ringkasan periode ini", "overview", (d) => entries(d.current)), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Ringkasan periode sebelumnya", "overview", (d) => entries(d.previous)), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Pendapatan per ember waktu", "revenue", (d) => [ // i18n-ignore: judul berkas unduhan tetap Indonesia
       ["Mulai", "Online", "DP", "Di tempat", "Pesanan meja", "Periode sebelumnya"],
       ...d.buckets.map((b) => [b.start, b.online, b.deposit, b.on_site, b.orders, b.previous]),
     ]),
-    S("Metode bayar dan piutang", "revenue", (d) => [...entries(d.methods), ["owed", d.owed], ["owed_count", d.owed_count], ["dp_held", d.dp_held]]),
-    S("Alasan batal", "loss", (d) => [["Kategori", "Jumlah"], ...d.cancels.map((c) => [c.category, c.n])]),
-    S("No-show per hari dalam minggu", "loss", (d) => [["Hari", "Ditandai", "No-show"], ...d.no_show_by_dow.map((x) => [DAY_LONG[x.dow - 1], x.marked, x.no_show])]),
-    S("Jam ramai", "timing", (d) => [["Hari", "Jam", "Jumlah"], ...d.heat.map((x) => [DAY_LONG[x.dow - 1], x.hour, x.n])]),
-    S("Selang pesan ke jadwal", "timing", (d) => [["Selang", "Jumlah"], ...d.lead.map((x) => [x.bucket, x.n])]),
-    S("Pelanggan baru dan kembali", "timing", (d) => [["Mulai", "Baru", "Kembali"], ...d.customers.map((x) => [x.start, x.new, x.returning])]),
-    S("Layanan", "resources", (d) => [["Layanan", "Pendapatan", "Terkonfirmasi"], ...d.services.map((x) => [x.name, x.revenue, x.confirmed])]),
-    S("Keterisian staf", "resources", (d) => [["Staf", "Menit terisi", "Menit tersedia"], ...(d.staff ?? []).map(usage)]),
-    S("Keterisian lapangan", "resources", (d) => [["Lapangan", "Menit terisi", "Menit tersedia"], ...(d.courts ?? []).map(usage)]),
-    S("Keterisian meja", "resources", (d) => [["Meja", "Menit terisi", "Menit tersedia"], ...(d.tables ?? []).map(usage)]),
-    S("Pendapatan per kanal", "channels", (d) => [["Kanal", "Pendapatan"], ...d.revenue_by_channel.map((x) => [x.channel, x.revenue])]),
-    S("Klik tautan", "channels", (d) => [["Tautan", "Klik"], ...d.links.map((x) => [x.label, x.clicks])]),
-    S("Voucher", "channels", (d) => [
+    S("Metode bayar dan piutang", "revenue", (d) => [...entries(d.methods), ["owed", d.owed], ["owed_count", d.owed_count], ["dp_held", d.dp_held]]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Alasan batal", "loss", (d) => [["Kategori", "Jumlah"], ...d.cancels.map((c) => [c.category, c.n])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("No-show per hari dalam minggu", "loss", (d) => [["Hari", "Ditandai", "No-show"], ...d.no_show_by_dow.map((x) => [DAY_LONG[x.dow - 1], x.marked, x.no_show])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Jam ramai", "timing", (d) => [["Hari", "Jam", "Jumlah"], ...d.heat.map((x) => [DAY_LONG[x.dow - 1], x.hour, x.n])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Selang pesan ke jadwal", "timing", (d) => [["Selang", "Jumlah"], ...d.lead.map((x) => [x.bucket, x.n])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Pelanggan baru dan kembali", "timing", (d) => [["Mulai", "Baru", "Kembali"], ...d.customers.map((x) => [x.start, x.new, x.returning])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Layanan", "resources", (d) => [["Layanan", "Pendapatan", "Terkonfirmasi"], ...d.services.map((x) => [x.name, x.revenue, x.confirmed])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Keterisian staf", "resources", (d) => [["Staf", "Menit terisi", "Menit tersedia"], ...(d.staff ?? []).map(usage)]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Keterisian lapangan", "resources", (d) => [["Lapangan", "Menit terisi", "Menit tersedia"], ...(d.courts ?? []).map(usage)]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Keterisian meja", "resources", (d) => [["Meja", "Menit terisi", "Menit tersedia"], ...(d.tables ?? []).map(usage)]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Pendapatan per kanal", "channels", (d) => [["Kanal", "Pendapatan"], ...d.revenue_by_channel.map((x) => [x.channel, x.revenue])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Klik tautan", "channels", (d) => [["Tautan", "Klik"], ...d.links.map((x) => [x.label, x.clicks])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Voucher", "channels", (d) => [ // i18n-ignore: judul berkas unduhan tetap Indonesia
       ["Kode", "Dipakai", "Diskon", "Pendapatan", "Pelanggan baru"],
       ...d.vouchers.map((x) => [x.code, x.used, x.discount, x.revenue, x.new_customers]),
     ]),
-    S("Pesanan meja", "orders", (d) =>
+    S("Pesanan meja", "orders", (d) => // i18n-ignore: judul berkas unduhan tetap Indonesia
       d ? [...entries({ revenue: d.revenue, count: d.count, tax: d.tax }), ["Item", "Jumlah"], ...d.top_items.map((x) => [x.name, x.qty])] : [],
     ),
-    S("Notifikasi", "notifications", (d) => [["Kanal", "Terkirim", "Gagal"], ...d.map((x) => [x.channel, x.sent, x.failed])]),
-    S("Funnel per kanal", "funnel", (d) => [
+    S("Notifikasi", "notifications", (d) => [["Kanal", "Terkirim", "Gagal"], ...d.map((x) => [x.channel, x.sent, x.failed])]), // i18n-ignore: judul berkas unduhan tetap Indonesia
+    S("Funnel per kanal", "funnel", (d) => [ // i18n-ignore: judul berkas unduhan tetap Indonesia
       ["Kanal", "Kunjungan", "Booking dibuat", "Dibayar", "Konversi", "Pendapatan"],
       ...d.channels.map((x) => [x.channel, x.views, x.booked, x.paid, x.conversion, x.revenue]),
     ]),
@@ -139,7 +141,7 @@ export async function handleAnalyticsCsv(
 
 export async function GET(req: Request) {
   const supabase = await createClient();
-  return handleAnalyticsCsv(Object.fromEntries(new URL(req.url).searchParams), {
+  const res = await handleAnalyticsCsv(Object.fromEntries(new URL(req.url).searchParams), {
     getUser: async () => (await supabase.auth.getUser()).data.user,
     getTier: async (id) => {
       const { data, error } = await supabase.from("merchants").select("subscription_tier").eq("id", id).maybeSingle();
@@ -152,4 +154,8 @@ export async function GET(req: Request) {
     loaders: (p) => bindLoaders(supabase, p),
     now: new Date(),
   });
+  if (res.ok) return res;
+  // Badan galat tampil langsung ke merchant: pesannya diterjemahkan dari kode `error`.
+  const { error } = (await res.json()) as { error: string };
+  return json(res.status, error, errorText(await getTranslations("errors"), error, "ANALYTICS_LOAD_FAILED"));
 }

@@ -136,6 +136,17 @@
   html {
     @apply font-sans;
   }
+  /* Dashboard Mandarin dan Jepang: font sistem CJK setelah Geist. Huruf Han berbeda bentuk antara
+     kedua bahasa, jadi masing-masing mendahulukan fontnya sendiri. Hanya elemen yang membawa
+     atribut lang (html dan pembungkus layout dashboard/onboarding), anaknya mewarisi; font tema
+     halaman booking dan pratinjaunya tetap menang karena BookingPageShell memasang font-family
+     sendiri. */
+  [lang="zh-CN"] {
+    font-family: var(--font-sans), "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  }
+  [lang="ja"] {
+    font-family: var(--font-sans), "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
 }
 
 /* Animasi "reveal" untuk kartu/baris yang baru selesai dimuat -- lihat

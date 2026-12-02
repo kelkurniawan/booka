@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -8,7 +9,7 @@ import { toast } from "sonner";
 import type { GuideActionResult } from "@/app/dashboard/guide-actions";
 import { useGuide } from "@/components/guide/guide-provider";
 import { Button } from "@/components/ui/button";
-import { CHECKLIST_COPY } from "@/lib/guide/content";
+import { checklistCopy } from "@/lib/guide/content";
 import type { ChecklistItem } from "@/lib/guide/guide";
 import type { ManualStepKey } from "@/types/database";
 
@@ -26,6 +27,10 @@ export function GettingStarted({
   // Menerima nilai (bukan closure) supaya server action bisa dioper langsung dari Server Component.
   onDismiss: (dismissed: boolean) => Promise<GuideActionResult>;
 }) {
+  const t = useTranslations("today.gettingStarted");
+  const tt = useTranslations("today");
+  const tc = useTranslations("common");
+  const tg = useTranslations("guide");
   const guide = useGuide();
   const [pending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
@@ -42,9 +47,9 @@ export function GettingStarted({
       try {
         const result = await action();
         if (!result.ok)
-          setError(result.message ?? "Gagal menyimpan. Coba lagi.");
+          setError(result.message ?? tc("errors.saveFailed"));
       } catch {
-        setError("Gagal menyimpan. Coba lagi.");
+        setError(tc("errors.saveFailed"));
       }
     });
   }
@@ -54,9 +59,9 @@ export function GettingStarted({
       await navigator.clipboard.writeText(
         `${window.location.origin}${pagePath}`,
       );
-      toast.success("Tautan disalin");
+      toast.success(tt("linkCopied"));
     } catch {
-      toast("Gagal menyalin tautan.");
+      toast(tt("linkCopyFailed"));
       return;
     }
     run(() => onMarkStep("SHARE"));
@@ -69,7 +74,7 @@ export function GettingStarted({
       disabled={pending}
       onClick={() => run(() => onDismiss(true))}
     >
-      Sembunyikan
+      {t("hide")}
     </Button>
   );
 
@@ -86,9 +91,9 @@ export function GettingStarted({
         className="focus-visible:ring-ring flex min-h-11 w-full items-center justify-between gap-3 rounded-xl p-4 text-left focus-visible:ring-2 md:hidden"
       >
         <span>
-          <span className="block font-semibold">Panduan memulai</span>
+          <span className="block font-semibold">{t("shortTitle")}</span>
           <span className="text-muted-foreground block text-sm">
-            {doneCount} dari {TOTAL} selesai
+            {t("progress", { done: doneCount, total: TOTAL })}
           </span>
         </span>
         <ChevronDown
@@ -101,10 +106,10 @@ export function GettingStarted({
         <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 md:pt-4">
           <div>
             <h2 id="getting-started-title" className="font-semibold">
-              Panduan memulai Marky
+              {t("title")}
             </h2>
             <p className="text-muted-foreground text-sm">
-              {doneCount} dari {TOTAL} selesai. Bisa dicicil.
+              {t("progressHint", { done: doneCount, total: TOTAL })}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -114,7 +119,7 @@ export function GettingStarted({
                 className="min-h-11"
                 onClick={() => guide.startTour("today")}
               >
-                Tur dashboard
+                {t("tour")}
               </Button>
             ) : null}
             {dismissButton}
@@ -123,7 +128,7 @@ export function GettingStarted({
 
         <div
           role="progressbar"
-          aria-label="Kemajuan panduan memulai"
+          aria-label={t("progressLabel")}
           aria-valuemin={0}
           aria-valuemax={TOTAL}
           aria-valuenow={doneCount}
@@ -138,14 +143,14 @@ export function GettingStarted({
         {allDone ? (
           <div className="space-y-3 p-4">
             <p className="text-sm">
-              Semua langkah selesai. Halaman Anda siap menerima booking.
+              {t("allDone")}
             </p>
             {dismissButton}
           </div>
         ) : (
           <ol className="p-2">
             {items.map((item, index) => {
-              const copy = CHECKLIST_COPY[item.key];
+              const copy = checklistCopy(item.key, tg);
               const open = openKey === item.key;
               return (
                 <li key={item.key}>
@@ -162,7 +167,7 @@ export function GettingStarted({
                       {item.done ? (
                         <>
                           <Check aria-hidden="true" className="size-3.5" />
-                          <span className="sr-only">Selesai:</span>
+                          <span className="sr-only">{t("doneSr")}</span>
                         </>
                       ) : (
                         index + 1
@@ -175,7 +180,7 @@ export function GettingStarted({
                     </span>
                     {item.done ? (
                       <span className="text-muted-foreground text-sm">
-                        Selesai
+                        {t("done")}
                       </span>
                     ) : null}
                   </button>
@@ -231,7 +236,7 @@ export function GettingStarted({
                               run(() => onMarkStep(item.key as ManualStepKey))
                             }
                           >
-                            Tandai selesai
+                            {t("markDone")}
                           </Button>
                         ) : null}
                       </div>

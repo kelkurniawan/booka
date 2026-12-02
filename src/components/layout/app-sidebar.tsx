@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
@@ -48,47 +49,47 @@ import { NavUser } from "./nav-user";
 
 const NAV_GROUPS = [
   {
-    label: null,
+    key: "main",
     items: [
-      { title: "Hari ini", href: ROUTES.dashboard, icon: Sun, exact: true, tour: "nav-today" },
-      { title: "Booking", href: ROUTES.bookings, icon: LayoutList, badge: true, tour: "nav-bookings" },
-      { title: "Jadwal", href: ROUTES.schedule, icon: CalendarRange, tour: "nav-schedule" },
-      { title: "Analitik", href: ROUTES.analytics, icon: BarChart3 },
+      { title: "today", href: ROUTES.dashboard, icon: Sun, exact: true, tour: "nav-today" },
+      { title: "bookings", href: ROUTES.bookings, icon: LayoutList, badge: true, tour: "nav-bookings" },
+      { title: "schedule", href: ROUTES.schedule, icon: CalendarRange, tour: "nav-schedule" },
+      { title: "analytics", href: ROUTES.analytics, icon: BarChart3 },
     ],
   },
   {
-    label: "Atur usaha",
+    key: "setup",
     items: [
-      { title: "Layanan", href: ROUTES.services, icon: Sparkles },
-      { title: "Jam buka", href: ROUTES.availability, icon: CalendarClock },
-      { title: "Denah meja", href: ROUTES.floorPlan, icon: LayoutGrid },
-      { title: "Pesanan meja", href: ROUTES.tableOrders, icon: UtensilsCrossed },
-      { title: "Staf", href: ROUTES.staff, icon: Users },
-      { title: "Pembayaran", href: ROUTES.payments, icon: Wallet },
+      { title: "services", href: ROUTES.services, icon: Sparkles },
+      { title: "hours", href: ROUTES.availability, icon: CalendarClock },
+      { title: "floorPlan", href: ROUTES.floorPlan, icon: LayoutGrid },
+      { title: "tableOrders", href: ROUTES.tableOrders, icon: UtensilsCrossed },
+      { title: "staff", href: ROUTES.staff, icon: Users },
+      { title: "payments", href: ROUTES.payments, icon: Wallet },
     ],
   },
   {
-    label: "Halaman booking",
+    key: "page",
     items: [
-      { title: "Tampilan", href: ROUTES.appearance, icon: Palette },
-      { title: "Tautan dan sosmed", href: ROUTES.links, icon: Link2 },
-      { title: "Promosi", href: ROUTES.promoBanners, icon: Megaphone },
-      { title: "Iklan", href: ROUTES.ads, icon: Target },
-      { title: "Domain", href: ROUTES.domain, icon: Globe },
+      { title: "appearance", href: ROUTES.appearance, icon: Palette },
+      { title: "links", href: ROUTES.links, icon: Link2 },
+      { title: "promo", href: ROUTES.promoBanners, icon: Megaphone },
+      { title: "ads", href: ROUTES.ads, icon: Target },
+      { title: "domain", href: ROUTES.domain, icon: Globe },
     ],
   },
   {
-    label: "Akun",
+    key: "account",
     items: [
-      { title: "Langganan", href: ROUTES.billing, icon: CreditCard },
-      { title: "Pengaturan", href: ROUTES.settings, icon: Settings },
+      { title: "billing", href: ROUTES.billing, icon: CreditCard },
+      { title: "settings", href: ROUTES.settings, icon: Settings },
     ],
   },
 ] as const;
 
-const COURT_NAV_ITEM = { title: "Lapangan", href: ROUTES.courts, icon: LandPlot, tour: "nav-courts" } as const;
+const COURT_NAV_ITEM = { title: "courts", href: ROUTES.courts, icon: LandPlot, tour: "nav-courts" } as const;
 
-const DEMO_NAV_ITEM = { title: "Akun demo", href: ROUTES.demoAccounts, icon: MonitorPlay } as const;
+const DEMO_NAV_ITEM = { title: "demo", href: ROUTES.demoAccounts, icon: MonitorPlay } as const;
 
 const TIER_LABEL: Record<SubscriptionTier, string> = {
   STARTER: "Starter",
@@ -115,6 +116,8 @@ export function AppSidebar({
     tier: SubscriptionTier;
   };
 }) {
+  const t = useTranslations("shell.nav");
+  const ts = useTranslations("shell.starterCard");
   const pathname = usePathname();
 
   return (
@@ -128,7 +131,7 @@ export function AppSidebar({
                   <MarkyMark className="size-5" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-semibold">Marky</span>
+                  <span className="truncate font-semibold">Marky</span> {/* i18n-ignore */}
                   <span className="text-muted-foreground truncate text-xs">
                     {TIER_LABEL[merchant.tier]}
                   </span>
@@ -141,13 +144,13 @@ export function AppSidebar({
 
       <SidebarContent>
         {NAV_GROUPS.map((group) => (
-          <SidebarGroup key={group.label ?? "utama"}>
-            {group.label ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
+          <SidebarGroup key={group.key}>
+            {group.key !== "main" ? <SidebarGroupLabel>{t(`groups.${group.key}`)}</SidebarGroupLabel> : null}
             <SidebarGroupContent>
               <SidebarMenu>
-                {(group.label === null && showCourts
+                {(group.key === "main" && showCourts
                   ? [...group.items.slice(0, 3), COURT_NAV_ITEM, ...group.items.slice(3)]
-                  : group.label === "Akun" && showDemoAccounts
+                  : group.key === "account" && showDemoAccounts
                     ? [...group.items, DEMO_NAV_ITEM]
                     : group.items
                 ).map((item) => {
@@ -160,13 +163,13 @@ export function AppSidebar({
                     <SidebarMenuButton
                       asChild
                       isActive={active}
-                      tooltip={item.title}
+                      tooltip={t(item.title)}
                       data-tour={"tour" in item ? item.tour : undefined}
                       className="max-md:h-11"
                     >
                       <Link href={item.href}>
                         <item.icon />
-                        <span>{item.title}</span>
+                        <span>{t(item.title)}</span>
                       </Link>
                     </SidebarMenuButton>
                     {"badge" in item ? (
@@ -184,7 +187,7 @@ export function AppSidebar({
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Lihat halaman booking" data-tour="page-link">
+                <SidebarMenuButton asChild tooltip={t("viewPage")} data-tour="page-link">
                   <a
                     href={ROUTES.merchantPage(merchant.username)}
                     target="_blank"
@@ -208,10 +211,10 @@ export function AppSidebar({
               className="bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent/80 flex flex-col gap-1 rounded-lg p-3 text-xs transition-colors"
             >
               <Badge variant="secondary" className="w-fit">
-                Paket Starter
+                {ts("badge")}
               </Badge>
               <span className="text-muted-foreground">
-                Batas 10 transaksi/bulan dan 1 layanan. Upgrade untuk membuka semuanya.
+                {ts("text")}
               </span>
             </Link>
           </div>

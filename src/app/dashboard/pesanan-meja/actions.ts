@@ -1,8 +1,10 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 
 import { requireMerchant } from "@/lib/auth/session";
+import { errorText, validationText } from "@/lib/i18n-errors";
 import { isScopedMediaPath } from "@/lib/media/path";
 import { mapOrderError } from "@/lib/orders/errors";
 import { expireOrderCheckouts } from "@/lib/orders/expire-checkouts";
@@ -24,21 +26,32 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 type DbError = { code?: string; message: string } | null;
 
 /** Satu pemetaan untuk semua aksi halaman ini; teks Postgres hanya masuk log. */
-function done(error: DbError, merchantId: string, context: string): ActionResult {
+async function done(error: DbError, merchantId: string, context: string): Promise<ActionResult> {
   if (!error) {
     revalidatePath(ROUTES.tableOrders);
     return { ok: true };
   }
-  if (error.code?.startsWith("BK") || error.code === "55P03") return { ok: false, error: mapOrderError(error.code).message };
+  if (error.code?.startsWith("BK") || error.code === "55P03") return { ok: false, error: await orderErrorText(error.code) };
   if (error.code === "23514" || error.code === "22P02" || error.code === "23503") {
-    return { ok: false, error: "Data tidak valid. Periksa isian lalu coba lagi." };
+    return { ok: false, error: (await getTranslations("tableOrders.actions"))("invalidData") };
   }
   console.error(`[pesanan-meja] ${context} gagal`, { merchantId, error });
-  return { ok: false, error: mapOrderError(undefined).message };
+  return { ok: false, error: await orderErrorText(undefined) };
+}
+
+/** Kode stabil dari mapOrderError menjadi teks katalog `errors`; kode tak dikenal jadi ORDER_FAILED. */
+async function orderErrorText(code: string | undefined): Promise<string> {
+  return errorText(await getTranslations("errors"), mapOrderError(code).code, "ORDER_FAILED");
+}
+
+async function zodText(error: { issues: { message: string }[] }): Promise<string> {
+  return validationText(await getTranslations("validation"), error.issues[0].message);
 }
 
 const invalid = (message: string): ActionResult => ({ ok: false, error: message });
-const NOT_FOUND = "Data tidak ditemukan. Muat ulang halaman.";
+async function notFound(): Promise<ActionResult> {
+  return invalid((await getTranslations("tableOrders.actions"))("notFound"));
+}
 
 async function session() {
   const { user } = await requireMerchant();
@@ -47,7 +60,7 @@ async function session() {
 
 export async function saveOrderingSettings(input: OrderingSettingsInput): Promise<ActionResult> {
   const parsed = orderingSettingsSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error.issues[0].message);
+  if (!parsed.success) return invalid(await zodText(parsed.error));
   const v = parsed.data;
   const { merchantId, supabase } = await session();
   const { data, error } = await supabase
@@ -63,13 +76,13 @@ export async function saveOrderingSettings(input: OrderingSettingsInput): Promis
     })
     .eq("merchant_id", merchantId)
     .select("merchant_id");
-  if (!error && !data?.length) return invalid(NOT_FOUND);
+  if (!error && !data?.length) return notFound();
   return done(error, merchantId, "simpan pengaturan");
 }
 
 export async function saveInvoiceSettings(input: InvoiceSettingsInput): Promise<ActionResult> {
   const parsed = invoiceSettingsSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error.issues[0].message);
+  if (!parsed.success) return invalid(await zodText(parsed.error));
   const v = parsed.data;
   const { merchantId, supabase } = await session();
   const row = {
@@ -94,7 +107,7 @@ export async function saveInvoiceSettings(input: InvoiceSettingsInput): Promise<
 
 export async function saveCategory(input: { id?: string; name: string }): Promise<ActionResult> {
   const parsed = menuCategorySchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error.issues[0].message);
+  if (!parsed.success) return invalid(await zodText(parsed.error));
   const { id, name } = parsed.data;
   const { merchantId, supabase } = await session();
   const { error } = id
@@ -121,10 +134,10 @@ export async function saveMenuItem(input: {
   isAvailable: boolean;
 }): Promise<ActionResult> {
   const parsed = menuItemSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error.issues[0].message);
+  if (!parsed.success) return invalid(await zodText(parsed.error));
   const v = parsed.data;
   const { merchantId, supabase } = await session();
-  if (v.photoPath && !isScopedMediaPath(v.photoPath, merchantId)) return invalid("Foto tidak valid.");
+  if (v.photoPath && !isScopedMediaPath(v.photoPath, merchantId)) return invalid((await getTranslations("tableOrders.actions"))("invalidPhoto"));
   const row = {
     category_id: v.categoryId,
     name: v.name,

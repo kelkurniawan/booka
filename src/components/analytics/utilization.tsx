@@ -5,9 +5,12 @@ import { insightUtil, utilRows, type UtilGroup } from "@/lib/analytics/view";
 import { Bar } from "./bar";
 import { DataTable } from "./data-table";
 import { SectionCard } from "./section-card";
+import { useAx } from "./use-ax";
 
 function Rows({ g }: { g: UtilGroup }) {
-  const note = insightUtil(g);
+  const ax = useAx();
+  const { t } = ax;
+  const note = insightUtil(g, ax);
   return (
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col gap-2">
@@ -20,17 +23,23 @@ function Rows({ g }: { g: UtilGroup }) {
         ))}
       </ul>
       {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
-      <DataTable caption={g.title} head={["Nama", "Terisi", "Jam"]} rows={g.rows.map((u) => [u.name, u.pct || "Belum bisa dihitung", u.detail])} />
+      <DataTable
+        caption={g.title}
+        head={[t("utilization.headName"), t("utilization.headBooked"), t("utilization.headHours")]}
+        rows={g.rows.map((u) => [u.name, u.pct || t("utilization.notCalculable"), u.detail])}
+      />
     </div>
   );
 }
 
 /** Staf, lapangan, atau meja terisi; hanya jenis yang dipakai merchant. Lebih dari satu = tab. */
 export function Utilization({ resources }: { resources: Resources }) {
-  const groups = utilRows(resources);
+  const ax = useAx();
+  const { t } = ax;
+  const groups = utilRows(resources, ax);
   if (groups.length === 0) return null;
   return (
-    <SectionCard id="analitik-terisi" title={groups.length === 1 ? groups[0].title : "Terisi"} sub="Jam terisi dibanding jam buka">
+    <SectionCard id="analitik-terisi" title={groups.length === 1 ? groups[0].title : t("titles.utilization")} sub={t("utilization.sub")}>
       {groups.length === 1 ? (
         <Rows g={groups[0]} />
       ) : (

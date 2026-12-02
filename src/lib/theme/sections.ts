@@ -6,13 +6,6 @@ export type PageSection = (typeof PAGE_SECTIONS)[number];
 /** SERVICES tidak bisa disembunyikan: halaman tanpa layanan tidak bisa menerima pesanan. */
 export const HIDEABLE_SECTIONS = ["LINKS", "PROMO", "FAQ"] as const;
 
-export const SECTION_LABELS: Record<PageSection, string> = {
-  LINKS: "Tautan",
-  PROMO: "Banner promo",
-  SERVICES: "Layanan",
-  FAQ: "Pertanyaan umum",
-};
-
 /** Urutan lengkap: kunci asing dan duplikat dibuang; LINKS yang hilang di depan, sisanya di urutan bawaan. */
 export function normalizeSectionOrder(
   order: readonly string[] | null | undefined,

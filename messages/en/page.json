@@ -1,0 +1,198 @@
+{
+  "pro": "Pro",
+  "meta": {
+    "title": "My page"
+  },
+  "header": {
+    "title": "My page",
+    "description": "Set up how your booking page looks to customers."
+  },
+  "actions": {
+    "saveFailed": "Changes could not be saved. Please try again in a moment.",
+    "themeSaved": "Appearance saved",
+    "profileSaveFailed": "The profile photo could not be saved.",
+    "profileSaved": "Profile photo saved",
+    "faqUnreadable": "The FAQ data could not be read.",
+    "faqSaved": "FAQ saved"
+  },
+  "faq": {
+    "questionEmpty": "The question is empty",
+    "questionShort": "The question must be at least 3 characters",
+    "answerEmpty": "The answer is empty",
+    "empty": "No questions yet. While it is empty, the FAQ section does not appear on your page at all.",
+    "questionPlaceholder": "Can I reschedule?",
+    "answerPlaceholder": "Yes, contact us on WhatsApp at least 2 days before.",
+    "questionLabel": "Question {n}",
+    "deleteLabel": "Delete question {n}",
+    "answerLabel": "Answer {n}",
+    "up": "Move up",
+    "down": "Move down",
+    "add": "Add question",
+    "max": "Maximum {max} questions"
+  },
+  "motion": {
+    "pattern": "Pattern",
+    "speed": "Speed",
+    "slow": "Slow",
+    "normal": "Normal",
+    "hint": "Customers see a pause button in the corner of the page header. The motion stops by itself when \"reduce motion\" or data saver is on, and when the tab is not in view.",
+    "patterns": {
+      "BENTUK": {
+        "label": "Shapes",
+        "hint": "Shapes float and rotate slowly"
+      },
+      "GELOMBANG": {
+        "label": "Waves",
+        "hint": "Gentle waves roll along the bottom of the screen"
+      },
+      "AURORA": {
+        "label": "Aurora",
+        "hint": "Soft light drifts across"
+      },
+      "PARTIKEL": {
+        "label": "Particles",
+        "hint": "Tiny dots drift upward"
+      }
+    }
+  },
+  "sections": {
+    "LINKS": "Links",
+    "PROMO": "Promo banners",
+    "SERVICES": "Services",
+    "FAQ": "FAQ"
+  },
+  "sectionHints": {
+    "LINKS": "Links below the profile",
+    "promoStarter": "Promo banners are available on the Pro plan",
+    "promoLive": "{count, plural, one {# banner live} other {# banners live}}",
+    "promoNone": "No banners live yet",
+    "SERVICES": "Always shown",
+    "faqCount": "{count, plural, one {# question} other {# questions}}",
+    "faqEmpty": "Empty, hidden automatically"
+  },
+  "sectionOrder": {
+    "moveUp": "Move {label} up",
+    "moveDown": "Move {label} down",
+    "show": "Show",
+    "showLabel": "Show {label}"
+  },
+  "brand": {
+    "logo": "Logo",
+    "logoHint": "PNG, JPG, or WebP. Cropped to a square.",
+    "cover": "Cover photo",
+    "coverHint": "Cropped to a 3:1 ratio, 1200 x 400 px.",
+    "replace": "Replace",
+    "upload": "Upload",
+    "remove": "Delete"
+  },
+  "buttonStyle": {
+    "title": "Button style",
+    "FILLED": "Filled",
+    "OUTLINE": "Outline",
+    "SOFT": "Soft"
+  },
+  "presets": {
+    "BERSIH": {
+      "label": "Clean",
+      "description": "Neutral and tidy. Works for any kind of business."
+    },
+    "HANGAT": {
+      "label": "Warm",
+      "description": "Soft cream with terracotta accents. Great for makeup artists and caterers."
+    },
+    "MALAM": {
+      "label": "Night",
+      "description": "Dark and bold. Great for photographers, barbers, and tattoo studios."
+    },
+    "PASTEL": {
+      "label": "Pastel",
+      "description": "Soft mint and rounded. Great for nail art, spas, and kids' classes."
+    },
+    "BERANI": {
+      "label": "Bold",
+      "description": "High contrast with thick outlines. Great for creative studios."
+    },
+    "ELEGAN": {
+      "label": "Elegant",
+      "description": "Black and gold with tall serifs. Great for weddings and premium salons."
+    }
+  },
+  "fonts": {
+    "NETRAL": {
+      "label": "Neutral",
+      "description": "One typeface for headings and body. Calm and easy to read."
+    },
+    "KLASIK": {
+      "label": "Classic",
+      "description": "Tall serif headings with clean body text."
+    },
+    "MODERN": {
+      "label": "Modern",
+      "description": "Sharp-edged headings with friendly body text."
+    },
+    "HANGAT": {
+      "label": "Warm",
+      "description": "Soft serif headings. Great for personal businesses."
+    },
+    "TEGAS": {
+      "label": "Strong",
+      "description": "One angular typeface for headings and body. Strong character."
+    },
+    "RAPI": {
+      "label": "Tidy",
+      "description": "The most neutral. Safe for long text."
+    }
+  },
+  "editor": {
+    "profilePhoto": "Profile photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Delete photo",
+    "photoHint": "JPG, PNG, or WebP. Automatically cropped to a square.",
+    "photoSaved": "Profile photo saved",
+    "photoRemoved": "Profile photo deleted",
+    "photoSaveFailed": "The profile photo could not be saved.",
+    "uploadFailed": "The image could not be uploaded.",
+    "brand": "Brand",
+    "theme": "Theme",
+    "accent": "Accent color",
+    "followTheme": "Follow theme",
+    "accentHint": "Used for buttons. If the contrast is too low, the text color is adjusted automatically so it stays readable.",
+    "background": "Background",
+    "bgStyle": {
+      "SOLID": "Solid",
+      "GRADIENT": "Gradient",
+      "IMAGE": "Photo",
+      "MOTION": "Animated"
+    },
+    "bgImageFirst": "Upload a photo below first to choose a photo background.",
+    "bgColor": "Background color",
+    "uploadBg": "Upload background photo",
+    "removeBg": "Delete background photo",
+    "overlay": "Overlay darkness: {value}%",
+    "overlayHint": "At least 40% so text stays readable over the photo.",
+    "font": "Typeface",
+    "fontDefaultHint": "Uses the default font pairing of the selected theme.",
+    "textSize": "Text size",
+    "scale": {
+      "KECIL": "Small",
+      "SEDANG": "Medium",
+      "BESAR": "Large"
+    },
+    "corner": "Corners",
+    "corners": {
+      "TAJAM": "Sharp",
+      "LEMBUT": "Soft",
+      "BULAT": "Round"
+    },
+    "order": "Page layout",
+    "orderHint": "Set the order of the sections below the profile. The booking button is always shown at the bottom of the screen.",
+    "save": "Save appearance",
+    "unsaved": "Changes are not saved yet. Visitors still see the old version.",
+    "viewPage": "View my page",
+    "faqTitle": "FAQ",
+    "saveFaq": "Save FAQ",
+    "fixRed": "Complete the rows marked in red first.",
+    "tabEdit": "Edit",
+    "tabPreview": "Preview"
+  }
+}

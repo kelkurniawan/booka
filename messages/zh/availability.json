@@ -1,0 +1,36 @@
+{
+  "title": "工作时间",
+  "description": "每天可供预约的时间段。同一天内的时间段不能重叠。",
+  "days": {
+    "mon": "星期一",
+    "tue": "星期二",
+    "wed": "星期三",
+    "thu": "星期四",
+    "fri": "星期五",
+    "sat": "星期六",
+    "sun": "星期日"
+  },
+  "copyToWeekdays": "复制到所有工作日",
+  "empty": "还没有工作时间。",
+  "startLabel": "开始时间",
+  "endLabel": "结束时间",
+  "to": "至",
+  "slot": "{start} 至 {end}",
+  "addAria": "添加工作时间",
+  "removeAria": "删除工作时间",
+  "removeFailed": "无法删除工作时间。",
+  "listSeparator": "、",
+  "errors": {
+    "checkAgain": "请重新检查您填写的内容",
+    "overlap": "该时间段与当天已有的时间段重叠。",
+    "saveFailed": "无法保存工作时间，请重试。",
+    "deleteFailed": "无法删除工作时间，请重试。",
+    "readFailed": "无法读取当天的工作时间，请重试。",
+    "nothingToCopy": "当天还没有可复制的时间段。",
+    "copyPartial": "已复制到 {copied}，但复制到 {failed} 失败。请对剩余的日期重试。",
+    "copyFailed": "无法复制工作时间，请重试。",
+    "allOverlap": "其他所有工作日的时间段都与之重叠。",
+    "copiedSkipped": "已复制，但 {days} 因时间段重叠而被跳过。",
+    "copied": "工作时间已复制到所有工作日。"
+  }
+}

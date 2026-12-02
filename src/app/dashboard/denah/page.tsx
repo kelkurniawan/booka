@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,9 +9,12 @@ import { saveDiningLayout } from "./actions";
 import { CapacitySettingsForm } from "./capacity-settings-form";
 import { FloorPlanEditor } from "./floor-plan-editor";
 
-export const metadata: Metadata = { title: "Denah meja" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("floorPlan"))("title") };
+}
 
 export default async function FloorPlanPage() {
+  const t = await getTranslations("floorPlan");
   const { user } = await requireMerchant();
   const supabase = await createClient();
 
@@ -50,10 +54,7 @@ export default async function FloorPlanPage() {
 
   return (
     <>
-      <PageHeader
-        title="Denah meja"
-        description="Atur area dan meja agar reservasi tidak melebihi tempat yang ada."
-      />
+      <PageHeader title={t("title")} description={t("description")} />
       <CapacitySettingsForm settings={settings} hasReservationService={(reservationResult.count ?? 0) > 0} />
       {settings.table_mode === "TABLE" ? (
         <FloorPlanEditor

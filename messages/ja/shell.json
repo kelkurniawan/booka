@@ -1,0 +1,49 @@
+{
+  "header": {
+    "title": "ダッシュボード"
+  },
+  "loadingPage": "ページを読み込み中…",
+  "nav": {
+    "main": "メインナビゲーション",
+    "groups": {
+      "setup": "お店の設定",
+      "page": "予約ページ",
+      "account": "アカウント"
+    },
+    "today": "今日",
+    "bookings": "予約",
+    "schedule": "スケジュール",
+    "analytics": "分析",
+    "services": "サービス",
+    "hours": "営業時間",
+    "floorPlan": "テーブル配置図",
+    "tableOrders": "テーブル注文",
+    "staff": "スタッフ",
+    "payments": "お支払い",
+    "appearance": "デザイン",
+    "links": "リンクとSNS",
+    "promo": "プロモーション",
+    "ads": "広告",
+    "domain": "ドメイン",
+    "billing": "サブスクリプション",
+    "settings": "設定",
+    "courts": "コート",
+    "demo": "デモアカウント",
+    "viewPage": "予約ページを見る",
+    "more": "その他",
+    "addBooking": "予約を手動で追加",
+    "needsAction": "要対応"
+  },
+  "starterCard": {
+    "badge": "Starterプラン",
+    "text": "月10件の取引と1つのサービスまでの制限があります。アップグレードですべての機能をご利用いただけます。"
+  },
+  "defaultName": "マーチャント",
+  "user": {
+    "settings": "設定",
+    "signOut": "ログアウト"
+  },
+  "phase": {
+    "scheduled": "{phase}に公開予定です。"
+  }
+}

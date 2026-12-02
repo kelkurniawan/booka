@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { requireMerchant } from "@/lib/auth/session";
 import { bannerStatus } from "@/lib/promo/banner";
@@ -8,7 +9,10 @@ import { resolveTheme } from "@/lib/theme/resolve";
 import { BannerList, type BannerRow } from "./banner-list";
 import { PromoUpsell } from "./promo-upsell";
 
-export const metadata: Metadata = { title: "Banner" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("promo.meta");
+  return { title: t("banner") };
+}
 
 // Di luar komponen supaya lint kemurnian tidak menandai Date.now().
 const currentMs = () => Date.now();
@@ -44,10 +48,11 @@ export default async function BannerPage() {
 
   const failure = bannersResult.error ?? vouchersResult.error ?? servicesResult.error ?? themeResult.error;
   if (failure) {
+    const t = await getTranslations("promo.loadError");
     console.error("[promosi/banner] gagal memuat banner", { userId: user.id, error: failure });
     return (
       <p role="alert" className="text-muted-foreground text-sm">
-        Banner belum bisa dimuat. Muat ulang halaman sebentar lagi.
+        {t("banner")}
       </p>
     );
   }

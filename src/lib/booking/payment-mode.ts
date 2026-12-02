@@ -105,31 +105,12 @@ export function paymentLabel(service: ServicePayment, settings: PaymentSettings)
   }
 }
 
-export const PAYMENT_MODE_OPTIONS: { value: PaymentMode; title: string; description: string; fit: string }[] = [
-  {
-    value: "FULL",
-    title: "Bayar penuh saat booking",
-    description: "Seluruh harga dibayar lewat QRIS. Paling aman dari pembatalan mendadak.",
-    fit: "kelas, sesi foto, tiket acara",
-  },
-  {
-    value: "DEPOSIT",
-    title: "DP saat booking, sisanya di tempat",
-    description: "Pelanggan mengunci jadwal dengan sebagian harga.",
-    fit: "MUA, salon, fotografer, sewa alat",
-  },
-  {
-    value: "ON_SITE",
-    title: "Bayar di tempat",
-    description: "Reservasi gratis tanpa pembayaran online. Pelanggan langsung terkonfirmasi.",
-    fit: "restoran, kafe, barbershop, klinik",
-  },
-  {
-    value: "REQUEST",
-    title: "Ajukan dulu, bayar setelah disetujui",
-    description: "Pelanggan mengirim permintaan. Anda cek ketersediaan, lalu setujui atau tolak.",
-    fit: "wedding, katering, sewa tempat",
-  },
+/** Urutan pilihan di form layanan; teksnya ada di katalog `services.payment.modes`. */
+export const PAYMENT_MODE_OPTIONS: { value: PaymentMode }[] = [
+  { value: "FULL" },
+  { value: "DEPOSIT" },
+  { value: "ON_SITE" },
+  { value: "REQUEST" },
 ];
 
 export const ON_SITE_METHOD_LABEL: Record<OnSitePaymentMethod, string> = {

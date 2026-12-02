@@ -9,7 +9,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { formatDate, formatDateTime, formatDayBlock, formatSchedule, formatTime } from "./format";
+import {
+  formatDate,
+  formatDateTime,
+  formatDayBlock,
+  formatLongDate,
+  formatRupiah,
+  formatSchedule,
+  formatTime,
+} from "./format";
 
 test("instant UTC dirender sebagai jam dinding Asia/Jakarta (UTC+7) -- kasus sehari penuh sama", () => {
   // 2026-08-19T10:30:00.000Z + 7 jam = 2026-08-19 17:30 WIB. Tanggal
@@ -60,4 +68,31 @@ test("formatSchedule menulis hari, tanggal, dan rentang jam WIB", () => {
 
 test("formatDayBlock memakai tanggal Jakarta, bukan UTC", () => {
   assert.deepEqual(formatDayBlock("2026-11-20T18:00:00Z"), { month: "Nov", day: 21 });
+});
+
+test("bahasa lain: nama hari dan bulan dari Intl, jam WIB sama dengan id", () => {
+  // 2026-08-19T20:15Z + 7 jam = Kamis 20 Agustus 2026 03:15 WIB (kasus lintas tanggal di atas).
+  const instant = "2026-08-19T20:15:00.000Z";
+  assert.equal(formatDateTime(instant), "Kamis, 20 Agustus 2026 pukul 03:15");
+  assert.equal(formatDateTime(instant, "ja"), "2026年8月20日木曜日 03:15");
+  assert.equal(formatDateTime(instant, "zh"), "2026年8月20日星期四 03:15");
+  assert.equal(formatDateTime(instant, "en"), "Thursday, August 20, 2026 03:15");
+  assert.equal(formatLongDate(instant, "ja"), "2026年8月20日木曜日");
+  assert.equal(formatDate(instant, "en"), "Aug 20, 2026");
+  assert.deepEqual(formatDayBlock(instant, "ja"), { month: "8月", day: 20 });
+});
+
+test("formatSchedule bahasa lain: tanggal dari Intl, rentang jam tetap WIB", () => {
+  assert.equal(
+    formatSchedule("2026-11-21T03:00:00Z", "2026-11-21T04:30:00Z", "en"),
+    "Saturday, Nov 21, 2026 10:00\u201311:30 WIB",
+  );
+  assert.equal(
+    formatSchedule("2026-11-21T03:00:00Z", "2026-11-21T04:30:00Z", "zh"),
+    "2026年11月21日星期六 10:00\u201311:30 WIB",
+  );
+});
+
+test("Rupiah tidak ikut bahasa: selalu gaya id-ID", () => {
+  assert.equal(formatRupiah(150000), "Rp\u00a0150.000");
 });

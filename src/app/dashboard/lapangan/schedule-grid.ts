@@ -60,6 +60,26 @@ export type ScheduleColumn = { id: string; name: string; note: string };
 
 export const OTHER_COLUMN: ScheduleColumn = { id: "__lainnya", name: "Lainnya", note: "" };
 
+/** Teks yang tampil di grid; bawaannya Indonesia, halaman berbahasa lain mengisi sendiri dari katalog. */
+export type ScheduleGridLabels = {
+  other: string;
+  range: (start: string, end: string) => string;
+  pay: (b: ScheduleBooking, pay: { group: PaymentGroup; label: string }) => string;
+  aria: (p: { customer: string; column: string; time: string; code: string; pay: string }) => string;
+  counts: { empty: string; summary: (c: ScheduleCounts) => string };
+};
+
+export const DEFAULT_GRID_LABELS: ScheduleGridLabels = {
+  other: OTHER_COLUMN.name,
+  range: (start, end) => `${start} sampai ${end}`,
+  pay: (_b, pay) => pay.label,
+  aria: (p) => `${p.customer}, ${p.column}, ${p.time}, ${p.code}, ${p.pay}`,
+  counts: {
+    empty: "Belum ada booking di tanggal ini",
+    summary: (c) => `${c.total} booking: ${c.lunas} lunas, ${c.dp} DP, ${c.belum} belum bayar, ${c.permintaan} permintaan`,
+  },
+};
+
 export function buildScheduleGrid(params: {
   columns: ScheduleColumn[];
   bookings: ScheduleBooking[];
@@ -73,7 +93,7 @@ export function buildScheduleGrid(params: {
   /** Menyembunyikan blok kelompok lain; ringkasan tetap menghitung semua. */
   paymentFilter?: PaymentGroup | null;
   nowMs: number;
-}) {
+}, labels: ScheduleGridLabels = DEFAULT_GRID_LABELS) {
   const { columns, bookings, columnOf, startHour, endHour, rowMinutes, peak, paymentFilter, nowMs } = params;
   const gridStart = startHour * 60;
   const gridEnd = endHour * 60;
@@ -86,7 +106,8 @@ export function buildScheduleGrid(params: {
   const counts: ScheduleCounts = { total: 0, lunas: 0, dp: 0, belum: 0, permintaan: 0 };
   const known = new Set(columns.map((c) => c.id));
   const byColumn = new Map<string, ScheduleBlock[]>([...columns, OTHER_COLUMN].map((c) => [c.id, []]));
-  const nameOf = new Map([...columns, OTHER_COLUMN].map((c) => [c.id, c.name]));
+  const other = { ...OTHER_COLUMN, name: labels.other };
+  const nameOf = new Map([...columns, other].map((c) => [c.id, c.name]));
   let hasOther = false;
   for (const b of bookings) {
     if (!holdsSlot(b, nowMs)) continue;
@@ -107,7 +128,8 @@ export function buildScheduleGrid(params: {
     if (colId === OTHER_COLUMN.id) hasOther = true;
     const rowStart = Math.floor((s - gridStart) / rowMinutes);
     const rowSpan = Math.ceil((e - gridStart) / rowMinutes) - rowStart;
-    const time = `${fmt(s)} sampai ${e === 1440 ? "24.00" : fmt(e)}`;
+    const time = labels.range(fmt(s), e === 1440 ? "24.00" : fmt(e));
+    const payText = labels.pay(b, pay);
     const code = bookingCode(b.id);
     byColumn.get(colId)!.push({
       bookingId: b.id,
@@ -117,15 +139,15 @@ export function buildScheduleGrid(params: {
       startMs: Date.parse(b.startISO),
       code,
       group: pay.group,
-      payLabel: pay.label,
+      payLabel: payText,
       label: b.customerName,
       service: b.serviceName,
       time,
-      aria: `${b.customerName}, ${nameOf.get(colId)}, ${time}, ${code}, ${pay.label}`,
+      aria: labels.aria({ customer: b.customerName, column: nameOf.get(colId) ?? "", time, code, pay: payText }),
     });
   }
 
-  const shown = hasOther ? [...columns, OTHER_COLUMN] : columns;
+  const shown = hasOther ? [...columns, other] : columns;
   return {
     hours,
     counts,
@@ -169,9 +191,8 @@ export function scheduleListItems(grid: ScheduleGrid, columnId: string | null) {
 }
 
 /** Kalimat ringkasan di bawah judul jadwal. */
-export function countsText(c: ScheduleCounts): string {
-  if (c.total === 0) return "Belum ada booking di tanggal ini";
-  return `${c.total} booking: ${c.lunas} lunas, ${c.dp} DP, ${c.belum} belum bayar, ${c.permintaan} permintaan`;
+export function countsText(c: ScheduleCounts, labels: ScheduleGridLabels["counts"] = DEFAULT_GRID_LABELS.counts): string {
+  return c.total === 0 ? labels.empty : labels.summary(c);
 }
 
 /** Tanggal `?date=` yang valid, atau hari ini. */

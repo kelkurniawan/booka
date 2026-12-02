@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 
@@ -23,13 +24,17 @@ import { createClient } from "@/lib/supabase/server";
 import { parseManualPrefill } from "../manual-booking";
 import { ManualBookingForm } from "./manual-booking-form";
 
-export const metadata: Metadata = { title: "Booking manual" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("bookings");
+  return { title: t("page.manual") };
+}
 
 export default async function NewBookingPage({
   searchParams,
 }: {
   searchParams: Promise<{ court?: string; date?: string; time?: string }>;
 }) {
+  const t = await getTranslations("bookings");
   const prefillParams = parseManualPrefill(await searchParams);
   const { user, merchant } = await requireMerchant();
   const supabase = await createClient();
@@ -86,12 +91,12 @@ export default async function NewBookingPage({
   return (
     <>
       <PageHeader
-        title="Booking manual"
-        description="Catat booking dari telepon atau pelanggan yang datang langsung."
+        title={t("new.title")}
+        description={t("new.description")}
       />
       {servicesResult.error ? (
         <p role="alert" className="text-muted-foreground rounded-xl border p-4 text-sm">
-          Gagal memuat layanan. Muat ulang halaman.
+          {t("new.loadFailed")}
         </p>
       ) : services.length === 0 ? (
         <Empty className="border">
@@ -99,12 +104,12 @@ export default async function NewBookingPage({
             <EmptyMedia variant="icon">
               <ClipboardList />
             </EmptyMedia>
-            <EmptyTitle>Tambahkan layanan dulu</EmptyTitle>
-            <EmptyDescription>Booking manual butuh minimal satu layanan aktif.</EmptyDescription>
+            <EmptyTitle>{t("new.noServiceTitle")}</EmptyTitle>
+            <EmptyDescription>{t("new.noServiceHint")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link href={ROUTES.services}>Ke menu Layanan</Link>
+              <Link href={ROUTES.services}>{t("new.toServices")}</Link>
             </Button>
           </EmptyContent>
         </Empty>

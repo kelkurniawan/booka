@@ -1,0 +1,198 @@
+{
+  "pro": "Pro",
+  "meta": {
+    "title": "我的页面"
+  },
+  "header": {
+    "title": "我的页面",
+    "description": "设置客户看到的预约页面外观。"
+  },
+  "actions": {
+    "saveFailed": "更改保存失败。请稍后再试。",
+    "themeSaved": "外观已保存",
+    "profileSaveFailed": "头像保存失败。",
+    "profileSaved": "头像已保存",
+    "faqUnreadable": "无法读取常见问题数据。",
+    "faqSaved": "常见问题已保存"
+  },
+  "faq": {
+    "questionEmpty": "尚未填写问题",
+    "questionShort": "问题至少需要 3 个字符",
+    "answerEmpty": "尚未填写回答",
+    "empty": "还没有问题。在为空期间，您的页面上完全不会显示常见问题部分。",
+    "questionPlaceholder": "可以改期吗？",
+    "answerPlaceholder": "可以，请至少提前 2 天通过 WhatsApp 联系我们。",
+    "questionLabel": "问题 {n}",
+    "deleteLabel": "删除问题 {n}",
+    "answerLabel": "回答 {n}",
+    "up": "上移",
+    "down": "下移",
+    "add": "添加问题",
+    "max": "最多 {max} 个问题"
+  },
+  "motion": {
+    "pattern": "图案",
+    "speed": "速度",
+    "slow": "慢",
+    "normal": "正常",
+    "hint": "客户会在页面顶部角落看到暂停按钮。开启“减少动态效果”或流量节省模式时，以及标签页不在前台时，动效会自动停止。",
+    "patterns": {
+      "BENTUK": {
+        "label": "图形",
+        "hint": "图形缓缓漂浮并旋转"
+      },
+      "GELOMBANG": {
+        "label": "波浪",
+        "hint": "轻柔的波浪在屏幕底部滚动"
+      },
+      "AURORA": {
+        "label": "极光",
+        "hint": "柔和的光芒缓缓移动"
+      },
+      "PARTIKEL": {
+        "label": "粒子",
+        "hint": "小圆点向上飘动"
+      }
+    }
+  },
+  "sections": {
+    "LINKS": "链接",
+    "PROMO": "促销横幅",
+    "SERVICES": "服务",
+    "FAQ": "常见问题"
+  },
+  "sectionHints": {
+    "LINKS": "个人资料下方的链接",
+    "promoStarter": "促销横幅在 Pro 套餐中提供",
+    "promoLive": "{count} 个横幅正在展示",
+    "promoNone": "暂无展示中的横幅",
+    "SERVICES": "始终显示",
+    "faqCount": "{count} 个问题",
+    "faqEmpty": "为空，自动隐藏"
+  },
+  "sectionOrder": {
+    "moveUp": "上移{label}",
+    "moveDown": "下移{label}",
+    "show": "显示",
+    "showLabel": "显示{label}"
+  },
+  "brand": {
+    "logo": "标志",
+    "logoHint": "PNG、JPG 或 WebP。将裁剪为正方形。",
+    "cover": "封面照片",
+    "coverHint": "将裁剪为 3:1 比例，1200 x 400 像素。",
+    "replace": "更换",
+    "upload": "上传",
+    "remove": "删除"
+  },
+  "buttonStyle": {
+    "title": "按钮样式",
+    "FILLED": "实心",
+    "OUTLINE": "描边",
+    "SOFT": "柔和"
+  },
+  "presets": {
+    "BERSIH": {
+      "label": "简洁",
+      "description": "中性整洁，适合任何行业。"
+    },
+    "HANGAT": {
+      "label": "温暖",
+      "description": "柔和的奶油色搭配赤陶色点缀，适合化妆师和餐饮服务。"
+    },
+    "MALAM": {
+      "label": "夜晚",
+      "description": "深色而醒目，适合摄影师、理发师和纹身工作室。"
+    },
+    "PASTEL": {
+      "label": "粉彩",
+      "description": "柔和的薄荷色与圆润造型，适合美甲、水疗和儿童课程。"
+    },
+    "BERANI": {
+      "label": "大胆",
+      "description": "高对比度与粗线条，适合创意工作室。"
+    },
+    "ELEGAN": {
+      "label": "优雅",
+      "description": "黑金配色搭配高挑衬线字体，适合婚礼和高端沙龙。"
+    }
+  },
+  "fonts": {
+    "NETRAL": {
+      "label": "中性",
+      "description": "标题和正文使用同一种字体，平和易读。"
+    },
+    "KLASIK": {
+      "label": "经典",
+      "description": "高挑的衬线标题搭配简洁的正文。"
+    },
+    "MODERN": {
+      "label": "现代",
+      "description": "棱角分明的标题搭配亲切的正文。"
+    },
+    "HANGAT": {
+      "label": "温暖",
+      "description": "柔和的衬线标题，适合注重个人风格的业务。"
+    },
+    "TEGAS": {
+      "label": "醒目",
+      "description": "标题和正文使用同一种棱角字体，个性鲜明。"
+    },
+    "RAPI": {
+      "label": "整洁",
+      "description": "最为中性，适合长篇文字。"
+    }
+  },
+  "editor": {
+    "profilePhoto": "头像",
+    "changePhoto": "更换头像",
+    "removePhoto": "删除头像",
+    "photoHint": "JPG、PNG 或 WebP。将自动裁剪为正方形。",
+    "photoSaved": "头像已保存",
+    "photoRemoved": "头像已删除",
+    "photoSaveFailed": "头像保存失败。",
+    "uploadFailed": "图片上传失败。",
+    "brand": "品牌",
+    "theme": "主题",
+    "accent": "强调色",
+    "followTheme": "跟随主题",
+    "accentHint": "用于按钮。如果对比度不足，文字颜色会自动调整以保证可读。",
+    "background": "背景",
+    "bgStyle": {
+      "SOLID": "纯色",
+      "GRADIENT": "渐变",
+      "IMAGE": "照片",
+      "MOTION": "动态"
+    },
+    "bgImageFirst": "请先在下方上传照片，才能选择照片背景。",
+    "bgColor": "背景颜色",
+    "uploadBg": "上传背景照片",
+    "removeBg": "删除背景照片",
+    "overlay": "遮罩深度：{value}%",
+    "overlayHint": "至少 40%，以保证照片上的文字清晰可读。",
+    "font": "字体",
+    "fontDefaultHint": "使用所选主题的默认字体搭配。",
+    "textSize": "文字大小",
+    "scale": {
+      "KECIL": "小",
+      "SEDANG": "中",
+      "BESAR": "大"
+    },
+    "corner": "圆角",
+    "corners": {
+      "TAJAM": "直角",
+      "LEMBUT": "柔和",
+      "BULAT": "圆润"
+    },
+    "order": "页面布局",
+    "orderHint": "设置个人资料下方各部分的顺序。预约按钮始终显示在屏幕底部。",
+    "save": "保存外观",
+    "unsaved": "更改尚未保存，访客看到的仍是旧版本。",
+    "viewPage": "查看我的页面",
+    "faqTitle": "常见问题",
+    "saveFaq": "保存常见问题",
+    "fixRed": "请先补全标红的行。",
+    "tabEdit": "编辑",
+    "tabPreview": "预览"
+  }
+}
