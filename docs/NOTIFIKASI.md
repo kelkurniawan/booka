@@ -184,10 +184,14 @@ Kirim satu email dan satu WhatsApp percobaan memakai adapter yang sama dengan
 produksi, untuk memastikan konfigurasi penyedia benar.
 
 ```bash
-vercel env pull .env.local --environment=production
-npm run notify:smoke -- --email <alamat Anda> --wa <nomor Anda>
+# File terpisah supaya .env.local untuk pengembangan tidak tertimpa.
+vercel env pull .env.smoke.local --environment=production
+npx tsx --env-file=.env.smoke.local scripts/notify-smoke.mts --email <alamat Anda> --wa <+62...>
+rm .env.smoke.local
 ```
 
-Salah satu bendera boleh dihilangkan. Hasilnya `email: OK` / `whatsapp: OK`,
-atau `GAGAL <alasan>`; kode keluar 1 bila ada kanal yang gagal. Kunci tidak
-pernah dicetak. Hapus `.env.local` setelahnya bila berisi rahasia produksi.
+Tanpa env produksi, `npm run notify:smoke -- --email ... --wa ...` membaca
+`.env.local`. Salah satu bendera boleh dihilangkan. Hasilnya `email: OK` /
+`whatsapp: OK`, atau `GAGAL <alasan>`; kode keluar 1 bila ada kanal yang gagal.
+Kunci tidak pernah dicetak. Env yang ditandai *Sensitive* di Vercel tertarik
+kosong; isi nilainya langsung di `.env.smoke.local` sebelum menjalankan skrip.
