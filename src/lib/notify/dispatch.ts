@@ -37,7 +37,7 @@ import {
   merchantRescheduledWhatsapp,
   type BookingMessageData,
 } from "./templates";
-import { isLocale, type Locale } from "@/i18n/locales";
+import { isLocale, isVisitorLocale, type Locale, type VisitorLocale } from "@/i18n/locales";
 import { decryptSecret } from "@/lib/crypto/secret-box";
 import { pushConfig, sendPush, type StoredPushSubscription } from "./push";
 import {
@@ -75,6 +75,7 @@ type BookingRow = Pick<
   | "amount_due_on_site"
   | "paid_on_site_at"
   | "cancel_reason"
+  | "locale"
 >;
 type MerchantRow = Pick<
   Merchant,
@@ -83,13 +84,18 @@ type MerchantRow = Pick<
 
 const MERCHANT_COLUMNS = "id, full_name, username, whatsapp_number, subscription_tier, demo_role, locale";
 
-/** Bahasa pesan ke merchant; kosong atau tak dikenal jatuh ke Indonesia. Pesan ke pelanggan tetap Indonesia. */
+/** Bahasa pesan ke merchant; kosong atau tak dikenal jatuh ke Indonesia. */
 export function merchantLocale(merchant: Pick<MerchantRow, "locale">): Locale {
   return isLocale(merchant.locale) ? merchant.locale : "id";
 }
 
+/** Bahasa pesan ke pelanggan: bahasa saat memesan (bookings.locale); kosong (booking manual, data lama) jatuh ke Indonesia. */
+export function customerLocale(booking: Pick<BookingRow, "locale">): VisitorLocale {
+  return isVisitorLocale(booking.locale) ? booking.locale : "id";
+}
+
 const BOOKING_COLUMNS =
-  "id, merchant_id, service_name, service_price, start_datetime, end_datetime, customer_name, customer_whatsapp, access_token, staff_name, court_name, party_size, table_label, customer_note, status, expires_at, amount_due_now, amount_due_on_site, paid_on_site_at, cancel_reason, source";
+  "id, merchant_id, service_name, service_price, start_datetime, end_datetime, customer_name, customer_whatsapp, access_token, staff_name, court_name, party_size, table_label, customer_note, status, expires_at, amount_due_now, amount_due_on_site, paid_on_site_at, cancel_reason, source, locale";
 
 function emailConfig(): EmailConfig | null {
   const env = serverEnv();
@@ -235,7 +241,7 @@ export async function notifyBookingPaid(bookingId: string): Promise<void> {
         if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
         const skip = placeholderSkip(merchant.demo_role, { whatsapp: booking.customer_whatsapp });
         if (skip) return skip;
-        return sendWhatsapp(whatsapp, booking.customer_whatsapp, customerPaidWhatsapp(data));
+        return sendWhatsapp(whatsapp, booking.customer_whatsapp, customerPaidWhatsapp(data, customerLocale(booking)));
       }),
     ]);
   } catch (error) {
@@ -287,14 +293,14 @@ function toMerchant(
 function toCustomer(
   ctx: NonNullable<Awaited<ReturnType<typeof loadForNotify>>>,
   kind: NotificationKind,
-  message: (d: BookingMessageData) => string,
+  message: (d: BookingMessageData, locale: VisitorLocale) => string,
 ) {
   const { admin, booking, merchant, data, whatsapp } = ctx;
   return deliver(admin, booking, kind, "WHATSAPP", async () => {
     if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
     const skip = placeholderSkip(merchant.demo_role, { whatsapp: booking.customer_whatsapp });
     if (skip) return skip;
-    return sendWhatsapp(whatsapp, booking.customer_whatsapp, message(data));
+    return sendWhatsapp(whatsapp, booking.customer_whatsapp, message(data, customerLocale(booking)));
   });
 }
 
@@ -488,6 +494,7 @@ export async function sendReminders(
     for (const { booking, merchant, channels, email: to, subs } of items ?? []) {
       candidateIds.add(booking.id);
       const data = messageData(booking, merchant);
+      const locale = customerLocale(booking);
       const kind = REMINDER_KIND[offset];
       for (const channel of channels) {
         if (channel === "WHATSAPP") {
@@ -498,7 +505,7 @@ export async function sendReminders(
             const result = await sendWhatsapp(
               whatsapp,
               booking.customer_whatsapp,
-              customerReminderWhatsapp(data, offset),
+              customerReminderWhatsapp(data, offset, locale),
             );
             await new Promise((resolve) => setTimeout(resolve, REMINDER_GAP_MS));
             return result;
@@ -509,11 +516,11 @@ export async function sendReminders(
             if (!to) return { skipped: "Pelanggan tidak punya email" };
             const skip = placeholderSkip(merchant.demo_role, { email: to });
             if (skip) return skip;
-            return sendEmail(email, to, customerReminderEmail(data, offset));
+            return sendEmail(email, to, customerReminderEmail(data, offset, locale));
           });
         } else {
           await deliver(admin, booking, kind, channel, () =>
-            sendPushToAll(admin, booking, subs, customerReminderPush(data, offset)),
+            sendPushToAll(admin, booking, subs, customerReminderPush(data, offset, locale)),
           );
         }
       }

@@ -1,9 +1,11 @@
 import { buildBookingIcs } from "@/lib/booking/calendar";
 import { formatDateTime, formatRupiah, formatTime } from "@/lib/format";
-import type { Locale } from "@/i18n/locales";
+import type { Locale, VisitorLocale } from "@/i18n/locales";
 import { createTranslator } from "use-intl/core";
 
+import customerEn from "../../../messages/en/customerNotify.json";
 import en from "../../../messages/en/notify.json";
+import customerId from "../../../messages/id/customerNotify.json";
 import id from "../../../messages/id/notify.json";
 import ja from "../../../messages/ja/notify.json";
 import zh from "../../../messages/zh/notify.json";
@@ -60,12 +62,24 @@ export type EmailMessage = {
 const MARK = "\u0000";
 const CATALOG = { id, en, zh, ja };
 
+/** Pesan ke pelanggan: namespace pengunjung, hanya id dan en. */
+const CUSTOMER_CATALOG = { id: customerId, en: customerEn };
+
+function translator(namespace: string, messages: object, locale: Locale) {
+  // Kunci diperiksa lewat katalog id (messages.test.ts menjamin kunci identik); tipe global AppConfig tak cocok untuk namespace dinamis.
+  const t = createTranslator({ locale, messages: { [namespace]: messages } as never, namespace: namespace as never });
+  return t as unknown as (key: string, values?: Record<string, string | number>) => string;
+}
+
 /** Penerjemah tanpa request (cron, webhook): templat berjalan di luar React. Locale tak dikenal jatuh ke id. */
 function tr(locale: Locale) {
   const known = CATALOG[locale] ? locale : "id";
-  // Kunci diperiksa lewat katalog id (messages.test.ts menjamin kunci identik); tipe global AppConfig tak cocok untuk namespace dinamis.
-  const t = createTranslator({ locale: known, messages: { notify: CATALOG[known] } as never, namespace: "notify" as never });
-  return t as unknown as (key: string, values?: Record<string, string | number>) => string;
+  return translator("notify", CATALOG[known], known);
+}
+
+function trCustomer(locale: VisitorLocale) {
+  const known = CUSTOMER_CATALOG[locale] ? locale : "id";
+  return translator("customerNotify", CUSTOMER_CATALOG[known], known);
 }
 
 function when(data: BookingMessageData, locale: Locale = "id"): string {
@@ -210,81 +224,98 @@ export function merchantPaidWhatsapp(data: BookingMessageData, locale: Locale = 
 }
 
 /** WhatsApp ke pelanggan: konfirmasi pembayaran + tautan bukti. */
-export function customerPaidWhatsapp(data: BookingMessageData): string {
-  return [
-    `Halo ${data.customerName}, pembayaran${data.amountDueOnSite > 0 ? " DP" : ""} untuk *${data.serviceName}* di *${data.merchantName}* sudah diterima.`,
+export function customerPaidWhatsapp(data: BookingMessageData, locale: VisitorLocale = "id"): string {
+  const t = trCustomer(locale);
+  return compact([
+    t(data.amountDueOnSite > 0 ? "paid.introDeposit" : "paid.intro", names(data)),
     "",
-    `Jadwal: ${when(data)}`,
-    staffLine(data),
-    seatLine(data),
+    t("line.schedule", { when: when(data, locale) }),
+    staffLine(data, locale),
+    seatLine(data, locale),
     "",
-    `Detail dan bukti pembayaran: ${data.statusUrl}`,
-    data.merchantWhatsapp ? `Pertanyaan? Hubungi ${data.merchantName}: ${waLink(data.merchantWhatsapp)}` : null,
-  ]
-    .filter((line) => line !== null)
-    .join("\n");
-}
-
-function reminderWord(offset: ReminderOffset): string {
-  return offset === "SAME_DAY" ? "hari ini" : "besok";
+    t("paid.details", { url: data.statusUrl }),
+    contactLine(data, t, "line.questions"),
+  ]);
 }
 
 /** WhatsApp ke pelanggan sehari sebelum atau pagi hari jadwal (paket Pro ke atas). */
-export function customerReminderWhatsapp(data: BookingMessageData, offset: ReminderOffset): string {
-  return [
-    `Halo ${data.customerName}, pengingat jadwal *${data.serviceName}* di *${data.merchantName}* ${reminderWord(offset)}:`,
+export function customerReminderWhatsapp(
+  data: BookingMessageData,
+  offset: ReminderOffset,
+  locale: VisitorLocale = "id",
+): string {
+  const t = trCustomer(locale);
+  return compact([
+    t(offset === "SAME_DAY" ? "reminder.introSameDay" : "reminder.introDayBefore", names(data)),
     "",
-    when(data),
-    staffLine(data),
-    data.amountDueOnSite > 0 && !data.paidOnSite ? `Bayar di tempat: ${formatRupiah(data.amountDueOnSite)}` : null,
-    "",
-    `Detail: ${data.statusUrl}`,
-    data.merchantWhatsapp
-      ? `Perlu ubah jadwal? Hubungi ${data.merchantName}: ${waLink(data.merchantWhatsapp)}`
+    when(data, locale),
+    staffLine(data, locale),
+    data.amountDueOnSite > 0 && !data.paidOnSite
+      ? t("line.payOnSite", { amount: formatRupiah(data.amountDueOnSite) })
       : null,
-  ]
-    .filter((line) => line !== null)
-    .join("\n");
+    "",
+    t("reminder.details", { url: data.statusUrl }),
+    contactLine(data, t, "reminder.reschedule"),
+  ]);
 }
 
 /** Email pengingat ke pelanggan, dengan lampiran booking.ics. */
-export function customerReminderEmail(data: BookingMessageData, offset: ReminderOffset): EmailMessage {
+export function customerReminderEmail(
+  data: BookingMessageData,
+  offset: ReminderOffset,
+  locale: VisitorLocale = "id",
+): EmailMessage {
+  const t = trCustomer(locale);
   // Tanpa tanda bintang WhatsApp; isi sama, ditambah tautan detail.
-  const text = customerReminderWhatsapp(data, offset).replace(/\*/g, "");
+  const text = customerReminderWhatsapp(data, offset, locale).replace(/\*/g, "");
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b">${text
     .split("\n")
     .map((line) => (line ? `<p style="margin:0">${escapeHtml(line)}</p>` : "<br>"))
     .join("")}
-<p><a href="${escapeHtml(data.statusUrl)}">Lihat detail booking</a></p>
+<p><a href="${escapeHtml(data.statusUrl)}">${escapeHtml(t("reminder.viewDetails"))}</a></p>
 </div>`;
   const ics = buildBookingIcs({
     uid: data.bookingId,
-    title: `${data.serviceName} di ${data.merchantName}`,
+    title: t("reminder.calendarTitle", { service: data.serviceName, merchant: data.merchantName }),
     startUtc: data.startDatetime,
     endUtc: data.endDatetime,
     location: data.merchantName,
   });
   return {
-    subject: `Pengingat ${reminderWord(offset)}: ${data.serviceName}`,
+    subject: t(offset === "SAME_DAY" ? "reminder.subjectSameDay" : "reminder.subjectDayBefore", {
+      service: data.serviceName,
+    }),
     text,
     html,
     attachments: [{ filename: "booking.ics", content: Buffer.from(ics, "utf8").toString("base64") }],
   };
 }
 
-export function customerReminderPush(data: BookingMessageData, offset: ReminderOffset): PushPayload {
-  const word = offset === "SAME_DAY" ? "Hari ini" : "Besok";
+export function customerReminderPush(
+  data: BookingMessageData,
+  offset: ReminderOffset,
+  locale: VisitorLocale = "id",
+): PushPayload {
+  const t = trCustomer(locale);
   return {
-    title: `Pengingat: ${data.serviceName}`,
-    body: `${word}, ${formatTime(data.startDatetime)} WIB di ${data.merchantName}.`,
+    title: t("push.title", { service: data.serviceName }),
+    body: t(offset === "SAME_DAY" ? "push.bodySameDay" : "push.bodyDayBefore", {
+      time: formatTime(data.startDatetime),
+      merchant: data.merchantName,
+    }),
     // Path saja: sw.js hanya membuka origin sendiri, jadi URL absolut ke domain Marky gagal di domain merchant.
     url: new URL(data.statusUrl).pathname,
     tag: `booking-${data.bookingId}`,
   };
 }
 
-function contactLine(data: BookingMessageData, prefix: string): string | null {
-  return data.merchantWhatsapp ? `${prefix} ${data.merchantName}: ${waLink(data.merchantWhatsapp)}` : null;
+/** Argumen pembuka pesan pelanggan: nama pelanggan, layanan, merchant. */
+function names(data: BookingMessageData) {
+  return { customer: data.customerName, service: data.serviceName, merchant: data.merchantName };
+}
+
+function contactLine(data: BookingMessageData, t: ReturnType<typeof trCustomer>, key: string): string | null {
+  return data.merchantWhatsapp ? t(key, { merchant: data.merchantName, url: waLink(data.merchantWhatsapp) }) : null;
 }
 
 function compact(lines: (string | null)[]): string {
@@ -388,17 +419,18 @@ export function merchantConfirmedWhatsapp(data: BookingMessageData, locale: Loca
   ]);
 }
 
-export function customerConfirmedWhatsapp(data: BookingMessageData): string {
+export function customerConfirmedWhatsapp(data: BookingMessageData, locale: VisitorLocale = "id"): string {
+  const t = trCustomer(locale);
   return compact([
-    `Halo ${data.customerName}, booking *${data.serviceName}* di *${data.merchantName}* sudah terkonfirmasi.`,
+    t("confirmed.intro", names(data)),
     "",
-    `Jadwal: ${when(data)}`,
-    staffLine(data),
-    seatLine(data),
-    data.amountDueOnSite > 0 ? `Bayar di tempat: ${formatRupiah(data.amountDueOnSite)}` : null,
+    t("line.schedule", { when: when(data, locale) }),
+    staffLine(data, locale),
+    seatLine(data, locale),
+    data.amountDueOnSite > 0 ? t("line.payOnSite", { amount: formatRupiah(data.amountDueOnSite) }) : null,
     "",
-    `Detail booking: ${data.statusUrl}`,
-    contactLine(data, "Pertanyaan? Hubungi"),
+    t("confirmed.details", { url: data.statusUrl }),
+    contactLine(data, t, "line.questions"),
   ]);
 }
 
@@ -418,28 +450,27 @@ export function merchantRequestedWhatsapp(data: BookingMessageData, locale: Loca
   ]);
 }
 
-export function customerApprovedWhatsapp(data: BookingMessageData): string {
+export function customerApprovedWhatsapp(data: BookingMessageData, locale: VisitorLocale = "id"): string {
+  const t = trCustomer(locale);
+  const due = deadline(data, locale);
   return compact([
-    `Halo ${data.customerName}, permintaan booking *${data.serviceName}* di *${data.merchantName}* disetujui.`,
+    t("approved.intro", names(data)),
     "",
-    `Jadwal: ${when(data)}`,
-    staffLine(data),
-    seatLine(data),
-    `Bayar sekarang: ${formatRupiah(data.amountDueNow)}`,
-    onSiteLine(data),
-    deadline(data) ? `Batas bayar: ${deadline(data)}` : null,
+    t("line.schedule", { when: when(data, locale) }),
+    staffLine(data, locale),
+    seatLine(data, locale),
+    t("approved.payNow", { amount: formatRupiah(data.amountDueNow) }),
+    onSiteLine(data, locale),
+    due ? t("approved.deadline", { when: due }) : null,
     "",
-    `Bayar lewat sini: ${data.statusUrl}`,
-    contactLine(data, "Pertanyaan? Hubungi"),
+    t("approved.payHere", { url: data.statusUrl }),
+    contactLine(data, t, "line.questions"),
   ]);
 }
 
-export function customerRejectedWhatsapp(data: BookingMessageData): string {
-  return compact([
-    `Halo ${data.customerName}, mohon maaf, permintaan booking *${data.serviceName}* di *${data.merchantName}* belum bisa kami terima.`,
-    "",
-    contactLine(data, "Untuk jadwal lain, hubungi"),
-  ]);
+export function customerRejectedWhatsapp(data: BookingMessageData, locale: VisitorLocale = "id"): string {
+  const t = trCustomer(locale);
+  return compact([t("rejected.intro", names(data)), "", contactLine(data, t, "rejected.contact")]);
 }
 
 function rescheduledLine(data: BookingMessageData, oldStart: string, locale: Locale): string {

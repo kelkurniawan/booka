@@ -1,0 +1,41 @@
+{
+  "line": {
+    "schedule": "Schedule: {when}",
+    "payOnSite": "Pay on site: {amount}",
+    "questions": "Questions? Contact {merchant}: {url}"
+  },
+  "paid": {
+    "intro": "Hi {customer}, your payment for *{service}* at *{merchant}* has been received.",
+    "introDeposit": "Hi {customer}, your deposit for *{service}* at *{merchant}* has been received.",
+    "details": "Details and payment receipt: {url}"
+  },
+  "confirmed": {
+    "intro": "Hi {customer}, your booking for *{service}* at *{merchant}* is confirmed.",
+    "details": "Booking details: {url}"
+  },
+  "approved": {
+    "intro": "Hi {customer}, your booking request for *{service}* at *{merchant}* has been approved.",
+    "payNow": "Pay now: {amount}",
+    "deadline": "Pay by: {when}",
+    "payHere": "Pay here: {url}"
+  },
+  "rejected": {
+    "intro": "Hi {customer}, we are sorry, but your booking request for *{service}* at *{merchant}* cannot be accepted.",
+    "contact": "To book another time, contact {merchant}: {url}"
+  },
+  "reminder": {
+    "introDayBefore": "Hi {customer}, a reminder of your *{service}* booking at *{merchant}* tomorrow:",
+    "introSameDay": "Hi {customer}, a reminder of your *{service}* booking at *{merchant}* today:",
+    "details": "Details: {url}",
+    "reschedule": "Need to reschedule? Contact {merchant}: {url}",
+    "viewDetails": "View booking details",
+    "calendarTitle": "{service} at {merchant}",
+    "subjectDayBefore": "Reminder for tomorrow: {service}",
+    "subjectSameDay": "Reminder for today: {service}"
+  },
+  "push": {
+    "title": "Reminder: {service}",
+    "bodyDayBefore": "Tomorrow, {time} WIB at {merchant}.",
+    "bodySameDay": "Today, {time} WIB at {merchant}."
+  }
+}

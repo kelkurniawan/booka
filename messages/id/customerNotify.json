@@ -1,0 +1,41 @@
+{
+  "line": {
+    "schedule": "Jadwal: {when}",
+    "payOnSite": "Bayar di tempat: {amount}",
+    "questions": "Pertanyaan? Hubungi {merchant}: {url}"
+  },
+  "paid": {
+    "intro": "Halo {customer}, pembayaran untuk *{service}* di *{merchant}* sudah diterima.",
+    "introDeposit": "Halo {customer}, pembayaran DP untuk *{service}* di *{merchant}* sudah diterima.",
+    "details": "Detail dan bukti pembayaran: {url}"
+  },
+  "confirmed": {
+    "intro": "Halo {customer}, booking *{service}* di *{merchant}* sudah terkonfirmasi.",
+    "details": "Detail booking: {url}"
+  },
+  "approved": {
+    "intro": "Halo {customer}, permintaan booking *{service}* di *{merchant}* disetujui.",
+    "payNow": "Bayar sekarang: {amount}",
+    "deadline": "Batas bayar: {when}",
+    "payHere": "Bayar lewat sini: {url}"
+  },
+  "rejected": {
+    "intro": "Halo {customer}, mohon maaf, permintaan booking *{service}* di *{merchant}* belum bisa kami terima.",
+    "contact": "Untuk jadwal lain, hubungi {merchant}: {url}"
+  },
+  "reminder": {
+    "introDayBefore": "Halo {customer}, pengingat jadwal *{service}* di *{merchant}* besok:",
+    "introSameDay": "Halo {customer}, pengingat jadwal *{service}* di *{merchant}* hari ini:",
+    "details": "Detail: {url}",
+    "reschedule": "Perlu ubah jadwal? Hubungi {merchant}: {url}",
+    "viewDetails": "Lihat detail booking",
+    "calendarTitle": "{service} di {merchant}",
+    "subjectDayBefore": "Pengingat besok: {service}",
+    "subjectSameDay": "Pengingat hari ini: {service}"
+  },
+  "push": {
+    "title": "Pengingat: {service}",
+    "bodyDayBefore": "Besok, {time} WIB di {merchant}.",
+    "bodySameDay": "Hari ini, {time} WIB di {merchant}."
+  }
+}

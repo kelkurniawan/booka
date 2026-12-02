@@ -1,0 +1,245 @@
+{
+  "variants": {
+    "base": {
+      "bookingId": "11111111-1111-1111-1111-111111111111",
+      "merchantName": "Studio Mawar",
+      "merchantWhatsapp": "+6281234567890",
+      "customerName": "Rina",
+      "customerWhatsapp": "+6289876543210",
+      "serviceName": "Makeup Wisuda",
+      "servicePrice": 150000,
+      "startDatetime": "2026-08-19T10:30:00.000Z",
+      "endDatetime": "2026-08-19T11:30:00.000Z",
+      "statusUrl": "https://marky.id/pesanan/abc",
+      "dashboardUrl": "https://marky.id/dashboard/bookings",
+      "amountDueNow": 150000,
+      "amountDueOnSite": 0,
+      "respondBefore": null
+    },
+    "full": {
+      "bookingId": "11111111-1111-1111-1111-111111111111",
+      "merchantName": "Studio Mawar",
+      "merchantWhatsapp": "+6281234567890",
+      "customerName": "Rina",
+      "customerWhatsapp": "+6289876543210",
+      "serviceName": "Makeup Wisuda",
+      "servicePrice": 150000,
+      "startDatetime": "2026-08-19T10:30:00.000Z",
+      "endDatetime": "2026-08-19T11:30:00.000Z",
+      "statusUrl": "https://marky.id/pesanan/abc",
+      "dashboardUrl": "https://marky.id/dashboard/bookings",
+      "amountDueNow": 150000,
+      "amountDueOnSite": 50000,
+      "respondBefore": "2026-08-18T10:30:00.000Z",
+      "staffName": "Dewi",
+      "partySize": 4,
+      "tableLabel": "D5",
+      "customerNote": "Dekat jendela"
+    },
+    "seat": {
+      "bookingId": "11111111-1111-1111-1111-111111111111",
+      "merchantName": "Studio Mawar",
+      "merchantWhatsapp": null,
+      "customerName": "Rina",
+      "customerWhatsapp": "+6289876543210",
+      "serviceName": "Makeup Wisuda",
+      "servicePrice": 150000,
+      "startDatetime": "2026-08-19T10:30:00.000Z",
+      "endDatetime": "2026-08-19T11:30:00.000Z",
+      "statusUrl": "https://marky.id/pesanan/abc",
+      "dashboardUrl": "https://marky.id/dashboard/bookings",
+      "amountDueNow": 150000,
+      "amountDueOnSite": 0,
+      "respondBefore": null,
+      "partySize": 2
+    },
+    "court": {
+      "bookingId": "11111111-1111-1111-1111-111111111111",
+      "merchantName": "Studio Mawar",
+      "merchantWhatsapp": "+6281234567890",
+      "customerName": "Rina",
+      "customerWhatsapp": "+6289876543210",
+      "serviceName": "Makeup Wisuda",
+      "servicePrice": 150000,
+      "startDatetime": "2026-08-19T10:30:00.000Z",
+      "endDatetime": "2026-08-19T11:30:00.000Z",
+      "statusUrl": "https://marky.id/pesanan/abc",
+      "dashboardUrl": "https://marky.id/dashboard/bookings",
+      "amountDueNow": 150000,
+      "amountDueOnSite": 20000,
+      "respondBefore": null,
+      "courtName": "Lapangan 2",
+      "paidOnSite": true
+    }
+  },
+  "out": {
+    "base": {
+      "paidWa": "Halo Rina, pembayaran untuk *Makeup Wisuda* di *Studio Mawar* sudah diterima.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail dan bukti pembayaran: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "confirmedWa": "Halo Rina, booking *Makeup Wisuda* di *Studio Mawar* sudah terkonfirmasi.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail booking: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "approvedWa": "Halo Rina, permintaan booking *Makeup Wisuda* di *Studio Mawar* disetujui.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nBayar sekarang: Rp 150.000\n\nBayar lewat sini: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "rejectedWa": "Halo Rina, mohon maaf, permintaan booking *Makeup Wisuda* di *Studio Mawar* belum bisa kami terima.\n\nUntuk jadwal lain, hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderWaDayBefore": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderWaSameDay": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderEmailDayBefore": {
+        "subject": "Pengingat besok: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p><p style=\"margin:0\">Perlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderEmailSameDay": {
+        "subject": "Pengingat hari ini: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p><p style=\"margin:0\">Perlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderPushDayBefore": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Besok, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      },
+      "reminderPushSameDay": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Hari ini, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      }
+    },
+    "full": {
+      "paidWa": "Halo Rina, pembayaran DP untuk *Makeup Wisuda* di *Studio Mawar* sudah diterima.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\n4 orang, Meja D5\n\nDetail dan bukti pembayaran: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "confirmedWa": "Halo Rina, booking *Makeup Wisuda* di *Studio Mawar* sudah terkonfirmasi.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\n4 orang, Meja D5\nBayar di tempat: Rp 50.000\n\nDetail booking: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "approvedWa": "Halo Rina, permintaan booking *Makeup Wisuda* di *Studio Mawar* disetujui.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\n4 orang, Meja D5\nBayar sekarang: Rp 150.000\nSisa di tempat: Rp 50.000\nBatas bayar: Selasa, 18 Agustus 2026 pukul 17:30 WIB\n\nBayar lewat sini: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "rejectedWa": "Halo Rina, mohon maaf, permintaan booking *Makeup Wisuda* di *Studio Mawar* belum bisa kami terima.\n\nUntuk jadwal lain, hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderWaDayBefore": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\nBayar di tempat: Rp 50.000\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderWaSameDay": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\nBayar di tempat: Rp 50.000\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderEmailDayBefore": {
+        "subject": "Pengingat besok: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\nBayar di tempat: Rp 50.000\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><p style=\"margin:0\">Staf: Dewi</p><p style=\"margin:0\">Bayar di tempat: Rp 50.000</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p><p style=\"margin:0\">Perlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderEmailSameDay": {
+        "subject": "Pengingat hari ini: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nStaf: Dewi\nBayar di tempat: Rp 50.000\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><p style=\"margin:0\">Staf: Dewi</p><p style=\"margin:0\">Bayar di tempat: Rp 50.000</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p><p style=\"margin:0\">Perlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderPushDayBefore": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Besok, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      },
+      "reminderPushSameDay": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Hari ini, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      }
+    },
+    "seat": {
+      "paidWa": "Halo Rina, pembayaran untuk *Makeup Wisuda* di *Studio Mawar* sudah diterima.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\n2 orang\n\nDetail dan bukti pembayaran: https://marky.id/pesanan/abc",
+      "confirmedWa": "Halo Rina, booking *Makeup Wisuda* di *Studio Mawar* sudah terkonfirmasi.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\n2 orang\n\nDetail booking: https://marky.id/pesanan/abc",
+      "approvedWa": "Halo Rina, permintaan booking *Makeup Wisuda* di *Studio Mawar* disetujui.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\n2 orang\nBayar sekarang: Rp 150.000\n\nBayar lewat sini: https://marky.id/pesanan/abc",
+      "rejectedWa": "Halo Rina, mohon maaf, permintaan booking *Makeup Wisuda* di *Studio Mawar* belum bisa kami terima.\n",
+      "reminderWaDayBefore": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc",
+      "reminderWaSameDay": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc",
+      "reminderEmailDayBefore": {
+        "subject": "Pengingat besok: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderEmailSameDay": {
+        "subject": "Pengingat hari ini: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\n\nDetail: https://marky.id/pesanan/abc",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderPushDayBefore": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Besok, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      },
+      "reminderPushSameDay": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Hari ini, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      }
+    },
+    "court": {
+      "paidWa": "Halo Rina, pembayaran DP untuk *Makeup Wisuda* di *Studio Mawar* sudah diterima.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\n\nDetail dan bukti pembayaran: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "confirmedWa": "Halo Rina, booking *Makeup Wisuda* di *Studio Mawar* sudah terkonfirmasi.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\nBayar di tempat: Rp 20.000\n\nDetail booking: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "approvedWa": "Halo Rina, permintaan booking *Makeup Wisuda* di *Studio Mawar* disetujui.\n\nJadwal: Rabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\nBayar sekarang: Rp 150.000\nSisa di tempat: Rp 20.000\n\nBayar lewat sini: https://marky.id/pesanan/abc\nPertanyaan? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "rejectedWa": "Halo Rina, mohon maaf, permintaan booking *Makeup Wisuda* di *Studio Mawar* belum bisa kami terima.\n\nUntuk jadwal lain, hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderWaDayBefore": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderWaSameDay": "Halo Rina, pengingat jadwal *Makeup Wisuda* di *Studio Mawar* hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+      "reminderEmailDayBefore": {
+        "subject": "Pengingat besok: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar besok:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><p style=\"margin:0\">Lapangan: Lapangan 2</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p><p style=\"margin:0\">Perlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderEmailSameDay": {
+        "subject": "Pengingat hari ini: Makeup Wisuda",
+        "text": "Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:\n\nRabu, 19 Agustus 2026 pukul 17:30 WIB\nLapangan: Lapangan 2\n\nDetail: https://marky.id/pesanan/abc\nPerlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890",
+        "html": "<div style=\"font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b\"><p style=\"margin:0\">Halo Rina, pengingat jadwal Makeup Wisuda di Studio Mawar hari ini:</p><br><p style=\"margin:0\">Rabu, 19 Agustus 2026 pukul 17:30 WIB</p><p style=\"margin:0\">Lapangan: Lapangan 2</p><br><p style=\"margin:0\">Detail: https://marky.id/pesanan/abc</p><p style=\"margin:0\">Perlu ubah jadwal? Hubungi Studio Mawar: https://wa.me/6281234567890</p>\n<p><a href=\"https://marky.id/pesanan/abc\">Lihat detail booking</a></p>\n</div>",
+        "attachments": [
+          {
+            "filename": "booking.ics",
+            "content": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL01hcmt5Ly9Cb29raW5nLy9JRA0KQkVHSU46VkVWRU5UDQpVSUQ6MTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExQG1hcmt5LmlkDQpEVFNUQU1QOjIwMjYwODE5VDEwMzAwMFoNCkRUU1RBUlQ6MjAyNjA4MTlUMTAzMDAwWg0KRFRFTkQ6MjAyNjA4MTlUMTEzMDAwWg0KU1VNTUFSWTpNYWtldXAgV2lzdWRhIGRpIFN0dWRpbyBNYXdhcg0KTE9DQVRJT046U3R1ZGlvIE1hd2FyDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="
+          }
+        ]
+      },
+      "reminderPushDayBefore": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Besok, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      },
+      "reminderPushSameDay": {
+        "title": "Pengingat: Makeup Wisuda",
+        "body": "Hari ini, 17:30 WIB di Studio Mawar.",
+        "url": "/pesanan/abc",
+        "tag": "booking-11111111-1111-1111-1111-111111111111"
+      }
+    }
+  }
+}
