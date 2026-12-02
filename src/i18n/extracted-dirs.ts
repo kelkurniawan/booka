@@ -37,4 +37,5 @@ export const EXTRACTED_DIRS: string[] = [
   "src/app/onboarding",
   "src/app/onboarding/steps",
   "src/components/onboarding",
+  "src/components/guide",
 ];

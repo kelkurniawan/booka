@@ -1,0 +1,940 @@
+{
+  "panel": {
+    "title": "Guide: {title}",
+    "videoMissing": "The guide video is not available yet.",
+    "startTour": "Start a tour of this page",
+    "restoreChecklist": "Show the getting started guide again"
+  },
+  "button": {
+    "label": "Guide to this page",
+    "unseen": ", not opened yet"
+  },
+  "tour": {
+    "counter": "Step {current} of {total}",
+    "skipShort": "Skip",
+    "skip": "Skip tour",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done"
+  },
+  "checklist": {
+    "service": {
+      "title": "Add your first service",
+      "body": "Name, duration, price, and how customers pay: in full upfront, deposit, pay on site, or request first.",
+      "cta": "Open Services"
+    },
+    "hours": {
+      "title": "Set your opening hours",
+      "body": "The days and hours you accept customers. Customers can only pick times within this range.",
+      "cta": "Set opening hours"
+    },
+    "payment": {
+      "title": "Choose how you get paid",
+      "body": "Connect Midtrans or Xendit so customers can pay in full or pay a deposit via QRIS, straight into your own account. Not ready yet? Choose pay on site for each service.",
+      "cta": "Open Payments"
+    },
+    "page": {
+      "title": "Polish your page's look",
+      "body": "Profile photo or logo, colors, and the background of your booking page. This is the first thing customers see.",
+      "cta": "Open Appearance"
+    },
+    "share": {
+      "title": "Share your page link",
+      "body": "Put the link in your Instagram or TikTok bio, or on your WhatsApp status. This step is done once you copy the link or your first online booking comes in.",
+      "cta": "Copy link"
+    },
+    "booking": {
+      "title": "Get your first booking",
+      "body": "Try booking yourself from your page to see the flow from the customer's side. A test booking holds its time slot and counts toward your monthly quota; cancel it from Bookings if needed.",
+      "cta": "Open my page"
+    }
+  },
+  "pages": {
+    "today": {
+      "title": "Today",
+      "summary": "The first page to open each morning: who is coming today and what you need to follow up on.",
+      "points": {
+        "1": {
+          "term": "Needs action",
+          "text": "Requests waiting for approval (automatically declined once the deadline passes), unpaid bookings with a Remind via WhatsApp button, and past bookings not yet marked as attended or no-show. Payments that arrive after a booking was cancelled, or twice, show up with a Refund due badge for 30 days."
+        },
+        "2": {
+          "term": "Today's agenda",
+          "text": "Today's bookings by time, with the same payment status as on the Bookings page. The Mark attended button becomes active one hour before the scheduled time."
+        },
+        "3": {
+          "term": "To collect on site today",
+          "text": "The remaining balance you need to collect directly from customers who come in today."
+        },
+        "4": {
+          "term": "Last 7 days",
+          "text": "A summary of the number of bookings, money received via QRIS, money paid on site, and no-shows. The Open analytics link is right below it."
+        },
+        "5": {
+          "term": "Manual booking",
+          "text": "Record bookings from phone calls or walk-in customers so your schedule never clashes."
+        },
+        "6": {
+          "term": "Page link",
+          "text": "The button to copy your booking page link is at the top. On wide screens there is also a View page button."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Getting started guide",
+          "body": "Six steps until your first booking comes in. Tap a step to see how to do it."
+        },
+        "2": {
+          "title": "Your link is here",
+          "body": "This is the address of your booking page. Put it in your Instagram or TikTok bio, or on your WhatsApp status so customers can book."
+        },
+        "3": {
+          "title": "Today",
+          "body": "The first page to open each morning: who is coming today and what you need to check."
+        },
+        "4": {
+          "title": "Bookings",
+          "body": "All orders are here. Open a booking to mark it as attended or paid, reschedule it, or cancel it."
+        },
+        "5": {
+          "title": "Manual booking",
+          "body": "Customer called or walked in? Record it here so the schedule does not clash with online bookings."
+        },
+        "6": {
+          "title": "Need help?",
+          "body": "Every page has a guide button with a short explanation of that page. You can repeat this tour from there."
+        }
+      }
+    },
+    "bookings": {
+      "title": "Bookings",
+      "summary": "All customer orders, grouped by what you need to do.",
+      "points": {
+        "1": {
+          "term": "Four tabs",
+          "text": "Needs action, Upcoming, History, and Cancelled. The number on a tab shows how many are waiting for you."
+        },
+        "2": {
+          "term": "Search bookings",
+          "text": "Type a booking code (for example BK-7F3A21; lowercase or without BK- also works), a name, or a customer's WhatsApp number in the search box."
+        },
+        "3": {
+          "term": "Payment filters",
+          "text": "The chips All, Paid, Deposit, Unpaid, and Request filter the list by payment status. The Balance not yet collected chip shows bookings whose time has passed but whose balance due on site you have not marked as paid, across all tabs at once. The number shows how many bookings are in each group. The table shows the Code and Payment columns for each order."
+        },
+        "4": {
+          "term": "Detail panel",
+          "text": "Open a booking to see its booking code, schedule, service, staff, number of guests, table, customer notes, and payment details, including the voucher if one was used."
+        },
+        "5": {
+          "term": "What you can do",
+          "text": "Approve or Decline a request, Mark as paid on site (choose Cash, QRIS, or Transfer), Mark as attended or No-show, Reschedule and then notify the customer via WhatsApp, Download invoice (A4, or an 80 mm or 58 mm receipt for a receipt printer), and Cancel booking. If the customer already has a payment code, Cancel booking also cancels that code at the gateway; if that fails you get a warning, and any payment that already came in is flagged Refund due in the booking panel."
+        },
+        "6": {
+          "term": "No-show",
+          "text": "Can only be marked from the scheduled time of that booking."
+        },
+        "7": {
+          "term": "Manual booking",
+          "text": "Recorded from the Manual booking menu and confirmed right away, paid on site."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Bookings",
+          "body": "All customer orders are here. Pick the tab that matches what you want to work on."
+        },
+        "2": {
+          "title": "Four tabs",
+          "body": "Needs action, Upcoming, History, and Cancelled. Start with Needs action."
+        },
+        "3": {
+          "title": "Search bookings",
+          "body": "Type a booking code (for example BK-7F3A21), a name, or a customer's WhatsApp number to find the booking. The chips below filter by payment status."
+        },
+        "4": {
+          "title": "Manual booking",
+          "body": "Record bookings from phone calls or walk-in customers."
+        }
+      }
+    },
+    "schedule": {
+      "title": "Schedule",
+      "summary": "All bookings in one hourly grid, with columns chosen automatically based on how your business divides its schedule.",
+      "points": {
+        "1": {
+          "term": "Automatic columns",
+          "text": "Court rental businesses get one column per court, table-mode restaurants get one column per table, businesses with more than one staff member get one column per staff member, and everything else gets one column per day."
+        },
+        "2": {
+          "term": "Day and Week",
+          "text": "Switch between a one-day view and a one-week view. The Week view always uses one column per day, Monday to Sunday."
+        },
+        "3": {
+          "term": "Other",
+          "text": "Bookings without a court, table, or staff member go into the Other column on the far right. This column only appears when it has something in it."
+        },
+        "4": {
+          "term": "Payment status",
+          "text": "The shape of a block shows payment: solid black means paid, half filled means deposit, a thick outline means unpaid, and a dashed outline means request."
+        },
+        "5": {
+          "term": "Search and filter",
+          "text": "Type a booking code such as BK-7F3A21 or a customer name to open its details, even if that booking is on another date. The filter buttons hide blocks with other payment statuses."
+        },
+        "6": {
+          "term": "On your phone",
+          "text": "The schedule appears as a list ordered by time. Pick a name above the list to see just one column."
+        }
+      },
+      "note": "The hours in the rows follow your hours in the Opening hours menu, and expand automatically if a booking falls outside them.",
+      "tour": {
+        "1": {
+          "title": "Schedule",
+          "body": "See who comes at what time, and who has already paid, in a single view."
+        },
+        "2": {
+          "title": "Summary",
+          "body": "The number of bookings in this range by payment status, and why the schedule columns are divided this way."
+        },
+        "3": {
+          "title": "Schedule menu",
+          "body": "Open the schedule from this menu at any time."
+        },
+        "4": {
+          "title": "Schedule menu",
+          "body": "Tap Schedule in the bottom menu to open the schedule."
+        },
+        "5": {
+          "title": "Day or Week",
+          "body": "Pick a view, then move between dates with the arrow buttons."
+        },
+        "6": {
+          "title": "Search and filter",
+          "body": "Search by booking code or name, or show only one payment status."
+        },
+        "7": {
+          "title": "What the marks mean",
+          "body": "Match the shape of the blocks in the schedule with this legend."
+        },
+        "8": {
+          "title": "Schedule grid",
+          "body": "Click a booking to open its details, or click an empty time slot to record a manual booking."
+        },
+        "9": {
+          "title": "Schedule list",
+          "body": "Tap a booking card to open its details."
+        }
+      }
+    },
+    "analytics": {
+      "title": "Analytics",
+      "summary": "Money that came in, money that has not, and where customers drop off, in Western Indonesia Time (WIB).",
+      "points": {
+        "1": {
+          "term": "Period and comparison",
+          "text": "Choose 7 days, 30 days, 90 days, or 1 year. Compare with previous period shows the rise or fall on each card and a dashed line on the Money in chart."
+        },
+        "2": {
+          "term": "Summary cards",
+          "text": "Money in, Not yet collected, Confirmed bookings, No-shows, Cancelled, and Returning customers. The Not yet collected card opens the Balance not yet collected filter in Bookings."
+        },
+        "3": {
+          "term": "Money in and payment methods",
+          "text": "Money actually received by date received, split into online QRIS, deposit, paid on site, and table orders. Next to it are the sections by payment method and the balance not yet collected."
+        },
+        "4": {
+          "term": "Where customers drop off",
+          "text": "The steps from visit to payment, the reasons bookings are cancelled, and the days with the most no-shows, with suggestions."
+        },
+        "5": {
+          "term": "Service filter",
+          "text": "Click a service under Top services to filter the page. Sections that are not filtered are marked Not filtered by service."
+        },
+        "6": {
+          "term": "Not enough data",
+          "text": "Percentages and changes only appear once there are 10 bookings, so they do not mislead. The raw numbers are always shown."
+        }
+      },
+      "note": "Analytics is only on the Studio plan. Download CSV exports the same numbers.",
+      "tour": {
+        "1": {
+          "title": "Analytics",
+          "body": "Money that came in, money that has not, and where customers drop off for the period you choose."
+        },
+        "2": {
+          "title": "Period",
+          "body": "Choose a time range and turn on comparison with the previous period."
+        },
+        "3": {
+          "title": "Summary",
+          "body": "Six cards with the change from the previous period. Not yet collected opens the Balance not yet collected filter in Bookings."
+        },
+        "4": {
+          "title": "Money in",
+          "body": "Click a legend item to hide a series, click a bar to see its figure."
+        },
+        "5": {
+          "title": "Filter by service",
+          "body": "Click one service to filter the whole page. Clear the filter with the chip at the top."
+        }
+      }
+    },
+    "services": {
+      "title": "Services",
+      "summary": "The list of services customers can book, with their prices, durations, and how they are paid for.",
+      "points": {
+        "1": {
+          "term": "Add a service",
+          "text": "Enter a name, a description (optional), a price, and a duration. You can also attach a photo or video as soon as the service is created."
+        },
+        "2": {
+          "term": "When customers pay",
+          "text": "Pay in full when booking, Deposit when booking with the balance on site, Pay on site, or Request first and pay after approval."
+        },
+        "3": {
+          "term": "Deposit amount",
+          "text": "Enter it as a percentage or a rupiah amount. With Request first, the deposit can be left empty, and the customer is asked to pay in full once you approve."
+        },
+        "4": {
+          "term": "Active or inactive",
+          "text": "The switch on each row hides the service from the booking page without deleting it."
+        },
+        "5": {
+          "term": "Number of guests and seating time",
+          "text": "These fields appear if you use capacity in the Floor plan menu, for reservation services."
+        },
+        "6": {
+          "term": "Court rental",
+          "text": "Turn on the Court rental switch. The price is the hourly price outside peak hours. Choose the start time every half hour or every hour, the shortest and longest playing time, the courts used, and Peak hour pricing by day if you have it. Customers pick a date, playing time, start time, then a court."
+        }
+      },
+      "note": "The Starter plan is limited to 1 service. Service videos are only for the Pro and Studio plans.",
+      "tour": {
+        "1": {
+          "title": "Services",
+          "body": "Set what customers can book, how much it costs, and when they pay."
+        },
+        "2": {
+          "title": "Add a service",
+          "body": "Start here. Enter a name, price, and duration, then choose when customers pay."
+        },
+        "3": {
+          "title": "Service list",
+          "body": "Edit, deactivate, or delete a service from its own row."
+        }
+      }
+    },
+    "availability": {
+      "title": "Opening hours",
+      "summary": "The days and hours you accept customers. Customers can only pick times within this range.",
+      "points": {
+        "1": {
+          "term": "Time ranges per day",
+          "text": "Add one or more ranges for each day. Overlapping ranges on the same day are not allowed."
+        },
+        "2": {
+          "term": "Days without a range",
+          "text": "A day with no working hours cannot be booked."
+        },
+        "3": {
+          "term": "Copy to all weekdays",
+          "text": "Use this button to copy one day's hours to the other weekdays."
+        },
+        "4": {
+          "term": "Staff",
+          "text": "Staff can have their own working hours, set in the Staff menu."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Opening hours",
+          "body": "Decide when customers can book. Outside these ranges, times do not appear on your booking page."
+        },
+        "2": {
+          "title": "Hours for each day",
+          "body": "Add time ranges for each day, or copy them to all weekdays."
+        }
+      }
+    },
+    "tableOrders": {
+      "title": "Table orders",
+      "summary": "Guests scan the QR code on the table, place an order, then follow its progress.",
+      "points": {
+        "1": {
+          "term": "Orders",
+          "text": "The New, Preparing, and Ready columns update by themselves. Online-pay orders can only be prepared once they are paid. Complete is only for orders that are already paid."
+        },
+        "2": {
+          "term": "Mark as paid",
+          "text": "For payments at the cashier, choose the method, then press Mark as paid. The invoice is issued automatically."
+        },
+        "3": {
+          "term": "Menu",
+          "text": "Create categories, add menu items with prices and photos, and press Mark sold out when an item is out of stock."
+        },
+        "4": {
+          "term": "Tables and QR",
+          "text": "Create several tables at once, print the QR codes, and use Replace QR if a QR code is misused."
+        },
+        "5": {
+          "term": "Invoices",
+          "text": "Search by invoice number or payment ID. Use the print dialog to save a PDF."
+        },
+        "6": {
+          "term": "Settings",
+          "text": "Turn on order taking, choose the payment method, set up tax if your business charges it, and fill in the invoice details."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Table orders",
+          "body": "Set up your menu and tables, turn it on in Settings, then follow the orders that come in."
+        },
+        "2": {
+          "title": "Page sections",
+          "body": "Orders, Menu, Tables and QR, Invoices, and Settings."
+        }
+      }
+    },
+    "floorPlan": {
+      "title": "Floor plan",
+      "summary": "Set up areas and tables so reservations never exceed the space you have.",
+      "points": {
+        "1": {
+          "term": "Off",
+          "text": "Each time slot is for just one booking, like a regular service."
+        },
+        "2": {
+          "term": "Total seats per hour",
+          "text": "Reservations are limited to the number of seats you enter in Capacity per hour, without a floor plan."
+        },
+        "3": {
+          "term": "Use the table floor plan",
+          "text": "Marky counts per table. Customers can choose a table or have one chosen for them. The floor plan appears below once you save this choice."
+        },
+        "4": {
+          "term": "Areas and tables",
+          "text": "Add an area (for example Indoor or Terrace), then Add round table or Add square table. Enter a name, size, a note for customers, and whether the table is Bookable online. Press Save floor plan when you are done. Tables cannot overlap, and a table or area that still has upcoming reservations cannot be deleted until those reservations are moved."
+        },
+        "5": {
+          "term": "Joining tables",
+          "text": "Choose which tables Can be joined with the selected table, or turn on Join tables automatically for large groups."
+        },
+        "6": {
+          "term": "Reservation services",
+          "text": "Capacity is only used by services marked as table reservations in the Services menu."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Floor plan",
+          "body": "Choose how Marky limits the number of reservations in one hour, then set up your tables if needed."
+        },
+        "2": {
+          "title": "Capacity",
+          "body": "Choose Off, Total seats per hour, or Use the table floor plan. The other settings adjust to this choice."
+        },
+        "3": {
+          "title": "Floor plan",
+          "body": "Add areas and tables, then press Save floor plan. This editor only appears if you choose Use the table floor plan."
+        }
+      }
+    },
+    "staff": {
+      "title": "Staff",
+      "summary": "A separate schedule and bookings for each staff member, with a profile that customers see when choosing a time.",
+      "points": {
+        "1": {
+          "term": "Add staff",
+          "text": "Type a name, then press Add. Until you have staff, all bookings go into a single calendar as usual."
+        },
+        "2": {
+          "term": "Accepts bookings",
+          "text": "The switch on each staff member controls whether customers can choose them."
+        },
+        "3": {
+          "term": "Own working hours",
+          "text": "Staff can use their own working hours. Without them, staff follow the business's opening hours."
+        },
+        "4": {
+          "term": "Profile",
+          "text": "The Profile button opens a photo, role, short introduction, skills, and a short clip. Clips can be GIF, MP4, WebM, or MOV."
+        },
+        "5": {
+          "term": "Choosing staff",
+          "text": "Customers choose a staff member in the Who with? section, or pick Anyone."
+        }
+      },
+      "note": "Staff is only on the Studio plan.",
+      "tour": {
+        "1": {
+          "title": "Staff",
+          "body": "Give each staff member their own schedule and profile so customers can choose the person they like."
+        },
+        "2": {
+          "title": "Staff list",
+          "body": "Add staff, set their working hours, and complete their profiles from here."
+        }
+      }
+    },
+    "payments": {
+      "title": "Payments",
+      "summary": "Connect your payment gateway account. Customers' deposits go straight into that account, not to Marky.",
+      "points": {
+        "1": {
+          "term": "Midtrans and Xendit",
+          "text": "Choose one provider. The provider card shows its status: Not connected, Disconnected, or Used for new bookings."
+        },
+        "2": {
+          "term": "Manual Server Key",
+          "text": "Paste the Server Key from the provider's dashboard, and choose Sandbox for testing or Production for real transactions. Only the last four characters are shown again."
+        },
+        "3": {
+          "term": "Payment notification URL",
+          "text": "The address the gateway uses to tell Marky that a deposit has been paid. Midtrans uses it automatically. For Xendit, paste it under Settings, then Webhooks. Without it, bookings that were already paid are cancelled automatically."
+        },
+        "4": {
+          "term": "Connect via OAuth",
+          "text": "This button only appears if that provider supports it in Marky."
+        },
+        "5": {
+          "term": "Disconnect",
+          "text": "Removes the account from Marky. A red warning appears if payments are currently failing."
+        },
+        "6": {
+          "term": "Methods customers can choose",
+          "text": "Turn QRIS, virtual accounts, e-wallets, cards, and retail outlets on or off. Methods your gateway does not support cannot be turned on. The main method is shown first on the payment page. Turn on at least one method."
+        },
+        "7": {
+          "term": "Pay on site",
+          "text": "Services that are paid on site or free do not need a connection."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Payments",
+          "body": "Customers' money goes straight into your payment gateway account."
+        },
+        "2": {
+          "title": "Payment providers",
+          "body": "Connect Midtrans or Xendit. Use Sandbox first for testing."
+        },
+        "3": {
+          "title": "Payment methods",
+          "body": "Choose the methods customers may use and decide the main method."
+        }
+      }
+    },
+    "appearance": {
+      "title": "Appearance",
+      "summary": "Set up how the booking page your customers see looks. The preview beside it is the same as the public page.",
+      "points": {
+        "1": {
+          "term": "Profile photo, Logo, and Cover photo",
+          "text": "The profile photo is cropped square. The cover photo is cropped to a 3:1 ratio."
+        },
+        "2": {
+          "term": "Theme and Accent color",
+          "text": "Choose a theme, then change the accent color for buttons. The text color adjusts for contrast."
+        },
+        "3": {
+          "term": "Background",
+          "text": "Solid, Gradient, Photo, or Animated (Shapes, Waves, Aurora, Particles, at Slow or Normal speed). Visitors get a pause button for animated backgrounds."
+        },
+        "4": {
+          "term": "Typeface, Text size, Corners, and Button style",
+          "text": "Typeface pairing, a Small, Medium, or Large size, the corner shape, and Filled, Outline, or Soft buttons."
+        },
+        "5": {
+          "term": "Section order",
+          "text": "Move the sections below the profile up or down, or hide them. The booking button is always shown at the bottom of the screen."
+        },
+        "6": {
+          "term": "FAQ",
+          "text": "Add questions and answers. While it is empty, this section does not appear on the page at all."
+        },
+        "7": {
+          "term": "Save appearance",
+          "text": "Visitors only see your changes after you press Save appearance."
+        }
+      },
+      "note": "The Starter plan uses the free themes and shows the Marky watermark. Accent color, background, typeface, text size, cover, and button style are marked Pro.",
+      "tour": {
+        "1": {
+          "title": "Appearance",
+          "body": "Shape your booking page: photos, colors, typeface, and the order of sections."
+        },
+        "2": {
+          "title": "Editor",
+          "body": "Change the settings here. Sections marked Pro are locked on the Starter plan."
+        },
+        "3": {
+          "title": "Preview",
+          "body": "It looks the same as the public page. Press Save appearance so visitors see it too."
+        }
+      }
+    },
+    "promo": {
+      "title": "Promotions",
+      "summary": "Banners on the booking page and discount vouchers for customers.",
+      "points": {
+        "1": {
+          "term": "Banners",
+          "text": "Shown above the service list. At most 3 banners can run at the same time. Create one from a template or upload an image, then set Start date and End."
+        },
+        "2": {
+          "term": "Banner button",
+          "text": "Choose Button links to: No button, Public voucher, a service, or Other link."
+        },
+        "3": {
+          "term": "Display order",
+          "text": "Move a banner up or down to set its order."
+        },
+        "4": {
+          "term": "Vouchers",
+          "text": "Create a code with a percentage or fixed discount. Set Max discount, Min. spend, Total quota, dates, and specific services."
+        },
+        "5": {
+          "term": "Voucher conditions",
+          "text": "Can be limited to Once per WhatsApp number and New customers only."
+        },
+        "6": {
+          "term": "Public or secret",
+          "text": "Public vouchers are shown in the last step of booking. Secret codes can only be used by customers who type the code, at least 6 characters."
+        },
+        "7": {
+          "term": "Services with a deposit",
+          "text": "The deposit is calculated from the price after the discount."
+        }
+      },
+      "note": "Promotions are only on the Pro and Studio plans.",
+      "tour": {
+        "1": {
+          "title": "Promotions",
+          "body": "Add banners and discount vouchers to attract customers to book."
+        },
+        "2": {
+          "title": "Banners and Vouchers",
+          "body": "Switch between the list of banners and the list of vouchers with these tabs."
+        }
+      }
+    },
+    "domain": {
+      "title": "Domain",
+      "summary": "Your booking page at your own address, for example booking.yoursalon.com.",
+      "points": {
+        "1": {
+          "term": "Set up a domain",
+          "text": "Type the domain name, then press Set up."
+        },
+        "2": {
+          "term": "Two DNS records",
+          "text": "The page shows two records you must add in your domain's DNS settings, with their Type, Name, and Value."
+        },
+        "3": {
+          "term": "TXT record",
+          "text": "Proves that the domain belongs to you. Its name starts with _marky."
+        },
+        "4": {
+          "term": "Check",
+          "text": "Press Check after you have added the records. DNS changes can take time. The status changes from Waiting for DNS to Active."
+        },
+        "5": {
+          "term": "Remove the domain",
+          "text": "Detaches the domain from your booking page."
+        }
+      },
+      "note": "A custom domain is only on the Studio plan.",
+      "tour": {
+        "1": {
+          "title": "Domain",
+          "body": "Use your own address for your booking page."
+        },
+        "2": {
+          "title": "Set up a domain",
+          "body": "Type the domain, add the records shown in your DNS, then press Check."
+        }
+      }
+    },
+    "demo": {
+      "title": "Demo accounts",
+      "summary": "One sample account per type of business to demo Marky to prospective merchants, without real money.",
+      "points": {
+        "1": {
+          "term": "Create",
+          "text": "Creates the demo account for that sector, complete with a booking page, services, and sample booking history."
+        },
+        "2": {
+          "term": "Sign in",
+          "text": "Switches to that demo account and opens its dashboard. To come back, sign out and sign in again to your main account."
+        },
+        "3": {
+          "term": "Reset",
+          "text": "Deletes all bookings, orders, and changes in that demo account, then fills it again with the initial sample data."
+        },
+        "4": {
+          "term": "Sandbox payments",
+          "text": "Demo accounts use the sandbox keys from the main account. If a sandbox key warning appears, set the keys in Payments on the main account and press Reset."
+        }
+      },
+      "note": "This page only appears for the demo owner account.",
+      "tour": {
+        "1": {
+          "title": "Demo accounts",
+          "body": "Create, sign in to, or reset a demo account for each type of business."
+        },
+        "2": {
+          "title": "Seven types of business",
+          "body": "Each row has a booking page link and a Create, Sign in, or Reset button."
+        }
+      }
+    },
+    "links": {
+      "title": "Links and social media",
+      "summary": "One page for your Instagram and TikTok bio: your important links appear above the booking button.",
+      "points": {
+        "1": {
+          "term": "Add a link",
+          "text": "Enter a name and a link address, for example a portfolio, price list, or studio location. The icon is chosen automatically from the address."
+        },
+        "2": {
+          "term": "Show or hide",
+          "text": "Turn a link off to hide it from the page without deleting it."
+        },
+        "3": {
+          "term": "Social icons",
+          "text": "Switches to show the Instagram, TikTok, and WhatsApp icons under the business name."
+        },
+        "4": {
+          "term": "Link position",
+          "text": "Choose whether links appear above the service list, below it, or at the very bottom after the FAQ."
+        },
+        "5": {
+          "term": "Save",
+          "text": "Visitors only see your changes after you press Save."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Links and social media",
+          "body": "Make your booking page the single destination in your Instagram and TikTok bio."
+        },
+        "2": {
+          "title": "Link editor",
+          "body": "Add links, set the social icons, then press Save. The preview beside it is the same as the public page."
+        }
+      }
+    },
+    "ads": {
+      "title": "Ads",
+      "summary": "Track which ad or channel produces bookings, and install your ad pixels.",
+      "points": {
+        "1": {
+          "term": "Ad links",
+          "text": "Create one link per ad or channel, for example your Instagram bio, a TikTok ad, or a WhatsApp status. Place that link where it belongs."
+        },
+        "2": {
+          "term": "Destination and voucher",
+          "text": "Choose where visitors are sent directly, and the voucher that is applied automatically if there is one."
+        },
+        "3": {
+          "term": "QR",
+          "text": "Every link has a QR code you can download for printed materials."
+        },
+        "4": {
+          "term": "Pixel",
+          "text": "Enter your Meta, TikTok, or Google Analytics 4 pixel ID in the Pixel tab, then turn on the platforms one by one."
+        },
+        "5": {
+          "term": "Data that is sent",
+          "text": "Only the event type, the service name, and the value. Customer names, WhatsApp numbers, and notes are never sent to the ad platforms."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Ads",
+          "body": "Find out which ads work, then help the ad platforms learn from your bookings."
+        },
+        "2": {
+          "title": "Ad links and Pixel",
+          "body": "Switch between the list of ad links and the pixel settings with these tabs."
+        }
+      }
+    },
+    "courts": {
+      "title": "Courts",
+      "summary": "The rental schedule per court, plus the place to manage your courts, photos, and venue layout.",
+      "points": {
+        "1": {
+          "term": "Schedule",
+          "text": "Each column is one court, each row one hour. Move between dates with the buttons above the grid. Tap a booking to see its details, and use Manual booking to record orders from phone calls."
+        },
+        "2": {
+          "term": "What the marks mean",
+          "text": "The legend above the grid explains the shape of the blocks: Paid, Deposit paid, Unpaid, and Request. A time that is already taken cannot be booked again on that court."
+        },
+        "3": {
+          "term": "Courts and layout",
+          "text": "This tab holds the list of courts, their profiles, and the venue layout. Add a court, then fill in the sport, the floor, and the facilities."
+        },
+        "4": {
+          "term": "Court photos",
+          "text": "Up to 5 photos per court. Every photo must have alternative text, and a photo without it is not shown on the booking page."
+        },
+        "5": {
+          "term": "Venue layout",
+          "text": "Drag courts on the layout so customers can see where they are. The layout and the profile each have their own Save button, so save both if you change both."
+        },
+        "6": {
+          "term": "Inactive courts",
+          "text": "A court with booking history is not deleted, only deactivated. Customers cannot book an inactive court."
+        }
+      },
+      "note": "Price, playing time, and peak hours are set in the Services menu, on services that use Court rental.",
+      "tour": {
+        "1": {
+          "title": "Courts",
+          "body": "See who plays on which court and at what time, then manage your courts and venue layout."
+        },
+        "2": {
+          "title": "Courts",
+          "body": "This menu only exists for court rental businesses. From here you open the daily schedule and manage your courts."
+        },
+        "3": {
+          "title": "Two views",
+          "body": "Schedule for daily bookings. Courts and layout for managing the courts themselves."
+        },
+        "4": {
+          "title": "Pick a date",
+          "body": "Move between days to see the schedule before and after."
+        },
+        "5": {
+          "title": "Schedule grid",
+          "body": "Each column is one court. Tap a booking to open its details."
+        },
+        "6": {
+          "title": "What the marks mean",
+          "body": "Match the shape of the blocks in the grid with this legend."
+        },
+        "7": {
+          "title": "Manual booking",
+          "body": "Record phone or walk-in orders so the time slot is not double booked."
+        },
+        "8": {
+          "title": "Court list",
+          "body": "Add, edit, reorder, or deactivate courts from here."
+        },
+        "9": {
+          "title": "Court profile",
+          "body": "Fill in the name, sport, floor, and facilities. Press Save profile when you are done."
+        },
+        "10": {
+          "title": "Photos",
+          "body": "Upload up to 5 photos and fill in their alternative text, otherwise the photos are not shown."
+        },
+        "11": {
+          "title": "Venue layout",
+          "body": "Drag each court to its position, then press Save layout."
+        }
+      }
+    },
+    "billing": {
+      "title": "Subscription",
+      "summary": "Marky's system rental plans. Separate from your customers' deposit payments.",
+      "points": {
+        "1": {
+          "term": "Usage this month",
+          "text": "The number of transactions compared with your plan's quota. The quota resets at the start of every month."
+        },
+        "2": {
+          "term": "Quota used up",
+          "text": "The booking page rejects new orders until next month or until your plan is upgraded."
+        },
+        "3": {
+          "term": "Starter, Pro, and Studio plans",
+          "text": "The plan cards show each plan's features and mark Your plan."
+        },
+        "4": {
+          "term": "Change plan",
+          "text": "Plan changes are still handled manually by the Marky team, not yet through payment on this page."
+        }
+      },
+      "tour": {
+        "1": {
+          "title": "Subscription",
+          "body": "See your quota usage and compare plans."
+        },
+        "2": {
+          "title": "Plans",
+          "body": "Compare Starter, Pro, and Studio. Your plan is marked."
+        }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "summary": "Your public profile, booking rules, customer policies, reminders, and account data.",
+      "points": {
+        "1": {
+          "term": "Profile",
+          "text": "Business name, Bio, WhatsApp number for notifications (not shown to the public), and Booking page address. Changing the address makes the old link stop working."
+        },
+        "2": {
+          "term": "Bookings without payment",
+          "text": "Allow pay on site, choose whether bookings are confirmed right away, limit active bookings per WhatsApp number, and ask for a deposit from numbers that have been no-shows before."
+        },
+        "3": {
+          "term": "Rescheduling and cancellation by customers",
+          "text": "Set whether customers may reschedule or cancel from the link in their confirmation message, the latest cutoff time, and the policy they see."
+        },
+        "4": {
+          "term": "Contact and social media",
+          "text": "The Phone, Email, Instagram, Threads, X, and TikTok that customers can use to reach you, plus Message reply hours."
+        },
+        "5": {
+          "term": "Reminders for customers",
+          "text": "Turn on WhatsApp, Email, or Phone notifications, with a day-before reminder at about 08:00 and one on the morning of the booking. Customers can still turn them off themselves."
+        },
+        "6": {
+          "term": "Language",
+          "text": "Choose the dashboard language: Bahasa Indonesia, English, 中文, or 日本語. The customer booking page does not change."
+        },
+        "7": {
+          "term": "Account",
+          "text": "Download your data or Delete account. Deleting an account is permanent."
+        }
+      },
+      "note": "Reminders for customers are available on the Pro and Studio plans.",
+      "tour": {
+        "1": {
+          "title": "Settings",
+          "body": "All your business rules are here, divided into cards."
+        },
+        "2": {
+          "title": "Profile",
+          "body": "Business name, bio, WhatsApp number, and booking page address."
+        },
+        "3": {
+          "title": "Bookings without payment",
+          "body": "Set pay on site and the limit on active bookings per WhatsApp number."
+        },
+        "4": {
+          "title": "Rescheduling and cancellation",
+          "body": "Decide what customers may do on their own from their order link."
+        },
+        "5": {
+          "title": "Reminders",
+          "body": "Choose the reminder channels offered to customers."
+        },
+        "6": {
+          "title": "Language",
+          "body": "Choose your dashboard language. It is saved automatically."
+        },
+        "7": {
+          "title": "Account",
+          "body": "Download a copy of your data or delete your account."
+        }
+      }
+    }
+  }
+}

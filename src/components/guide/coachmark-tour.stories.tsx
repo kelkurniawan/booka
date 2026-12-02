@@ -2,10 +2,15 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { Button } from "@/components/ui/button";
-import { GUIDE_PAGES } from "@/lib/guide/content";
+import { createTranslator } from "use-intl/core";
+
+import { idMessages } from "../../../messages/id";
+import { guideFor } from "@/lib/guide/content";
 import { tourStepsFor, type TourStep } from "@/lib/guide/guide";
 
 import { CoachmarkTour, findTourTarget } from "./coachmark-tour";
+
+const t = createTranslator({ locale: "id", messages: idMessages, namespace: "guide" });
 
 const meta = {
   title: "Panduan/Tur",
@@ -29,7 +34,7 @@ function Demo({
   const start = () => {
     setSteps(
       custom ??
-        tourStepsFor(GUIDE_PAGES.today.tour, viewport, (t) => findTourTarget(t) !== null),
+        tourStepsFor(guideFor("today", t).tour, viewport, (t) => findTourTarget(t) !== null),
     );
     setOpen(true);
   };

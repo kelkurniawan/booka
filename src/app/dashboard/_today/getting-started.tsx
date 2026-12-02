@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import type { GuideActionResult } from "@/app/dashboard/guide-actions";
 import { useGuide } from "@/components/guide/guide-provider";
 import { Button } from "@/components/ui/button";
-import { CHECKLIST_COPY } from "@/lib/guide/content";
+import { checklistCopy } from "@/lib/guide/content";
 import type { ChecklistItem } from "@/lib/guide/guide";
 import type { ManualStepKey } from "@/types/database";
 
@@ -30,6 +30,7 @@ export function GettingStarted({
   const t = useTranslations("today.gettingStarted");
   const tt = useTranslations("today");
   const tc = useTranslations("common");
+  const tg = useTranslations("guide");
   const guide = useGuide();
   const [pending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
@@ -149,7 +150,7 @@ export function GettingStarted({
         ) : (
           <ol className="p-2">
             {items.map((item, index) => {
-              const copy = CHECKLIST_COPY[item.key];
+              const copy = checklistCopy(item.key, tg);
               const open = openKey === item.key;
               return (
                 <li key={item.key}>

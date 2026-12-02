@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { CHECKLIST_COPY } from "@/lib/guide/content";
+import { checklistCopy } from "@/lib/guide/content";
 import { buildChecklist } from "@/lib/guide/guide";
 import { ROUTES } from "@/lib/routes";
 
@@ -14,10 +14,11 @@ import { getOnboardingState, getQuotaUsage } from "./queries";
  * menggandakannya; aturannya sama (buildChecklist).
  */
 export async function SetupAlerts() {
-  const [quota, state, t] = await Promise.all([
+  const [quota, state, t, tg] = await Promise.all([
     getQuotaUsage(),
     getOnboardingState(),
     getTranslations("today.setupAlerts"),
+    getTranslations("guide"),
   ]);
 
   const { used, limit } = quota;
@@ -53,16 +54,19 @@ export async function SetupAlerts() {
           <AlertTitle>{t("notReadyTitle")}</AlertTitle>
           <AlertDescription>
             <ul className="space-y-1">
-              {pendingSteps.map((step) => (
-                <li key={step.key}>
-                  <Link
-                    href={CHECKLIST_COPY[step.key].ctaHref ?? ROUTES.dashboard}
-                    className="underline underline-offset-4"
-                  >
-                    {CHECKLIST_COPY[step.key].title}
-                  </Link>
-                </li>
-              ))}
+              {pendingSteps.map((step) => {
+                const copy = checklistCopy(step.key, tg);
+                return (
+                  <li key={step.key}>
+                    <Link
+                      href={copy.ctaHref ?? ROUTES.dashboard}
+                      className="underline underline-offset-4"
+                    >
+                      {copy.title}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </AlertDescription>
         </Alert>

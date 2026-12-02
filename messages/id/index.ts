@@ -9,6 +9,7 @@ import demo from "./demo.json";
 import domain from "./domain.json";
 import errors from "./errors.json";
 import floorPlan from "./floorPlan.json";
+import guide from "./guide.json";
 import links from "./links.json";
 import notify from "./notify.json";
 import onboarding from "./onboarding.json";
@@ -29,4 +30,4 @@ import validation from "./validation.json";
  * (src/i18n/messages.ts) dan tipenya memeriksa kunci t() lewat AppConfig (src/i18n/locales.ts).
  * Namespace baru: satu import dan satu properti di sini, plus berkas JSON yang sama di en, zh, ja.
  */
-export const idMessages = { ads, analytics, availability, billing, bookings, common, courts, demo, domain, errors, floorPlan, links, notify, onboarding, page, payments, promo, schedule, services, settings, shell, staff, tableOrders, today, validation };
+export const idMessages = { ads, analytics, availability, billing, bookings, common, courts, demo, domain, errors, floorPlan, guide, links, notify, onboarding, page, payments, promo, schedule, services, settings, shell, staff, tableOrders, today, validation };
