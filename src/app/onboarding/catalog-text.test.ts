@@ -57,3 +57,10 @@ test("teks bantu harga diterjemahkan dengan rentang harga tetap", () => {
   );
   assert.equal(priceHintText(t, "Bentuk lain"), "Bentuk lain");
 });
+
+test("kunci katalog yang hilang melempar di luar produksi, bukan jatuh diam-diam ke teks Indonesia", () => {
+  const empty = createTranslator({ locale: "en", messages: { onboarding: {} }, namespace: "onboarding" } as never) as unknown as OnboardingT;
+  const category = BUSINESS_CATEGORIES[0];
+  assert.throws(() => categoryLabel(empty, category), /Kunci katalog onboarding hilang: catalog\.categories\./);
+  assert.throws(() => typeLabel(empty, category.types[0]), /catalog\.types\./);
+});

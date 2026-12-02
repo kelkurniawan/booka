@@ -14,6 +14,8 @@ import type { ManualKeyFormState } from "./payment-state";
 /** Seam test: save-manual-key.test.ts menyuntik versi palsu. */
 export type SaveManualKeyDeps = {
   /** Penerjemah namespace `payments.actions` (pesan galat tampil di bahasa merchant). */
+  /** Menerjemahkan pesan skema Zod untuk bidang formulir; bawaannya teks Indonesia apa adanya. */
+  v?: (message: string) => string;
   t: (key: "validationSummary" | "connectionSaveFailed" | "keySaveFailed" | "sandboxBlocked" | "sandboxMismatch") => string;
   getUser: () => Promise<{ id: string } | null>;
   createAdminClient: typeof createAdminClient;
@@ -25,7 +27,7 @@ export type SaveManualKeyDeps = {
   env: Record<string, string | undefined>;
 };
 
-function toFieldErrors(error: z.ZodError, summary: string): ManualKeyFormState {
+function toFieldErrors(error: z.ZodError, summary: string, v: (message: string) => string): ManualKeyFormState {
   const fieldErrors: ManualKeyFormState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
@@ -35,7 +37,7 @@ function toFieldErrors(error: z.ZodError, summary: string): ManualKeyFormState {
       key === "environment" ||
       key === "webhookToken"
     ) {
-      fieldErrors[key] ??= issue.message;
+      fieldErrors[key] ??= v(issue.message);
     }
   }
   return { status: "error", message: summary, fieldErrors };
@@ -71,7 +73,7 @@ export async function handleSaveManualKey(
     // "tidak diisi", bukan dilempar ke Zod sebagai string kosong.
     webhookToken: formData.get("webhookToken") || undefined,
   });
-  if (!parsed.success) return toFieldErrors(parsed.error, deps.t("validationSummary"));
+  if (!parsed.success) return toFieldErrors(parsed.error, deps.t("validationSummary"), deps.v ?? ((m) => m));
 
   const user = await deps.getUser();
   if (!user) return deps.redirectToLogin();

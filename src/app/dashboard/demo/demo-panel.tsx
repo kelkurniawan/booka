@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import type { DemoActionResult } from "@/lib/demo/owner";
+import { errorText } from "@/lib/i18n-errors";
 import { DEMO_SECTOR_INFO, type DemoSector } from "@/lib/demo/sectors";
 import { ROUTES } from "@/lib/routes";
 
@@ -33,6 +34,8 @@ const DONE: Record<Action, "created" | "resetDone" | null> = {
 
 export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created: boolean }[] }) {
   const t = useTranslations("demo.panel");
+  const ts = useTranslations("demo.sectors");
+  const te = useTranslations("errors");
   const [running, setRunning] = useState<{ sector: DemoSector; action: Action } | null>(null);
   const [noSandbox, setNoSandbox] = useState<DemoSector | null>(null);
   const [, startTransition] = useTransition();
@@ -53,7 +56,8 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
         setRunning(null);
       }
       if (!result.ok) {
-        toast.error(result.message);
+        // Kode galat dari aksi, bukan teks Indonesia mentah.
+        toast.error(errorText(te, result.error, "BK117"));
         return;
       }
       const done = DONE[action];
@@ -83,7 +87,7 @@ export function DemoPanel({ sectors }: { sectors: { sector: DemoSector; created:
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 <div className="min-w-40 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{info.label}</span>
+                    <span className="font-medium">{ts(sector)}</span>
                     {created ? <Badge>{t("ready")}</Badge> : <Badge variant="outline">{t("notCreated")}</Badge>}
                   </div>
                   {created ? (

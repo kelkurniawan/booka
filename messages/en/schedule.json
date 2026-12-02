@@ -44,5 +44,12 @@
       "name": "Request",
       "rest": ", not yet confirmed"
     }
+  },
+  "tableSeats": "{count, plural, one {# seat} other {# seats}}",
+  "columnHint": {
+    "court": "One column per court.",
+    "table": "One column per table, because your reservations use per-table mode.",
+    "staff": "One column per staff member, because your services use staff.",
+    "day": "Your business does not split the schedule by staff, so a full week is shown at once."
   }
 }

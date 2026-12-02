@@ -44,5 +44,12 @@
       "name": "Permintaan",
       "rest": ", belum dikonfirmasi"
     }
+  },
+  "tableSeats": "{count} kursi",
+  "columnHint": {
+    "court": "Kolom per lapangan.",
+    "table": "Kolom per meja, karena reservasi Anda memakai mode per meja.",
+    "staff": "Kolom per staf, karena layanan Anda memakai staf.",
+    "day": "Usaha Anda tidak membagi jadwal per staf, jadi satu minggu tampil sekaligus."
   }
 }

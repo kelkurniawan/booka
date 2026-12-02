@@ -269,5 +269,6 @@
     "darker": "强调色与按钮文字的对比度不足。Marky 已自动改用更深的文字颜色（对比度 {ratio, number, ::.0}:1）。",
     "lighter": "强调色与按钮文字的对比度不足。Marky 已自动改用更浅的文字颜色（对比度 {ratio, number, ::.0}:1）。"
   },
-  "serviceUnknown": "无法识别该服务"
+  "serviceUnknown": "无法识别该服务",
+  "localeUnknown": "无法识别该语言。"
 }

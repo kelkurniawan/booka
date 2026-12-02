@@ -12,7 +12,6 @@ import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-vie
 import { requireMerchant } from "@/lib/auth/session";
 import { codeToIdRange } from "@/lib/booking/booking-code";
 import {
-  COLUMN_HINT,
   hourWindow,
   pickColumnMode,
   scheduleColumns,
@@ -22,11 +21,13 @@ import {
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
 import type { Locale } from "@/i18n/locales";
 import { formatDate, formatLongDate } from "@/lib/format";
+import { LOCALE_TAG } from "@/i18n/locales";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { bookingSearchSchema } from "@/lib/validations/booking";
 import { cn } from "@/lib/utils";
 
+import { gridLabels } from "../lapangan/grid-labels";
 import {
   buildScheduleGrid,
   countsText,
@@ -128,6 +129,8 @@ export default async function SchedulePage({
   }>;
 }) {
   const t = await getTranslations("schedule");
+  const tCourts = await getTranslations("courts");
+  const tEnv = await getTranslations("courts.environment");
   const locale = (await getLocale()) as Locale;
   const raw = await searchParams;
   const { user, merchant } = await requireMerchant();
@@ -238,13 +241,29 @@ export default async function SchedulePage({
   const nowMs = new Date().getTime();
   // Jumlah menit baris dan kolom nonaktif hanya dari booking yang masih menahan jam.
   const holding = bookings.filter((b) => holdsSlot(b, nowMs));
-  const { byDay, columns, columnOf } = scheduleColumns({
+  const built = scheduleColumns({
     mode,
     view,
     dateISO,
     sources: { courts: data.courts, tables: data.tables, staff: data.staff },
     bookings: holding,
   });
+  const { byDay, columnOf } = built;
+  // scheduleColumns menghasilkan teks Indonesia; hanya id kolom yang dipakai logika, jadi nama dan catatan diganti di sini.
+  const tag = LOCALE_TAG[locale];
+  const dayFmt = (id: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(tag, { ...options, timeZone: "UTC" }).format(new Date(`${id}T12:00:00Z`));
+  const columns =
+    locale === "id"
+      ? built.columns
+      : built.columns.map((col) => {
+          if (byDay) return { ...col, name: dayFmt(col.id, { weekday: "long" }), note: dayFmt(col.id, { day: "numeric", month: "short" }) };
+          const court = mode === "court" ? data.courts.find((x) => x.id === col.id) : undefined;
+          if (court) return { ...col, note: tEnv(court.environment) };
+          const table = mode === "table" ? data.tables.find((x) => x.id === col.id) : undefined;
+          return table ? { ...col, note: t("tableSeats", { count: table.max_seats }) } : col;
+        });
+  const labels = gridLabels(tCourts);
 
   const dows = new Set(view === "minggu" ? [1, 2, 3, 4, 5, 6, 7] : [isoDayOfWeek(dateISO)]);
   const { startHour, endHour } = fitHours(hourWindow(data.windows.filter((w) => dows.has(w.day_of_week))), holding, nowMs);
@@ -252,7 +271,7 @@ export default async function SchedulePage({
   const offHour = (iso: string) => new Date(iso).getUTCMinutes() !== 0;
   const rowMinutes =
     data.services.some((s) => s.court_unit_minutes === 30) || holding.some((b) => offHour(b.startISO) || offHour(b.endISO)) ? 30 : 60;
-  const grid = buildScheduleGrid({ columns, bookings, columnOf, startHour, endHour, rowMinutes, paymentFilter: bayar, nowMs });
+  const grid = buildScheduleGrid({ columns, bookings, columnOf, startHour, endHour, rowMinutes, paymentFilter: bayar, nowMs }, labels);
   const visible = grid.columns.some((col) => col.blocks.length > 0);
 
   const selected = await loadSelectedBooking(raw.b, user.id);
@@ -283,9 +302,9 @@ export default async function SchedulePage({
       {header}
       {/* Ringkasan J1 di bawah judul: kalimat status bayar, lalu alasan pilihan kolom. */}
       <div data-tour="schedule-summary" className="text-muted-foreground -mt-4 space-y-1 text-sm">
-        {c.total > 0 ? <p>{countsText(c)}</p> : null}
+        {c.total > 0 ? <p>{countsText(c, labels.counts)}</p> : null}
         {/* Kalimat kolom hanya di tampilan bawaan mode, karena tampilan lain memakai kolom berbeda. */}
-        {view === defaultView ? <p>{COLUMN_HINT[mode]}</p> : null}
+        {view === defaultView ? <p>{t(`columnHint.${mode}`)}</p> : null}
       </div>
 
       <div data-tour="schedule-range" className="flex flex-wrap items-center gap-2">

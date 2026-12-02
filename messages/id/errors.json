@@ -94,5 +94,7 @@
     "serviceVideos": "Satu layanan maksimal 1 video.",
     "courtPhotos": "Satu lapangan maksimal 5 foto.",
     "faqs": "Maksimal 10 pertanyaan pada FAQ."
-  }
+  },
+  "NOT_ALLOWED": "Tidak diizinkan",
+  "EXPORT_FAILED": "Gagal menyiapkan ekspor. Coba lagi beberapa saat."
 }

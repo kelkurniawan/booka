@@ -8,6 +8,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { OptionCard, OptionCardGroup } from "@/components/ui/option-card";
 import { findBusinessType, type ServiceTemplate } from "@/lib/business/catalog";
+import { validationText } from "@/lib/i18n-errors";
 import { wizardServiceSchema } from "@/lib/validations/onboarding";
 
 import { priceHintText, templateName } from "../catalog-text";
@@ -36,6 +37,7 @@ export function StepLayanan({
   onDone: (service: WizardServiceAnswer) => void;
 }) {
   const t = useTranslations("onboarding");
+  const tv = useTranslations("validation");
   const typeSlug = answers.typeSlug;
   // Nama layanan template mengikuti bahasa merchant: itu data layanannya sendiri.
   // `value` tetap nama katalog (kunci stabil), `name` yang tampil dan tersimpan.
@@ -71,7 +73,7 @@ export function StepLayanan({
     price,
   });
 
-  const errors = hasil.success ? {} : ambilErrors(hasil.error.issues);
+  const errors = hasil.success ? {} : ambilErrors(hasil.error.issues, (message) => validationText(tv, message));
 
   function pilihTemplate(value: string) {
     setPilihan(value);
@@ -237,12 +239,13 @@ function tebakPilihan(
 
 function ambilErrors(
   issues: readonly { path: PropertyKey[]; message: string }[],
+  translate: (message: string) => string,
 ): Partial<Record<"name" | "duration_minutes" | "price", string>> {
   const errors: Partial<Record<"name" | "duration_minutes" | "price", string>> = {};
   for (const issue of issues) {
     const key = issue.path[0];
     if (key === "name" || key === "duration_minutes" || key === "price") {
-      errors[key] ??= issue.message;
+      errors[key] ??= translate(issue.message);
     }
   }
   return errors;

@@ -12,10 +12,12 @@ export const catalogKey = (slug: string) => slug.replace(/-(\w)/g, (_, c: string
 type LooseT = ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
 export const loose = (t: OnboardingT) => t as unknown as LooseT;
 
-/** Teks katalog usaha dari katalog pesan; jatuh ke teks Indonesia katalog TypeScript hanya bila kuncinya belum ada. */
+/** Teks katalog usaha dari katalog pesan. Kunci hilang: lempar di dev/tes, jatuh ke teks katalog TypeScript hanya di produksi. */
 function lookup(t: OnboardingT, key: string, fallback: string): string {
   const l = loose(t);
-  return l.has(key) ? l(key) : fallback;
+  if (l.has(key)) return l(key);
+  if (process.env.NODE_ENV !== "production") throw new Error(`Kunci katalog onboarding hilang: ${key}`);
+  return fallback;
 }
 
 export const categoryLabel = (t: OnboardingT, entry: BusinessCategoryEntry) =>

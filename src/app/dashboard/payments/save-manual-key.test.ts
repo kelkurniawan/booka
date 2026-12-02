@@ -64,3 +64,19 @@ test("produksi: merchant demo menyimpan kunci sandbox -> tersimpan", async () =>
   assert.equal(s.upserts.length, 1);
   assert.equal(s.stored.length, 1);
 });
+
+test("galat validasi bidang diterjemahkan lewat dependensi v; tanpa v tetap teks Indonesia", async () => {
+  const bad = () => {
+    const f = new FormData();
+    f.set("provider", "MIDTRANS");
+    f.set("serverKey", "x");
+    f.set("environment", "SANDBOX");
+    return f;
+  };
+  const s = setup(false, {});
+  const plain = await handleSaveManualKey(bad(), s.deps);
+  assert.equal(plain.fieldErrors?.serverKey, "Server Key terlalu pendek. Periksa lagi dari dashboard provider Anda");
+  const translated = await handleSaveManualKey(bad(), { ...s.deps, v: (m: string) => `[${m}]` });
+  assert.equal(translated.fieldErrors?.serverKey, "[Server Key terlalu pendek. Periksa lagi dari dashboard provider Anda]");
+  assert.equal(s.upserts.length, 0);
+});

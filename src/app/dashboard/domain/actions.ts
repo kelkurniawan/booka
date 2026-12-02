@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { validationText } from "@/lib/i18n-errors";
 import { vercelConfig } from "@/lib/domains/config";
 import { acceptedOwnershipRecords, matchesOwnership } from "@/lib/domains/ownership";
 import { isAppHost } from "@/lib/domains/routing";
@@ -30,7 +31,7 @@ async function sessionClient() {
 export async function registerDomain(input: string): Promise<DomainActionResult> {
   const t = await getTranslations("domain.actions");
   const parsed = domainSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  if (!parsed.success) return { ok: false, message: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
   const domain = parsed.data;
 
   if (isAppHost(domain, serverEnv().appUrl)) {

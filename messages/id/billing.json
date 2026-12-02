@@ -15,5 +15,52 @@
     "title": "Mau upgrade atau downgrade paket?",
     "description": "Perubahan paket masih ditangani manual oleh tim kami, bukan lewat pembayaran otomatis. Hubungi kami lewat WhatsApp dan kami bantu prosesnya.",
     "contact": "Hubungi kami di WhatsApp"
+  },
+  "earlyAccessNote": "Semua fitur gratis selama masa awal.",
+  "earlyAccessDetail": "Tiga paket di bawah adalah harga nanti. Kami kabari dulu sebelum ada tagihan.",
+  "comingSoon": "Segera hadir",
+  "plans": {
+    "STARTER": {
+      "name": "Starter",
+      "price": "Gratis",
+      "period": "selamanya",
+      "audience": "Baru mulai, ingin coba dulu",
+      "features": {
+        "1": "{n} transaksi per bulan",
+        "2": "1 jenis layanan",
+        "3": "Halaman booking + QRIS",
+        "4": "Notifikasi email & WhatsApp",
+        "5": "3 tema halaman + FAQ",
+        "6": "Ada watermark Marky"
+      }
+    },
+    "PRO": {
+      "name": "Pro",
+      "price": "Rp79.000",
+      "period": "per bulan",
+      "audience": "Sudah rutin menerima pesanan",
+      "features": {
+        "1": "Transaksi tanpa batas",
+        "2": "Layanan tanpa batas",
+        "3": "Pengingat ke pelanggan lewat WhatsApp, email, dan notifikasi HP",
+        "4": "Tanpa watermark",
+        "5": "Semua tema, plus atur warna dan font",
+        "6": "Video pada layanan",
+        "7": "Voucher dan banner promosi",
+        "8": "Foto sampul, gaya tombol, dan latar bergerak"
+      }
+    },
+    "STUDIO": {
+      "name": "Studio",
+      "price": "Rp199.000",
+      "period": "per bulan",
+      "audience": "Punya tim dan beberapa staf",
+      "features": {
+        "1": "Semua fitur Pro",
+        "2": "Staf dengan jadwal, foto, dan klip sendiri",
+        "3": "Laporan dan analitik",
+        "4": "Domain sendiri"
+      }
+    }
   }
 }

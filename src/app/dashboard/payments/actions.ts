@@ -5,11 +5,12 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { merchantIsDemo } from "@/lib/demo/role";
+import { errorText, validationText } from "@/lib/i18n-errors";
 import { storeMerchantCredential } from "@/lib/payments/credentials";
 import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { paymentMethodsSchema, PAYMENT_METHODS_ERROR } from "@/lib/validations/payment-methods";
+import { paymentMethodsSchema } from "@/lib/validations/payment-methods";
 import type { PaymentProvider } from "@/types/database";
 
 import type { ActionResult, ManualKeyFormState } from "./payment-state";
@@ -21,8 +22,10 @@ export async function saveManualKey(
   formData: FormData,
 ): Promise<ManualKeyFormState> {
   const t = await getTranslations("payments.actions");
+  const tv = await getTranslations("validation");
   return handleSaveManualKey(formData, {
     t: (key) => t(key as never),
+    v: (message) => validationText(tv, message),
     async getUser() {
       const { data } = await (await createClient()).auth.getUser();
       return data.user;
@@ -81,7 +84,7 @@ export async function savePaymentMethods(input: {
 }): Promise<ActionResult> {
   const parsed = paymentMethodsSchema.safeParse(input);
   // BK114
-  if (!parsed.success) return { ok: false, message: PAYMENT_METHODS_ERROR };
+  if (!parsed.success) return { ok: false, message: errorText(await getTranslations("errors"), "BK114", "BK114") };
 
   const supabase = await createClient();
   const {

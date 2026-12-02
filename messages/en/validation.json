@@ -269,5 +269,6 @@
     "darker": "The accent color has too little contrast for the button text. Marky automatically uses a darker text color (contrast {ratio, number, ::.0}:1).",
     "lighter": "The accent color has too little contrast for the button text. Marky automatically uses a lighter text color (contrast {ratio, number, ::.0}:1)."
   },
-  "serviceUnknown": "The service is not recognized"
+  "serviceUnknown": "The service is not recognized",
+  "localeUnknown": "The language is not recognized."
 }

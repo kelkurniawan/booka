@@ -1,14 +1,15 @@
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { DEMO_SECTOR_INFO, isDemoSector } from "@/lib/demo/sectors";
+import { isDemoSector } from "@/lib/demo/sectors";
 
 import { leaveDemoAccount } from "./leave-action";
 
 /** Bilah penanda akun demo di atas dashboard, dengan jalan kembali ke akun utama. */
 export function DemoBar({ sector }: { sector: string | null }) {
   const t = useTranslations("demo.bar");
-  const label = isDemoSector(sector) ? DEMO_SECTOR_INFO[sector].label : "";
+  const ts = useTranslations("demo.sectors");
+  const label = isDemoSector(sector) ? ts(sector) : "";
   return (
     <div
       data-print="hidden"

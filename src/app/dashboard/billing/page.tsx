@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/card";
 import { requireMerchant } from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env/client";
-import { COMING_SOON_LABEL, EARLY_ACCESS_DETAIL, EARLY_ACCESS_FREE, EARLY_ACCESS_NOTE, PLANS } from "@/lib/plans";
+import { EARLY_ACCESS_FREE, PLANS } from "@/lib/plans";
+import { earlyAccessText, planText } from "@/lib/plans-text";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +36,7 @@ export default async function BillingPage() {
   // penegak batas -- lihat src/app/dashboard/page.tsx.
   const quotaResult = await supabase.rpc("my_quota_usage");
 
+  const early = earlyAccessText(t);
   const tier = merchant.subscription_tier;
   const quotaRow = quotaResult.data?.[0];
   const used = quotaRow?.used ?? 0;
@@ -60,9 +62,9 @@ export default async function BillingPage() {
       {EARLY_ACCESS_FREE ? (
         <Card>
           <CardHeader>
-            <CardTitle>{EARLY_ACCESS_NOTE}</CardTitle>
+            <CardTitle>{early.note}</CardTitle>
             <CardDescription>
-              {t("earlyAccess", { detail: EARLY_ACCESS_DETAIL })}
+              {t("earlyAccess", { detail: early.detail })}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -90,7 +92,9 @@ export default async function BillingPage() {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-3" data-tour="billing-plans">
-        {PLANS.map((plan) => (
+        {PLANS.map((source) => {
+          const plan = { ...source, ...planText(t, source) };
+          return (
           <Card
             key={plan.tier}
             className={plan.tier === tier ? "border-foreground border-2" : undefined}
@@ -117,7 +121,7 @@ export default async function BillingPage() {
                       {feature.label}
                       {feature.comingSoon ? (
                         <Badge variant="outline" className="ml-1.5">
-                          {COMING_SOON_LABEL}
+                          {early.comingSoon}
                         </Badge>
                       ) : null}
                     </span>
@@ -126,7 +130,8 @@ export default async function BillingPage() {
               </ul>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
 
       {waLink ? (

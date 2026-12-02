@@ -19,5 +19,14 @@
     "resetDone": "演示数据已重新准备。",
     "actionFailed": "演示操作失败，请重试。",
     "noSandbox": "请先在主账号中配置沙盒密钥。演示数据已准备好，但在配置沙盒密钥之前，此账号无法试用支付功能。配置完成后请点击“重新准备”。"
+  },
+  "sectors": {
+    "salon": "美发沙龙",
+    "barbershop": "理发店",
+    "restoran": "餐厅",
+    "lapangan": "场地",
+    "klinik": "诊所",
+    "fotografer": "摄影师",
+    "kelas": "课程"
   }
 }

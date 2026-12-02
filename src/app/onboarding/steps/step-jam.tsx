@@ -9,6 +9,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { OptionCard, OptionCardGroup } from "@/components/ui/option-card";
 import { OptionCheckCard } from "@/components/ui/option-check-card";
+import { validationText } from "@/lib/i18n-errors";
 import { hoursStepSchema } from "@/lib/validations/onboarding";
 import type { DayOfWeek } from "@/types/database";
 
@@ -36,6 +37,7 @@ export function StepJam({
   onDone: (hours: WizardHoursAnswer) => void;
 }) {
   const t = useTranslations("onboarding");
+  const tv = useTranslations("validation");
   const tDays = useTranslations("availability");
   const presetTersimpan = matchHoursPreset(answers.hours);
 
@@ -58,7 +60,7 @@ export function StepJam({
     end_time: endTime,
   });
 
-  const errors = hasil.success ? {} : ambilErrors(hasil.error.issues);
+  const errors = hasil.success ? {} : ambilErrors(hasil.error.issues, (message) => validationText(tv, message));
 
   function pilih(value: string) {
     setPilihan(value);
@@ -199,12 +201,13 @@ function toDaysOfWeek(values: readonly number[]): DayOfWeek[] {
 
 function ambilErrors(
   issues: readonly { path: PropertyKey[]; message: string }[],
+  translate: (message: string) => string,
 ): Partial<Record<"days" | "start_time" | "end_time", string>> {
   const errors: Partial<Record<"days" | "start_time" | "end_time", string>> = {};
   for (const issue of issues) {
     const key = issue.path[0];
     if (key === "days" || key === "start_time" || key === "end_time") {
-      errors[key] ??= issue.message;
+      errors[key] ??= translate(issue.message);
     }
   }
   return errors;

@@ -74,7 +74,7 @@
     "upgrade": "Naik ke paket Pro",
     "updated": "Layanan diperbarui",
     "added": "Layanan ditambahkan",
-    "uploadFailed": "{failed} dari {total, plural, other {# berkas}} gagal diunggah.{reason} Layanannya sendiri tetap tersimpan -- tambahkan lagi lewat menu Ubah.",
+    "uploadFailed": "{failed} dari {total} berkas gagal diunggah.{reason} Layanannya sendiri tetap tersimpan -- tambahkan lagi lewat menu Ubah.",
     "uploadReason": " Sebab: {reason}",
     "saveChanges": "Simpan perubahan",
     "waitingMedia": "Menunggu foto/video selesai diproses..."
@@ -113,7 +113,7 @@
     "onSiteOff": "Bayar di tempat sedang dimatikan di Pengaturan. Layanan ini meminta bayar penuh sampai fitur itu dinyalakan lagi.",
     "noShow": {
       "title": "Kurangi no-show",
-      "limit": "Satu nomor WhatsApp maksimal {max, plural, other {# booking}} aktif.",
+      "limit": "Satu nomor WhatsApp maksimal {max} booking aktif.",
       "noLimit": "Tanpa batas booking aktif per nomor.",
       "deposit": "Nomor yang pernah tidak datang wajib bayar di muka di booking berikutnya.",
       "change": "Ubah di Pengaturan"

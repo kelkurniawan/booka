@@ -94,5 +94,7 @@
     "serviceVideos": "Each service can have up to 1 video.",
     "courtPhotos": "Each court can have up to 5 photos.",
     "faqs": "At most 10 questions in the FAQ."
-  }
+  },
+  "NOT_ALLOWED": "Not allowed",
+  "EXPORT_FAILED": "The export could not be prepared. Please try again in a moment."
 }

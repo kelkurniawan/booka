@@ -19,5 +19,14 @@
     "resetDone": "Data demo disiapkan ulang.",
     "actionFailed": "Gagal menjalankan aksi demo. Coba lagi.",
     "noSandbox": "Pasang kunci sandbox di akun utama dulu. Data demo sudah disiapkan, tetapi pembayaran di akun ini belum bisa dicoba sampai kunci sandbox terpasang, lalu tekan Siapkan ulang."
+  },
+  "sectors": {
+    "salon": "Salon",
+    "barbershop": "Barbershop",
+    "restoran": "Restoran",
+    "lapangan": "Lapangan",
+    "klinik": "Klinik",
+    "fotografer": "Fotografer",
+    "kelas": "Kelas"
   }
 }

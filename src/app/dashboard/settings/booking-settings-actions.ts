@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { requireMerchant } from "@/lib/auth/session";
+import { validationText } from "@/lib/i18n-errors";
 import { REMINDER_TIERS } from "@/lib/notify/reminder-plan";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -35,7 +36,7 @@ export async function updateBookingSettings(
     deposit_after_no_show: formData.get("deposit_after_no_show"),
   });
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues[0].message };
+    return { status: "error", message: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
   }
 
   const supabase = await createClient();
@@ -85,7 +86,7 @@ export async function updateCustomerPolicy(
   formData: FormData,
 ): Promise<BookingSettingsState> {
   const parsed = customerPolicySchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
+  if (!parsed.success) return { status: "error", message: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
   return saveSettings(parsed.data);
 }
 
@@ -94,7 +95,7 @@ export async function updateContactSettings(
   formData: FormData,
 ): Promise<BookingSettingsState> {
   const parsed = contactSettingsSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
+  if (!parsed.success) return { status: "error", message: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
   return saveSettings(parsed.data);
 }
 
@@ -103,7 +104,7 @@ export async function updateReminderSettings(
   formData: FormData,
 ): Promise<BookingSettingsState> {
   const parsed = reminderSettingsSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
+  if (!parsed.success) return { status: "error", message: validationText(await getTranslations("validation"), parsed.error.issues[0].message) };
   // Paket di luar REMINDER_TIERS tidak boleh mengubah; kontrol di UI juga nonaktif.
   const { merchant } = await requireMerchant();
   if (!REMINDER_TIERS.includes(merchant.subscription_tier)) {

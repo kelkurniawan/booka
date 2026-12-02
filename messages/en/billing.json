@@ -15,5 +15,52 @@
     "title": "Want to upgrade or downgrade your plan?",
     "description": "Plan changes are still handled manually by our team, not through automatic payment. Contact us on WhatsApp and we will help you with the process.",
     "contact": "Contact us on WhatsApp"
+  },
+  "earlyAccessNote": "All features are free during the early period.",
+  "earlyAccessDetail": "The three plans below are the future prices. We will let you know before any billing begins.",
+  "comingSoon": "Coming soon",
+  "plans": {
+    "STARTER": {
+      "name": "Starter",
+      "price": "Free",
+      "period": "forever",
+      "audience": "Just getting started and want to try it first",
+      "features": {
+        "1": "{n} transactions per month",
+        "2": "1 service",
+        "3": "Booking page + QRIS",
+        "4": "Email & WhatsApp notifications",
+        "5": "3 page themes + FAQ",
+        "6": "Marky watermark included"
+      }
+    },
+    "PRO": {
+      "name": "Pro",
+      "price": "Rp79.000",
+      "period": "per month",
+      "audience": "Already taking orders regularly",
+      "features": {
+        "1": "Unlimited transactions",
+        "2": "Unlimited services",
+        "3": "Customer reminders via WhatsApp, email, and phone notifications",
+        "4": "No watermark",
+        "5": "All themes, plus custom colors and fonts",
+        "6": "Video on services",
+        "7": "Vouchers and promo banners",
+        "8": "Cover photo, button style, and animated background"
+      }
+    },
+    "STUDIO": {
+      "name": "Studio",
+      "price": "Rp199.000",
+      "period": "per month",
+      "audience": "Has a team and several staff",
+      "features": {
+        "1": "All Pro features",
+        "2": "Staff with their own schedule, photo, and clip",
+        "3": "Reports and analytics",
+        "4": "Custom domain"
+      }
+    }
   }
 }

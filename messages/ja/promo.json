@@ -133,7 +133,7 @@
   "voucherList": {
     "heading": "すべてのクーポン",
     "description": "お客様が予約時に入力する割引コードです。",
-    "monthStats": "今月は {count, plural, other {# 件}}のクーポン利用予約で、合計 {amount} を割引しました。",
+    "monthStats": "今月は {count} 件のクーポン利用予約で、合計 {amount} を割引しました。",
     "create": "クーポンを作成",
     "empty": "まだクーポンがありません。お客様向けの最初の割引コードを作成しましょう。",
     "colCode": "コード",

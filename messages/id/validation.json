@@ -269,5 +269,6 @@
     "darker": "Warna aksen kurang kontras untuk teks tombol. Marky otomatis memakai warna teks yang lebih gelap (kontras {ratio, number, ::.0}:1).",
     "lighter": "Warna aksen kurang kontras untuk teks tombol. Marky otomatis memakai warna teks yang lebih terang (kontras {ratio, number, ::.0}:1)."
   },
-  "serviceUnknown": "Layanan tidak dikenal"
+  "serviceUnknown": "Layanan tidak dikenal",
+  "localeUnknown": "Bahasa tidak dikenal."
 }

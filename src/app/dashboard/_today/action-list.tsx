@@ -8,9 +8,9 @@ import { useRouter } from "next/navigation";
 import {
   buildBookingsHref,
   DEFAULT_PAGE_SIZE,
-  refundNotice,
   type BookingListItem,
 } from "@/app/dashboard/bookings/booking-state";
+import { refundText } from "@/app/dashboard/bookings/booking-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -79,7 +79,7 @@ export function ActionList({
 
 function RefundRow({ booking: b }: { booking: BookingListItem }) {
   const t = useTranslations("today.actionList");
-  const notice = refundNotice(b);
+  const notice = refundText(useTranslations("bookings"), b);
   if (!notice) return null;
   const href = buildBookingsHref({ tab: b.status === "CANCELLED" ? "CANCELLED" : "UPCOMING", q: "", page: 1, size: DEFAULT_PAGE_SIZE, b: b.id });
   return (

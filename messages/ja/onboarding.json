@@ -114,8 +114,8 @@
       "MENENGAH_6_15": "6〜15人",
       "BESAR_15_PLUS": "15人を超える"
     },
-    "provinceLabel": "州",
-    "provincePlaceholder": "州を選択"
+    "provinceLabel": "地域",
+    "provincePlaceholder": "地域を選択"
   },
   "kebutuhan": {
     "channelHeading": "現在、お客様はどのように予約していますか？",

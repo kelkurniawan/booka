@@ -94,5 +94,7 @@
     "serviceVideos": "每项服务最多 1 个视频。",
     "courtPhotos": "每个场地最多 5 张照片。",
     "faqs": "常见问题最多 10 条。"
-  }
+  },
+  "NOT_ALLOWED": "不允许",
+  "EXPORT_FAILED": "无法生成导出文件，请稍后再试。"
 }

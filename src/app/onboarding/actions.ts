@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { validationText } from "@/lib/i18n-errors";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { usernameSchema } from "@/lib/validations/merchant";
@@ -38,7 +39,7 @@ export async function checkUsernameAvailability(raw: string): Promise<UsernameCh
   const t = await getTranslations("onboarding");
   const parsed = usernameSchema.safeParse(raw);
   if (!parsed.success) {
-    return { available: false, reason: parsed.error.issues[0]?.message ?? t("actions.invalidUsername") };
+    return { available: false, reason: validationText(await getTranslations("validation"), parsed.error.issues[0]?.message ?? "", t("actions.invalidUsername")) };
   }
 
   const username = parsed.data;
@@ -110,6 +111,7 @@ export async function completeOnboarding(
 
   if (!parsed.success) {
     const fieldErrors: OnboardingState["fieldErrors"] = {};
+    const tv = await getTranslations("validation");
     for (const issue of parsed.error.issues) {
       const key = issue.path[0];
       if (
@@ -119,10 +121,10 @@ export async function completeOnboarding(
         key === "service" ||
         key === "hours"
       ) {
-        fieldErrors[key] ??= issue.message;
+        fieldErrors[key] ??= validationText(tv, issue.message);
       } else if (key === "court") {
         // Alert "Layanan perlu diperbaiki" di form hanya membaca `service`.
-        fieldErrors.service ??= issue.message;
+        fieldErrors.service ??= validationText(tv, issue.message);
       }
     }
     // Zod bisa gagal di path yang tidak punya field renderable di form ini

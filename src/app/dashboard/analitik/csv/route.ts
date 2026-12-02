@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { NextResponse } from "next/server";
 
 import { DAY_LONG } from "@/lib/analytics/view";
@@ -6,6 +7,7 @@ import * as load from "@/lib/analytics/load";
 import { parseAnalyticsParams, type AnalyticsParams } from "@/lib/analytics/params";
 import type { summarizeFunnel } from "@/lib/analytics/funnel";
 import type { Channels, Loss, Notifications, Orders, Overview, Resources, Revenue, Section, Timing } from "@/lib/analytics/types";
+import { errorText } from "@/lib/i18n-errors";
 import { createClient } from "@/lib/supabase/server";
 
 type Funnel = ReturnType<typeof summarizeFunnel>;
@@ -139,7 +141,7 @@ export async function handleAnalyticsCsv(
 
 export async function GET(req: Request) {
   const supabase = await createClient();
-  return handleAnalyticsCsv(Object.fromEntries(new URL(req.url).searchParams), {
+  const res = await handleAnalyticsCsv(Object.fromEntries(new URL(req.url).searchParams), {
     getUser: async () => (await supabase.auth.getUser()).data.user,
     getTier: async (id) => {
       const { data, error } = await supabase.from("merchants").select("subscription_tier").eq("id", id).maybeSingle();
@@ -152,4 +154,8 @@ export async function GET(req: Request) {
     loaders: (p) => bindLoaders(supabase, p),
     now: new Date(),
   });
+  if (res.ok) return res;
+  // Badan galat tampil langsung ke merchant: pesannya diterjemahkan dari kode `error`.
+  const { error } = (await res.json()) as { error: string };
+  return json(res.status, error, errorText(await getTranslations("errors"), error, "ANALYTICS_LOAD_FAILED"));
 }

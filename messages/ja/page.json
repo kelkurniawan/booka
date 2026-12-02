@@ -64,10 +64,10 @@
   "sectionHints": {
     "LINKS": "プロフィールの下のリンク",
     "promoStarter": "プロモバナーはProプランでご利用いただけます",
-    "promoLive": "{count, plural, other {# 件のバナーを公開中}}",
+    "promoLive": "{count} 件のバナーを公開中",
     "promoNone": "公開中のバナーはまだありません",
     "SERVICES": "常に表示",
-    "faqCount": "{count, plural, other {# 件の質問}}",
+    "faqCount": "{count} 件の質問",
     "faqEmpty": "空のため自動的に非表示"
   },
   "sectionOrder": {
