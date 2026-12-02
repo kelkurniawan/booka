@@ -195,9 +195,19 @@ tiap Buat, Siapkan ulang, dan Masuk.
 
 Bahasa merchant (DECISIONS #50): dashboard dan onboarding tersedia dalam `id`, `en`,
 `zh`, `ja`, dipilih di Pengaturan dan disimpan di `merchants.locale` (kosong: bahasa
-pengunjung dari proxy). Halaman pengunjung, invoice, CSV, dan pesan ke pelanggan tetap
-Indonesia sampai rilis 2. Terjemahan en/zh/ja dibuat AI, tinjauan penutur asli
+pengunjung dari proxy). CSV tetap Indonesia. Halaman pengunjung, invoice, dan pesan
+ke pelanggan dijelaskan di paragraf berikut. Terjemahan en/zh/ja dibuat AI, tinjauan penutur asli
 menyusul. Migration `20261206000100` wajib diterapkan ke produksi SEBELUM deploy.
+
+Bahasa pengunjung (DECISIONS #51): landing, halaman booking `/[username]`, `/pesanan`,
+`/meja`, masuk/daftar, dan `/api/*` publik tersedia dalam `id` dan `en` (tidak pernah
+`zh`/`ja`). `/en` adalah landing Inggris; `/` dari luar Indonesia dialihkan 302 ke `/en`
+(hanya `/` dan `/untuk/<slug>` yang dikenal), domain sendiri tanpa `/en`. Bahasa dipilih
+proxy: prefix `/en`, cookie `NEXT_LOCALE`, `x-vercel-ip-country`, `Accept-Language`, lalu
+`id`; bot selalu `id`. `bookings.locale`/`orders.locale` menentukan invoice dan pesan ke
+pelanggan. Halaman `/syarat` dan `/privasi` tetap Indonesia dengan catatan Inggris.
+Migration `20261207000100` wajib diterapkan ke produksi SEBELUM deploy (sudah diterapkan
+ke produksi).
 
 ## Stack
 
@@ -277,7 +287,10 @@ ada di `font-pairs.ts`.
 persis dengan teks lama; `en`, `zh`, `ja` wajib punya kunci dan argumen ICU
 identik (tes kesetaraan), dengan istilah sesuai `messages/GLOSSARY.md`.
 Direktori baru di wilayah merchant wajib masuk `src/i18n/extracted-dirs.ts`.
-Halaman pengunjung tetap Indonesia sampai rilis 2. Komentar kode juga
+Teks halaman pengunjung (DECISIONS #51) ada di namespace pengunjung
+(`messages/id/visitor.ts`), hanya `id` dan `en`. Teks pengunjung yang dirender dari
+wilayah merchant (misal pratinjau halaman, invoice dashboard) wajib menerima locale
+`id`/`en` eksplisit, bukan bahasa dashboard merchant. Komentar kode juga
 Indonesia. Nama variabel, tabel, dan kolom tetap Inggris.
 
 **Setiap perubahan skema wajib diuji** dengan `npm run docker:test` sebelum

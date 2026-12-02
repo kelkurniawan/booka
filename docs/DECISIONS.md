@@ -815,3 +815,22 @@ Spek: `docs/superpowers/specs/2026-12-02-bahasa-design.md`. Rencana dan laporan:
 11. **Cakupan rilis 2:** halaman pengunjung dan landing (`/en`), `bookings.locale`/`orders.locale` dan pesan pelanggan (email, WhatsApp, pengingat, invoice) dalam bahasa pelanggan, bahasa di `/api/*` untuk pengunjung, tinjauan penutur asli.
 
 **Migration:** `20261206000100`. Wajib diterapkan ke produksi SEBELUM deploy. Kode galat tidak berubah; pemetaan terjemahan dicatat di `docs/ERROR-CODES.md`.
+
+## 51. Bahasa pengunjung (rilis 2)
+
+Spek: `docs/superpowers/specs/2026-12-02-bahasa-design.md`. Rencana dan laporan: `.superpowers/sdd/2026-12-02-bahasa-rilis-2/`.
+
+**Putusan:**
+
+1. **Urutan pemilihan bahasa halaman.** Prefix `/en`, lalu cookie `NEXT_LOCALE`, lalu negara `x-vercel-ip-country` (selain ID menjadi `en`), lalu `Accept-Language`, lalu `id`. Bot selalu `id` supaya indeks tidak bergantung lokasi perayap. Untuk `/api/*`: `locale` di body, lalu cookie, lalu `Accept-Language`, lalu `id`.
+2. **Pengalihan hanya untuk `/` dan `/untuk/<slug dikenal>`**, status 302, `Cache-Control: private, no-store`, `Vary` memuat `Cookie`, `Accept-Language`, dan `x-vercel-ip-country`. Slug tak dikenal tidak dialihkan (404). Halaman lain tidak pernah dialihkan, hanya dirender dalam bahasa terpilih.
+3. **Domain sendiri tidak memakai `/en`.** Bahasa di domain merchant ditentukan cookie dan header yang sama, tanpa awalan path.
+4. **Namespace pengunjung hanya `id` dan `en`**, tidak pernah `zh`/`ja` (`messages/id/visitor.ts`, `VISITOR_NAMESPACES`). Pengunjung bahasa Mandarin atau Jepang melihat `en`.
+5. **Provider akar membungkus semua path.** Provider next-intl ada di layout akar, bukan per wilayah, karena komponen halaman publik dipakai ulang di pratinjau `/dashboard/halaman` dan invoice dashboard; provider per wilayah membuat komponen yang sama gagal di salah satunya. Pratinjau dan teks pengunjung yang dirender dari wilayah merchant wajib menerima locale `id`/`en` eksplisit.
+6. **Invoice mengikuti `bookings.locale`/`orders.locale`**, juga saat dibuka merchant di dashboard (bahasa pelanggan, bukan bahasa dashboard). Akibatnya merchant `zh` melihat invoice Inggris untuk pelanggan `en`. Struk pesanan meja untuk kasir tetap `id`.
+7. **Pesan ke pelanggan mengikuti `bookings.locale`** (email, WhatsApp, web push, pengingat; kosong: `id`). Pesan ke merchant tetap mengikuti `merchants.locale`.
+8. **`/syarat` dan `/privasi` tetap Indonesia** (hanya teks hukum Indonesia yang mengikat), dengan catatan berbahasa Inggris di atasnya untuk pengunjung `en`. Direktori itu sengaja tidak ada di `extracted-dirs.ts`.
+9. **Kedaluwarsa voucher dikenali lewat kode galat**, bukan teks: `/api/vouchers/check` kini menyertakan `code` di semua badan galat.
+10. **Terjemahan en dibuat AI, tinjauan penutur asli menyusul.**
+
+**Migration:** `20261207000100` (`p_locale` pada RPC booking dan pesanan, `en` masuk `reserved_usernames`, kolom `bookings.locale`/`orders.locale`). Wajib diterapkan ke produksi SEBELUM deploy; sudah diterapkan ke produksi 2026-12-03.

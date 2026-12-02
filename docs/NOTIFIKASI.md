@@ -11,7 +11,9 @@ Marky mengirim beberapa jenis pesan:
 | Pagi hari jadwal, sekitar 08:00 WIB | Pelanggan | WhatsApp, email, notifikasi HP | Pro, Studio |
 
 Bahasa pesan: pesan ke merchant mengikuti `merchants.locale` (kosong: Indonesia);
-pesan ke pelanggan tetap Indonesia sampai rilis 2 (DECISIONS #50).
+pesan ke pelanggan (email, WhatsApp, web push, pengingat H-1 dan pagi hari H)
+mengikuti `bookings.locale` yang diisi saat booking dibuat (kosong: Indonesia),
+bahasa yang dipilih pelanggan di halaman booking (DECISIONS #51).
 
 Semua kanal **opsional**. Kanal tanpa konfigurasi dilewati dan tercatat
 `SKIPPED` di tabel `notification_log` — webhook pembayaran tidak pernah gagal
