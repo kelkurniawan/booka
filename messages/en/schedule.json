@@ -1,0 +1,48 @@
+{
+  "title": "Schedule",
+  "manual": "Manual booking",
+  "loading": "Loading schedule...",
+  "loadFailed": "Could not load the schedule. Check your connection and try again.",
+  "retry": "Try again",
+  "searchInvalid": "Invalid search.",
+  "searchFailed": "Search failed. Check your connection and try again.",
+  "searchNone": "No booking with that code, name, or WhatsApp in this range.",
+  "weekRange": "{from} to {to}",
+  "view": "View",
+  "viewDay": "Day",
+  "viewWeek": "Week",
+  "prevWeek": "Previous week",
+  "prevDay": "Previous day",
+  "nextWeek": "Next week",
+  "nextDay": "Next day",
+  "today": "Today",
+  "emptyTitle": "No bookings in this range yet",
+  "emptyHint": "New bookings from your page appear here right away. You can also record bookings that come in through WhatsApp.",
+  "noPayTitle": "No bookings with this payment status.",
+  "noPayHint": "Try another payment group.",
+  "clearFilter": "Clear filter",
+  "markRestPaid": "Mark balance as paid",
+  "all": "All",
+  "pickColumn": "Choose column",
+  "noneFor": "No bookings for {name}.",
+  "peak": "Peak hours",
+  "addAria": "Add booking for {column} at {time}",
+  "legend": {
+    "aria": "What the marks mean",
+    "LUNAS": {
+      "name": "Paid"
+    },
+    "DP": {
+      "name": "Deposit paid",
+      "rest": ", balance on site"
+    },
+    "BELUM_BAYAR": {
+      "name": "Unpaid",
+      "rest": ", on site or waiting for QRIS"
+    },
+    "PERMINTAAN": {
+      "name": "Request",
+      "rest": ", not yet confirmed"
+    }
+  }
+}

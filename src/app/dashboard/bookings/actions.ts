@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
@@ -16,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { OnSitePaymentMethod } from "@/types/database";
 import { cancelBookingSchema } from "@/lib/validations/booking";
 
-import { CANCEL_CODE_WARNING, cancelGatewayCodes } from "./cancel-codes";
+import { cancelGatewayCodes } from "./cancel-codes";
 import { createManualBookingOp } from "./manual-booking-op";
 import { rescheduleBookingOp } from "./reschedule-op";
 import {
@@ -35,9 +36,10 @@ import { MERCHANT_CANCEL_REASON, type CancelBookingResult } from "./booking-stat
  * mengubah apa pun dan `data` di bawah bernilai null.
  */
 export async function cancelBooking(id: string): Promise<CancelBookingResult> {
+  const t = await getTranslations("bookings");
   const parsed = cancelBookingSchema.safeParse({ id });
   if (!parsed.success) {
-    return { ok: false, message: "Booking tidak valid." };
+    return { ok: false, message: t("actions.invalid") };
   }
 
   const supabase = await createClient();
@@ -49,7 +51,7 @@ export async function cancelBooking(id: string): Promise<CancelBookingResult> {
 
   // F2: booking PENDING yang sudah punya kode bayar -> batalkan kode di gateway dulu.
   // Gagal atau tidak didukung tidak menggagalkan aksi; merchant diberi peringatan.
-  const warning = await cancelPendingCodes(supabase, user.id, parsed.data.id);
+  const warning = await cancelPendingCodes(supabase, user.id, parsed.data.id, t("actions.codeWarning"));
 
   const { data, error } = await supabase
     .from("bookings")
@@ -65,7 +67,7 @@ export async function cancelBooking(id: string): Promise<CancelBookingResult> {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, message: "Gagal membatalkan booking. Coba lagi." };
+    return { ok: false, message: t("actions.cancelFailed") };
   }
 
   if (!data) {
@@ -75,7 +77,7 @@ export async function cancelBooking(id: string): Promise<CancelBookingResult> {
     // merchant, bukan error mentah.
     return {
       ok: false,
-      message: "Booking ini sudah dibatalkan sebelumnya atau tidak ditemukan.",
+      message: t("actions.alreadyCancelled"),
     };
   }
 
@@ -92,6 +94,7 @@ async function cancelPendingCodes(
   supabase: Awaited<ReturnType<typeof createClient>>,
   merchantId: string,
   bookingId: string,
+  codeWarning: string,
 ): Promise<string | null> {
   try {
     const { data: booking } = await supabase
@@ -122,23 +125,18 @@ async function cancelPendingCodes(
         environment: cred.environment,
         credential: cred.credential,
       });
-    });
+    }, codeWarning);
   } catch (error) {
     console.error("[bookings/cancel] gagal memuat kode bayar", { bookingId, merchantId, error });
-    return CANCEL_CODE_WARNING;
+    return codeWarning;
   }
 }
 
-const RPC_ERRORS: Record<string, string> = {
-  BK030: "Permintaan ini sudah dijawab atau tidak ditemukan.",
-  BK031: "Permintaan ini sudah kedaluwarsa.",
-  BK032: "Booking ini tidak punya tagihan di tempat yang belum lunas.",
-  BK037: "DP layanan ini di atas batas QRIS Rp10.000.000. Kecilkan DP di Layanan, lalu setujui lagi.",
-  BK033: "Kehadiran baru bisa ditandai mendekati jadwal.",
-};
+const RPC_ERROR_CODES = ["BK030", "BK031", "BK032", "BK037", "BK033"] as const;
 
-function rpcErrorMessage(code: string | undefined): string {
-  return (code && RPC_ERRORS[code]) || "Gagal menyimpan. Coba lagi.";
+function rpcErrorMessage(t: Awaited<ReturnType<typeof getTranslations<"bookings">>>, code: string | undefined): string {
+  const known = RPC_ERROR_CODES.find((c) => c === code);
+  return known ? t(`actions.rpc.${known}`) : t("actions.saveFailed");
 }
 
 async function requireUser() {
@@ -152,8 +150,9 @@ async function requireUser() {
 
 /** Setujui atau tolak permintaan booking (status REQUESTED). */
 export async function decideRequest(id: string, approve: boolean): Promise<CancelBookingResult> {
+  const t = await getTranslations("bookings");
   const parsed = cancelBookingSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, message: "Booking tidak valid." };
+  if (!parsed.success) return { ok: false, message: t("actions.invalid") };
 
   const { supabase, user } = await requireUser();
 
@@ -171,11 +170,11 @@ export async function decideRequest(id: string, approve: boolean): Promise<Cance
         if (!provider) {
           return {
             ok: false,
-            message: "Aktifkan pembayaran dulu di menu Pembayaran sebelum menyetujui permintaan berbayar.",
+            message: t("actions.enablePayments"),
           };
         }
       } catch {
-        return { ok: false, message: "Gagal menyimpan. Coba lagi." };
+        return { ok: false, message: t("actions.saveFailed") };
       }
     }
   }
@@ -184,7 +183,7 @@ export async function decideRequest(id: string, approve: boolean): Promise<Cance
     p_booking_id: parsed.data.id,
     p_approve: approve === true,
   });
-  if (error) return { ok: false, message: rpcErrorMessage(error.code) };
+  if (error) return { ok: false, message: rpcErrorMessage(t, error.code) };
 
   after(() => notifyRequestDecided(parsed.data.id));
   revalidatePath(ROUTES.dashboard, "layout");
@@ -196,10 +195,11 @@ export async function markPaidOnSite(
   id: string,
   method: OnSitePaymentMethod,
 ): Promise<CancelBookingResult> {
+  const t = await getTranslations("bookings");
   const parsed = cancelBookingSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, message: "Booking tidak valid." };
+  if (!parsed.success) return { ok: false, message: t("actions.invalid") };
   if (!["CASH", "QRIS", "TRANSFER"].includes(method)) {
-    return { ok: false, message: "Metode pembayaran tidak valid." };
+    return { ok: false, message: t("actions.invalidMethod") };
   }
 
   const { supabase } = await requireUser();
@@ -207,7 +207,7 @@ export async function markPaidOnSite(
     p_booking_id: parsed.data.id,
     p_method: method,
   });
-  if (error) return { ok: false, message: rpcErrorMessage(error.code) };
+  if (error) return { ok: false, message: rpcErrorMessage(t, error.code) };
 
   revalidatePath(ROUTES.dashboard, "layout");
   return { ok: true };
@@ -215,15 +215,16 @@ export async function markPaidOnSite(
 
 /** Catat pelanggan hadir (true) atau tidak datang (false). */
 export async function markAttendance(id: string, attended: boolean): Promise<CancelBookingResult> {
+  const t = await getTranslations("bookings");
   const parsed = cancelBookingSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, message: "Booking tidak valid." };
+  if (!parsed.success) return { ok: false, message: t("actions.invalid") };
 
   const { supabase } = await requireUser();
   const { error } = await supabase.rpc("mark_booking_attendance", {
     p_booking_id: parsed.data.id,
     p_attended: attended === true,
   });
-  if (error) return { ok: false, message: rpcErrorMessage(error.code) };
+  if (error) return { ok: false, message: rpcErrorMessage(t, error.code) };
 
   revalidatePath(ROUTES.dashboard, "layout");
   return { ok: true };
@@ -231,16 +232,18 @@ export async function markAttendance(id: string, attended: boolean): Promise<Can
 
 /** Jadwal ulang oleh merchant; batas 3 kali dan bentrok ditegakkan RPC. courtId: lapangan tujuan (sewa), null = tetap atau otomatis. */
 export async function rescheduleBooking(id: string, newStartISO: string, courtId: string | null = null): Promise<CancelBookingResult> {
+  const t = await getTranslations("bookings");
   const { supabase } = await requireUser();
-  const result = await rescheduleBookingOp(supabase, id, newStartISO, courtId);
+  const result = await rescheduleBookingOp(supabase, id, newStartISO, courtId, (key) => t(`errors.reschedule.${key}`));
   if (result.ok) revalidatePath(ROUTES.dashboard, "layout");
   return result;
 }
 
 /** Catat booking dari telepon/walk-in: langsung CONFIRMED, bayar di tempat. */
 export async function createManualBooking(input: ManualBookingInput): Promise<ManualBookingResult> {
+  const t = await getTranslations("bookings");
   const { supabase } = await requireUser();
-  const result = await createManualBookingOp(supabase, input);
+  const result = await createManualBookingOp(supabase, input, (key) => t(`errors.manual.${key}`));
   if (!result.ok) return result;
 
   after(() => notifyBookingCreated(result.id));

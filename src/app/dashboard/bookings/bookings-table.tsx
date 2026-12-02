@@ -1,15 +1,17 @@
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { PaymentBadge } from "@/components/booking/payment-badge";
 import { bookingCode } from "@/lib/booking/customer-manage";
-import { dayLabel, groupByJakartaDay } from "@/lib/booking/dashboard";
-import { paymentBadgeLabel, paymentNote, paymentState } from "@/lib/booking/payment-state";
-import { seatText } from "@/lib/booking/reservation";
+import { groupByJakartaDay } from "@/lib/booking/dashboard";
+import { paymentState } from "@/lib/booking/payment-state";
+import type { Locale } from "@/i18n/locales";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-import { type BookingListItem, getDisplayStatus, STATUS_META } from "./booking-state";
+import { type BookingListItem, getDisplayStatus } from "./booking-state";
+import { dayHeading, paymentBadgeText, paymentNoteText, seatLabel } from "./booking-text";
 
 /**
  * Sel Pembayaran: lencana status bayar plus keterangan. Booking batal atau
@@ -25,6 +27,7 @@ export function PaymentCell({
   nowMs: number;
   attendance?: boolean;
 }) {
+  const t = useTranslations("bookings");
   const display = getDisplayStatus(b, nowMs);
   const pay =
     display === "EXPIRED"
@@ -35,16 +38,16 @@ export function PaymentCell({
           amountDueOnSite: b.amount_due_on_site,
           paidOnSiteAt: b.paid_on_site_at,
         });
-  if (!pay) return <Badge variant="outline">{STATUS_META[display].label}</Badge>;
+  if (!pay) return <Badge variant="outline">{t(`status.${display}`)}</Badge>;
 
   const notes: string[] = [];
-  const note = paymentNote({ status: b.status, expiresAt: b.expires_at }, pay, nowMs);
+  const note = paymentNoteText(t, { status: b.status, expiresAt: b.expires_at }, pay, nowMs);
   if (note) notes.push(note);
-  if (attendance && b.attended_at) notes.push("Hadir");
-  else if (attendance && b.no_show_at) notes.push("Tidak datang");
+  if (attendance && b.attended_at) notes.push(t("pay.attended"));
+  else if (attendance && b.no_show_at) notes.push(t("pay.noShow"));
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <PaymentBadge group={pay.group} label={paymentBadgeLabel(pay)} />
+      <PaymentBadge group={pay.group} label={paymentBadgeText(t, pay)} />
       {notes.map((n) => (
         <span key={n} className="text-muted-foreground text-xs">
           {n}
@@ -76,7 +79,11 @@ export function BookingsTable({
   selectedId: string | null;
   hrefFor: (id: string) => string;
 }) {
+  const t = useTranslations("bookings");
+  const locale = useLocale() as Locale;
   const groups = groupByJakartaDay(rows);
+  const heading = (dateISO: string) => dayHeading(t, locale, dateISO, todayISO);
+  const seat = (b: BookingListItem) => seatLabel(t, b);
 
   return (
     <>
@@ -84,18 +91,18 @@ export function BookingsTable({
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-muted-foreground text-left">
             <tr>
-              <th scope="col" className="px-4 py-2.5 font-medium">Kode</th>
-              <th scope="col" className="px-4 py-2.5 font-medium">Waktu</th>
-              <th scope="col" className="px-4 py-2.5 font-medium">Pelanggan</th>
-              <th scope="col" className="px-4 py-2.5 font-medium">Layanan</th>
-              <th scope="col" className="px-4 py-2.5 font-medium">Pembayaran</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">{t("table.code")}</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">{t("table.time")}</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">{t("table.customer")}</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">{t("table.service")}</th>
+              <th scope="col" className="px-4 py-2.5 font-medium">{t("table.payment")}</th>
             </tr>
           </thead>
           {groups.map((group) => (
             <tbody key={group.dateISO} className="border-t">
               <tr className="bg-muted/30">
                 <th colSpan={5} scope="colgroup" className="px-4 py-2 text-left text-xs font-medium">
-                  {dayLabel(group.dateISO, todayISO)}
+                  {heading(group.dateISO)}
                 </th>
               </tr>
               {group.rows.map((b) => {
@@ -120,8 +127,8 @@ export function BookingsTable({
                       <p>{b.service_name}</p>
                       {b.court_name ? <p className="text-muted-foreground">{b.court_name}</p> : null}
                       {b.staff_name ? <p className="text-muted-foreground">{b.staff_name}</p> : null}
-                      {seatText(b) ? <p className="text-muted-foreground">{seatText(b)}</p> : null}
-                      {b.source === "MANUAL" ? <p className="text-muted-foreground">Manual</p> : null}
+                      {seat(b) ? <p className="text-muted-foreground">{seat(b)}</p> : null}
+                      {b.source === "MANUAL" ? <p className="text-muted-foreground">{t("table.manual")}</p> : null}
                     </td>
                     <td className="px-4 py-3">
                       <PaymentCell booking={b} nowMs={nowMs} />
@@ -136,8 +143,8 @@ export function BookingsTable({
 
       <div className="space-y-4 md:hidden">
         {groups.map((group) => (
-          <section key={group.dateISO} aria-label={dayLabel(group.dateISO, todayISO)}>
-            <h2 className="text-muted-foreground mb-1.5 text-xs font-medium">{dayLabel(group.dateISO, todayISO)}</h2>
+          <section key={group.dateISO} aria-label={heading(group.dateISO)}>
+            <h2 className="text-muted-foreground mb-1.5 text-xs font-medium">{heading(group.dateISO)}</h2>
             <ul className="divide-y rounded-xl border">
               {group.rows.map((b) => (
                 <li key={b.id}>
@@ -152,7 +159,7 @@ export function BookingsTable({
                       <span className="block truncate font-semibold">{b.customer_name}</span>
                       <span className="text-muted-foreground block font-mono text-xs">{bookingCode(b.id)}</span>
                       <span className="text-muted-foreground block truncate text-sm">{b.service_name}</span>
-                      {seatText(b) ? <span className="text-muted-foreground block truncate text-sm">{seatText(b)}</span> : null}
+                      {seat(b) ? <span className="text-muted-foreground block truncate text-sm">{seat(b)}</span> : null}
                     </span>
                     <PaymentCell booking={b} nowMs={nowMs} />
                   </Link>

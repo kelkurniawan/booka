@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -24,14 +25,15 @@ export function ScheduleList({
   tour?: string;
 }) {
   // State bertahan lintas navigasi lunak; id yang tak ada di rentang baru jatuh ke Semua.
+  const t = useTranslations("schedule");
   const [picked, setColumnId] = useState<string | null>(null);
   const { activeId: columnId, items } = scheduleListItems(grid, picked);
-  const chips = [{ id: null, name: "Semua" }, ...grid.columns.map(({ column }) => column)];
-  const chosen = chips.find((c) => c.id === columnId)?.name ?? "Semua";
+  const chips = [{ id: null, name: t("all") }, ...grid.columns.map(({ column }) => column)];
+  const chosen = chips.find((c) => c.id === columnId)?.name ?? t("all");
 
   return (
     <div data-tour={tour} className="flex flex-col gap-3">
-      <div role="group" aria-label="Pilih kolom" className="-mx-4 flex gap-2 overflow-x-auto px-4">
+      <div role="group" aria-label={t("pickColumn")} className="-mx-4 flex gap-2 overflow-x-auto px-4">
         {chips.map((c) => (
           <button
             key={c.id ?? "semua"}
@@ -49,7 +51,7 @@ export function ScheduleList({
       </div>
       {items.length === 0 ? (
         <p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
-          Tidak ada booking untuk {chosen}.
+          {t("noneFor", { name: chosen })}
         </p>
       ) : (
         <ol className="flex flex-col gap-2">

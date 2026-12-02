@@ -1,6 +1,8 @@
 import { formatRupiah, toJakartaWallClock } from "@/lib/format";
 import type { InvoiceDoc } from "@/lib/invoice/doc";
 
+import { DOC_LABELS as L } from "./labels";
+
 const num = (v: number) => v.toLocaleString("id-ID");
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -36,21 +38,23 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
       }`}
     >
       {/* `size` tidak menerima panjang + auto; tinggi 297mm (sepanjang A4) cukup untuk struk biasa, sisa gulungan dipotong printer. */}
-      <style>{`@media print { @page { size: ${width}mm 297mm; margin: 2mm } [data-receipt] { width: 100% !important; padding: 0 !important } }`}</style>
+      <style>{`@media print { @page { size: ${width}mm 297mm; margin: 2mm } [data-receipt] { width: 100% !important; padding: 0 !important } }`}</style> {/* i18n-ignore: CSS */}
       <div className="flex flex-col gap-0.5 text-center">
         <strong className="font-semibold">{doc.seller.name}</strong>
         {doc.seller.address ? <span>{doc.seller.address}</span> : null}
         {doc.seller.contact ? <span>{doc.seller.contact}</span> : null}
-        {doc.seller.tax_id ? <span>NPWP {doc.seller.tax_id}</span> : null}
+        {doc.seller.tax_id ? <span>
+            {L.taxId} {doc.seller.tax_id}
+          </span> : null}
       </div>
       <Rule />
-      {doc.number ? <Line left="No" right={doc.number} /> : <p className="text-center font-semibold">{doc.title}</p>}
-      <Line left="Tanggal" right={shortDateTime(doc.issuedAt)} />
-      <Line left="Kode" right={doc.code} />
+      {doc.number ? <Line left={L.rcNo} right={doc.number} /> : <p className="text-center font-semibold">{doc.title}</p>}
+      <Line left={L.rcDate} right={shortDateTime(doc.issuedAt)} />
+      <Line left={L.rcCode} right={doc.code} />
       {doc.resource ? (
-        doc.kind === "order" ? <Line left="Meja" right={doc.resource} /> : <p>{doc.resource}</p>
+        doc.kind === "order" ? <Line left={L.rcTable} right={doc.resource} /> : <p>{doc.resource}</p>
       ) : null}
-      <Line left="Pelanggan" right={doc.customer.name} />
+      <Line left={L.rcCustomer} right={doc.customer.name} />
       <Rule />
       {doc.lines.map((l, i) =>
         l.detail ? (
@@ -65,26 +69,26 @@ export function Receipt({ doc, width }: { doc: InvoiceDoc; width: 80 | 58 }) {
       <Rule />
       {doc.tax ? (
         <>
-          <Line left="Subtotal" right={num(subtotal)} />
+          <Line left={L.rcSubtotal} right={num(subtotal)} />
           <Line left={doc.tax.label} right={num(doc.tax.amount)} />
         </>
       ) : null}
-      <Line left="Total" right={formatRupiah(doc.total)} strong />
+      <Line left={L.total} right={formatRupiah(doc.total)} strong />
       {doc.kind === "booking" ? (
         <>
-          {doc.paid ? <Line left="Dibayar" right={num(doc.paid.amount)} /> : null}
+          {doc.paid ? <Line left={L.rcPaid} right={num(doc.paid.amount)} /> : null}
           {doc.stamp !== "Dibatalkan" ? (
-            <Line left={doc.paid ? "Sisa di tempat" : "Belum dibayar"} right={num(doc.rest)} />
+            <Line left={doc.paid ? L.rcRestOnSite : L.unpaid} right={num(doc.rest)} />
           ) : null}
         </>
       ) : null}
       <Rule />
-      {doc.paid ? <Line left="Bayar" right={doc.paid.method} /> : null}
-      <Line left="Status" right={doc.stamp ?? "Belum dibayar"} />
+      {doc.paid ? <Line left={L.rcPay} right={doc.paid.method} /> : null}
+      <Line left={L.rcStatus} right={doc.stamp ?? L.unpaid} />
       <Rule />
       <div className="flex flex-col gap-0.5 text-center">
-        <span className="whitespace-pre-line">{doc.footer ?? "Terima kasih"}</span>
-        <span>Dibuat lewat Marky</span>
+        <span className="whitespace-pre-line">{doc.footer ?? L.rcThanks}</span>
+        <span>{L.madeWith}</span>
       </div>
     </article>
   );

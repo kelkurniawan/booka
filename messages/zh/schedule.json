@@ -1,0 +1,48 @@
+{
+  "title": "日程",
+  "manual": "手动预约",
+  "loading": "正在加载日程...",
+  "loadFailed": "日程加载失败。请检查网络后重试。",
+  "retry": "重试",
+  "searchInvalid": "搜索内容无效。",
+  "searchFailed": "搜索失败。请检查网络后重试。",
+  "searchNone": "此范围内没有符合该编号、姓名或 WhatsApp 的预约。",
+  "weekRange": "{from} 至 {to}",
+  "view": "视图",
+  "viewDay": "日",
+  "viewWeek": "周",
+  "prevWeek": "上一周",
+  "prevDay": "前一天",
+  "nextWeek": "下一周",
+  "nextDay": "后一天",
+  "today": "今天",
+  "emptyTitle": "此范围内暂无预约",
+  "emptyHint": "您页面上的新预约会立即显示在这里。您也可以记录通过 WhatsApp 收到的预约。",
+  "noPayTitle": "没有该付款状态的预约。",
+  "noPayHint": "请试试其他付款分组。",
+  "clearFilter": "清除筛选",
+  "markRestPaid": "标记尾款已付",
+  "all": "全部",
+  "pickColumn": "选择列",
+  "noneFor": "{name} 暂无预约。",
+  "peak": "高峰时段",
+  "addAria": "为 {column} 在 {time} 添加预约",
+  "legend": {
+    "aria": "标记含义",
+    "LUNAS": {
+      "name": "已付款"
+    },
+    "DP": {
+      "name": "已付定金",
+      "rest": "，尾款到店支付"
+    },
+    "BELUM_BAYAR": {
+      "name": "未付款",
+      "rest": "，到店支付或等待 QRIS 付款"
+    },
+    "PERMINTAAN": {
+      "name": "申请",
+      "rest": "，尚未确认"
+    }
+  }
+}

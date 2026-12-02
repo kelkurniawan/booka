@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 
-import { PAYMENT_GROUP_LABEL, type PaymentGroup } from "@/lib/booking/payment-state";
+import { type PaymentGroup } from "@/lib/booking/payment-state";
 import { cn } from "@/lib/utils";
 
-import { type BookingsPayFilter, OWED_FILTER, OWED_FILTER_LABEL } from "./booking-state";
+import { type BookingsPayFilter, OWED_FILTER } from "./booking-state";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+const PAY_GROUPS: PaymentGroup[] = ["LUNAS", "DP", "BELUM_BAYAR", "PERMINTAAN"];
 
 /**
  * Kotak pencarian daftar booking (nama atau WhatsApp). `q` datang dari
@@ -38,6 +41,7 @@ export function BookingsFilters({
   /** Chip SISA hanya di halaman Booking; Jadwal tidak memakainya. */
   withOwed?: boolean;
 }) {
+  const t = useTranslations("bookings");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -68,22 +72,22 @@ export function BookingsFilters({
         <Input
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
-          placeholder="Contoh: BK-7F3A21"
+          placeholder={t("filters.placeholder")}
           maxLength={80}
-          aria-label="Cari kode booking, nama, atau WhatsApp"
+          aria-label={t("filters.searchAria")}
           data-tour="booking-search"
           className="h-11"
         />
-        <Button type="submit" variant="outline" size="icon" aria-label="Cari" className="size-11">
+        <Button type="submit" variant="outline" size="icon" aria-label={t("filters.search")} className="size-11">
           <Search />
         </Button>
       </form>
-      <div role="group" aria-label="Filter pembayaran" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t("filters.payGroup")} className="flex flex-wrap gap-2">
         {(
           [
-            [null, "Semua"],
-            ...(Object.entries(PAYMENT_GROUP_LABEL) as [PaymentGroup, string][]),
-            ...(withOwed ? [[OWED_FILTER, OWED_FILTER_LABEL]] : []),
+            [null, t("filters.all")],
+            ...(PAY_GROUPS.map((g) => [g, t(`pay.${g}`)]) as [PaymentGroup, string][]),
+            ...(withOwed ? [[OWED_FILTER, t("filters.owed")]] : []),
           ] as [BookingsPayFilter | null, string][]
         ).map(
           ([value, label]) => {

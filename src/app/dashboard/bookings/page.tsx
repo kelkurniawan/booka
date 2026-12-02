@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -25,7 +26,10 @@ import { BookingTabs } from "./booking-tabs";
 import { BookingsFilters } from "./bookings-filters";
 import { BookingsList } from "./bookings-list";
 
-export const metadata: Metadata = { title: "Booking" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("bookings");
+  return { title: t("page.title") };
+}
 
 /**
  * Shell halaman Booking. Yang di-`await` di sini hanya query kecil (jumlah
@@ -44,6 +48,7 @@ export default async function BookingsPage({
 }: {
   searchParams: Promise<{ tab?: string; q?: string; page?: string; size?: string; b?: string; bayar?: string }>;
 }) {
+  const t = await getTranslations("bookings");
   const rawParams = await searchParams;
   const { user, merchant } = await requireMerchant();
 
@@ -68,7 +73,7 @@ export default async function BookingsPage({
   const searchTerm = searchParsed?.success ? searchParsed.data : "";
   const searchError =
     searchParsed && !searchParsed.success
-      ? (searchParsed.error.issues[0]?.message ?? "Pencarian tidak valid.")
+      ? (searchParsed.error.issues[0]?.message ?? t("page.searchInvalid"))
       : null;
 
   const bayar = parseBookingsPayFilter(rawParams.bayar);
@@ -101,13 +106,13 @@ export default async function BookingsPage({
   return (
     <>
       <PageHeader
-        title="Booking"
+        title={t("page.title")}
         action={
           <Link
             href={ROUTES.newBooking}
             className="bg-primary text-primary-foreground hidden h-11 items-center rounded-lg px-4 text-sm font-medium md:inline-flex"
           >
-            Booking manual
+            {t("page.manual")}
           </Link>
         }
       />

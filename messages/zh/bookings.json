@@ -1,0 +1,294 @@
+{
+  "page": {
+    "title": "预约",
+    "manual": "手动预约",
+    "searchInvalid": "搜索内容无效。"
+  },
+  "loading": "正在加载页面…",
+  "tabs": {
+    "aria": "预约分组",
+    "ACTION": "待处理",
+    "UPCOMING": "即将到来",
+    "HISTORY": "历史记录",
+    "CANCELLED": "已取消"
+  },
+  "filters": {
+    "placeholder": "例如：BK-7F3A21",
+    "searchAria": "按预约编号、姓名或 WhatsApp 搜索",
+    "search": "搜索",
+    "payGroup": "付款筛选",
+    "all": "全部",
+    "owed": "尾款未收"
+  },
+  "pay": {
+    "LUNAS": "已付款",
+    "free": "免费",
+    "DP": "定金",
+    "BELUM_BAYAR": "未付款",
+    "PERMINTAAN": "申请",
+    "dpAmount": "定金 {amount}",
+    "noteQris": "等待 QRIS 付款，还剩 {minutes} 分钟",
+    "noteRest": "尾款 {amount} 到店支付",
+    "attended": "已到店",
+    "noShow": "未到店"
+  },
+  "status": {
+    "PENDING": "等待付款",
+    "PAID": "已付款",
+    "CONFIRMED": "已确认",
+    "REQUESTED": "待审批",
+    "CANCELLED": "已取消",
+    "EXPIRED": "已过期"
+  },
+  "mode": {
+    "FULL": "在线全额付款",
+    "DEPOSIT": "在线付定金，尾款到店支付",
+    "ON_SITE": "到店付款",
+    "REQUEST": "需要审批"
+  },
+  "method": {
+    "CASH": "现金",
+    "QRIS": "QRIS",
+    "TRANSFER": "转账"
+  },
+  "refund": {
+    "label": "需退款",
+    "afterCancel": "取消后收到付款，请退款",
+    "twice": "重复付款，请退还其中一笔"
+  },
+  "table": {
+    "code": "编号",
+    "time": "时间",
+    "customer": "客户",
+    "service": "服务",
+    "payment": "付款",
+    "manual": "手动",
+    "seat": "{count} 位",
+    "seatWithTable": "{count} 位，{table} 号桌"
+  },
+  "day": {
+    "today": "今天",
+    "tomorrow": "明天",
+    "yesterday": "昨天",
+    "relative": "{rel}，{date}"
+  },
+  "list": {
+    "loadFailed": "无法加载预约列表",
+    "loadFailedHint": "请刷新页面后重试。",
+    "reload": "刷新页面",
+    "noMatchCode": "没有符合该编号或姓名的预约。",
+    "noMatchPay": "没有该付款状态的预约。",
+    "hintCode": "请检查拼写，编号总是以 BK- 开头。",
+    "hintPay": "请试试其他付款分组。",
+    "clearSearch": "清除搜索",
+    "clearFilter": "清除筛选",
+    "addManual": "记录手动预约",
+    "empty": {
+      "ACTION": "全部处理完毕，没有待办事项。",
+      "UPCOMING": "暂无即将到来的预约。",
+      "HISTORY": "暂无预约历史。",
+      "CANCELLED": "没有已取消的预约。"
+    }
+  },
+  "shell": {
+    "close": "关闭详情",
+    "title": "预约详情",
+    "description": "所选预约的信息与操作。"
+  },
+  "slots": {
+    "pickService": "请先选择服务。",
+    "loadFailed": "无法加载时间。",
+    "retry": "重试",
+    "none": "该日期没有空闲时间。",
+    "time": "时间",
+    "zone": "印度尼西亚西部时间",
+    "period": {
+      "PAGI": "上午",
+      "SIANG": "中午",
+      "SORE": "下午",
+      "MALAM": "晚上"
+    }
+  },
+  "notif": {
+    "line": "{kind}（{channel}），{status}",
+    "kind": {
+      "BOOKING_PAID_MERCHANT": "发给您的通知",
+      "BOOKING_PAID_CUSTOMER": "发给客户的确认",
+      "REMINDER_CUSTOMER": "发给客户的前一天提醒",
+      "REMINDER_CUSTOMER_SAME_DAY": "发给客户的当天提醒",
+      "BOOKING_RESCHEDULED_MERCHANT": "客户改期通知",
+      "BOOKING_CANCELLED_MERCHANT": "客户取消通知",
+      "BOOKING_CONFIRMED_MERCHANT": "发给您的通知",
+      "BOOKING_CONFIRMED_CUSTOMER": "发给客户的确认",
+      "BOOKING_REQUESTED_MERCHANT": "发给您的申请",
+      "BOOKING_APPROVED_CUSTOMER": "发给客户的付款链接",
+      "BOOKING_REJECTED_CUSTOMER": "发给客户的拒绝通知"
+    },
+    "channel": {
+      "EMAIL": "电子邮件",
+      "WHATSAPP": "WhatsApp",
+      "PUSH": "手机通知"
+    },
+    "status": {
+      "SENT": "已发送",
+      "PENDING": "发送中",
+      "FAILED": "发送失败",
+      "SKIPPED": "已跳过"
+    }
+  },
+  "timeline": {
+    "title": "历史记录",
+    "loadFailed": "无法加载消息记录。",
+    "manual": "手动记录",
+    "viaPage": "通过预约页面创建",
+    "dpPaid": "已付定金",
+    "paidOnline": "已在线付款",
+    "paidOnSite": "已到店付清",
+    "paidOnSiteWith": "已到店付清，{method}",
+    "attended": "已标记为到店",
+    "noShow": "已标记为未到店",
+    "cancelled": "已取消",
+    "cancelledWithReason": "已取消：{reason}"
+  },
+  "detail": {
+    "refundNote": "款项直接进入您的支付网关账户。请通过网关后台或手动转账退款。",
+    "code": "预约编号",
+    "copy": "复制",
+    "copied": "已复制",
+    "codeHint": "与客户页面和发票上的编号相同。",
+    "chatWhatsapp": "用 WhatsApp 聊天",
+    "schedule": "日程",
+    "service": "服务",
+    "court": "场地",
+    "staff": "员工",
+    "guests": "人数",
+    "table": "餐桌",
+    "note": "客户备注",
+    "from": "来源",
+    "created": "创建方式",
+    "sourceManual": "手动",
+    "sourcePage": "预约页面",
+    "payment": "付款",
+    "dpPaidLine": "定金 {dp} 已付清，尾款 {rest} 到店支付",
+    "dpUnpaidLine": "定金 {dp} 尚未支付，尾款 {rest} 到店支付",
+    "voucher": "优惠券 {code}",
+    "total": "合计",
+    "paid": "已付金额",
+    "rest": "尾款",
+    "awaitingConfirm": "等待确认",
+    "confirmPaid": "将 {amount} 标记为已用{method}付清？",
+    "cancel": "取消",
+    "yes": "是",
+    "onSiteMethod": "到店付款方式",
+    "markPaid": "标记为已付款",
+    "downloadInvoice": "下载发票",
+    "rejectAsk": "拒绝此申请？",
+    "rejectConfirm": "确认拒绝",
+    "reject": "拒绝",
+    "approveSend": "批准并发送账单",
+    "approve": "批准",
+    "attended": "已到店",
+    "noShow": "未到店",
+    "rescheduledTo": "日程已改为 {when}",
+    "notifyWhatsapp": "通过 WhatsApp 通知客户",
+    "reschedule": "改期",
+    "newDate": "新日期",
+    "anyCourt": "任意场地",
+    "newTime": "新时间",
+    "saveSchedule": "保存日程",
+    "markAttended": "标记为已到店",
+    "moveSlot": "更换时间或场地",
+    "cancelBooking": "取消预约",
+    "attendFrom": "可从预约开始前 1 小时起标记到店。",
+    "noShowFrom": "可从预约开始时间起标记未到店。",
+    "rescheduleLeft": "剩余改期次数：{remaining}/{max}。",
+    "rescheduleDone": "已改期 {max} 次。",
+    "cancelAsk": "取消 {name} 的预约？该时段将被释放，其他客户可以预约。此操作无法撤销。",
+    "cancelPaidNote": "该预约的客户定金已进入您的支付网关账户，在此取消不会自动退款。如需退款，请通过您的支付网关后台手动处理。",
+    "back": "返回",
+    "cancelYes": "是，取消"
+  },
+  "actions": {
+    "invalid": "预约无效。",
+    "codeWarning": "客户的付款码在过期前仍可使用。如果客户已经付款，预约会被标记为“需退款”。",
+    "cancelFailed": "无法取消预约，请重试。",
+    "alreadyCancelled": "该预约已被取消或不存在。",
+    "enablePayments": "批准付费申请前，请先在“付款”菜单中启用付款。",
+    "saveFailed": "保存失败，请重试。",
+    "invalidMethod": "付款方式无效。",
+    "rpc": {
+      "BK030": "该申请已处理或不存在。",
+      "BK031": "该申请已过期。",
+      "BK032": "该预约没有未付清的到店款项。",
+      "BK037": "该服务的定金超过 QRIS 上限 Rp10.000.000。请在“服务”中调低定金，然后再次批准。",
+      "BK033": "临近预约时间才能标记到店。"
+    }
+  },
+  "errors": {
+    "manual": {
+      "invalid": "请再检查一下表单内容。",
+      "P0002": "本月交易额度已用完。请在“订阅”菜单升级套餐以继续增加预约。",
+      "23P01": "该时间已被占用，请选择其他时间。",
+      "BK001": "该时间不在营业时间内，请选择其他时间。",
+      "P0006": "该时间已过，请选择其他时间。",
+      "BK035": "已达到每天 50 个手动预约的上限，请明天再试。"
+    },
+    "reschedule": {
+      "invalid": "日程无效。",
+      "generic": "保存失败，请重试。",
+      "BK034": "该预约无法改期。",
+      "BK036": "该预约已改期 3 次。",
+      "BK001": "该时间不在营业时间内，请选择其他时间。",
+      "BK003": "该预约的员工已停用。",
+      "23P01": "该时间已被占用，请选择其他时间。",
+      "P0006": "该时间已过，请选择其他时间。",
+      "BK060": "该时间的座位或餐桌已满，请选择其他时间。",
+      "BK061": "该餐桌在新时间已被占用，请选择其他时间。",
+      "BK072": "所有场地在新时间都已订满，请选择其他时间。",
+      "BK070": "所选场地在新时间不可用，请选择其他场地或时间。",
+      "BK063": "人数超出该服务的限制。"
+    }
+  },
+  "form": {
+    "needParty": "请先填写人数。",
+    "needTime": "请先选择时间。",
+    "service": "服务",
+    "serviceOption": "{name}（{minutes} 分钟）",
+    "party": "人数",
+    "staff": "员工",
+    "anyStaff": "任意员工",
+    "court": "场地",
+    "anyCourt": "任意场地",
+    "duration": "使用时长",
+    "date": "日期",
+    "time": "时间",
+    "price": "价格 {amount}",
+    "priceWithPeak": "价格 {amount}，含高峰时段",
+    "table": "餐桌",
+    "autoTable": "自动分配",
+    "tableOption": "{name}（{seats} 座）",
+    "customerName": "客户姓名",
+    "whatsapp": "WhatsApp",
+    "noteOptional": "备注（选填）",
+    "onSiteNote": "将记为到店付款。客户付款后，请在预约详情中标记为已付款。",
+    "save": "保存预约"
+  },
+  "new": {
+    "title": "手动预约",
+    "description": "记录电话预约或直接上门客户的预约。",
+    "loadFailed": "无法加载服务，请刷新页面。",
+    "noServiceTitle": "请先添加服务",
+    "noServiceHint": "手动预约至少需要一个已启用的服务。",
+    "toServices": "前往“服务”菜单"
+  },
+  "invoice": {
+    "title": "预约发票",
+    "a4": "A4 发票",
+    "receipt80": "80 毫米小票",
+    "receipt58": "58 毫米小票",
+    "formatGroup": "打印格式",
+    "back": "返回",
+    "print": "打印",
+    "pdf": "下载 PDF"
+  }
+}

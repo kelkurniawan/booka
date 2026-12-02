@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { courtSlotsToFree, type CourtSlotDto } from "@/lib/booking/court-ui";
-import { groupSlotsByPeriod, SLOT_PERIOD_LABEL } from "@/lib/booking/schedule";
+import { groupSlotsByPeriod } from "@/lib/booking/schedule";
 import type { FreeSlot } from "@/lib/booking/slots";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,7 @@ export function SlotField({
   /** Jadwal ulang: booking yang sedang dipindah tidak menghitung dirinya sebagai terpakai. */
   excludeBookingId?: string | null;
 }) {
+  const t = useTranslations("bookings");
   const [attempt, setAttempt] = useState(0);
   const key = `${username}|${serviceId}|${staffId}|${partySize ?? ""}|${durationMinutes ?? ""}|${courtId ?? ""}|${excludeBookingId ?? ""}|${dateISO}|${attempt}`;
   // Hasil dikunci ke parameter kueri; kunci beda berarti masih memuat.
@@ -82,7 +84,7 @@ export function SlotField({
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  if (!serviceId) return <p className="text-muted-foreground text-sm">Pilih layanan dulu.</p>;
+  if (!serviceId) return <p className="text-muted-foreground text-sm">{t("slots.pickService")}</p>;
   if (state.kind === "loading") {
     return (
       <div className="flex flex-col gap-2" aria-busy="true">
@@ -99,21 +101,21 @@ export function SlotField({
   if (state.kind === "error") {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p className="text-sm">Gagal memuat jam.</p>
+        <p className="text-sm">{t("slots.loadFailed")}</p>
         <Button type="button" variant="outline" className="min-h-11" onClick={retry}>
-          Coba lagi
+          {t("slots.retry")}
         </Button>
       </div>
     );
   }
   if (state.slots.length === 0) {
-    return <p className="text-muted-foreground text-sm">Tidak ada jam kosong di tanggal ini.</p>;
+    return <p className="text-muted-foreground text-sm">{t("slots.none")}</p>;
   }
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : "Jam"} className="flex flex-col gap-3">
+    <div role="radiogroup" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : t("slots.time")} className="flex flex-col gap-3">
       {groupSlotsByPeriod(state.slots).map(({ period, slots }) => (
         <div key={period} className="flex flex-col gap-2">
-          <p className="text-sm font-medium">{SLOT_PERIOD_LABEL[period]}</p>
+          <p className="text-sm font-medium">{t(`slots.period.${period}`)}</p>
           <div className="grid grid-cols-3 gap-2">
             {slots.map((slot) => {
               const checked = value === slot.startUtc;
@@ -136,7 +138,7 @@ export function SlotField({
           </div>
         </div>
       ))}
-      <p className="text-muted-foreground text-xs">Waktu Indonesia Barat</p>
+      <p className="text-muted-foreground text-xs">{t("slots.zone")}</p>
     </div>
   );
 }

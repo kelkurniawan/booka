@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Check, FileText, MessageCircle } from "lucide-react";
 
@@ -14,21 +15,22 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { CopyCodeButton } from "@/components/booking/copy-code-button";
 import { PaymentBadge } from "@/components/booking/payment-badge";
-import { paymentBadgeLabel, paymentState } from "@/lib/booking/payment-state";
+import { paymentState } from "@/lib/booking/payment-state";
 import {
   attendanceWindow,
   rescheduleNoticeLink,
   whatsappLink,
 } from "@/lib/booking/dashboard";
 import { bookingCode } from "@/lib/booking/customer-manage";
-import { ON_SITE_METHOD_LABEL } from "@/lib/booking/payment-mode";
 import { jakartaDateISO } from "@/lib/booking/slots";
+import type { Locale } from "@/i18n/locales";
 import { formatDateTime, formatRupiah, formatSchedule } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import type { OnSitePaymentMethod, PaymentMode } from "@/types/database";
+import type { OnSitePaymentMethod } from "@/types/database";
 
-import { getDisplayStatus, refundNotice, type BookingListItem } from "./booking-state";
+import { getDisplayStatus, type BookingListItem } from "./booking-state";
+import { paymentBadgeText, refundText } from "./booking-text";
 import { BookingTimeline, type TimelineNotification } from "./booking-timeline";
 import { SlotField } from "./slot-field";
 
@@ -43,13 +45,7 @@ export type BookingDetailActions = {
 };
 
 const MAX_RESCHEDULES = 3;
-const METHODS = Object.keys(ON_SITE_METHOD_LABEL) as OnSitePaymentMethod[];
-const MODE_LABEL: Record<PaymentMode, string> = {
-  FULL: "Bayar penuh online",
-  DEPOSIT: "DP online, sisa di tempat",
-  ON_SITE: "Bayar di tempat",
-  REQUEST: "Perlu persetujuan",
-};
+const METHODS: OnSitePaymentMethod[] = ["CASH", "QRIS", "TRANSFER"];
 const ACTION_BUTTON = "min-h-11 w-full";
 
 type Reschedule =
@@ -79,6 +75,8 @@ export function BookingDetailPanel({
   /** Sewa: lapangan aktif yang terkait layanan booking, untuk memilih lapangan tujuan. */
   courts?: { id: string; name: string }[];
 }) {
+  const t = useTranslations("bookings");
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +116,7 @@ export function BookingDetailPanel({
   const canReschedule =
     live && !attendanceDone && nowMs < startMs && remaining > 0;
   const amount = booking.amount_due_now + booking.amount_due_on_site;
-  const refund = refundNotice(booking);
+  const refund = refundText(t, booking);
   const pay = paymentState({
     status: booking.status,
     amountDueNow: booking.amount_due_now,
@@ -136,7 +134,7 @@ export function BookingDetailPanel({
         onOk?.();
         router.refresh();
       } else {
-        setError(result.message ?? "Gagal menyimpan. Coba lagi.");
+        setError(result.message ?? t("actions.saveFailed"));
       }
     });
   }
@@ -171,18 +169,18 @@ export function BookingDetailPanel({
           <Badge variant="destructive" className="w-fit">{refund.label}</Badge>
           <p className="text-sm font-medium text-pretty">{refund.text}</p>
           <p className="text-muted-foreground text-xs text-pretty">
-            Uang masuk langsung ke akun payment gateway Anda. Kembalikan lewat dashboard gateway atau transfer manual.
+            {t("detail.refundNote")}
           </p>
         </section>
       ) : null}
 
-      <section aria-label="Kode booking" className="flex flex-col gap-2 rounded-xl border p-4">
-        <p className="text-muted-foreground text-sm">Kode booking</p>
+      <section aria-label={t("detail.code")} className="flex flex-col gap-2 rounded-xl border p-4">
+        <p className="text-muted-foreground text-sm">{t("detail.code")}</p>
         <div className="flex items-center justify-between gap-3">
           <p className="font-mono text-2xl font-semibold tracking-wide">{bookingCode(booking.id)}</p>
-          <CopyCodeButton code={bookingCode(booking.id)} />
+          <CopyCodeButton code={bookingCode(booking.id)} copyLabel={t("detail.copy")} copiedLabel={t("detail.copied")} />
         </div>
-        <p className="text-muted-foreground text-xs">Sama dengan kode di halaman pelanggan dan di invoice.</p>
+        <p className="text-muted-foreground text-xs">{t("detail.codeHint")}</p>
       </section>
 
       <Button asChild variant="outline" className={ACTION_BUTTON}>
@@ -192,56 +190,56 @@ export function BookingDetailPanel({
           rel="noreferrer"
         >
           <MessageCircle />
-          {labels?.whatsapp ?? "Chat WhatsApp"}
+          {labels?.whatsapp ?? t("detail.chatWhatsapp")}
         </a>
       </Button>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">Jadwal</dt>
-        <dd>{formatSchedule(booking.start_datetime, booking.end_datetime)}</dd>
-        <dt className="text-muted-foreground">Layanan</dt>
+        <dt className="text-muted-foreground">{t("detail.schedule")}</dt>
+        <dd>{formatSchedule(booking.start_datetime, booking.end_datetime, locale)}</dd>
+        <dt className="text-muted-foreground">{t("detail.service")}</dt>
         <dd>{booking.service_name}</dd>
         {booking.court_name ? (
           <>
-            <dt className="text-muted-foreground">Lapangan</dt>
+            <dt className="text-muted-foreground">{t("detail.court")}</dt>
             <dd>{booking.court_name}</dd>
           </>
         ) : null}
         {booking.staff_name ? (
           <>
-            <dt className="text-muted-foreground">Staf</dt>
+            <dt className="text-muted-foreground">{t("detail.staff")}</dt>
             <dd>{booking.staff_name}</dd>
           </>
         ) : null}
         {booking.party_size !== null ? (
           <>
-            <dt className="text-muted-foreground">Tamu</dt>
-            <dd>{booking.party_size} orang</dd>
+            <dt className="text-muted-foreground">{t("detail.guests")}</dt>
+            <dd>{t("table.seat", { count: booking.party_size })}</dd>
           </>
         ) : null}
         {booking.table_label ? (
           <>
-            <dt className="text-muted-foreground">Meja</dt>
+            <dt className="text-muted-foreground">{t("detail.table")}</dt>
             <dd>{booking.table_label}</dd>
           </>
         ) : null}
         {booking.customer_note ? (
           <>
-            <dt className="text-muted-foreground">Catatan pelanggan</dt>
+            <dt className="text-muted-foreground">{t("detail.note")}</dt>
             <dd className="break-words">{booking.customer_note}</dd>
           </>
         ) : null}
         {origin ? (
           <>
-            <dt className="text-muted-foreground">Datang dari</dt>
+            <dt className="text-muted-foreground">{t("detail.from")}</dt>
             <dd>
               {origin.label}
               {origin.adLinkName ? ` (${origin.adLinkName})` : ""}
             </dd>
           </>
         ) : null}
-        <dt className="text-muted-foreground">Dibuat</dt>
-        <dd>{booking.source === "MANUAL" ? "Manual" : "Halaman booking"}</dd>
+        <dt className="text-muted-foreground">{t("detail.created")}</dt>
+        <dd>{booking.source === "MANUAL" ? t("detail.sourceManual") : t("detail.sourcePage")}</dd>
       </dl>
 
       <section
@@ -253,24 +251,23 @@ export function BookingDetailPanel({
             id="booking-payment-title"
             className="text-muted-foreground text-sm"
           >
-            Pembayaran
+            {t("detail.payment")}
           </h3>
-          <p className="text-sm">{MODE_LABEL[booking.payment_mode]}</p>
+          <p className="text-sm">{t(`mode.${booking.payment_mode}`)}</p>
           <p className="text-2xl font-semibold tabular-nums">
             {formatRupiah(amount)}
           </p>
           {booking.amount_due_now > 0 && booking.amount_due_on_site > 0 ? (
             <p className="text-muted-foreground text-sm">
-              DP {formatRupiah(booking.amount_due_now)}
-              {booking.status === "PAID" || booking.status === "CONFIRMED"
-                ? " lunas"
-                : " belum dibayar"}
-              , sisa {formatRupiah(booking.amount_due_on_site)} di tempat
+              {t(booking.status === "PAID" || booking.status === "CONFIRMED" ? "detail.dpPaidLine" : "detail.dpUnpaidLine", {
+                dp: formatRupiah(booking.amount_due_now),
+                rest: formatRupiah(booking.amount_due_on_site),
+              })}
             </p>
           ) : null}
           {booking.discount_amount > 0 ? (
             <p className="text-muted-foreground text-sm">
-              Voucher {booking.voucher_code}{" "}
+              {t("detail.voucher", { code: booking.voucher_code ?? "" })}{" "}
               <span className="tabular-nums">{"\u2212"}{formatRupiah(booking.discount_amount)}</span>
             </p>
           ) : null}
@@ -278,17 +275,17 @@ export function BookingDetailPanel({
 
         {pay ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-            <dt className="text-muted-foreground">Total</dt>
+            <dt className="text-muted-foreground">{t("detail.total")}</dt>
             <dd className="text-right tabular-nums">{formatRupiah(amount)}</dd>
-            <dt className="text-muted-foreground">Sudah dibayar</dt>
+            <dt className="text-muted-foreground">{t("detail.paid")}</dt>
             <dd className="text-right tabular-nums">{formatRupiah(pay.paid)}</dd>
-            <dt className="text-muted-foreground">Sisa</dt>
+            <dt className="text-muted-foreground">{t("detail.rest")}</dt>
             <dd className="text-right tabular-nums">
-              {pay.group === "PERMINTAAN" ? "Menunggu konfirmasi" : formatRupiah(pay.rest)}
+              {pay.group === "PERMINTAAN" ? t("detail.awaitingConfirm") : formatRupiah(pay.rest)}
             </dd>
-            <dt className="text-muted-foreground">Pembayaran</dt>
+            <dt className="text-muted-foreground">{t("detail.payment")}</dt>
             <dd className="flex justify-end">
-              <PaymentBadge group={pay.group} label={paymentBadgeLabel(pay)} />
+              <PaymentBadge group={pay.group} label={paymentBadgeText(t, pay)} />
             </dd>
           </dl>
         ) : null}
@@ -299,10 +296,9 @@ export function BookingDetailPanel({
             className="flex items-center gap-2 text-sm font-medium"
           >
             <Check className="size-4" />
-            Lunas di tempat
             {booking.paid_on_site_method
-              ? `, ${ON_SITE_METHOD_LABEL[booking.paid_on_site_method]}`
-              : ""}
+              ? t("timeline.paidOnSiteWith", { method: t(`method.${booking.paid_on_site_method}`) })
+              : t("timeline.paidOnSite")}
           </p>
         ) : null}
 
@@ -310,8 +306,10 @@ export function BookingDetailPanel({
           confirm === "paid" ? (
             <div className="flex flex-col gap-2">
               <p className="text-sm">
-                Tandai lunas {formatRupiah(booking.amount_due_on_site)} dengan{" "}
-                {ON_SITE_METHOD_LABEL[method]}?
+                {t("detail.confirmPaid", {
+                  amount: formatRupiah(booking.amount_due_on_site),
+                  method: t(`method.${method}`),
+                })}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <Button
@@ -320,7 +318,7 @@ export function BookingDetailPanel({
                   disabled={pending}
                   onClick={() => setConfirm(null)}
                 >
-                  Batal
+                  {t("detail.cancel")}
                 </Button>
                 <Button
                   className="min-h-11"
@@ -330,7 +328,7 @@ export function BookingDetailPanel({
                   }
                 >
                   {pending ? <Spinner /> : null}
-                  Ya
+                  {t("detail.yes")}
                 </Button>
               </div>
             </div>
@@ -338,7 +336,7 @@ export function BookingDetailPanel({
             <div className="flex flex-col gap-2">
               <div
                 role="radiogroup"
-                aria-label="Cara bayar di tempat"
+                aria-label={t("detail.onSiteMethod")}
                 className="grid grid-cols-3 gap-2"
               >
                 {METHODS.map((m) => (
@@ -355,7 +353,7 @@ export function BookingDetailPanel({
                         : "border-border bg-card",
                     )}
                   >
-                    {ON_SITE_METHOD_LABEL[m]}
+                    {t(`method.${m}`)}
                   </button>
                 ))}
               </div>
@@ -364,7 +362,7 @@ export function BookingDetailPanel({
                 disabled={pending}
                 onClick={() => setConfirm("paid")}
               >
-                {labels?.markPaid ?? "Tandai lunas"}
+                {labels?.markPaid ?? t("detail.markPaid")}
               </Button>
             </div>
           )
@@ -376,7 +374,7 @@ export function BookingDetailPanel({
         <Button asChild variant="outline" className={ACTION_BUTTON}>
           <Link href={ROUTES.bookingInvoiceDashboard(booking.id)}>
             <FileText />
-            Unduh invoice
+            {t("detail.downloadInvoice")}
           </Link>
         </Button>
       ) : null}
@@ -384,7 +382,7 @@ export function BookingDetailPanel({
       {canDecide ? (
         confirm === "reject" ? (
           <div className="flex flex-col gap-2">
-            <p className="text-sm">Tolak permintaan ini?</p>
+            <p className="text-sm">{t("detail.rejectAsk")}</p>
             <div className="grid grid-cols-2 gap-2">
               <Button
                 variant="outline"
@@ -392,7 +390,7 @@ export function BookingDetailPanel({
                 disabled={pending}
                 onClick={() => setConfirm(null)}
               >
-                Batal
+                {t("detail.cancel")}
               </Button>
               <Button
                 className="min-h-11"
@@ -400,7 +398,7 @@ export function BookingDetailPanel({
                 onClick={() => run(() => actions.decide(booking.id, false))}
               >
                 {pending ? <Spinner /> : null}
-                Yakin tolak
+                {t("detail.rejectConfirm")}
               </Button>
             </div>
           </div>
@@ -412,7 +410,7 @@ export function BookingDetailPanel({
               disabled={pending}
               onClick={() => setConfirm("reject")}
             >
-              Tolak
+              {t("detail.reject")}
             </Button>
             <Button
               className="h-auto min-h-11 whitespace-normal"
@@ -420,9 +418,7 @@ export function BookingDetailPanel({
               onClick={() => run(() => actions.decide(booking.id, true))}
             >
               {pending ? <Spinner /> : null}
-              {booking.amount_due_now > 0
-                ? "Setujui dan kirim tagihan"
-                : "Setujui"}
+              {booking.amount_due_now > 0 ? t("detail.approveSend") : t("detail.approve")}
             </Button>
           </div>
         )
@@ -434,7 +430,7 @@ export function BookingDetailPanel({
           className="flex items-center gap-2 text-sm font-medium"
         >
           {booking.attended_at ? <Check className="size-4" /> : null}
-          {booking.attended_at ? "Hadir" : "Tidak datang"}
+          {booking.attended_at ? t("detail.attended") : t("detail.noShow")}
         </p>
       ) : null}
 
@@ -444,7 +440,7 @@ export function BookingDetailPanel({
           className="flex flex-col gap-2 rounded-xl border p-4 text-sm"
         >
           <p className="font-medium">
-            Jadwal diubah ke {formatDateTime(reschedule.startISO)}
+            {t("detail.rescheduledTo", { when: formatDateTime(reschedule.startISO, locale) })}
           </p>
           <a
             href={rescheduleNoticeLink(booking, reschedule.startISO)}
@@ -452,7 +448,7 @@ export function BookingDetailPanel({
             rel="noreferrer"
             className="inline-flex min-h-11 items-center underline underline-offset-4"
           >
-            Kabari pelanggan lewat WhatsApp
+            {t("detail.notifyWhatsapp")}
           </a>
         </div>
       ) : null}
@@ -463,10 +459,10 @@ export function BookingDetailPanel({
           className="flex flex-col gap-3 rounded-xl border p-4"
         >
           <h3 id="booking-reschedule-title" className="text-sm font-semibold">
-            Jadwal ulang
+            {t("detail.reschedule")}
           </h3>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="reschedule-date">Tanggal baru</Label>
+            <Label htmlFor="reschedule-date">{t("detail.newDate")}</Label>
             <Input
               id="reschedule-date"
               type="date"
@@ -482,7 +478,7 @@ export function BookingDetailPanel({
           </div>
           {booking.court_id && courts.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <Label htmlFor="reschedule-court">Lapangan</Label>
+              <Label htmlFor="reschedule-court">{t("detail.court")}</Label>
               <select
                 id="reschedule-court"
                 className="border-input bg-background focus-visible:ring-ring/50 min-h-11 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-3"
@@ -492,7 +488,7 @@ export function BookingDetailPanel({
                   setNewStart(null);
                 }}
               >
-                <option value="">Mana saja</option>
+                <option value="">{t("detail.anyCourt")}</option>
                 {courts.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -502,7 +498,7 @@ export function BookingDetailPanel({
             </div>
           ) : null}
           <div className="flex flex-col gap-2">
-            <Label id="reschedule-slot-label">Jam baru</Label>
+            <Label id="reschedule-slot-label">{t("detail.newTime")}</Label>
             <SlotField
               username={username}
               serviceId={booking.service_id}
@@ -528,7 +524,7 @@ export function BookingDetailPanel({
                 setError(null);
               }}
             >
-              Batal
+              {t("detail.cancel")}
             </Button>
             <Button
               className="min-h-11"
@@ -536,7 +532,7 @@ export function BookingDetailPanel({
               onClick={saveReschedule}
             >
               {pending ? <Spinner /> : null}
-              Simpan jadwal
+              {t("detail.saveSchedule")}
             </Button>
           </div>
         </section>
@@ -554,7 +550,7 @@ export function BookingDetailPanel({
               onClick={() => run(() => actions.attend(booking.id, true))}
             >
               {pending ? <Spinner /> : null}
-              Tandai hadir
+              {t("detail.markAttended")}
             </Button>
           ) : null}
           {canReschedule ? (
@@ -570,7 +566,7 @@ export function BookingDetailPanel({
                 setReschedule({ step: "form" });
               }}
             >
-              {booking.court_id ? "Pindah jam atau lapangan" : "Jadwal ulang"}
+              {booking.court_id ? t("detail.moveSlot") : t("detail.reschedule")}
             </Button>
           ) : null}
           {live && canNoShow && !booking.no_show_at ? (
@@ -581,7 +577,7 @@ export function BookingDetailPanel({
               onClick={() => run(() => actions.attend(booking.id, false))}
             >
               {pending ? <Spinner /> : null}
-              Tidak datang
+              {t("detail.noShow")}
             </Button>
           ) : null}
           {canCancel ? (
@@ -591,7 +587,7 @@ export function BookingDetailPanel({
               disabled={pending}
               onClick={() => setConfirm("cancel")}
             >
-              Batalkan
+              {t("detail.cancelBooking")}
             </Button>
           ) : null}
         </div>
@@ -599,31 +595,27 @@ export function BookingDetailPanel({
 
       {live && !attendanceDone && !canAttend ? (
         <p className="text-muted-foreground text-xs">
-          Kehadiran bisa ditandai mulai 1 jam sebelum jadwal.
+          {t("detail.attendFrom")}
         </p>
       ) : null}
       {live && !attendanceDone && canAttend && !canNoShow ? (
         <p className="text-muted-foreground text-xs">
-          Tidak datang bisa ditandai mulai jam jadwal.
+          {t("detail.noShowFrom")}
         </p>
       ) : null}
       {live && !attendanceDone ? (
         <p className="text-muted-foreground text-xs">
           {remaining > 0
-            ? `Sisa jadwal ulang: ${remaining} dari ${MAX_RESCHEDULES}.`
-            : `Sudah dijadwal ulang ${MAX_RESCHEDULES} kali.`}
+            ? t("detail.rescheduleLeft", { remaining, max: MAX_RESCHEDULES })
+            : t("detail.rescheduleDone", { max: MAX_RESCHEDULES })}
         </p>
       ) : null}
 
       {confirm === "cancel" ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm">
-            Batalkan booking {booking.customer_name}? Slot jadwal ini akan
-            dilepas dan bisa dipesan pelanggan lain. Tindakan ini tidak bisa
-            dibatalkan.
-            {booking.status === "PAID"
-              ? " DP pelanggan untuk booking ini sudah masuk ke akun payment gateway Anda, jadi membatalkan di sini tidak mengembalikan dananya secara otomatis. Kalau perlu refund, lakukan manual lewat dashboard payment gateway Anda."
-              : ""}
+            {t("detail.cancelAsk", { name: booking.customer_name })}
+            {booking.status === "PAID" ? ` ${t("detail.cancelPaidNote")}` : ""}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Button
@@ -632,7 +624,7 @@ export function BookingDetailPanel({
               disabled={pending}
               onClick={() => setConfirm(null)}
             >
-              Kembali
+              {t("detail.back")}
             </Button>
             <Button
               variant="destructive"
@@ -641,7 +633,7 @@ export function BookingDetailPanel({
               onClick={() => run(() => actions.cancel(booking.id))}
             >
               {pending ? <Spinner /> : null}
-              Ya, batalkan
+              {t("detail.cancelYes")}
             </Button>
           </div>
         </div>
@@ -649,7 +641,7 @@ export function BookingDetailPanel({
 
       {booking.status === "CANCELLED" ? (
         <p role="status" className="text-sm font-medium">
-          Dibatalkan
+          {t("status.CANCELLED")}
         </p>
       ) : null}
 

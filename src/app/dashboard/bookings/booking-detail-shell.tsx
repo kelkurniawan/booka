@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { X } from "lucide-react";
@@ -22,6 +23,7 @@ function subscribe(onChange: () => void) {
  * Snapshot server = desktop; di HP berganti ke Sheet setelah hidrasi.
  */
 export function BookingDetailShell({ closeHref, children }: { closeHref: string; children: React.ReactNode }) {
+  const t = useTranslations("bookings");
   const router = useRouter();
   const isDesktop = useSyncExternalStore(
     subscribe,
@@ -33,7 +35,7 @@ export function BookingDetailShell({ closeHref, children }: { closeHref: string;
     return (
       <aside aria-labelledby="booking-detail-title" className="relative hidden border-l pl-6 lg:sticky lg:top-4 lg:block">
         <Button asChild variant="ghost" size="icon" className="absolute top-0 right-0 size-11">
-          <Link href={closeHref} scroll={false} aria-label="Tutup detail">
+          <Link href={closeHref} scroll={false} aria-label={t("shell.close")}>
             <X />
           </Link>
         </Button>
@@ -51,13 +53,13 @@ export function BookingDetailShell({ closeHref, children }: { closeHref: string;
         onOpenAutoFocus={(e) => e.preventDefault()}
         className="w-full gap-0 overflow-y-auto p-4 data-[side=right]:w-full data-[side=right]:sm:max-w-md"
       >
-        <SheetTitle className="sr-only">Detail booking</SheetTitle>
-        <SheetDescription className="sr-only">Informasi dan aksi untuk booking yang dipilih.</SheetDescription>
+        <SheetTitle className="sr-only">{t("shell.title")}</SheetTitle>
+        <SheetDescription className="sr-only">{t("shell.description")}</SheetDescription>
         <Button
           variant="ghost"
           size="icon"
           className="absolute top-2 right-2 size-11"
-          aria-label="Tutup detail"
+          aria-label={t("shell.close")}
           onClick={() => router.replace(closeHref, { scroll: false })}
         >
           <X />

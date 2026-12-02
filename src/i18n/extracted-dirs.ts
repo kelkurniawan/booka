@@ -9,4 +9,11 @@ export const EXTRACTED_DIRS: string[] = [
   "src/app/dashboard/billing",
   "src/app/dashboard/demo",
   "src/components/layout",
+  "src/app/dashboard/bookings",
+  "src/app/dashboard/bookings/baru",
+  "src/app/dashboard/bookings/[id]/invoice",
+  "src/app/dashboard/jadwal",
+  "src/components/schedule",
+  "src/components/booking",
+  "src/components/invoice",
 ];

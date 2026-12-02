@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { PAYMENT_GROUP_STYLE } from "@/components/booking/payment-badge";
@@ -6,22 +7,18 @@ import type { PaymentGroup } from "@/lib/booking/payment-state";
 import { cn } from "@/lib/utils";
 
 /** Legenda J1: kotak 16px bergaya blok, nama kelompok tebal, lalu keterangan. */
-const LEGEND: { group: PaymentGroup; name: string; rest: string }[] = [
-  { group: "LUNAS", name: "Lunas", rest: "" },
-  { group: "DP", name: "DP dibayar", rest: ", sisa di tempat" },
-  { group: "BELUM_BAYAR", name: "Belum bayar", rest: ", di tempat atau menunggu QRIS" },
-  { group: "PERMINTAAN", name: "Permintaan", rest: ", belum dikonfirmasi" },
-];
+const LEGEND: PaymentGroup[] = ["LUNAS", "DP", "BELUM_BAYAR", "PERMINTAAN"];
 
 export function ScheduleLegend({ tour }: { tour?: string }) {
+  const t = useTranslations("schedule");
   return (
-    <ul aria-label="Arti tanda" data-tour={tour} className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
-      {LEGEND.map((i) => (
-        <li key={i.group} className="flex items-center gap-2">
-          <span aria-hidden="true" className={cn("size-4 shrink-0 rounded", PAYMENT_GROUP_STYLE[i.group])} />
+    <ul aria-label={t("legend.aria")} data-tour={tour} className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+      {LEGEND.map((group) => (
+        <li key={group} className="flex items-center gap-2">
+          <span aria-hidden="true" className={cn("size-4 shrink-0 rounded", PAYMENT_GROUP_STYLE[group])} />
           <span>
-            <strong className="font-semibold">{i.name}</strong>
-            {i.rest}
+            <strong className="font-semibold">{t(`legend.${group}.name`)}</strong>
+            {group === "LUNAS" ? "" : t(`legend.${group}.rest`)}
           </span>
         </li>
       ))}
@@ -51,6 +48,7 @@ export function ScheduleView({
   selectedId: string | null;
   tour?: string;
 }) {
+  const t = useTranslations("schedule");
   const rowH = `calc(var(--hr) * ${rowMinutes / 60})`;
   const cols = grid.columns.length;
   return (
@@ -71,7 +69,7 @@ export function ScheduleView({
               className={cn("flex flex-col border-b px-2 py-1 text-xs tabular-nums", h.peak && "bg-muted/50")}
             >
               <span>{h.label}</span>
-              {h.peak && !grid.hours[i - 1]?.peak ? <span className="text-muted-foreground text-[11px]">Jam ramai</span> : null}
+              {h.peak && !grid.hours[i - 1]?.peak ? <span className="text-muted-foreground text-[11px]">{t("peak")}</span> : null}
             </div>
           ))}
         </div>
@@ -85,7 +83,7 @@ export function ScheduleView({
               <Link
                 key={h.time}
                 href={addHref(column.id, h.time)}
-                aria-label={`Tambah booking ${column.name} jam ${h.label}`}
+                aria-label={t("addAria", { column: column.name, time: h.label })}
                 style={{ height: rowH }}
                 className="hover:bg-muted/40 focus-visible:ring-ring/50 block border-b outline-none focus-visible:ring-2"
               />
