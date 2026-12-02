@@ -46,7 +46,13 @@ export function LanguageSwitcher({
         const idleClass = cn(itemClass, "opacity-70 hover:underline hover:opacity-100 focus-visible:opacity-100");
         // <a> biasa, bukan next/link: root layout (penyedia katalog klien) hanya dirender ulang saat muat penuh.
         return href ? (
-          <a key={locale} href={href} lang={locale} hrefLang={locale} onClick={() => remember(locale)} className={idleClass}>
+          <a key={locale} href={href} lang={locale} hrefLang={locale} onClick={(e) => {
+              // Buka di tab baru (ctrl/cmd/shift/tengah) tidak mengganti bahasa tab ini.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              remember(locale);
+            }}
+            className={idleClass}
+          >
             {LOCALE_LABEL[locale]}
           </a>
         ) : (
