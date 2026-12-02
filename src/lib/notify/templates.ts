@@ -1,5 +1,12 @@
 import { buildBookingIcs } from "@/lib/booking/calendar";
 import { formatDateTime, formatRupiah, formatTime } from "@/lib/format";
+import type { Locale } from "@/i18n/locales";
+import { createTranslator } from "use-intl/core";
+
+import en from "../../../messages/en/notify.json";
+import id from "../../../messages/id/notify.json";
+import ja from "../../../messages/ja/notify.json";
+import zh from "../../../messages/zh/notify.json";
 
 import type { PushPayload } from "./push";
 import type { ReminderOffset } from "./reminder-plan";
@@ -49,8 +56,20 @@ export type EmailMessage = {
   attachments?: { filename: string; content: string }[];
 };
 
-function when(data: BookingMessageData): string {
-  return `${formatDateTime(data.startDatetime)} WIB`;
+/** Penanda nama merchant di kalimat, agar nama ditebalkan tanpa menebak posisinya per bahasa. */
+const MARK = "\u0000";
+const CATALOG = { id, en, zh, ja };
+
+/** Penerjemah tanpa request (cron, webhook): templat berjalan di luar React. Locale tak dikenal jatuh ke id. */
+function tr(locale: Locale) {
+  const known = CATALOG[locale] ? locale : "id";
+  // Kunci diperiksa lewat katalog id (messages.test.ts menjamin kunci identik); tipe global AppConfig tak cocok untuk namespace dinamis.
+  const t = createTranslator({ locale: known, messages: { notify: CATALOG[known] } as never, namespace: "notify" as never });
+  return t as unknown as (key: string, values?: Record<string, string | number>) => string;
+}
+
+function when(data: BookingMessageData, locale: Locale = "id"): string {
+  return `${formatDateTime(data.startDatetime, locale)} WIB`;
 }
 
 /** Nomor +62… menjadi tautan wa.me yang bisa diklik dari email/WA. */
@@ -59,45 +78,51 @@ export function waLink(e164: string): string {
 }
 
 /** Sewa lapangan tidak memakai staf, jadi baris ini memuat lapangan atau staf. */
-function staffLine(data: BookingMessageData): string | null {
-  if (data.courtName) return `Lapangan: ${data.courtName}`;
-  return data.staffName ? `Staf: ${data.staffName}` : null;
+function staffLine(data: BookingMessageData, locale: Locale = "id"): string | null {
+  const t = tr(locale);
+  if (data.courtName) return t("line.court", { name: data.courtName });
+  return data.staffName ? t("line.staff", { name: data.staffName }) : null;
 }
 
 /** "4 orang, Meja D5"; null bila bukan reservasi, jadi pesan lain tidak berubah. */
-function seatLine(data: BookingMessageData): string | null {
+function seatLine(data: BookingMessageData, locale: Locale = "id"): string | null {
   if (data.partySize == null) return null;
-  return data.tableLabel ? `${data.partySize} orang, Meja ${data.tableLabel}` : `${data.partySize} orang`;
+  const t = tr(locale);
+  return data.tableLabel
+    ? t("line.seatTable", { count: data.partySize, table: data.tableLabel })
+    : t("line.seat", { count: data.partySize });
 }
 
-function staffRow(data: BookingMessageData): [string, string][] {
-  if (data.courtName) return [["Lapangan", data.courtName]];
-  return data.staffName ? [["Staf", data.staffName]] : [];
+function staffRow(data: BookingMessageData, locale: Locale): [string, string][] {
+  const t = tr(locale);
+  if (data.courtName) return [[t("rows.court"), data.courtName]];
+  return data.staffName ? [[t("rows.staff"), data.staffName]] : [];
 }
 
-function noteLine(data: BookingMessageData): string | null {
-  return data.customerNote ? `Catatan pelanggan: ${data.customerNote}` : null;
+function noteLine(data: BookingMessageData, locale: Locale = "id"): string | null {
+  return data.customerNote ? tr(locale)("line.note", { note: data.customerNote }) : null;
 }
 
 /** Baris tabel email; catatan hanya untuk merchant. */
-function seatRows(data: BookingMessageData, withNote: boolean): [string, string][] {
+function seatRows(data: BookingMessageData, withNote: boolean, locale: Locale): [string, string][] {
+  const t = tr(locale);
   const rows: [string, string][] = [];
-  if (data.partySize != null) rows.push(["Tamu", `${data.partySize} orang`]);
-  if (data.tableLabel) rows.push(["Meja", data.tableLabel]);
-  if (withNote && data.customerNote) rows.push(["Catatan pelanggan", data.customerNote]);
+  if (data.partySize != null) rows.push([t("rows.guests"), t("rows.guestsValue", { count: data.partySize })]);
+  if (data.tableLabel) rows.push([t("rows.table"), data.tableLabel]);
+  if (withNote && data.customerNote) rows.push([t("rows.customerNote"), data.customerNote]);
   return rows;
 }
 
-function onSiteRow(data: BookingMessageData): [string, string][] {
-  return data.amountDueOnSite > 0 ? [["Sisa di tempat", formatRupiah(data.amountDueOnSite)]] : [];
+function onSiteRow(data: BookingMessageData, locale: Locale): [string, string][] {
+  return data.amountDueOnSite > 0 ? [[tr(locale)("rows.onSiteLeft"), formatRupiah(data.amountDueOnSite)]] : [];
 }
 
-function onSiteLine(data: BookingMessageData): string | null {
-  return data.amountDueOnSite > 0 ? `Sisa di tempat: ${formatRupiah(data.amountDueOnSite)}` : null;
+function onSiteLine(data: BookingMessageData, locale: Locale = "id"): string | null {
+  return data.amountDueOnSite > 0 ? tr(locale)("line.onSiteLeft", { amount: formatRupiah(data.amountDueOnSite) }) : null;
 }
 
-function deadline(data: BookingMessageData): string | null {
-  return data.respondBefore ? `${formatDateTime(data.respondBefore)} WIB` : null;
+function deadline(data: BookingMessageData, locale: Locale = "id"): string | null {
+  return data.respondBefore ? `${formatDateTime(data.respondBefore, locale)} WIB` : null;
 }
 
 function escapeHtml(value: string): string {
@@ -120,56 +145,63 @@ function brandHeader(data: BookingMessageData): string {
 }
 
 /** Email ke merchant: ada booking baru yang DP-nya sudah dibayar. */
-export function merchantPaidEmail(data: BookingMessageData): EmailMessage {
+export function merchantPaidEmail(data: BookingMessageData, locale: Locale = "id"): EmailMessage {
+  const t = tr(locale);
   const rows: [string, string][] = [
-    ["Layanan", data.serviceName],
-    ["Jadwal", when(data)],
-    ...staffRow(data),
-    ...seatRows(data, true),
-    ["Pelanggan", data.customerName],
-    ["WhatsApp", data.customerWhatsapp],
-    ["Dibayar", formatRupiah(data.amountDueNow)],
-    ...onSiteRow(data),
+    [t("rows.service"), data.serviceName],
+    [t("rows.schedule"), when(data, locale)],
+    ...staffRow(data, locale),
+    ...seatRows(data, true, locale),
+    [t("rows.customer"), data.customerName],
+    [t("rows.whatsapp"), data.customerWhatsapp],
+    [t("rows.paid"), formatRupiah(data.amountDueNow)],
+    ...onSiteRow(data, locale),
   ];
 
+  const intro = t("paid.intro", { merchant: data.merchantName });
   const text = [
-    `Booking baru di ${data.merchantName} sudah dibayar.`,
+    intro,
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
-    `Chat pelanggan: ${waLink(data.customerWhatsapp)}`,
-    `Lihat di dashboard: ${data.dashboardUrl}`,
+    t("footer.chat", { url: waLink(data.customerWhatsapp) }),
+    t("footer.viewDashboard", { url: data.dashboardUrl }),
   ].join("\n");
 
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b">${brandHeader(data)}
-<p>Booking baru di <strong>${escapeHtml(data.merchantName)}</strong> sudah dibayar.</p>
+<p>${escapeHtml(t("paid.intro", { merchant: MARK })).replace(MARK, `<strong>${escapeHtml(data.merchantName)}</strong>`)}</p>
 <table style="border-collapse:collapse">${rows
     .map(
       ([label, value]) =>
         `<tr><td style="padding:4px 16px 4px 0;color:#71717a">${escapeHtml(label)}</td><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`,
     )
     .join("")}</table>
-<p><a href="${escapeHtml(waLink(data.customerWhatsapp))}">Chat pelanggan di WhatsApp</a> · <a href="${escapeHtml(data.dashboardUrl)}">Buka dashboard</a></p>
+<p><a href="${escapeHtml(waLink(data.customerWhatsapp))}">${t("footer.chatLink")}</a> · <a href="${escapeHtml(data.dashboardUrl)}">${t("footer.openDashboardLink")}</a></p>
 </div>`;
 
   return {
-    subject: `Booking baru: ${data.customerName}, ${data.serviceName}, ${formatDateTime(data.startDatetime)}`,
+    subject: t("paid.subject", {
+      customer: data.customerName,
+      service: data.serviceName,
+      when: formatDateTime(data.startDatetime, locale),
+    }),
     text,
     html,
   };
 }
 
 /** WhatsApp ke merchant: versi ringkas dari email di atas. */
-export function merchantPaidWhatsapp(data: BookingMessageData): string {
+export function merchantPaidWhatsapp(data: BookingMessageData, locale: Locale = "id"): string {
+  const t = tr(locale);
   return [
-    `*Booking baru sudah dibayar*`,
-    `${data.serviceName} · ${when(data)}`,
-    staffLine(data),
-    seatLine(data),
-    noteLine(data),
-    `Pelanggan: ${data.customerName} (${data.customerWhatsapp})`,
-    `Dibayar: ${formatRupiah(data.amountDueNow)}`,
-    onSiteLine(data),
+    `*${t("paid.title")}*`,
+    `${data.serviceName} · ${when(data, locale)}`,
+    staffLine(data, locale),
+    seatLine(data, locale),
+    noteLine(data, locale),
+    t("line.customer", { name: data.customerName, phone: data.customerWhatsapp }),
+    t("line.paid", { amount: formatRupiah(data.amountDueNow) }),
+    onSiteLine(data, locale),
     "",
     data.dashboardUrl,
   ]
@@ -260,42 +292,55 @@ function compact(lines: (string | null)[]): string {
 }
 
 /** Email ke merchant: booking bayar di tempat langsung terkonfirmasi. */
-export function merchantConfirmedEmail(data: BookingMessageData): EmailMessage {
+export function merchantConfirmedEmail(data: BookingMessageData, locale: Locale = "id"): EmailMessage {
+  const t = tr(locale);
   const rows: [string, string][] = [
-    ["Layanan", data.serviceName],
-    ["Jadwal", when(data)],
-    ...staffRow(data),
-    ...seatRows(data, true),
-    ["Pelanggan", data.customerName],
-    ["WhatsApp", data.customerWhatsapp],
+    [t("rows.service"), data.serviceName],
+    [t("rows.schedule"), when(data, locale)],
+    ...staffRow(data, locale),
+    ...seatRows(data, true, locale),
+    [t("rows.customer"), data.customerName],
+    [t("rows.whatsapp"), data.customerWhatsapp],
     ...(data.amountDueOnSite > 0
-      ? ([["Bayar di tempat", formatRupiah(data.amountDueOnSite)]] as [string, string][])
+      ? ([[t("rows.payOnSite"), formatRupiah(data.amountDueOnSite)]] as [string, string][])
       : []),
   ];
   return simpleEmail(
-    `Booking baru terkonfirmasi: ${data.customerName}, ${data.serviceName}, ${formatDateTime(data.startDatetime)}`,
-    `Booking baru di ${data.merchantName} sudah terkonfirmasi.${data.amountDueOnSite > 0 ? " Pelanggan membayar di tempat." : ""}`,
+    t("confirmed.subject", {
+      customer: data.customerName,
+      service: data.serviceName,
+      when: formatDateTime(data.startDatetime, locale),
+    }),
+    t(data.amountDueOnSite > 0 ? "confirmed.introOnSite" : "confirmed.intro", { merchant: data.merchantName }),
     rows,
     data,
+    locale,
   );
 }
 
 /** Email ke merchant: ada permintaan booking yang perlu dijawab. */
-export function merchantRequestedEmail(data: BookingMessageData): EmailMessage {
+export function merchantRequestedEmail(data: BookingMessageData, locale: Locale = "id"): EmailMessage {
+  const t = tr(locale);
+  const due = deadline(data, locale);
   const rows: [string, string][] = [
-    ["Layanan", data.serviceName],
-    ["Jadwal", when(data)],
-    ...staffRow(data),
-    ...seatRows(data, true),
-    ["Pelanggan", data.customerName],
-    ["WhatsApp", data.customerWhatsapp],
-    ...(deadline(data) ? ([["Jawab sebelum", deadline(data)!]] as [string, string][]) : []),
+    [t("rows.service"), data.serviceName],
+    [t("rows.schedule"), when(data, locale)],
+    ...staffRow(data, locale),
+    ...seatRows(data, true, locale),
+    [t("rows.customer"), data.customerName],
+    [t("rows.whatsapp"), data.customerWhatsapp],
+    ...(due ? ([[t("rows.respondBy"), due]] as [string, string][]) : []),
   ];
   return simpleEmail(
-    `Permintaan booking: ${data.customerName}, ${data.serviceName}, ${formatDateTime(data.startDatetime)}`,
-    `Ada permintaan booking baru di ${data.merchantName} yang menunggu jawaban Anda.`,
+    t("requested.subject", {
+      customer: data.customerName,
+      service: data.serviceName,
+      when: formatDateTime(data.startDatetime, locale),
+    }),
+    t("requested.intro", { merchant: data.merchantName }),
     rows,
     data,
+    locale,
   );
 }
 
@@ -304,14 +349,16 @@ function simpleEmail(
   intro: string,
   rows: [string, string][],
   data: BookingMessageData,
+  locale: Locale = "id",
 ): EmailMessage {
+  const t = tr(locale);
   const text = [
     intro,
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
-    `Chat pelanggan: ${waLink(data.customerWhatsapp)}`,
-    `Buka dashboard: ${data.dashboardUrl}`,
+    t("footer.chat", { url: waLink(data.customerWhatsapp) }),
+    t("footer.openDashboard", { url: data.dashboardUrl }),
   ].join("\n");
   const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#18181b">${brandHeader(data)}
 <p>${escapeHtml(intro)}</p>
@@ -321,20 +368,21 @@ function simpleEmail(
         `<tr><td style="padding:4px 16px 4px 0;color:#71717a">${escapeHtml(label)}</td><td style="padding:4px 0">${escapeHtml(value)}</td></tr>`,
     )
     .join("")}</table>
-<p><a href="${escapeHtml(waLink(data.customerWhatsapp))}">Chat pelanggan di WhatsApp</a> | <a href="${escapeHtml(data.dashboardUrl)}">Buka dashboard</a></p>
+<p><a href="${escapeHtml(waLink(data.customerWhatsapp))}">${t("footer.chatLink")}</a> | <a href="${escapeHtml(data.dashboardUrl)}">${t("footer.openDashboardLink")}</a></p>
 </div>`;
   return { subject, text, html };
 }
 
-export function merchantConfirmedWhatsapp(data: BookingMessageData): string {
+export function merchantConfirmedWhatsapp(data: BookingMessageData, locale: Locale = "id"): string {
+  const t = tr(locale);
   return compact([
-    `*Booking baru terkonfirmasi*`,
-    `${data.serviceName}, ${when(data)}`,
-    staffLine(data),
-    seatLine(data),
-    noteLine(data),
-    `Pelanggan: ${data.customerName} (${data.customerWhatsapp})`,
-    data.amountDueOnSite > 0 ? `Bayar di tempat: ${formatRupiah(data.amountDueOnSite)}` : null,
+    `*${t("confirmed.title")}*`,
+    `${data.serviceName}, ${when(data, locale)}`,
+    staffLine(data, locale),
+    seatLine(data, locale),
+    noteLine(data, locale),
+    t("line.customer", { name: data.customerName, phone: data.customerWhatsapp }),
+    data.amountDueOnSite > 0 ? t("line.payOnSite", { amount: formatRupiah(data.amountDueOnSite) }) : null,
     "",
     data.dashboardUrl,
   ]);
@@ -354,17 +402,19 @@ export function customerConfirmedWhatsapp(data: BookingMessageData): string {
   ]);
 }
 
-export function merchantRequestedWhatsapp(data: BookingMessageData): string {
+export function merchantRequestedWhatsapp(data: BookingMessageData, locale: Locale = "id"): string {
+  const t = tr(locale);
+  const due = deadline(data, locale);
   return compact([
-    `*Permintaan booking baru*`,
-    `${data.serviceName}, ${when(data)}`,
-    staffLine(data),
-    seatLine(data),
-    noteLine(data),
-    `Pelanggan: ${data.customerName} (${data.customerWhatsapp})`,
-    deadline(data) ? `Jawab sebelum: ${deadline(data)}` : null,
+    `*${t("requested.title")}*`,
+    `${data.serviceName}, ${when(data, locale)}`,
+    staffLine(data, locale),
+    seatLine(data, locale),
+    noteLine(data, locale),
+    t("line.customer", { name: data.customerName, phone: data.customerWhatsapp }),
+    due ? t("line.respondBy", { when: due }) : null,
     "",
-    `Setujui atau tolak di: ${data.dashboardUrl}`,
+    t("footer.decide", { url: data.dashboardUrl }),
   ]);
 }
 
@@ -392,26 +442,47 @@ export function customerRejectedWhatsapp(data: BookingMessageData): string {
   ]);
 }
 
-function rescheduledLine(data: BookingMessageData, oldStart: string): string {
-  return `*${data.customerName}* mengubah jadwal *${data.serviceName}* dari ${formatDateTime(oldStart)} ke ${formatDateTime(data.startDatetime)}.`;
+function rescheduledLine(data: BookingMessageData, oldStart: string, locale: Locale): string {
+  return tr(locale)("rescheduled.line", {
+    customer: data.customerName,
+    service: data.serviceName,
+    from: formatDateTime(oldStart, locale),
+    to: formatDateTime(data.startDatetime, locale),
+  });
 }
 
-function cancelledLine(data: BookingMessageData): string {
-  return `*${data.customerName}* membatalkan *${data.serviceName}* untuk ${formatDateTime(data.startDatetime)}. Slotnya sudah kosong lagi.`;
+function cancelledLine(data: BookingMessageData, locale: Locale): string {
+  return tr(locale)("cancelled.line", {
+    customer: data.customerName,
+    service: data.serviceName,
+    when: formatDateTime(data.startDatetime, locale),
+  });
 }
 
-export function merchantRescheduledWhatsapp(data: BookingMessageData, oldStart: string): string {
-  return `${rescheduledLine(data, oldStart)}\n\nLihat di dashboard: ${data.dashboardUrl}`;
+export function merchantRescheduledWhatsapp(data: BookingMessageData, oldStart: string, locale: Locale = "id"): string {
+  return `${rescheduledLine(data, oldStart, locale)}\n\n${tr(locale)("footer.viewDashboard", { url: data.dashboardUrl })}`;
 }
 
-export function merchantRescheduledEmail(data: BookingMessageData, oldStart: string): EmailMessage {
-  return simpleEmail(`Jadwal diubah pelanggan: ${data.serviceName}`, rescheduledLine(data, oldStart).replace(/\*/g, ""), [], data);
+export function merchantRescheduledEmail(data: BookingMessageData, oldStart: string, locale: Locale = "id"): EmailMessage {
+  return simpleEmail(
+    tr(locale)("rescheduled.subject", { service: data.serviceName }),
+    rescheduledLine(data, oldStart, locale).replace(/\*/g, ""),
+    [],
+    data,
+    locale,
+  );
 }
 
-export function merchantCustomerCancelledWhatsapp(data: BookingMessageData): string {
-  return `${cancelledLine(data)}\n\nLihat di dashboard: ${data.dashboardUrl}`;
+export function merchantCustomerCancelledWhatsapp(data: BookingMessageData, locale: Locale = "id"): string {
+  return `${cancelledLine(data, locale)}\n\n${tr(locale)("footer.viewDashboard", { url: data.dashboardUrl })}`;
 }
 
-export function merchantCustomerCancelledEmail(data: BookingMessageData): EmailMessage {
-  return simpleEmail(`Booking dibatalkan pelanggan: ${data.serviceName}`, cancelledLine(data).replace(/\*/g, ""), [], data);
+export function merchantCustomerCancelledEmail(data: BookingMessageData, locale: Locale = "id"): EmailMessage {
+  return simpleEmail(
+    tr(locale)("cancelled.subject", { service: data.serviceName }),
+    cancelledLine(data, locale).replace(/\*/g, ""),
+    [],
+    data,
+    locale,
+  );
 }

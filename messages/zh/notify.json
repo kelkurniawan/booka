@@ -1,0 +1,62 @@
+{
+  "rows": {
+    "service": "服务",
+    "schedule": "日程",
+    "court": "场地",
+    "staff": "员工",
+    "guests": "人数",
+    "guestsValue": "{count}人",
+    "table": "桌位",
+    "customerNote": "客户备注",
+    "customer": "客户",
+    "whatsapp": "WhatsApp",
+    "paid": "已付款",
+    "onSiteLeft": "到店应付余额",
+    "payOnSite": "到店付款",
+    "respondBy": "请在此之前回复"
+  },
+  "line": {
+    "court": "场地：{name}",
+    "staff": "员工：{name}",
+    "seatTable": "{count}人，桌位 {table}",
+    "seat": "{count}人",
+    "note": "客户备注：{note}",
+    "customer": "客户：{name}（{phone}）",
+    "paid": "已付款：{amount}",
+    "onSiteLeft": "到店应付余额：{amount}",
+    "payOnSite": "到店付款：{amount}",
+    "respondBy": "请在此之前回复：{when}"
+  },
+  "footer": {
+    "chat": "联系客户：{url}",
+    "viewDashboard": "在后台查看：{url}",
+    "openDashboard": "打开后台：{url}",
+    "chatLink": "通过 WhatsApp 联系客户",
+    "openDashboardLink": "打开后台",
+    "decide": "请在此确认或拒绝：{url}"
+  },
+  "paid": {
+    "subject": "新预约：{customer}，{service}，{when}",
+    "intro": "{merchant} 的新预约已付款。",
+    "title": "新预约已付款"
+  },
+  "confirmed": {
+    "subject": "新预约已确认：{customer}，{service}，{when}",
+    "intro": "{merchant} 的新预约已确认。",
+    "introOnSite": "{merchant} 的新预约已确认。客户将到店付款。",
+    "title": "新预约已确认"
+  },
+  "requested": {
+    "subject": "预约申请：{customer}，{service}，{when}",
+    "intro": "{merchant} 有一个新的预约申请，正等待您回复。",
+    "title": "新的预约申请"
+  },
+  "rescheduled": {
+    "subject": "客户修改了日程：{service}",
+    "line": "*{customer}* 已将 *{service}* 的日程从 {from} 改为 {to}。"
+  },
+  "cancelled": {
+    "subject": "客户取消了预约：{service}",
+    "line": "*{customer}* 已取消 {when} 的 *{service}*。该时段已重新开放。"
+  }
+}

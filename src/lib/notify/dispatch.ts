@@ -37,6 +37,7 @@ import {
   merchantRescheduledWhatsapp,
   type BookingMessageData,
 } from "./templates";
+import { isLocale, type Locale } from "@/i18n/locales";
 import { decryptSecret } from "@/lib/crypto/secret-box";
 import { pushConfig, sendPush, type StoredPushSubscription } from "./push";
 import {
@@ -77,10 +78,15 @@ type BookingRow = Pick<
 >;
 type MerchantRow = Pick<
   Merchant,
-  "id" | "full_name" | "username" | "whatsapp_number" | "subscription_tier" | "demo_role"
+  "id" | "full_name" | "username" | "whatsapp_number" | "subscription_tier" | "demo_role" | "locale"
 >;
 
-const MERCHANT_COLUMNS = "id, full_name, username, whatsapp_number, subscription_tier, demo_role";
+const MERCHANT_COLUMNS = "id, full_name, username, whatsapp_number, subscription_tier, demo_role, locale";
+
+/** Bahasa pesan ke merchant; kosong atau tak dikenal jatuh ke Indonesia. Pesan ke pelanggan tetap Indonesia. */
+export function merchantLocale(merchant: Pick<MerchantRow, "locale">): Locale {
+  return isLocale(merchant.locale) ? merchant.locale : "id";
+}
 
 const BOOKING_COLUMNS =
   "id, merchant_id, service_name, service_price, start_datetime, end_datetime, customer_name, customer_whatsapp, access_token, staff_name, court_name, party_size, table_label, customer_note, status, expires_at, amount_due_now, amount_due_on_site, paid_on_site_at, cancel_reason, source";
@@ -218,12 +224,12 @@ export async function notifyBookingPaid(bookingId: string): Promise<void> {
         if (!to) return { skipped: "Merchant tidak punya email" };
         const skip = placeholderSkip(merchant.demo_role, { email: to });
         if (skip) return skip;
-        return sendEmail(email, to, merchantPaidEmail(data));
+        return sendEmail(email, to, merchantPaidEmail(data, merchantLocale(merchant)));
       }),
       deliver(admin, booking, "BOOKING_PAID_MERCHANT", "WHATSAPP", async () => {
         if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
         if (!merchant.whatsapp_number) return { skipped: "Merchant belum mengisi nomor WhatsApp" };
-        return sendWhatsapp(whatsapp, merchant.whatsapp_number, merchantPaidWhatsapp(data));
+        return sendWhatsapp(whatsapp, merchant.whatsapp_number, merchantPaidWhatsapp(data, merchantLocale(merchant)));
       }),
       deliver(admin, booking, "BOOKING_PAID_CUSTOMER", "WHATSAPP", async () => {
         if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
@@ -254,8 +260,8 @@ async function loadForNotify(bookingId: string) {
 function toMerchant(
   ctx: NonNullable<Awaited<ReturnType<typeof loadForNotify>>>,
   kind: NotificationKind,
-  emailMessage: (d: BookingMessageData) => ReturnType<typeof merchantPaidEmail>,
-  whatsappMessage: (d: BookingMessageData) => string,
+  emailMessage: (d: BookingMessageData, locale: Locale) => ReturnType<typeof merchantPaidEmail>,
+  whatsappMessage: (d: BookingMessageData, locale: Locale) => string,
 ) {
   const { admin, booking, merchant, data, whatsapp } = ctx;
   const email = emailConfig();
@@ -267,12 +273,12 @@ function toMerchant(
       if (!to) return { skipped: "Merchant tidak punya email" };
       const skip = placeholderSkip(ctx.merchant.demo_role, { email: to });
       if (skip) return skip;
-      return sendEmail(email, to, emailMessage(data));
+      return sendEmail(email, to, emailMessage(data, merchantLocale(merchant)));
     }),
     deliver(admin, booking, kind, "WHATSAPP", async () => {
       if (!whatsapp) return { skipped: "WhatsApp belum dikonfigurasi" };
       if (!merchant.whatsapp_number) return { skipped: "Merchant belum mengisi nomor WhatsApp" };
-      return sendWhatsapp(whatsapp, merchant.whatsapp_number, whatsappMessage(data));
+      return sendWhatsapp(whatsapp, merchant.whatsapp_number, whatsappMessage(data, merchantLocale(merchant)));
     }),
   ];
 }
@@ -341,8 +347,8 @@ export async function notifyCustomerChange(bookingId: string, change: CustomerCh
         ? toMerchant(
             ctx,
             "BOOKING_RESCHEDULED_MERCHANT",
-            (d) => merchantRescheduledEmail(d, change.oldStart),
-            (d) => merchantRescheduledWhatsapp(d, change.oldStart),
+            (d, l) => merchantRescheduledEmail(d, change.oldStart, l),
+            (d, l) => merchantRescheduledWhatsapp(d, change.oldStart, l),
           )
         : toMerchant(ctx, "BOOKING_CANCELLED_MERCHANT", merchantCustomerCancelledEmail, merchantCustomerCancelledWhatsapp);
     await Promise.all(messages);

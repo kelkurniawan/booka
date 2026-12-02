@@ -1,0 +1,62 @@
+{
+  "rows": {
+    "service": "Service",
+    "schedule": "Schedule",
+    "court": "Court",
+    "staff": "Staff",
+    "guests": "Guests",
+    "guestsValue": "{count, plural, one {# guest} other {# guests}}",
+    "table": "Table",
+    "customerNote": "Customer note",
+    "customer": "Customer",
+    "whatsapp": "WhatsApp",
+    "paid": "Paid",
+    "onSiteLeft": "Balance due on site",
+    "payOnSite": "Pay on site",
+    "respondBy": "Reply by"
+  },
+  "line": {
+    "court": "Court: {name}",
+    "staff": "Staff: {name}",
+    "seatTable": "{count, plural, one {# guest} other {# guests}}, Table {table}",
+    "seat": "{count, plural, one {# guest} other {# guests}}",
+    "note": "Customer note: {note}",
+    "customer": "Customer: {name} ({phone})",
+    "paid": "Paid: {amount}",
+    "onSiteLeft": "Balance due on site: {amount}",
+    "payOnSite": "Pay on site: {amount}",
+    "respondBy": "Reply by: {when}"
+  },
+  "footer": {
+    "chat": "Chat with the customer: {url}",
+    "viewDashboard": "View in the dashboard: {url}",
+    "openDashboard": "Open the dashboard: {url}",
+    "chatLink": "Chat with the customer on WhatsApp",
+    "openDashboardLink": "Open the dashboard",
+    "decide": "Approve or decline at: {url}"
+  },
+  "paid": {
+    "subject": "New booking: {customer}, {service}, {when}",
+    "intro": "A new booking at {merchant} has been paid.",
+    "title": "New booking paid"
+  },
+  "confirmed": {
+    "subject": "New booking confirmed: {customer}, {service}, {when}",
+    "intro": "A new booking at {merchant} has been confirmed.",
+    "introOnSite": "A new booking at {merchant} has been confirmed. The customer will pay on site.",
+    "title": "New booking confirmed"
+  },
+  "requested": {
+    "subject": "Booking request: {customer}, {service}, {when}",
+    "intro": "There is a new booking request at {merchant} waiting for your reply.",
+    "title": "New booking request"
+  },
+  "rescheduled": {
+    "subject": "Customer changed the schedule: {service}",
+    "line": "*{customer}* changed the schedule of *{service}* from {from} to {to}."
+  },
+  "cancelled": {
+    "subject": "Customer cancelled a booking: {service}",
+    "line": "*{customer}* cancelled *{service}* for {when}. The slot is open again."
+  }
+}

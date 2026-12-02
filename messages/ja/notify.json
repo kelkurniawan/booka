@@ -1,0 +1,62 @@
+{
+  "rows": {
+    "service": "サービス",
+    "schedule": "スケジュール",
+    "court": "コート",
+    "staff": "スタッフ",
+    "guests": "人数",
+    "guestsValue": "{count}名",
+    "table": "テーブル",
+    "customerNote": "お客様のメモ",
+    "customer": "お客様",
+    "whatsapp": "WhatsApp",
+    "paid": "お支払い済み",
+    "onSiteLeft": "当日のお支払い残額",
+    "payOnSite": "当日払い",
+    "respondBy": "ご返信期限"
+  },
+  "line": {
+    "court": "コート：{name}",
+    "staff": "スタッフ：{name}",
+    "seatTable": "{count}名、テーブル {table}",
+    "seat": "{count}名",
+    "note": "お客様のメモ：{note}",
+    "customer": "お客様：{name}（{phone}）",
+    "paid": "お支払い済み：{amount}",
+    "onSiteLeft": "当日のお支払い残額：{amount}",
+    "payOnSite": "当日払い：{amount}",
+    "respondBy": "ご返信期限：{when}"
+  },
+  "footer": {
+    "chat": "お客様とチャット：{url}",
+    "viewDashboard": "ダッシュボードで確認：{url}",
+    "openDashboard": "ダッシュボードを開く：{url}",
+    "chatLink": "WhatsApp でお客様とチャット",
+    "openDashboardLink": "ダッシュボードを開く",
+    "decide": "承認または辞退はこちら：{url}"
+  },
+  "paid": {
+    "subject": "新しい予約：{customer}、{service}、{when}",
+    "intro": "{merchant} の新しい予約のお支払いが完了しました。",
+    "title": "新しい予約のお支払いが完了しました"
+  },
+  "confirmed": {
+    "subject": "新しい予約が確定しました：{customer}、{service}、{when}",
+    "intro": "{merchant} の新しい予約が確定しました。",
+    "introOnSite": "{merchant} の新しい予約が確定しました。お客様は当日にお支払いされます。",
+    "title": "新しい予約が確定しました"
+  },
+  "requested": {
+    "subject": "予約リクエスト：{customer}、{service}、{when}",
+    "intro": "{merchant} に新しい予約リクエストが届いており、ご返信をお待ちしています。",
+    "title": "新しい予約リクエスト"
+  },
+  "rescheduled": {
+    "subject": "お客様がスケジュールを変更しました：{service}",
+    "line": "*{customer}* 様が *{service}* のスケジュールを {from} から {to} に変更しました。"
+  },
+  "cancelled": {
+    "subject": "お客様が予約をキャンセルしました：{service}",
+    "line": "*{customer}* 様が {when} の *{service}* をキャンセルしました。この枠は再び空いています。"
+  }
+}
