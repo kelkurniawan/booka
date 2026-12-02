@@ -84,7 +84,7 @@ export async function handleVoucherCheck(
   }
   if (row.reason !== null) {
     const mapped = mapBookingError(row.reason);
-    return NextResponse.json({ error: mapped.message }, { status: mapped.status });
+    return NextResponse.json({ error: mapped.message, code: row.reason }, { status: mapped.status });
   }
 
   // Kolom syarat terisi bila reason null (lihat check_voucher).
