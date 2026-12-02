@@ -7,6 +7,8 @@ import { customerManageErrorCode, customerManageErrorMessage } from "@/lib/booki
 import { mapPublicBookingError } from "@/lib/booking/errors";
 import { notifyCustomerChange } from "@/lib/notify/dispatch";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 const bodySchema = z.object({ startUtc: z.iso.datetime({ offset: true }) });
 
@@ -21,8 +23,8 @@ const MAX_BODY_BYTES = 4096;
  * kunci baris, dan filter merchant ada di RPC reschedule_booking, yang
  * mencari lewat access_token; token tidak pernah dikembalikan.
  */
-export const POST = (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
-  handleReschedule(request, ctx.params);
+export const POST = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await handleReschedule(request, ctx.params), requestVisitorLocale(request));
 
 /** Isi POST; klien admin dan penjadwal tugas susulan disuntikkan supaya bisa diuji tanpa DB. */
 export async function handleReschedule(

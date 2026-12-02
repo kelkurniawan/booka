@@ -12,6 +12,8 @@ import { courtApiError, isCourtService } from "@/lib/booking/court-loader";
 import { loadPublicStaff } from "@/lib/booking/staff";
 import { createPublicClient } from "@/lib/supabase/server";
 import { usernameSchema } from "@/lib/validations/merchant";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 const querySchema = z.object({
   username: usernameSchema,
@@ -25,7 +27,8 @@ const querySchema = z.object({
  * "Dengan siapa?". Sama seperti /api/slots: klien anon dan RPC
  * `get_booked_ranges`, tidak pernah membaca tabel `bookings` langsung.
  */
-export const GET = (request: NextRequest) => handleNearest(request);
+export const GET = async (request: NextRequest) =>
+  localizeResponse(await handleNearest(request), requestVisitorLocale(request));
 
 /** Isi GET; klien Supabase disuntikkan supaya bisa diuji tanpa DB. */
 export async function handleNearest(

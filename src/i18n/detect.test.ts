@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { detectVisitorLocale, isMerchantPath, resolveRequestLocale } from "./detect";
+import { detectVisitorLocale, isMerchantPath, requestVisitorLocale, resolveRequestLocale } from "./detect";
+
+test("requestVisitorLocale (/api): body locale, lalu cookie, lalu Accept-Language, lalu id", () => {
+  const req = (headers: Record<string, string> = {}) => new Request("http://localhost/api/x", { headers });
+  assert.equal(requestVisitorLocale(req({ cookie: "NEXT_LOCALE=id", "accept-language": "id" }), "en"), "en");
+  assert.equal(requestVisitorLocale(req({ cookie: "a=1; NEXT_LOCALE=en; b=2", "accept-language": "id-ID" })), "en");
+  assert.equal(requestVisitorLocale(req({ cookie: "NEXT_LOCALE=id", "accept-language": "en-US" })), "id");
+  assert.equal(requestVisitorLocale(req({ "accept-language": "en-GB,en;q=0.9" })), "en");
+  assert.equal(requestVisitorLocale(req({ "accept-language": "id-ID" })), "id");
+  assert.equal(requestVisitorLocale(req()), "id");
+  // Nilai asing (body, cookie, bahasa lain) diabaikan; /api tidak memakai negara.
+  assert.equal(requestVisitorLocale(req({ cookie: "NEXT_LOCALE=zh", "x-vercel-ip-country": "US" }), "fr"), "id");
+  assert.equal(requestVisitorLocale(req({ cookie: "XNEXT_LOCALE=en" })), "id");
+});
 
 test("cookie NEXT_LOCALE menang atas negara", () => {
   assert.equal(detectVisitorLocale({ cookie: "en", country: "ID" }), "en");

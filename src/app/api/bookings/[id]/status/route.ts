@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 const paramsSchema = z.object({ id: z.uuid() });
 
@@ -23,7 +25,7 @@ const paramsSchema = z.object({ id: z.uuid() });
  * sini lewat `.select()`, bukan bergantung pada GRANT per kolom `anon` yang
  * bisa saja suatu saat diubah untuk kebutuhan lain.
  */
-export async function GET(
+async function get(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -52,3 +54,7 @@ export async function GET(
 
   return NextResponse.json({ status: booking.status, expires_at: booking.expires_at });
 }
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const GET = async (request: NextRequest, ctx: { params: Promise<{ id: string }> }) =>
+  localizeResponse(await get(request, ctx), requestVisitorLocale(request));

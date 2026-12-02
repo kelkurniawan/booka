@@ -37,7 +37,7 @@ export function errorText(t: Translator, code: string | null | undefined, fallba
 }
 
 type Entry = { key: string; names: string[]; pattern: RegExp; literalLength: number };
-type Index = { exact: Map<string, string>; patterns: Entry[] };
+export type Index = { exact: Map<string, string>; patterns: Entry[] };
 
 /** Batas parameter yang lebih ketat daripada "apa saja"; mencegah param di depan menelan param berikutnya. */
 const PARAM_PATTERN: Record<string, string> = {
@@ -56,7 +56,7 @@ function leaves(value: unknown, prefix = ""): [string, string][] {
   return Object.entries(value).flatMap(([key, child]) => leaves(child, `${prefix}${key}.`));
 }
 
-function buildIndex(catalog: unknown): Index {
+export function buildIndex(catalog: unknown): Index {
   const exact = new Map<string, string>();
   const patterns: Entry[] = [];
   for (const [key, text] of leaves(catalog)) {
@@ -75,7 +75,7 @@ function buildIndex(catalog: unknown): Index {
   return { exact, patterns };
 }
 
-const INDEXES = { validation: buildIndex(validationId), errors: buildIndex(errorsId) } as const;
+export const INDEXES = { validation: buildIndex(validationId), errors: buildIndex(errorsId) } as const;
 const DAY_NAMES = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
 /** "1.000" atau "100.000.000" (id-ID) menjadi angka supaya ICU memformatnya sesuai bahasa; selain itu apa adanya. */
@@ -94,7 +94,7 @@ function translateDays(t: Translator, list: string): string {
   return names.slice(0, -1).join(call(t, "daysSeparator")) + call(t, "daysAnd") + names[names.length - 1];
 }
 
-function localize(t: Translator, index: Index, message: string): string | null {
+export function localize(t: Translator, index: Index, message: string): string | null {
   const direct = index.exact.get(message);
   if (direct) return call(t, direct);
   for (const entry of index.patterns) {

@@ -11,7 +11,9 @@ ketidakkonsistenan antarlapisan ada di bagian akhir.
 Pesan yang sampai ke merchant diterjemahkan lewat katalog `errors.*` dan
 `validation.*` (`messages/<locale>/`), dicari dari kode atau teks Indonesia oleh
 `src/lib/i18n-errors.ts` (DECISIONS #50). Tabel di bawah tetap memuat teks Indonesia
-sebagai sumber; respons API publik dan pesan untuk pengunjung tidak berubah.
+sebagai sumber. Respons API publik memilih teks `error`/`message` menurut `locale` body,
+cookie `NEXT_LOCALE`, lalu `Accept-Language` (id atau en, `src/lib/visitor-errors.ts`); kode
+dan status HTTP tidak pernah berubah, dan teks id tetap persis seperti di tabel ini.
 
 | Kode | Lapisan | HTTP | Pesan pengguna | Kapan |
 | --- | --- | --- | --- | --- |

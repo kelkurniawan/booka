@@ -1,5 +1,6 @@
 import { isProtectedPath } from "@/lib/routes";
 
+import { LOCALE_COOKIE } from "./cookie";
 import { isVisitorLocale, type Locale, type VisitorLocale } from "./locales";
 
 // Perayap mesin pencari dan pratinjau tautan (WhatsApp, Telegram, Facebook, X) selalu melihat versi
@@ -20,6 +21,16 @@ export function detectVisitorLocale(input: {
   if (isVisitorLocale(input.cookie)) return input.cookie;
   if (input.country) return input.country.toUpperCase() === "ID" ? "id" : "en";
   return (input.acceptLanguage && fromAcceptLanguage(input.acceptLanguage)) || "id";
+}
+
+/**
+ * Bahasa pesan galat /api/* (di luar matcher proxy, jadi tanpa x-visitor-locale): `locale` dari body
+ * bila id/en, lalu cookie NEXT_LOCALE, lalu Accept-Language, terakhir id. Negara tidak dipakai.
+ */
+export function requestVisitorLocale(request: { headers: Headers }, bodyLocale?: unknown): VisitorLocale {
+  if (isVisitorLocale(bodyLocale)) return bodyLocale;
+  const cookie = new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]*)`).exec(request.headers.get("cookie") ?? "")?.[1];
+  return detectVisitorLocale({ cookie, acceptLanguage: request.headers.get("accept-language") });
 }
 
 /** Bahasa pengunjung pertama yang didukung, diurutkan menurut bobot q. */

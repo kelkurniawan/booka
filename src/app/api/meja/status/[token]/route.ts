@@ -8,6 +8,8 @@ import { expireOrderCheckouts } from "@/lib/orders/expire-checkouts";
 import { ORDER_TOKEN } from "@/lib/orders/guest";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { orderActionSchema } from "@/lib/validations/table-order";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 const reply = (code: string) => {
   const { code: error, status, message } = mapOrderError(code);
@@ -15,7 +17,8 @@ const reply = (code: string) => {
 };
 
 /** POST /api/meja/status/[token]: batal, pindah ke kasir, atau bayar online. Token adalah kuncinya. */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
+async function post(
+  request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!ORDER_TOKEN.test(token)) return reply("BK099");
 
@@ -49,3 +52,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
   return NextResponse.json({ ok: true });
 }
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const POST = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await post(request, ctx), requestVisitorLocale(request));

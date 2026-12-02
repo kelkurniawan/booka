@@ -2,6 +2,8 @@ import { after, NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
+import { requestVisitorLocale } from "@/i18n/detect";
+import { isVisitorLocale, type VisitorLocale } from "@/i18n/locales";
 import { mapPublicBookingError } from "@/lib/booking/errors";
 import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import { notifyBookingCreated } from "@/lib/notify/dispatch";
@@ -12,6 +14,7 @@ import { initialMethod, METHOD_INFO, type PaymentMethod } from "@/lib/payments/m
 import { ROUTES } from "@/lib/routes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createBookingRequestSchema } from "@/lib/validations/booking";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 /**
  * POST /api/bookings
@@ -68,25 +71,38 @@ const realDeps: BookingDeps = {
 /** Galat bayar yang bukan kegagalan charge request ini: booking tidak boleh dibatalkan. */
 const NOT_OWN_FAILURE = new Set(["BK111", "BK113", "BUSY"]);
 
-/** Isi POST; dependensi disuntikkan supaya pemetaan error dan argumen RPC bisa diuji. */
+/**
+ * Isi POST; dependensi disuntikkan supaya pemetaan error dan argumen RPC bisa diuji. Pesan galat
+ * mengikuti bahasa pengunjung (`locale` body, cookie, Accept-Language); `p_locale` hanya dari body.
+ */
 export async function handleBooking(request: Request, deps: BookingDeps = realDeps) {
+  const raw = await readBody(request);
+  const bodyLocale = (raw as { locale?: unknown } | null)?.locale;
+  const response =
+    raw instanceof NextResponse ? raw : await createBooking(request, raw, isVisitorLocale(bodyLocale) ? bodyLocale : null, deps);
+  return localizeResponse(response, requestVisitorLocale(request, bodyLocale));
+}
+
+/** Isi JSON, atau respons 413/400 bila body terlalu besar atau rusak. */
+async function readBody(request: Request): Promise<unknown> {
   // Batas ukuran body: payload sah di bawah 2 KB; Content-Length bisa dipalsukan
   // jadi panjang teks yang sudah terbaca diperiksa juga.
   const MAX_BODY_BYTES = 8 * 1024;
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "Body request terlalu besar" }, { status: 413 });
   }
-  let rawBody: unknown;
   try {
     const text = await request.text();
     if (text.length > MAX_BODY_BYTES) {
       return NextResponse.json({ error: "Body request terlalu besar" }, { status: 413 });
     }
-    rawBody = JSON.parse(text);
+    return JSON.parse(text);
   } catch {
     return NextResponse.json({ error: "Body request harus JSON valid" }, { status: 400 });
   }
+}
 
+async function createBooking(request: Request, rawBody: unknown, locale: VisitorLocale | null, deps: BookingDeps) {
   const parsed = createBookingRequestSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
@@ -214,6 +230,7 @@ export async function handleBooking(request: Request, deps: BookingDeps = realDe
     p_court_id: courtId,
     p_duration_minutes: durationMinutes,
     p_idempotency_key: idempotencyKey,
+    p_locale: locale,
   });
 
   if (bookingError) {
