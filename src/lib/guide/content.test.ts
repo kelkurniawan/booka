@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createTranslator } from "use-intl/core";
@@ -10,7 +11,10 @@ import { loadMessages } from "@/i18n/messages";
 import { CHECKLIST_LINKS, GUIDE_STRUCTURE, checklistCopy, guideFor, guideKeyName } from "./content";
 import { CHECKLIST_ORDER, GUIDE_PAGE_KEYS } from "./guide";
 
-type Tree = { [key: string]: Tree | string };
+/** SHA-256 dari keluaran guideFor/checklistCopy (katalog id) untuk semua halaman dan langkah checklist. */
+const GUIDE_ID_HASH = "f93ec6d3fbfd2d26fc07327a8b026061c6746117209396f37e07b51e35610fb2";
+
+type Tree ={ [key: string]: Tree | string };
 
 /** Kunci bertitik setiap daun katalog. */
 const leafKeys = (v: Tree | string, prefix = ""): string[] =>
@@ -76,6 +80,18 @@ describe("isi panduan", () => {
       for (const s of strings(all)) assert.doesNotMatch(s, forbidden, s);
     });
   }
+
+  it("teks Indonesia tidak berubah diam-diam", async () => {
+    const t = await translator("id");
+    const output = {
+      pages: Object.fromEntries(GUIDE_PAGE_KEYS.map((key) => [key, guideFor(key, t)])),
+      checklist: Object.fromEntries(CHECKLIST_ORDER.map((key) => [key, checklistCopy(key, t)])),
+    };
+    const hash = createHash("sha256").update(JSON.stringify(output)).digest("hex");
+    // Teks id adalah sumber kebenaran dan harus sama persis dengan teks panduan sebelum diterjemahkan.
+    // Bila Anda sengaja mengubah teks Indonesia (halaman berubah), perbarui hash ini bersama en, zh, ja.
+    assert.equal(hash, GUIDE_ID_HASH);
+  });
 
   it("setiap kunci katalog id dipakai, dan setiap kunci yang dipakai ada", async () => {
     const used = new Set<string>();

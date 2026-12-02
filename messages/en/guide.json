@@ -81,7 +81,7 @@
       },
       "tour": {
         "1": {
-          "title": "Getting started guide",
+          "title": "Getting started with Marky",
           "body": "Six steps until your first booking comes in. Tap a step to see how to do it."
         },
         "2": {
@@ -128,7 +128,7 @@
         },
         "5": {
           "term": "What you can do",
-          "text": "Approve or Decline a request, Mark as paid on site (choose Cash, QRIS, or Transfer), Mark as attended or No-show, Reschedule and then notify the customer via WhatsApp, Download invoice (A4, or an 80 mm or 58 mm receipt for a receipt printer), and Cancel booking. If the customer already has a payment code, Cancel booking also cancels that code at the gateway; if that fails you get a warning, and any payment that already came in is flagged Refund due in the booking panel."
+          "text": "Approve or Decline a request, Mark as paid (choose Cash, QRIS, or Transfer for a payment on site), Mark as attended or No-show, Reschedule and then Tell the customer on WhatsApp, Download invoice (A4, or an 80 mm or 58 mm receipt for a receipt printer), and Cancel booking. If the customer already has a payment code, Cancel booking also cancels that code at the gateway; if that fails you get a warning, and any payment that already came in is flagged Refund due in the booking panel."
         },
         "6": {
           "term": "No-show",
@@ -233,14 +233,14 @@
       "points": {
         "1": {
           "term": "Period and comparison",
-          "text": "Choose 7 days, 30 days, 90 days, or 1 year. Compare with previous period shows the rise or fall on each card and a dashed line on the Money in chart."
+          "text": "Choose 7 days, 30 days, 90 days, or 1 year. Compare with the previous period shows the rise or fall on each card and a dashed line on the Money in chart."
         },
         "2": {
           "term": "Summary cards",
           "text": "Money in, Not yet collected, Confirmed bookings, No-shows, Cancelled, and Returning customers. The Not yet collected card opens the Balance not yet collected filter in Bookings."
         },
         "3": {
-          "term": "Money in and payment methods",
+          "term": "Money in and how customers pay",
           "text": "Money actually received by date received, split into online QRIS, deposit, paid on site, and table orders. Next to it are the sections by payment method and the balance not yet collected."
         },
         "4": {
@@ -285,12 +285,12 @@
       "summary": "The list of services customers can book, with their prices, durations, and how they are paid for.",
       "points": {
         "1": {
-          "term": "Add a service",
+          "term": "Add service",
           "text": "Enter a name, a description (optional), a price, and a duration. You can also attach a photo or video as soon as the service is created."
         },
         "2": {
           "term": "When customers pay",
-          "text": "Pay in full when booking, Deposit when booking with the balance on site, Pay on site, or Request first and pay after approval."
+          "text": "Choose one of four options: Pay in full when booking; Deposit when booking, the rest on site; Pay on site; or Request first, pay after approval."
         },
         "3": {
           "term": "Deposit amount",
@@ -316,7 +316,7 @@
           "body": "Set what customers can book, how much it costs, and when they pay."
         },
         "2": {
-          "title": "Add a service",
+          "title": "Add service",
           "body": "Start here. Enter a name, price, and duration, then choose when customers pay."
         },
         "3": {
@@ -415,7 +415,7 @@
         },
         "4": {
           "term": "Areas and tables",
-          "text": "Add an area (for example Indoor or Terrace), then Add round table or Add square table. Enter a name, size, a note for customers, and whether the table is Bookable online. Press Save floor plan when you are done. Tables cannot overlap, and a table or area that still has upcoming reservations cannot be deleted until those reservations are moved."
+          "text": "Add area (for example Indoor or Terrace), then Add round table or Add square table. Enter a name, size, a note for customers, and whether the table is Bookable online. Press Save floor plan when you are done. Tables cannot overlap, and a table or area that still has upcoming reservations cannot be deleted until those reservations are moved."
         },
         "5": {
           "term": "Joining tables",
@@ -463,7 +463,7 @@
         },
         "5": {
           "term": "Choosing staff",
-          "text": "Customers choose a staff member in the Who with? section, or pick Anyone."
+          "text": "Customers choose a staff member in the \"Dengan siapa?\" section, or pick \"Siapa saja\"."
         }
       },
       "note": "Staff is only on the Studio plan.",
@@ -504,7 +504,7 @@
         },
         "6": {
           "term": "Methods customers can choose",
-          "text": "Turn QRIS, virtual accounts, e-wallets, cards, and retail outlets on or off. Methods your gateway does not support cannot be turned on. The main method is shown first on the payment page. Turn on at least one method."
+          "text": "Turn QRIS, virtual accounts, e-wallets, cards, and retail outlets on or off. Methods your gateway does not support cannot be turned on. The Main method is shown first on the payment page. Turn on at least one method."
         },
         "7": {
           "term": "Pay on site",
@@ -547,7 +547,7 @@
           "text": "Typeface pairing, a Small, Medium, or Large size, the corner shape, and Filled, Outline, or Soft buttons."
         },
         "5": {
-          "term": "Section order",
+          "term": "Page layout",
           "text": "Move the sections below the profile up or down, or hide them. The booking button is always shown at the bottom of the screen."
         },
         "6": {
@@ -581,7 +581,7 @@
       "points": {
         "1": {
           "term": "Banners",
-          "text": "Shown above the service list. At most 3 banners can run at the same time. Create one from a template or upload an image, then set Start date and End."
+          "text": "Shown above the service list. At most 3 banners can run at the same time. Create one from a template or upload an image, then set Start date and End date."
         },
         "2": {
           "term": "Banner button",
@@ -622,7 +622,7 @@
     },
     "domain": {
       "title": "Domain",
-      "summary": "Your booking page at your own address, for example booking.yoursalon.com.",
+      "summary": "Your booking page at your own address, for example booking.salonanda.id.",
       "points": {
         "1": {
           "term": "Set up a domain",
@@ -641,11 +641,11 @@
           "text": "Press Check after you have added the records. DNS changes can take time. The status changes from Waiting for DNS to Active."
         },
         "5": {
-          "term": "Remove the domain",
+          "term": "Remove domain",
           "text": "Detaches the domain from your booking page."
         }
       },
-      "note": "A custom domain is only on the Studio plan.",
+      "note": "Custom domains are only on the Studio plan.",
       "tour": {
         "1": {
           "title": "Domain",
@@ -695,7 +695,7 @@
       "summary": "One page for your Instagram and TikTok bio: your important links appear above the booking button.",
       "points": {
         "1": {
-          "term": "Add a link",
+          "term": "Add link",
           "text": "Enter a name and a link address, for example a portfolio, price list, or studio location. The icon is chosen automatically from the address."
         },
         "2": {
@@ -776,11 +776,11 @@
         },
         "3": {
           "term": "Courts and layout",
-          "text": "This tab holds the list of courts, their profiles, and the venue layout. Add a court, then fill in the sport, the floor, and the facilities."
+          "text": "This tab holds the list of courts, their profiles, and the venue layout. Add court, then fill in the sport, the floor, and the facilities."
         },
         "4": {
           "term": "Court photos",
-          "text": "Up to 5 photos per court. Every photo must have alternative text, and a photo without it is not shown on the booking page."
+          "text": "Up to 5 photos per court. Every photo must have alt text, and a photo without it is not shown on the booking page."
         },
         "5": {
           "term": "Venue layout",
@@ -831,7 +831,7 @@
         },
         "10": {
           "title": "Photos",
-          "body": "Upload up to 5 photos and fill in their alternative text, otherwise the photos are not shown."
+          "body": "Upload up to 5 photos and fill in their alt text, otherwise the photos are not shown."
         },
         "11": {
           "title": "Venue layout",
@@ -884,16 +884,16 @@
           "text": "Allow pay on site, choose whether bookings are confirmed right away, limit active bookings per WhatsApp number, and ask for a deposit from numbers that have been no-shows before."
         },
         "3": {
-          "term": "Rescheduling and cancellation by customers",
+          "term": "Rescheduling & cancellation by customers",
           "text": "Set whether customers may reschedule or cancel from the link in their confirmation message, the latest cutoff time, and the policy they see."
         },
         "4": {
-          "term": "Contact and social media",
+          "term": "Contact & social media",
           "text": "The Phone, Email, Instagram, Threads, X, and TikTok that customers can use to reach you, plus Message reply hours."
         },
         "5": {
           "term": "Reminders for customers",
-          "text": "Turn on WhatsApp, Email, or Phone notifications, with a day-before reminder at about 08:00 and one on the morning of the booking. Customers can still turn them off themselves."
+          "text": "Turn on WhatsApp, Email, or Phone notifications, with reminders at The day before, around 08:00 and The morning of the booking. Customers can still turn them off themselves."
         },
         "6": {
           "term": "Language",
@@ -901,10 +901,10 @@
         },
         "7": {
           "term": "Account",
-          "text": "Download your data or Delete account. Deleting an account is permanent."
+          "text": "Download data or Delete account. Deleting an account is permanent."
         }
       },
-      "note": "Reminders for customers are available on the Pro and Studio plans.",
+      "note": "Customer reminders are available on the Pro and Studio plans.",
       "tour": {
         "1": {
           "title": "Settings",
