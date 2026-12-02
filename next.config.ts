@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import createNextIntlPlugin from "next-intl/plugin";
 
 import { HEADER_RULES } from "./src/lib/security-headers";
 
@@ -22,12 +23,15 @@ const nextConfig: NextConfig = {
   },
 };
 
+// next-intl tanpa routing: bahasa per permintaan dipilih src/i18n/request.ts.
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
 /**
  * Source map hanya diunggah bila SENTRY_AUTH_TOKEN ada (build Vercel yang
  * sudah dikonfigurasi). Tanpa token, build tetap jalan dan Sentry tetap
  * menerima error -- hanya stack trace-nya belum ter-unminify.
  */
-export default withSentryConfig(nextConfig, {
+export default withSentryConfig(withNextIntl(nextConfig), {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,

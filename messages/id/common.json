@@ -1,0 +1,19 @@
+{
+  "actions": {
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "cancel": "Batal",
+    "back": "Kembali",
+    "edit": "Ubah",
+    "delete": "Hapus",
+    "next": "Lanjut",
+    "skip": "Lewati",
+    "retry": "Coba lagi"
+  },
+  "loading": "Memuat…",
+  "yes": "Ya",
+  "no": "Tidak",
+  "errors": {
+    "saveFailed": "Gagal menyimpan. Coba lagi."
+  }
+}

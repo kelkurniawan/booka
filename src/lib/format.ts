@@ -1,3 +1,5 @@
+import { LOCALE_TAG, type Locale } from "@/i18n/locales";
+
 const RUPIAH = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",
@@ -77,8 +79,12 @@ type JakartaWallClock = {
   minute: number;
 };
 
+function shiftToJakarta(value: string | Date): Date {
+  return new Date(new Date(value).getTime() + JAKARTA_OFFSET_MS);
+}
+
 export function toJakartaWallClock(value: string | Date): JakartaWallClock {
-  const shifted = new Date(new Date(value).getTime() + JAKARTA_OFFSET_MS);
+  const shifted = shiftToJakarta(value);
   return {
     weekday: shifted.getUTCDay(),
     year: shifted.getUTCFullYear(),
@@ -93,19 +99,42 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
+/**
+ * Bahasa selain id: pola tanggal dan nama hari/bulan dari Intl, dibaca dari jam dinding Jakarta
+ * yang sudah digeser (timeZone UTC), jadi perhitungan WIB tetap satu sumber. Teks id tetap memakai
+ * tabel di atas supaya keluarannya tidak berubah.
+ */
+function formatIntl(value: string | Date, locale: Locale, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[locale], { ...options, timeZone: "UTC" }).format(
+    shiftToJakarta(value),
+  );
+}
+
 /** "Sabtu, 14 November 2026" */
-export function formatLongDate(value: string | Date): string {
+export function formatLongDate(value: string | Date, locale: Locale = "id"): string {
+  if (locale !== "id") {
+    return formatIntl(value, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
   const p = toJakartaWallClock(value);
   return `${WEEKDAYS_ID[p.weekday]}, ${p.day} ${MONTHS_ID[p.month]} ${p.year}`;
 }
 
-export function formatDateTime(value: string | Date): string {
+export function formatDateTime(value: string | Date, locale: Locale = "id"): string {
+  if (locale !== "id") return `${formatLongDate(value, locale)} ${formatTime(value)}`;
   const p = toJakartaWallClock(value);
   return `${WEEKDAYS_ID[p.weekday]}, ${p.day} ${MONTHS_ID[p.month]} ${p.year} pukul ${pad2(p.hour)}:${pad2(p.minute)}`;
 }
 
 /** "Sabtu, 21 Nov 2026, 10.00 sampai 11.30 WIB" */
-export function formatSchedule(startUtc: string | Date, endUtc: string | Date): string {
+export function formatSchedule(
+  startUtc: string | Date,
+  endUtc: string | Date,
+  locale: Locale = "id",
+): string {
+  if (locale !== "id") {
+    const date = formatIntl(startUtc, locale, { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+    return `${date} ${formatTime(startUtc)}–${formatTime(endUtc)} WIB`;
+  }
   const s = toJakartaWallClock(startUtc);
   const e = toJakartaWallClock(endUtc);
   const jam = (p: JakartaWallClock) => `${pad2(p.hour)}.${pad2(p.minute)}`;
@@ -113,12 +142,17 @@ export function formatSchedule(startUtc: string | Date, endUtc: string | Date): 
 }
 
 /** Bulan singkat dan tanggal jam dinding Jakarta, untuk blok tanggal. */
-export function formatDayBlock(value: string | Date): { month: string; day: number } {
+export function formatDayBlock(
+  value: string | Date,
+  locale: Locale = "id",
+): { month: string; day: number } {
   const p = toJakartaWallClock(value);
-  return { month: MONTHS_ID_SHORT[p.month], day: p.day };
+  const month = locale === "id" ? MONTHS_ID_SHORT[p.month] : formatIntl(value, locale, { month: "short" });
+  return { month, day: p.day };
 }
 
-export function formatDate(value: string | Date): string {
+export function formatDate(value: string | Date, locale: Locale = "id"): string {
+  if (locale !== "id") return formatIntl(value, locale, { day: "numeric", month: "short", year: "numeric" });
   const p = toJakartaWallClock(value);
   return `${p.day} ${MONTHS_ID_SHORT[p.month]} ${p.year}`;
 }

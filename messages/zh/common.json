@@ -1,0 +1,19 @@
+{
+  "actions": {
+    "save": "保存",
+    "saving": "正在保存...",
+    "cancel": "取消",
+    "back": "返回",
+    "edit": "编辑",
+    "delete": "删除",
+    "next": "下一步",
+    "skip": "跳过",
+    "retry": "重试"
+  },
+  "loading": "加载中…",
+  "yes": "是",
+  "no": "否",
+  "errors": {
+    "saveFailed": "保存失败，请重试。"
+  }
+}

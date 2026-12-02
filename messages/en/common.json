@@ -1,0 +1,19 @@
+{
+  "actions": {
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "back": "Back",
+    "edit": "Edit",
+    "delete": "Delete",
+    "next": "Next",
+    "skip": "Skip",
+    "retry": "Try again"
+  },
+  "loading": "Loading…",
+  "yes": "Yes",
+  "no": "No",
+  "errors": {
+    "saveFailed": "Failed to save. Please try again."
+  }
+}

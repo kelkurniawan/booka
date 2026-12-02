@@ -1,3 +1,6 @@
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+
 import { getOnboardingState, getTabCounts, hasCourts } from "@/app/dashboard/queries";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { GuideProvider } from "@/components/guide/guide-provider";
@@ -9,6 +12,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { loadMessages, MERCHANT_NAMESPACES } from "@/i18n/messages";
 import { requireMerchant } from "@/lib/auth/session";
 import { GUIDE_PAGE_KEYS } from "@/lib/guide/guide";
 
@@ -29,49 +33,53 @@ export default async function DashboardLayout({
   // belum-onboarding untuk /dashboard/* (lihat komentar di proxy.ts), tapi
   // layout tetap memeriksa sendiri agar sidebar tidak pernah dirender tanpa
   // merchant yang valid.
-  const [{ user, merchant }, counts, onboarding, showCourts] = await Promise.all([
+  const [{ user, merchant }, counts, onboarding, showCourts, messages] = await Promise.all([
     requireMerchant(),
     getTabCounts(),
     getOnboardingState(),
     hasCourts(),
+    getLocale().then((locale) => loadMessages(locale, MERCHANT_NAMESPACES)),
   ]);
   const actionCount = counts?.action ?? null;
 
   return (
-    // Gagal muat: semua halaman dianggap sudah dilihat, jadi tidak ada tur otomatis.
-    <GuideProvider
-      toursSeen={onboarding?.toursSeen ?? [...GUIDE_PAGE_KEYS]}
-      checklistDismissed={
-        onboarding ? onboarding.checklistDismissedAt !== null : true
-      }
-    >
-      <SidebarProvider>
-        <AppSidebar
-          actionCount={actionCount}
-          showCourts={showCourts}
-          // Tampilan saja; halaman dan aksi akun demo memeriksa OWNER sendiri lewat admin client.
-          showDemoAccounts={merchant.demo_role === "OWNER"}
-          merchant={{
-            username: merchant.username,
-            fullName: merchant.full_name ?? "Merchant",
-            email: user.email ?? "",
-            avatarUrl: merchant.avatar_url,
-            tier: merchant.subscription_tier,
-          }}
-        />
-        <SidebarInset>
-          {merchant.demo_role === "DEMO" ? <DemoBar sector={merchant.demo_sector} /> : null}
-          <header data-print="hidden" className="hidden h-14 shrink-0 items-center md:flex gap-2 border-b px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <span className="text-sm font-medium">Dashboard</span>
-          </header>
-          <div className="flex flex-1 flex-col gap-6 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6 print:p-0">
-            {children}
-          </div>
-        </SidebarInset>
-        <MobileNav actionCount={actionCount} />
-      </SidebarProvider>
-    </GuideProvider>
+    // Klien hanya menerima katalog wilayah merchant, bukan seluruh pesan.
+    <NextIntlClientProvider messages={messages}>
+      {/* Gagal muat: semua halaman dianggap sudah dilihat, jadi tidak ada tur otomatis. */}
+      <GuideProvider
+        toursSeen={onboarding?.toursSeen ?? [...GUIDE_PAGE_KEYS]}
+        checklistDismissed={
+          onboarding ? onboarding.checklistDismissedAt !== null : true
+        }
+      >
+        <SidebarProvider>
+          <AppSidebar
+            actionCount={actionCount}
+            showCourts={showCourts}
+            // Tampilan saja; halaman dan aksi akun demo memeriksa OWNER sendiri lewat admin client.
+            showDemoAccounts={merchant.demo_role === "OWNER"}
+            merchant={{
+              username: merchant.username,
+              fullName: merchant.full_name ?? "Merchant",
+              email: user.email ?? "",
+              avatarUrl: merchant.avatar_url,
+              tier: merchant.subscription_tier,
+            }}
+          />
+          <SidebarInset>
+            {merchant.demo_role === "DEMO" ? <DemoBar sector={merchant.demo_sector} /> : null}
+            <header data-print="hidden" className="hidden h-14 shrink-0 items-center md:flex gap-2 border-b px-4">
+              <SidebarTrigger className="-ml-1" />
+              <Separator orientation="vertical" className="mr-2 h-4" />
+              <span className="text-sm font-medium">Dashboard</span>
+            </header>
+            <div className="flex flex-1 flex-col gap-6 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-6 print:p-0">
+              {children}
+            </div>
+          </SidebarInset>
+          <MobileNav actionCount={actionCount} />
+        </SidebarProvider>
+      </GuideProvider>
+    </NextIntlClientProvider>
   );
 }

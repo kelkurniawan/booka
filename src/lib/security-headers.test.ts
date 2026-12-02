@@ -123,7 +123,18 @@ test("proxy: nonce baru per request, sama di header respons dan header request y
     assert.notEqual(a, b);
   }));
 
-test("proxy: domain sendiri merchant juga meneruskan nonce saat rewrite", () =>
+test("proxy: path dan bahasa pengunjung diteruskan ke render, header palsu ditimpa", () =>
+  withEnv({ NEXT_PUBLIC_SUPABASE_URL: undefined, NEXT_PUBLIC_APP_URL: "http://localhost:3000" }, async () => {
+    const response = await proxy(
+      new NextRequest("http://localhost:3000/salon", {
+        headers: { "x-vercel-ip-country": "US", "x-visitor-locale": "zh", "x-pathname": "/dashboard" },
+      }),
+    );
+    assert.equal(response.headers.get("x-middleware-request-x-pathname"), "/salon");
+    assert.equal(response.headers.get("x-middleware-request-x-visitor-locale"), "en");
+  }));
+
+test("proxy: domain sendiri merchant juga meneruskan nonce dan bahasa saat rewrite", () =>
   withEnv(
     {
       NEXT_PUBLIC_APP_URL: "http://localhost:3000",
@@ -135,10 +146,14 @@ test("proxy: domain sendiri merchant juga meneruskan nonce saat rewrite", () =>
       globalThis.fetch = async () => Response.json("salon");
       try {
         const response = await proxy(
-          new NextRequest("https://booking.salon-uji.id/", { headers: { host: "booking.salon-uji.id" } }),
+          new NextRequest("https://booking.salon-uji.id/", {
+            headers: { host: "booking.salon-uji.id", "x-vercel-ip-country": "US" },
+          }),
         );
         assert.match(response.headers.get("x-middleware-rewrite") ?? "", /\/salon$/);
         nonceOf(response);
+        assert.equal(response.headers.get("x-middleware-request-x-pathname"), "/");
+        assert.equal(response.headers.get("x-middleware-request-x-visitor-locale"), "en");
       } finally {
         globalThis.fetch = realFetch;
       }

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { connection } from "next/server";
+import { getLocale } from "next-intl/server";
 
 import { Toaster } from "@/components/ui/sonner";
+import { LOCALE_TAG } from "@/i18n/locales";
 import { siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -56,9 +58,11 @@ export default async function RootLayout({
   // CSP ber-nonce (src/proxy.ts) menuntut setiap halaman dirender per request:
   // HTML statis hasil build tidak punya nonce, sehingga skripnya diblokir.
   await connection();
+  // Halaman pengunjung selalu id di rilis 1; wilayah merchant mengikuti bahasa akun.
+  const locale = await getLocale();
   return (
     <html
-      lang="id"
+      lang={LOCALE_TAG[locale]}
       className={`${geistSans.variable} ${geistMono.variable} ${wordmarkFont.variable} h-full antialiased`}
       suppressHydrationWarning
     >

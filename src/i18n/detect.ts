@@ -1,0 +1,50 @@
+import { isProtectedPath } from "@/lib/routes";
+
+import { isVisitorLocale, type Locale, type VisitorLocale } from "./locales";
+
+// Perayap mesin pencari dan pratinjau tautan (WhatsApp, Telegram, Facebook, X) selalu melihat versi
+// Indonesia, supaya yang terindeks dan yang tampil di pratinjau tidak bergantung lokasi perayapnya.
+const BOT_USER_AGENT = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp/i;
+
+/**
+ * Bahasa pengunjung: bot -> id, lalu cookie NEXT_LOCALE (hanya id/en), negara Vercel
+ * (ID -> id, lainnya -> en), Accept-Language bila header negara tidak ada, terakhir id.
+ */
+export function detectVisitorLocale(input: {
+  cookie?: string | null;
+  country?: string | null;
+  acceptLanguage?: string | null;
+  userAgent?: string | null;
+}): VisitorLocale {
+  if (input.userAgent && BOT_USER_AGENT.test(input.userAgent)) return "id";
+  if (isVisitorLocale(input.cookie)) return input.cookie;
+  if (input.country) return input.country.toUpperCase() === "ID" ? "id" : "en";
+  return (input.acceptLanguage && fromAcceptLanguage(input.acceptLanguage)) || "id";
+}
+
+/** Bahasa pengunjung pertama yang didukung, diurutkan menurut bobot q. */
+function fromAcceptLanguage(header: string): VisitorLocale | undefined {
+  return header
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      return { lang: tag.trim().split("-")[0].toLowerCase(), q: q ? Number(q.slice(2)) : 1 };
+    })
+    .filter((entry) => entry.q > 0)
+    .sort((a, b) => b.q - a.q)
+    .map((entry) => entry.lang)
+    .find(isVisitorLocale);
+}
+
+/** Wilayah merchant (bahasa akun) sama dengan rute yang butuh login: /dashboard dan /onboarding. */
+export const isMerchantPath = isProtectedPath;
+
+/** Wilayah merchant: bahasa akun, bila kosong bahasa pengunjung. Halaman pengunjung tetap id di rilis 1. */
+export function resolveRequestLocale(input: {
+  pathname: string;
+  visitorLocale: VisitorLocale;
+  merchantLocale: Locale | null;
+}): Locale {
+  return isMerchantPath(input.pathname) ? (input.merchantLocale ?? input.visitorLocale) : "id";
+}
