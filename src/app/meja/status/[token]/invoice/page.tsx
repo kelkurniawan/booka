@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { DemoRibbon } from "@/components/booking-page/demo-ribbon";
+import { printLabels } from "@/components/invoice/labels";
 import { PrintToolbar } from "@/components/invoice/print-toolbar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { InvoiceView } from "@/components/orders/invoice-view";
@@ -34,7 +35,7 @@ export default async function GuestInvoicePage({ params }: { params: Promise<{ t
       <div className="print:hidden">
         <DemoRibbon isDemo={data.isDemo} />
       </div>
-      <PrintToolbar backHref={ROUTES.tableOrderStatus(token)} />
+      <PrintToolbar backHref={ROUTES.tableOrderStatus(token)} labels={printLabels(locale)} />
       <InvoiceView invoice={data.invoice} order={data.order} payment={data.payment} locale={locale} />
       <div className="text-center print:hidden">
         <LanguageSwitcher current={locale} />
