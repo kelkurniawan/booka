@@ -144,7 +144,7 @@ harian di `/dashboard/jadwal` memilih kolomnya sendiri (lapangan, meja, staf,
 atau hari), status bayar satu aturan `paymentState`
 (`src/lib/booking/payment-state.ts`) di semua layar, pencarian kode `BK` di
 daftar booking, dan invoice booking di `/dashboard/bookings/[id]/invoice` dan
-`/pesanan/[token]/invoice` (A4 dan struk kasir) yang berbagi urutan nomor dengan
+`/pesanan/[token]/invoice` (A4 dan struk kasir di dashboard; pelanggan hanya A4) yang berbagi urutan nomor dengan
 invoice pesanan meja lewat `invoice_counters`. Terbit lewat trigger
 `bookings_issue_invoice`. Kode BK103 dan BK104 (DECISIONS #45).
 

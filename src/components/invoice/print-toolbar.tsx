@@ -20,24 +20,27 @@ const LABEL: Record<InvoiceFormat, string> = {
  * Bilah format dan cetak; tidak ikut tercetak. Unduh PDF memakai dialog cetak
  * browser ("Simpan sebagai PDF"). Format terakhir diingat di perangkat supaya
  * kasir langsung mendapat struk saat membuka tanpa `?format=`.
+ * Tanpa `format` dan `basePath` (halaman pelanggan) pilihan format tidak tampil:
+ * struk kasir hanya untuk merchant, pelanggan selalu mendapat invoice A4.
  */
 export function PrintToolbar({
   format,
   basePath,
-  explicit,
+  explicit = false,
   backHref,
 }: {
-  format: InvoiceFormat;
+  format?: InvoiceFormat;
   /** Alamat halaman tanpa query; format ditambahkan sebagai `?format=`. */
-  basePath: string;
+  basePath?: string;
   /** Format datang dari URL; bila tidak, pakai format yang diingat. */
-  explicit: boolean;
+  explicit?: boolean;
   backHref: string;
 }) {
   const router = useRouter();
   const hrefFor = (f: InvoiceFormat) => `${basePath}?format=${f}`;
 
   useEffect(() => {
+    if (!format || !basePath) return;
     try {
       if (explicit) {
         localStorage.setItem(STORAGE_KEY, format);
@@ -52,23 +55,25 @@ export function PrintToolbar({
 
   return (
     <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-neutral-100 p-3 text-sm text-neutral-950">
-      <div role="group" aria-label="Format cetak" className="flex flex-wrap rounded-[10px] bg-neutral-200 p-[3px]">
-        {INVOICE_FORMATS.map((f) => (
-          <Link
-            key={f}
-            href={hrefFor(f)}
-            replace
-            aria-current={f === format ? "page" : undefined}
-            className={cn(
-              "flex min-h-11 items-center rounded-lg px-3 outline-none focus-visible:ring-2 focus-visible:ring-neutral-950",
-              f === format ? "bg-white font-semibold text-neutral-950" : "text-neutral-700",
-            )}
-          >
-            {LABEL[f]}
-          </Link>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2">
+      {format && basePath ? (
+        <div role="group" aria-label="Format cetak" className="flex flex-wrap rounded-[10px] bg-neutral-200 p-[3px]">
+          {INVOICE_FORMATS.map((f) => (
+            <Link
+              key={f}
+              href={hrefFor(f)}
+              replace
+              aria-current={f === format ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center rounded-lg px-3 outline-none focus-visible:ring-2 focus-visible:ring-neutral-950",
+                f === format ? "bg-white font-semibold text-neutral-950" : "text-neutral-700",
+              )}
+            >
+              {LABEL[f]}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+      <div className="ml-auto flex flex-wrap gap-2">
         <Button asChild variant="ghost" className="min-h-11">
           <Link href={backHref}>Kembali</Link>
         </Button>
