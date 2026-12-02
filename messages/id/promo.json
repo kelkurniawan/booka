@@ -133,7 +133,7 @@
   "voucherList": {
     "heading": "Semua voucher",
     "description": "Kode diskon yang diketik pelanggan saat booking.",
-    "monthStats": "{amount} diskon diberikan bulan ini, dari {count} booking yang memakai voucher.",
+    "monthStats": "{amount} diskon diberikan bulan ini, dari {count, plural, other {# booking}} yang memakai voucher.",
     "create": "Buat voucher",
     "empty": "Belum ada voucher. Buat kode diskon pertama untuk pelanggan Anda.",
     "colCode": "Kode",

@@ -133,7 +133,7 @@
   "voucherList": {
     "heading": "All vouchers",
     "description": "Discount codes customers type in when booking.",
-    "monthStats": "{amount} in discounts given this month, from {count} bookings that used a voucher.",
+    "monthStats": "{amount} in discounts given this month, from {count, plural, one {# booking} other {# bookings}} that used a voucher.",
     "create": "Create voucher",
     "empty": "No vouchers yet. Create your first discount code for your customers.",
     "colCode": "Code",

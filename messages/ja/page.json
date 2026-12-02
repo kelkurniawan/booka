@@ -9,7 +9,7 @@
   },
   "actions": {
     "saveFailed": "変更を保存できませんでした。しばらくしてからもう一度お試しください。",
-    "themeSaved": "外観を保存しました",
+    "themeSaved": "デザインを保存しました",
     "profileSaveFailed": "プロフィール写真を保存できませんでした。",
     "profileSaved": "プロフィール写真を保存しました",
     "faqUnreadable": "FAQのデータを読み取れませんでした。",
@@ -64,10 +64,10 @@
   "sectionHints": {
     "LINKS": "プロフィールの下のリンク",
     "promoStarter": "プロモバナーはProプランでご利用いただけます",
-    "promoLive": "{count} 件のバナーを公開中",
+    "promoLive": "{count, plural, other {# 件のバナーを公開中}}",
     "promoNone": "公開中のバナーはまだありません",
     "SERVICES": "常に表示",
-    "faqCount": "{count} 件の質問",
+    "faqCount": "{count, plural, other {# 件の質問}}",
     "faqEmpty": "空のため自動的に非表示"
   },
   "sectionOrder": {
@@ -186,13 +186,13 @@
     },
     "order": "ページの構成",
     "orderHint": "プロフィールの下のセクションの順序を設定します。予約ボタンは常に画面の下に表示されます。",
-    "save": "外観を保存",
+    "save": "デザインを保存",
     "unsaved": "変更はまだ保存されていません。訪問者には以前のバージョンが表示されています。",
     "viewPage": "ページを見る",
     "faqTitle": "よくある質問",
     "saveFaq": "FAQを保存",
     "fixRed": "赤で示された行を先に入力してください。",
-    "tabEdit": "設定",
+    "tabEdit": "編集",
     "tabPreview": "プレビュー"
   }
 }

@@ -64,10 +64,10 @@
   "sectionHints": {
     "LINKS": "个人资料下方的链接",
     "promoStarter": "促销横幅在 Pro 套餐中提供",
-    "promoLive": "{count} 个横幅正在展示",
+    "promoLive": "{count, plural, other {# 个横幅正在展示}}",
     "promoNone": "暂无展示中的横幅",
     "SERVICES": "始终显示",
-    "faqCount": "{count} 个问题",
+    "faqCount": "{count, plural, other {# 个问题}}",
     "faqEmpty": "为空，自动隐藏"
   },
   "sectionOrder": {
@@ -192,7 +192,7 @@
     "faqTitle": "常见问题",
     "saveFaq": "保存常见问题",
     "fixRed": "请先补全标红的行。",
-    "tabEdit": "设置",
+    "tabEdit": "编辑",
     "tabPreview": "预览"
   }
 }

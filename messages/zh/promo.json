@@ -133,7 +133,7 @@
   "voucherList": {
     "heading": "全部优惠券",
     "description": "客户在预约时输入的折扣代码。",
-    "monthStats": "本月已发放 {amount} 折扣，来自 {count} 个使用了优惠券的预约。",
+    "monthStats": "本月已发放 {amount} 折扣，来自 {count, plural, other {# 个}}使用了优惠券的预约。",
     "create": "创建优惠券",
     "empty": "还没有优惠券。为您的客户创建第一个折扣代码吧。",
     "colCode": "代码",

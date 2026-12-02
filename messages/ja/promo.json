@@ -5,26 +5,26 @@
   "tabs": {
     "nav": "プロモーション",
     "banner": "バナー",
-    "voucher": "バウチャー"
+    "voucher": "クーポン"
   },
   "meta": {
     "banner": "バナー",
-    "voucher": "バウチャー"
+    "voucher": "クーポン"
   },
   "upsell": {
     "title": "Proプランの機能",
-    "description": "ProまたはStudioプランで、予約ページにプロモバナーや割引バウチャーを設置できます。",
+    "description": "ProまたはStudioプランで、予約ページにプロモバナーや割引クーポンを設置できます。",
     "early": " 早期期間中は、すべての機能が無料です。",
     "cta": "プランを見る"
   },
   "loadError": {
     "banner": "バナーを読み込めませんでした。しばらくしてからページを再読み込みしてください。",
-    "voucher": "バウチャーを読み込めませんでした。しばらくしてからページを再読み込みしてください。"
+    "voucher": "クーポンを読み込めませんでした。しばらくしてからページを再読み込みしてください。"
   },
   "bannerActions": {
     "checkInput": "入力内容をもう一度ご確認ください",
     "maxLive": "同時に公開できるバナーは最大3件です。スケジュールを調整するか、下書きとして保存するか、他のバナーを先に終了してください。",
-    "voucherNotFound": "バウチャーは公開されていて、ご自身のものである必要があります。",
+    "voucherNotFound": "クーポンは公開されていて、ご自身のものである必要があります。",
     "serviceNotFound": "サービスが見つかりません。",
     "saveFailed": "バナーを保存できませんでした。もう一度お試しください。",
     "updated": "バナーを更新しました",
@@ -33,7 +33,7 @@
   },
   "bannerStatus": {
     "Tayang": "公開中",
-    "Terjadwal": "予約済み",
+    "Terjadwal": "公開予定",
     "Selesai": "終了",
     "Draf": "下書き"
   },
@@ -67,7 +67,7 @@
     },
     "targets": {
       "NONE": "ボタンなし",
-      "VOUCHER": "公開バウチャー",
+      "VOUCHER": "公開クーポン",
       "SERVICE": "サービス",
       "URL": "その他のリンク"
     },
@@ -87,10 +87,10 @@
     "altHint": "必須です。スクリーンリーダー向けに、画像内の文字を書いてください。",
     "buttonTo": "ボタンのリンク先",
     "cta": "ボタンのテキスト",
-    "voucher": "バウチャー",
-    "chooseVoucher": "バウチャーを選択",
-    "voucherOption": "バウチャー {code}",
-    "noPublicVoucher": "公開バウチャーはまだありません。",
+    "voucher": "クーポン",
+    "chooseVoucher": "クーポンを選択",
+    "voucherOption": "クーポン {code}",
+    "noPublicVoucher": "公開クーポンはまだありません。",
     "service": "サービス",
     "chooseService": "サービスを選択",
     "serviceOption": "サービス：{name}",
@@ -112,17 +112,17 @@
   "voucherActions": {
     "checkInput": "入力内容をもう一度ご確認ください",
     "serviceMissing": "見つからないサービスがあります。",
-    "codeTaken": "このコードは他のバウチャーですでに使われています。",
-    "saveFailed": "バウチャーを保存できませんでした。もう一度お試しください。",
-    "updated": "バウチャーを更新しました",
-    "created": "バウチャーを作成しました",
-    "deleteFailed": "バウチャーを削除できませんでした。もう一度お試しください。"
+    "codeTaken": "このコードは他のクーポンですでに使われています。",
+    "saveFailed": "クーポンを保存できませんでした。もう一度お試しください。",
+    "updated": "クーポンを更新しました",
+    "created": "クーポンを作成しました",
+    "deleteFailed": "クーポンを削除できませんでした。もう一度お試しください。"
   },
   "voucherStatus": {
     "Aktif": "有効",
-    "Terjadwal": "予約済み",
+    "Terjadwal": "公開予定",
     "Berakhir": "期限切れ",
-    "Habis": "使い切り"
+    "Habis": "上限に達しました"
   },
   "voucherSummary": {
     "percent": "{value}% 割引",
@@ -131,21 +131,21 @@
     "minSpend": "、最低 {amount}"
   },
   "voucherList": {
-    "heading": "すべてのバウチャー",
+    "heading": "すべてのクーポン",
     "description": "お客様が予約時に入力する割引コードです。",
-    "monthStats": "今月は {count} 件のバウチャー利用予約で、合計 {amount} を割引しました。",
-    "create": "バウチャーを作成",
-    "empty": "まだバウチャーがありません。お客様向けの最初の割引コードを作成しましょう。",
+    "monthStats": "今月は {count, plural, other {# 件}}のクーポン利用予約で、合計 {amount} を割引しました。",
+    "create": "クーポンを作成",
+    "empty": "まだクーポンがありません。お客様向けの最初の割引コードを作成しましょう。",
     "colCode": "コード",
     "colDiscount": "割引",
     "colUsed": "利用数",
     "colValid": "有効期間",
     "colStatus": "ステータス",
-    "edit": "バウチャー {code} を編集",
+    "edit": "クーポン {code} を編集",
     "usedOf": "{used} / {quota}",
     "public": "ページに表示",
     "secret": "シークレットコード",
-    "sheetEdit": "バウチャーを編集"
+    "sheetEdit": "クーポンを編集"
   },
   "voucherForm": {
     "scopeMin": "サービスを1つ以上選択してください",
@@ -172,15 +172,15 @@
     "onePerPhone": "WhatsApp番号ごとに1回まで",
     "newOnly": "新規のお客様のみ",
     "showOnPage": "予約ページに表示",
-    "publicHint": "お客様は予約の最後のステップでこのバウチャーを確認できます。",
-    "secretHint": "シークレットコード：コードを入力したお客様だけがこのバウチャーを使えます。6文字以上です。",
+    "publicHint": "お客様は予約の最後のステップでこのクーポンを確認できます。",
+    "secretHint": "シークレットコード：コードを入力したお客様だけがこのクーポンを使えます。6文字以上です。",
     "payNote": "前金のサービス：前金は割引後の価格から計算されます。現地払い：割引は予約に記録されるため、スタッフが正しい金額を請求できます。",
-    "save": "バウチャーを保存",
+    "save": "クーポンを保存",
     "cancel": "キャンセル",
-    "delete": "バウチャーを削除",
-    "deleted": "バウチャーを削除しました",
-    "deleteFailed": "バウチャーを削除できませんでした。",
-    "deleteTitle": "バウチャー {code} を削除しますか？",
-    "deleteDescription": "お客様はこのバウチャーを使えなくなります。過去の予約には割引がそのまま残ります。"
+    "delete": "クーポンを削除",
+    "deleted": "クーポンを削除しました",
+    "deleteFailed": "クーポンを削除できませんでした。",
+    "deleteTitle": "クーポン {code} を削除しますか？",
+    "deleteDescription": "お客様はこのクーポンを使えなくなります。過去の予約には割引がそのまま残ります。"
   }
 }

@@ -64,10 +64,10 @@
   "sectionHints": {
     "LINKS": "Links below the profile",
     "promoStarter": "Promo banners are available on the Pro plan",
-    "promoLive": "{count} banners live",
+    "promoLive": "{count, plural, one {# banner live} other {# banners live}}",
     "promoNone": "No banners live yet",
     "SERVICES": "Always shown",
-    "faqCount": "{count} questions",
+    "faqCount": "{count, plural, one {# question} other {# questions}}",
     "faqEmpty": "Empty, hidden automatically"
   },
   "sectionOrder": {

@@ -157,6 +157,7 @@ export function LinksEditor({
             variant="outline"
             className="self-start border-dashed"
             disabled={rows.length >= MAX_LINKS}
+            // Label bawaan tersimpan apa adanya, jadi memakai bahasa merchant saat dibuat.
             onClick={() => setRows((r) => [...r, { id: crypto.randomUUID(), label: t("newLabel"), url: "https://", isVisible: true }])}
           >
             {t("add")}

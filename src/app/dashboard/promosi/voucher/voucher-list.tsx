@@ -38,7 +38,7 @@ export function validityLabel(
         }).format(new Date(Date.UTC(p.year, p.month, p.day)));
   if (start && end) {
     return start.month === end.month && start.year === end.year
-      ? t("sameMonth", { start: start.day, end: dm(end) })
+      ? t("sameMonth", { start: locale === "id" ? start.day : dm(start), end: dm(end) })
       : t("range", { start: dm(start), end: dm(end) });
   }
   if (start) return t("from", { date: dm(start) });

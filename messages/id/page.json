@@ -64,10 +64,10 @@
   "sectionHints": {
     "LINKS": "Tautan di bawah profil",
     "promoStarter": "Banner promo tersedia di paket Pro",
-    "promoLive": "{count} banner tayang",
+    "promoLive": "{count, plural, other {# banner tayang}}",
     "promoNone": "Belum ada banner tayang",
     "SERVICES": "Selalu tampil",
-    "faqCount": "{count} pertanyaan",
+    "faqCount": "{count, plural, other {# pertanyaan}}",
     "faqEmpty": "Kosong, otomatis tersembunyi"
   },
   "sectionOrder": {

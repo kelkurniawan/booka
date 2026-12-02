@@ -29,7 +29,7 @@
   "actions": {
     "generic": "変更を保存できませんでした。しばらくしてからもう一度お試しください。",
     "checkInput": "入力内容をもう一度ご確認ください",
-    "voucherNotFound": "バウチャーが見つかりません。ご自身の一覧から選択してください。"
+    "voucherNotFound": "クーポンが見つかりません。ご自身の一覧から選択してください。"
   },
   "form": {
     "title": "リンクを作成",
@@ -40,9 +40,9 @@
     "destination": "訪問者の移動先",
     "home": "メインページ",
     "serviceOption": "サービス：{name}",
-    "voucher": "付与するバウチャー",
+    "voucher": "付与するクーポン",
     "optional": "（任意）",
-    "noVoucher": "バウチャーなし",
+    "noVoucher": "クーポンなし",
     "urlLabel": "設置するリンク",
     "copied": "コピーしました",
     "copy": "コピー",
@@ -54,7 +54,7 @@
     "qrTitle": "印刷用QRコード",
     "qrAria": "このリンクのQRコード",
     "scanTo": "スキャンすると {dest} に直接移動します。",
-    "scanToVoucher": "スキャンすると、バウチャー付きで {dest} に直接移動します。",
+    "scanToVoucher": "スキャンすると、クーポン付きで {dest} に直接移動します。",
     "destHome": "メインページ",
     "scanUnsaved": "QRコードをダウンロードするには、先にリンクを保存してください。名前がすでに使われている場合、最終的なアドレスは異なることがあります。"
   },
@@ -136,7 +136,7 @@
       }
     },
     "privacyTitle": "広告プラットフォームに送信される内容",
-    "privacyBody": "ピクセルは、ダッシュボードではなく、予約ページと支払いページに読み込まれます。Markyが送信するのは、イベントの種類、サービス名、予約金額だけです。お客様の名前、WhatsApp番号、メモはMarkyから送信されません。広告アカウントで自動マッチングが有効な場合、プラットフォームのスクリプトがフォームの入力内容を読み取ることがあります。Meta Events ManagerとTikTok Events ManagerでAutomatic Advanced Matchingをオフにしてください。ピクセルを設置した ?kode= リンクにシークレットバウチャーのコードを入れないでください。ページのアドレスもプラットフォームに送信されます。",
+    "privacyBody": "ピクセルは、ダッシュボードではなく、予約ページと支払いページに読み込まれます。Markyが送信するのは、イベントの種類、サービス名、予約金額だけです。お客様の名前、WhatsApp番号、メモはMarkyから送信されません。広告アカウントで自動マッチングが有効な場合、プラットフォームのスクリプトがフォームの入力内容を読み取ることがあります。Meta Events ManagerとTikTok Events ManagerでAutomatic Advanced Matchingをオフにしてください。ピクセルを設置した ?kode= リンクにシークレットクーポンのコードを入れないでください。ページのアドレスもプラットフォームに送信されます。",
     "testTitle": "ピクセルが動作しているか確認",
     "testBody": "予約ページを開き、Meta Events ManagerまたはTikTok Events Managerの「テストイベント」メニューを確認してください。イベントは数秒で表示されます。",
     "openPage": "予約ページを開く",
