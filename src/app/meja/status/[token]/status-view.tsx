@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { OrderSummary } from "@/components/orders/order-summary";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { OrderWithDetails } from "@/lib/orders/load";
-import { STATUS_LABEL } from "@/lib/orders/status";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +28,9 @@ export function StatusView({
   canPayOnline: boolean;
   menuQr: string | null;
 }) {
+  const t = useTranslations("table.status");
+  const ts = useTranslations("table.summary");
+  const locale = useLocale() === "en" ? "en" : "id";
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,14 +57,14 @@ export function StatusView({
         body: JSON.stringify({ action }),
       });
       const result = (await response.json()) as { url?: string; message?: string };
-      if (!response.ok) setError(result.message ?? "Aksi gagal.");
+      if (!response.ok) setError(result.message ?? t("actionFailed"));
       else if (result.url) {
         window.location.assign(result.url);
         return;
       }
       router.refresh();
     } catch {
-      setError("Koneksi terputus. Coba lagi.");
+      setError(t("offline"));
     }
     setBusy(false);
   }
@@ -71,9 +74,7 @@ export function StatusView({
       <section className="border-border bg-card rounded-[var(--radius)] border p-4" aria-live="polite">
         {cancelled ? (
           <p className="text-center font-semibold">
-            {order.cancel_reason === "PAYMENT_EXPIRED"
-              ? "Pesanan dibatalkan karena belum dibayar dalam 30 menit."
-              : "Pesanan dibatalkan."}
+            {order.cancel_reason === "PAYMENT_EXPIRED" ? t("cancelledExpired") : t("cancelled")}
           </p>
         ) : (
           <>
@@ -85,32 +86,36 @@ export function StatusView({
                   className={cn("flex flex-col items-center gap-2", index > reached && "text-muted-foreground")}
                 >
                   <span className={cn("h-2 w-full rounded-full", index <= reached ? "bg-primary" : "bg-border")} />
-                  {STATUS_LABEL[step]}
+                  {t(`steps.${step}`)}
                 </li>
               ))}
             </ol>
             <p className="mt-3 text-center font-semibold">
               {order.status === "READY"
-                ? "Pesanan Anda sudah siap."
+                ? t("ready")
                 : order.status === "COMPLETED"
-                  ? "Pesanan selesai. Terima kasih."
+                  ? t("completed")
                   : order.status === "PREPARING"
-                    ? "Pesanan Anda sedang diproses."
+                    ? t("preparing")
                     : !paid && order.payment_method === "ONLINE"
-                      ? "Menunggu pembayaran."
-                      : "Pesanan diterima, menunggu diproses."}
+                      ? t("awaitingPayment")
+                      : t("received")}
             </p>
           </>
         )}
       </section>
 
-      <OrderSummary order={order} />
+      <OrderSummary
+        order={order}
+        locale={locale}
+        labels={{ subtotal: ts("subtotal"), total: ts("total"), including: ts("including") }}
+      />
 
-      <p className="text-center font-semibold">{paid ? "Lunas" : "Belum dibayar"}</p>
+      <p className="text-center font-semibold">{paid ? t("paid") : t("unpaid")}</p>
 
       {order.hasDuplicate || (cancelled && paid) ? (
         <p role="alert" className="border-border bg-card rounded-[var(--radius)] border p-3 text-sm font-medium">
-          Ada pembayaran yang perlu dikembalikan. Tunjukkan halaman ini ke kasir.
+          {t("refund")}
         </p>
       ) : null}
       {error ? (
@@ -123,27 +128,27 @@ export function StatusView({
         {!paid && !final && canPayOnline ? (
           <Button className="h-12" disabled={busy} onClick={() => act("pay")}>
             {busy ? <Spinner /> : null}
-            {order.payment_method === "ONLINE" ? "Bayar sekarang" : "Bayar online"}
+            {order.payment_method === "ONLINE" ? t("payNow") : t("payOnline")}
           </Button>
         ) : null}
         {!paid && !final && order.payment_method === "ONLINE" && canPayCashier ? (
           <Button variant="outline" className="h-12" disabled={busy} onClick={() => act("cashier")}>
-            Bayar di kasir saja
+            {t("payCashierInstead")}
           </Button>
         ) : null}
         {!paid && !final && order.payment_method === "CASHIER" ? (
           <p className="text-center text-sm">
-            {canPayOnline ? "Atau bayar" : "Bayar"} di kasir dengan menyebut kode {order.code}.
+            {canPayOnline ? t("cashierOr", { code: order.code }) : t("cashierOnly", { code: order.code })}
           </p>
         ) : null}
         {order.invoiceId ? (
           <Button asChild variant="outline" className="h-12">
-            <Link href={ROUTES.tableOrderInvoice(token)}>Lihat invoice</Link>
+            <Link href={ROUTES.tableOrderInvoice(token)}>{t("viewInvoice")}</Link>
           </Button>
         ) : null}
         {menuQr ? (
           <Button asChild variant="ghost" className="h-12">
-            <Link href={ROUTES.tableMenu(menuQr)}>Pesan lagi</Link>
+            <Link href={ROUTES.tableMenu(menuQr)}>{t("orderAgain")}</Link>
           </Button>
         ) : null}
         {order.status === "PLACED" && !paid ? (
@@ -151,9 +156,9 @@ export function StatusView({
             variant="ghost"
             className="h-12"
             disabled={busy}
-            onClick={() => window.confirm("Batalkan pesanan ini?") && act("cancel")}
+            onClick={() => window.confirm(t("confirmCancel")) && act("cancel")}
           >
-            Batalkan pesanan
+            {t("cancel")}
           </Button>
         ) : null}
       </div>

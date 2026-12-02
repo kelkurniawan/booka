@@ -1,0 +1,83 @@
+{
+  "menu": {
+    "metaTitle": "Order from your table",
+    "empty": "The menu is not available yet.",
+    "closed": "Ordering from the table is currently unavailable. Please order through our staff.",
+    "soldOut": "Sold out",
+    "add": "Add",
+    "decrease": "Remove one {name}",
+    "increase": "Add one {name}",
+    "yourOrder": "Your order",
+    "noteFor": "Note for {name}",
+    "notePlaceholder": "Note, e.g. no chili",
+    "yourName": "Your name",
+    "orderNote": "Order note (optional)",
+    "payHow": "How to pay",
+    "payCashier": "Pay at the cashier",
+    "payOnline": "Pay now (QRIS, bank transfer, virtual account, e-wallet)",
+    "backToMenu": "Menu",
+    "send": "Send order · {total}",
+    "viewOrder": "View order ({count}) · {total}",
+    "nameRequired": "Name is required.",
+    "sendFailed": "The order could not be sent.",
+    "offline": "Connection lost. Tap send again; your order will not be recorded twice."
+  },
+  "summary": {
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "including": "Incl."
+  },
+  "status": {
+    "metaTitle": "Order status",
+    "orderLine": "{table} · Order {code}",
+    "steps": {
+      "PLACED": "Ordered",
+      "PREPARING": "Preparing",
+      "READY": "Ready"
+    },
+    "cancelledExpired": "The order was cancelled because it was not paid within 30 minutes.",
+    "cancelled": "The order was cancelled.",
+    "ready": "Your order is ready.",
+    "completed": "Order complete. Thank you.",
+    "preparing": "Your order is being prepared.",
+    "awaitingPayment": "Waiting for payment.",
+    "received": "Order received, waiting to be prepared.",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "refund": "A payment needs to be refunded. Show this page to the cashier.",
+    "actionFailed": "The action failed.",
+    "offline": "Connection lost. Please try again.",
+    "payNow": "Pay now",
+    "payOnline": "Pay online",
+    "payCashierInstead": "Pay at the cashier instead",
+    "cashierOr": "Or pay at the cashier by giving code {code}.",
+    "cashierOnly": "Pay at the cashier by giving code {code}.",
+    "viewInvoice": "View invoice",
+    "orderAgain": "Order again",
+    "cancel": "Cancel order",
+    "confirmCancel": "Cancel this order?"
+  },
+  "invoice": {
+    "metaTitle": "Invoice",
+    "heading": "INVOICE · PAID",
+    "number": "Number",
+    "date": "Date",
+    "orderCode": "Order code",
+    "table": "Table",
+    "guest": "Guest name",
+    "paymentId": "Payment ID",
+    "gatewayId": "Gateway transaction ID",
+    "paidVia": "Paid via",
+    "paidOnline": "Online ({provider}), {channel}",
+    "paidCashier": "Cashier, {channel}",
+    "taxId": "Tax ID (NPWP) {id}",
+    "cancelledAfterPaid": "This order was cancelled after payment.",
+    "channels": {
+      "TUNAI": "Cash",
+      "KARTU": "Card",
+      "QRIS_KASIR": "Cashier QRIS",
+      "TRANSFER": "Transfer",
+      "LAINNYA": "Other"
+    }
+  }
+}
