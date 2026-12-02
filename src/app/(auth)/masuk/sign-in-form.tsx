@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Mail } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -19,11 +20,12 @@ import {
 } from "../auth-ui";
 
 export function SignInForm({ next }: { next: string }) {
+  const t = useTranslations("auth.signIn");
   const [mode, setMode] = useState<"password" | "magic">("password");
 
   return (
     <div className="flex flex-col gap-6">
-      <GoogleSignIn next={next} label="Lanjutkan dengan Google" />
+      <GoogleSignIn next={next} label={t("google")} />
 
       <OrDivider />
 
@@ -43,6 +45,7 @@ function PasswordMode({
   next: string;
   onUseMagicLink: () => void;
 }) {
+  const t = useTranslations("auth.signIn");
   const [state, formAction] = useActionState(signInWithPassword, INITIAL_AUTH_STATE);
 
   return (
@@ -61,20 +64,20 @@ function PasswordMode({
           href={ROUTES.forgotPassword}
           className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
         >
-          Lupa password?
+          {t("forgot")}
         </Link>
       </div>
 
       <FormError message={state.message} />
 
-      <SubmitButton>Masuk</SubmitButton>
+      <SubmitButton>{t("submit")}</SubmitButton>
 
       <button
         type="button"
         onClick={onUseMagicLink}
         className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
       >
-        Masuk lewat tautan email saja
+        {t("useMagic")}
       </button>
     </form>
   );
@@ -87,17 +90,15 @@ function MagicLinkMode({
   next: string;
   onUsePassword: () => void;
 }) {
+  const t = useTranslations("auth.signIn");
   const [state, formAction] = useActionState(signInWithMagicLink, INITIAL_AUTH_STATE);
 
   if (state.status === "sent") {
     return (
       <Alert>
         <CheckCircle2 />
-        <AlertTitle>Tautan masuk sudah dikirim</AlertTitle>
-        <AlertDescription>
-          Cek kotak masuk email Anda dan klik tautannya. Tautan berlaku 1 jam dan
-          hanya bisa dipakai sekali.
-        </AlertDescription>
+        <AlertTitle>{t("magicSentTitle")}</AlertTitle>
+        <AlertDescription>{t("magicSentBody")}</AlertDescription>
       </Alert>
     );
   }
@@ -112,7 +113,7 @@ function MagicLinkMode({
 
       <SubmitButton>
         <Mail />
-        Kirim tautan masuk
+        {t("magicSubmit")}
       </SubmitButton>
 
       <button
@@ -120,7 +121,7 @@ function MagicLinkMode({
         onClick={onUsePassword}
         className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
       >
-        Masuk pakai password
+        {t("usePassword")}
       </button>
     </form>
   );

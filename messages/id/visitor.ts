@@ -1,3 +1,4 @@
+import auth from "./auth.json";
 import visitorCommon from "./visitorCommon.json";
 
 /**
@@ -6,4 +7,4 @@ import visitorCommon from "./visitorCommon.json";
  * (src/i18n/locales.ts). Namespace baru: satu import dan satu properti di sini, plus berkas JSON yang
  * sama di en. Tidak pernah ada versi zh atau ja (messages.test.ts).
  */
-export const idVisitorMessages = { visitorCommon };
+export const idVisitorMessages = { visitorCommon, auth };

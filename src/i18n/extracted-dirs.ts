@@ -38,4 +38,9 @@ export const EXTRACTED_DIRS: string[] = [
   "src/app/onboarding/steps",
   "src/components/onboarding",
   "src/components/guide",
+  "src/app/(auth)",
+  "src/app/(auth)/masuk",
+  "src/app/(auth)/daftar",
+  "src/app/(auth)/lupa-password",
+  "src/app/(auth)/reset-password",
 ];

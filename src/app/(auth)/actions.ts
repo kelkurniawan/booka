@@ -1,9 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import type { z } from "zod";
 
-import { DEMO_LOCKED_MESSAGE, demoAccountGuard } from "@/lib/demo/role";
+import authId from "../../../messages/id/auth.json";
+
+import { demoAccountGuard } from "@/lib/demo/role";
 import { serverEnv } from "@/lib/env/server";
 import { ROUTES, sanitizeRedirect } from "@/lib/routes";
 import type { AuthState } from "./auth-state";
@@ -15,12 +18,23 @@ import {
   signUpSchema,
 } from "@/lib/validations/auth";
 
-function toFieldErrors(error: z.ZodError): AuthState {
+type T = Awaited<ReturnType<typeof getTranslations<"auth">>>;
+
+// Skema Zod menghasilkan teks Indonesia (src/lib/validations/auth.ts); kuncinya dicari dari katalog id
+// lalu diterjemahkan ke bahasa permintaan. Teks yang tidak dikenal diteruskan apa adanya.
+const VALIDATION_KEY = new Map(Object.entries(authId.validation).map(([key, text]) => [text, key]));
+
+async function authT(): Promise<T> {
+  return getTranslations("auth");
+}
+
+function toFieldErrors(error: z.ZodError, t: T): AuthState {
   const fieldErrors: AuthState["fieldErrors"] = {};
   for (const issue of error.issues) {
     const key = issue.path[0];
     if (key === "email" || key === "password" || key === "confirmPassword") {
-      fieldErrors[key] ??= issue.message;
+      const catalogKey = VALIDATION_KEY.get(issue.message);
+      fieldErrors[key] ??= catalogKey ? t(`validation.${catalogKey}` as "validation.emailRequired") : issue.message;
     }
   }
   return { status: "error", fieldErrors };
@@ -38,12 +52,13 @@ export async function signUpWithPassword(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await authT();
   const parsed = signUpSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
 
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const next = sanitizeRedirect(formData.get("next")?.toString() ?? null, ROUTES.onboarding);
   const supabase = await createClient();
@@ -58,7 +73,7 @@ export async function signUpWithPassword(
     if (error.status === 429) {
       return {
         status: "error",
-        message: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+        message: t("errors.tooMany"),
       };
     }
 
@@ -75,12 +90,12 @@ export async function signUpWithPassword(
     if (error.status === 422 || error.code === "user_already_exists") {
       return {
         status: "error",
-        message: "Email ini sudah terdaftar. Silakan masuk.",
-        fieldErrors: { email: "Email sudah terdaftar" },
+        message: t("errors.emailTaken"),
+        fieldErrors: { email: t("errors.emailTakenField") },
       };
     }
 
-    return { status: "error", message: "Gagal membuat akun. Coba lagi sebentar lagi." };
+    return { status: "error", message: t("errors.signUpFailed") };
   }
 
   // Ketika konfirmasi email aktif, Supabase mengembalikan user tanpa sesi.
@@ -102,12 +117,13 @@ export async function signInWithPassword(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await authT();
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
 
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const next = sanitizeRedirect(formData.get("next")?.toString() ?? null);
   const supabase = await createClient();
@@ -121,12 +137,12 @@ export async function signInWithPassword(
     if (error.status === 429) {
       return {
         status: "error",
-        message: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+        message: t("errors.tooMany"),
       };
     }
     // Pesannya sengaja tidak membedakan email tidak terdaftar dari password
     // salah.
-    return { status: "error", message: "Email atau password salah." };
+    return { status: "error", message: t("errors.wrongCredentials") };
   }
 
   redirect(next);
@@ -136,8 +152,9 @@ export async function signInWithMagicLink(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await authT();
   const parsed = emailSchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const next = sanitizeRedirect(formData.get("next")?.toString() ?? null);
   const supabase = await createClient();
@@ -152,8 +169,8 @@ export async function signInWithMagicLink(
       status: "error",
       message:
         error.status === 429
-          ? "Terlalu banyak percobaan. Coba lagi beberapa menit lagi."
-          : "Gagal mengirim tautan masuk. Coba lagi sebentar lagi.",
+          ? t("errors.tooMany")
+          : t("errors.magicFailed"),
     };
   }
 
@@ -185,8 +202,9 @@ export async function requestPasswordReset(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await authT();
   const parsed = emailSchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const supabase = await createClient();
 
@@ -200,7 +218,7 @@ export async function requestPasswordReset(
   if (error?.status === 429) {
     return {
       status: "error",
-      message: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+      message: t("errors.tooMany"),
     };
   }
 
@@ -211,12 +229,13 @@ export async function updatePassword(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
+  const t = await authT();
   const parsed = newPasswordSchema.safeParse({
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
   });
 
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, t);
 
   const supabase = await createClient();
 
@@ -229,7 +248,7 @@ export async function updatePassword(
   if (!user) {
     return {
       status: "error",
-      message: "Tautan pemulihan sudah kedaluwarsa. Minta tautan baru.",
+      message: t("errors.linkExpired"),
     };
   }
 
@@ -238,7 +257,7 @@ export async function updatePassword(
   if (lock) {
     return {
       status: "error",
-      message: lock === "BK118" ? DEMO_LOCKED_MESSAGE : "Gagal menyimpan password baru. Coba lagi sebentar lagi.",
+      message: lock === "BK118" ? t("errors.demoLocked") : t("errors.saveFailed"),
     };
   }
 
@@ -247,7 +266,7 @@ export async function updatePassword(
   if (error) {
     return {
       status: "error",
-      message: "Gagal menyimpan password baru. Coba lagi sebentar lagi.",
+      message: t("errors.saveFailed"),
     };
   }
 

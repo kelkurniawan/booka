@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -13,9 +14,10 @@ import { ROUTES, sanitizeRedirect } from "@/lib/routes";
 
 import { SignInForm } from "./sign-in-form";
 
-export const metadata: Metadata = {
-  title: "Masuk",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.signIn");
+  return { title: t("metaTitle") };
+}
 
 export default async function SignInPage({
   searchParams,
@@ -23,34 +25,31 @@ export default async function SignInPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const params = await searchParams;
+  const t = await getTranslations("auth.signIn");
   const next = sanitizeRedirect(params.next ?? null);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Masuk ke Marky</CardTitle>
-        <CardDescription>
-          Kelola jadwal, layanan, dan pembayaran DP dari satu tempat.
-        </CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {params.error === "oauth" ? (
           <Alert variant="destructive">
-            <AlertDescription>
-              Gagal masuk lewat Google. Silakan coba lagi atau gunakan email.
-            </AlertDescription>
+            <AlertDescription>{t("oauthError")}</AlertDescription>
           </Alert>
         ) : null}
 
         <SignInForm next={next} />
 
         <p className="text-muted-foreground text-center text-sm">
-          Belum punya akun?{" "}
+          {t("noAccount")}{" "}
           <Link
             href={ROUTES.signup}
             className="text-foreground underline underline-offset-4"
           >
-            Daftar gratis
+            {t("signupLink")}
           </Link>
         </p>
       </CardContent>

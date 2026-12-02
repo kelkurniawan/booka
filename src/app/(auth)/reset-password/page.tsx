@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import {
   Card,
@@ -14,13 +15,15 @@ import { createClient } from "@/lib/supabase/server";
 
 import { ResetPasswordForm } from "./reset-form";
 
-export const metadata: Metadata = {
-  title: "Password baru",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.reset");
+  return { title: t("metaTitle") };
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function ResetPasswordPage() {
+  const t = await getTranslations("auth.reset");
   const supabase = await createClient();
   const {
     data: { user },
@@ -36,21 +39,19 @@ export default async function ResetPasswordPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buat password baru</CardTitle>
-        <CardDescription>
-          Setelah disimpan, Anda langsung masuk memakai password ini.
-        </CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <ResetPasswordForm />
 
         <p className="text-muted-foreground text-center text-sm">
-          Berubah pikiran?{" "}
+          {t("change")}{" "}
           <Link
             href={ROUTES.dashboard}
             className="text-foreground underline underline-offset-4"
           >
-            Kembali ke dashboard
+            {t("backDashboard")}
           </Link>
         </p>
       </CardContent>

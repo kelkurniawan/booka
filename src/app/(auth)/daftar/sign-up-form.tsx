@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -17,24 +18,23 @@ import {
 } from "../auth-ui";
 
 export function SignUpForm({ next }: { next: string }) {
+  const t = useTranslations("auth.signUp");
+  const tc = useTranslations("auth.common");
   const [state, formAction] = useActionState(signUpWithPassword, INITIAL_AUTH_STATE);
 
   if (state.status === "confirm") {
     return (
       <Alert>
         <CheckCircle2 />
-        <AlertTitle>Cek email Anda</AlertTitle>
-        <AlertDescription>
-          Kami mengirim tautan konfirmasi. Klik tautannya untuk mengaktifkan akun
-          dan melanjutkan ke pengaturan tautan booking Anda.
-        </AlertDescription>
+        <AlertTitle>{t("confirmTitle")}</AlertTitle>
+        <AlertDescription>{t("confirmBody")}</AlertDescription>
       </Alert>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <GoogleSignIn next={next} label="Daftar dengan Google" />
+      <GoogleSignIn next={next} label={t("google")} />
 
       <OrDivider />
 
@@ -45,13 +45,13 @@ export function SignUpForm({ next }: { next: string }) {
 
         <PasswordField
           autoComplete="new-password"
-          description="Minimal 8 karakter."
+          description={tc("passwordHint")}
           error={state.fieldErrors?.password}
         />
 
         <FormError message={state.message} />
 
-        <SubmitButton>Buat akun</SubmitButton>
+        <SubmitButton>{t("submit")}</SubmitButton>
       </form>
     </div>
   );
