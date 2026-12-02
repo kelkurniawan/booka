@@ -38,6 +38,7 @@
     "badge": "Starter plan",
     "text": "Limit of 10 transactions per month and 1 service. Upgrade to unlock everything."
   },
+  "defaultName": "Merchant",
   "user": {
     "settings": "Settings",
     "signOut": "Sign out"

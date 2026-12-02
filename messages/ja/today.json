@@ -15,7 +15,7 @@
     "viewBooking": "予約を見る",
     "kindRequest": "リクエスト",
     "kindUnpaid": "未払い",
-    "autoReject": "、{time}に自動的にお断りされます",
+    "autoReject": "、{time}に自動的に却下されます",
     "payNow": "。{time}までに{amount}をお支払いください",
     "confirmReject": "本当に断りますか？",
     "reject": "断る",

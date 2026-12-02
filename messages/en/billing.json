@@ -6,8 +6,8 @@
     "title": "Usage this month",
     "unlimited": "Your plan has no limit on the number of transactions.",
     "resets": "The quota resets at the start of every month.",
-    "count": "{used} transactions",
-    "countOfQuota": "{used} / {quota} transactions",
+    "count": "{used, plural, one {# transaction} other {# transactions}}",
+    "countOfQuota": "{used} / {quota, plural, one {# transaction} other {# transactions}}",
     "full": "You have used up your quota. Your booking page will turn away new orders until next month."
   },
   "currentPlan": "Your plan",

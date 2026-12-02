@@ -66,7 +66,7 @@ export default async function DashboardLayout({
               showDemoAccounts={merchant.demo_role === "OWNER"}
               merchant={{
                 username: merchant.username,
-                fullName: merchant.full_name ?? "Merchant",
+                fullName: merchant.full_name ?? t("defaultName"),
                 email: user.email ?? "",
                 avatarUrl: merchant.avatar_url,
                 tier: merchant.subscription_tier,

@@ -17,7 +17,7 @@
     "kindUnpaid": "Unpaid",
     "autoReject": ", automatically declined at {time}",
     "payNow": ". Pay {amount} now, by {time}",
-    "confirmReject": "Sure, decline?",
+    "confirmReject": "Decline this request?",
     "reject": "Decline",
     "approveAndBill": "Approve and send invoice",
     "approve": "Approve",

@@ -38,6 +38,7 @@
     "badge": "Starter 套餐",
     "text": "每月限 10 笔交易和 1 项服务。升级即可解锁全部功能。"
   },
+  "defaultName": "商家",
   "user": {
     "settings": "设置",
     "signOut": "退出登录"

@@ -38,6 +38,7 @@
     "badge": "Paket Starter",
     "text": "Batas 10 transaksi/bulan dan 1 layanan. Upgrade untuk membuka semuanya."
   },
+  "defaultName": "Merchant",
   "user": {
     "settings": "Pengaturan",
     "signOut": "Keluar"
