@@ -30,6 +30,7 @@ test("landingRedirect: hanya / dan /untuk/<slug> untuk pengunjung English, bukan
   assert.equal(landingRedirect({ ...us, pathname: "/en/untuk/salon" }), null);
   assert.equal(landingRedirect({ ...us, pathname: "/untuk/salon/opengraph-image" }), null);
   assert.equal(landingRedirect({ ...us, pathname: "/masuk" }), null);
+  assert.equal(landingRedirect({ ...us, pathname: "/untuk/tidak-ada" }), null);
   assert.equal(landingRedirect({ country: "US", pathname: "/", isCustomDomain: true }), null);
   // Tanpa header negara (lokal): Accept-Language.
   assert.equal(landingRedirect({ pathname: "/", acceptLanguage: "en-US,en;q=0.9", isCustomDomain: false }), "/en");

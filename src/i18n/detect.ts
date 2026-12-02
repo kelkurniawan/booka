@@ -1,3 +1,4 @@
+import { industryBySlug } from "@/lib/marketing/industries";
 import { isProtectedPath } from "@/lib/routes";
 
 import { LOCALE_COOKIE } from "./cookie";
@@ -71,7 +72,9 @@ export function landingRedirect(input: {
   isCustomDomain: boolean;
 }): string | null {
   if (input.isCustomDomain) return null;
-  if (input.pathname !== "/" && !/^\/untuk\/[^/]+$/.test(input.pathname)) return null;
+  const slug = /^\/untuk\/([^/]+)$/.exec(input.pathname)?.[1];
+  // Slug tak dikenal tetap di halaman 404 Indonesia, bukan dialihkan ke 404 English.
+  if (input.pathname !== "/" && !(slug && industryBySlug(slug))) return null;
   if (detectVisitorLocale(input) !== "en") return null;
   return input.pathname === "/" ? "/en" : `/en${input.pathname}`;
 }

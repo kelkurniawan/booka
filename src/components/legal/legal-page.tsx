@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { hasUnfilledLegalIdentity, LEGAL_IDENTITY } from "@/lib/legal";
+import { landingHome } from "@/lib/marketing/landing-text";
 import { ROUTES } from "@/lib/routes";
 
 /**
@@ -30,7 +31,7 @@ export function LegalPage({
         </p>
       ) : null}
       <header className="flex flex-col gap-3">
-        <Link href={ROUTES.home} className="font-mono text-sm">
+        <Link href={landingHome(english ? "en" : "id")} className="font-mono text-sm">
           marky
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
