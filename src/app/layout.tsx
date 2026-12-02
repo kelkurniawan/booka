@@ -9,7 +9,7 @@ import { getLocale } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { isMerchantPath } from "@/i18n/detect";
 import { isVisitorLocale, LOCALE_TAG, type VisitorLocale } from "@/i18n/locales";
-import { loadMessages, VISITOR_NAMESPACES } from "@/i18n/messages";
+import { CLIENT_VISITOR_NAMESPACES, loadMessages } from "@/i18n/messages";
 import { siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -72,7 +72,7 @@ export default async function RootLayout({
     !isMerchantPath(h.get("x-pathname") ?? "") && isVisitorLocale(locale)
       ? locale
       : isVisitorLocale(headerLocale) ? headerLocale : "id";
-  const visitorMessages = await loadMessages(visitorLocale, VISITOR_NAMESPACES);
+  const visitorMessages = await loadMessages(visitorLocale, CLIENT_VISITOR_NAMESPACES);
   return (
     <html
       lang={LOCALE_TAG[locale]}

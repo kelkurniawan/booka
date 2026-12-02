@@ -101,16 +101,6 @@ export const EARLY_ACCESS_FREE = true;
 export const EARLY_ACCESS_NOTE = "Semua fitur gratis selama masa awal.";
 export const EARLY_ACCESS_DETAIL = "Tiga paket di bawah adalah harga nanti. Kami kabari dulu sebelum ada tagihan.";
 
-/** Judul bagian harga di landing selama masa awal gratis. */
-export const FUTURE_PRICE_HEADING = "Harga nanti, setelah masa awal";
-
-/** Kalimat batas paket untuk teks pemasaran; selama masa awal fiturnya sudah terbuka untuk semua. */
-export function planAvailability(tiers: string): string {
-  return EARLY_ACCESS_FREE
-    ? `Gratis selama masa awal, nanti di paket ${tiers}.`
-    : `Tersedia di paket ${tiers}.`;
-}
-
 export const COMING_SOON_LABEL = "Segera hadir";
 
 export type ComparisonRow = {
@@ -119,7 +109,10 @@ export type ComparisonRow = {
   values: Record<SubscriptionTier, string | null>;
 };
 
-/** Tabel perbandingan di landing page; isinya dari kanvas, satu sumber dengan PLANS. */
+/**
+ * Tabel perbandingan di landing page; isinya dari kanvas, satu sumber dengan PLANS. Teks yang
+ * tampil dari katalog `landing.pricing.comparison` (comparisonRows), yang versi id-nya diuji sama.
+ */
 export const PLAN_COMPARISON: readonly ComparisonRow[] = [
   {
     label: "Transaksi per bulan",

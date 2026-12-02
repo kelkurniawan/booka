@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { detectVisitorLocale, isMerchantPath, requestVisitorLocale, resolveRequestLocale } from "./detect";
+import { detectVisitorLocale, isMerchantPath, landingRedirect, requestVisitorLocale, resolveRequestLocale } from "./detect";
 
 test("requestVisitorLocale (/api): body locale, lalu cookie, lalu Accept-Language, lalu id", () => {
   const req = (headers: Record<string, string> = {}) => new Request("http://localhost/api/x", { headers });
@@ -14,6 +14,25 @@ test("requestVisitorLocale (/api): body locale, lalu cookie, lalu Accept-Languag
   // Nilai asing (body, cookie, bahasa lain) diabaikan; /api tidak memakai negara.
   assert.equal(requestVisitorLocale(req({ cookie: "NEXT_LOCALE=zh", "x-vercel-ip-country": "US" }), "fr"), "id");
   assert.equal(requestVisitorLocale(req({ cookie: "XNEXT_LOCALE=en" })), "id");
+});
+
+test("landingRedirect: hanya / dan /untuk/<slug> untuk pengunjung English, bukan bot atau domain sendiri", () => {
+  const us = { country: "US", isCustomDomain: false };
+  assert.equal(landingRedirect({ ...us, pathname: "/" }), "/en");
+  assert.equal(landingRedirect({ pathname: "/untuk/salon", country: "DE", isCustomDomain: false }), "/en/untuk/salon");
+  assert.equal(landingRedirect({ ...us, pathname: "/", cookie: "id" }), null);
+  assert.equal(landingRedirect({ pathname: "/", country: "ID", cookie: "en", isCustomDomain: false }), "/en");
+  assert.equal(landingRedirect({ pathname: "/", country: "ID", isCustomDomain: false }), null);
+  const googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  assert.equal(landingRedirect({ ...us, pathname: "/", userAgent: googlebot }), null);
+  assert.equal(landingRedirect({ ...us, pathname: "/michael-kurniawan" }), null);
+  assert.equal(landingRedirect({ ...us, pathname: "/en" }), null);
+  assert.equal(landingRedirect({ ...us, pathname: "/en/untuk/salon" }), null);
+  assert.equal(landingRedirect({ ...us, pathname: "/untuk/salon/opengraph-image" }), null);
+  assert.equal(landingRedirect({ ...us, pathname: "/masuk" }), null);
+  assert.equal(landingRedirect({ country: "US", pathname: "/", isCustomDomain: true }), null);
+  // Tanpa header negara (lokal): Accept-Language.
+  assert.equal(landingRedirect({ pathname: "/", acceptLanguage: "en-US,en;q=0.9", isCustomDomain: false }), "/en");
 });
 
 test("cookie NEXT_LOCALE menang atas negara", () => {

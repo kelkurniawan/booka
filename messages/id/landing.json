@@ -1,0 +1,419 @@
+{
+  "meta": {
+    "title": "Marky: booking, DP, dan pengingat lewat satu tautan",
+    "description": "Satu tautan di bio untuk jadwal, DP, dan pengingat. DP pelanggan masuk langsung ke akun Midtrans atau Xendit Anda. {offer}",
+    "offerEarly": "Semua fitur gratis selama masa awal.",
+    "offerPaid": "Gratis untuk {n} transaksi per bulan."
+  },
+  "nav": {
+    "main": "Utama",
+    "mobile": "Menu HP",
+    "menu": "Menu",
+    "howItWorks": "Cara kerja",
+    "pricing": "Harga",
+    "faq": "Tanya jawab",
+    "home": "Marky, beranda",
+    "login": "Masuk",
+    "startLong": "Mulai gratis",
+    "startShort": "Mulai"
+  },
+  "hero": {
+    "title": "Booking masuk sendiri. Anda tinggal melayani.",
+    "lead": "Satu tautan di bio untuk jadwal, DP, dan pengingat.",
+    "claim": "Klaim {host}/nama-anda",
+    "seeHow": "Lihat cara kerjanya",
+    "noteEarly": "Semua fitur gratis selama masa awal, tanpa kartu kredit.",
+    "notePaid": "Gratis untuk {n} transaksi per bulan, tanpa kartu kredit.",
+    "figureLabel": "Sebelum dan sesudah: obrolan WhatsApp menjadi slip booking yang sudah lunas",
+    "before": "Sebelum, lewat DM",
+    "chat1": "Kak, Sabtu jam 10 masih kosong?",
+    "chat2": "Sebentar ya kak, saya cek dulu",
+    "chat3": "Kak? Jadi bisa nggak?",
+    "chatDelay": "dibalas 3 jam kemudian",
+    "business": "Rias by Sekar",
+    "after": "Sesudah, lewat Marky",
+    "service": "Layanan",
+    "serviceValue": "Makeup Wisuda",
+    "schedule": "Jadwal",
+    "scheduleDate": "Sabtu 21 Nov,",
+    "customer": "Pelanggan",
+    "customerName": "Ayu Lestari",
+    "dpQris": "DP lewat QRIS",
+    "paid": "Lunas",
+    "slipNote": "Contoh slip booking."
+  },
+  "motion": {
+    "button": "Pilih jadwal",
+    "track": "Jadwal",
+    "locked": "Jadwal dikunci",
+    "lockedWhen": "Sabtu 21 Nov, 10.00",
+    "dpIn": "DP masuk",
+    "slipService": "Makeup Wisuda, Sabtu 10.00",
+    "play": "Putar animasi",
+    "pause": "Jeda animasi"
+  },
+  "workflow": {
+    "title": "Satu booking, dari tautan sampai hari H.",
+    "step1": "1. Pelanggan membuka tautan di bio",
+    "step1Body": "Mereka melihat layanan, harga, dan jam yang masih kosong, dengan warna dan logo usaha Anda.",
+    "examplesLegend": "Contoh usaha",
+    "qrisTitle": "Mutasi QRIS, Sabtu",
+    "qrisCaption": "Contoh pembayaran DP yang masuk.",
+    "qrisCustomer": "Pelanggan",
+    "qrisIn": "Masuk",
+    "qrisNote": "Langsung ke akun Midtrans atau Xendit milik Anda.",
+    "step2": "2. DP masuk ke akun pembayaran Anda",
+    "step2Body": "Lewat QRIS, tanpa menunggu bukti transfer. Untuk restoran atau barbershop, layanan bisa diatur bayar di tempat.",
+    "step3": "3. Pengingat terkirim sendiri",
+    "step3Body": "Pengingat H-1 dikirim lewat WhatsApp, email, atau notifikasi HP, dan bisa ditambah pengingat pagi hari H. {proStudio} Pelanggan bisa pindah jadwal sendiri bila Anda mengizinkan.",
+    "reminderWhen": "Jumat, 10.00",
+    "reminderText": "Halo Ayu, besok pukul 10.00 jadwal Makeup Wisuda di Rias by Sekar. Perlu pindah jadwal? Buka tautan di bawah.",
+    "reply": "Siap, sampai besok",
+    "reminderNote": "Contoh pengingat.",
+    "agendaNote": "Contoh agenda.",
+    "step4": "4. Hari H, semua sudah tertata",
+    "step4Body": "Dashboard di HP menunjukkan siapa yang datang, siapa yang sudah bayar, dan siapa yang membayar di tempat."
+  },
+  "pricing": {
+    "titlePaid": "Mulai gratis, naik saat ramai.",
+    "zeroEarly": "selama masa awal",
+    "zeroPaid": "untuk mulai",
+    "futureHeading": "Harga nanti, setelah masa awal",
+    "choosePlan": "Pilih paket",
+    "notIncluded": "Tidak termasuk",
+    "no": "Tidak",
+    "ctaFree": "Mulai gratis",
+    "ctaStarter": "Mulai dengan Starter",
+    "ctaFromStarter": "Mulai dari Starter",
+    "footEarly": "Tanpa kartu kredit. Harga paket berlaku nanti.",
+    "footPaid": "Tanpa kartu kredit. Perubahan paket dibantu tim Marky.",
+    "caption": "Perbandingan paket Marky",
+    "planColumn": "Paket",
+    "perMonth": "{price} / bulan",
+    "noCard": "Tanpa kartu kredit.",
+    "comparison": [
+      {
+        "label": "Transaksi per bulan",
+        "STARTER": "{n}",
+        "PRO": "Tanpa batas",
+        "STUDIO": "Tanpa batas"
+      },
+      {
+        "label": "Jenis layanan",
+        "STARTER": "1",
+        "PRO": "Tanpa batas",
+        "STUDIO": "Tanpa batas"
+      },
+      {
+        "label": "Halaman booking dan QRIS",
+        "STARTER": "Ya",
+        "PRO": "Ya",
+        "STUDIO": "Ya"
+      },
+      {
+        "label": "Notifikasi email dan WhatsApp",
+        "STARTER": "Ya",
+        "PRO": "Ya",
+        "STUDIO": "Ya"
+      },
+      {
+        "label": "Pengingat H-1 ke pelanggan",
+        "PRO": "Ya",
+        "STUDIO": "Ya"
+      },
+      {
+        "label": "Tema, warna, dan font",
+        "STARTER": "3 tema",
+        "PRO": "Semua",
+        "STUDIO": "Semua"
+      },
+      {
+        "label": "Staf dengan jadwal sendiri",
+        "STUDIO": "Ya"
+      },
+      {
+        "label": "Domain sendiri",
+        "STUDIO": "Ya"
+      }
+    ]
+  },
+  "faq": {
+    "heading": "Tanya jawab",
+    "items": [
+      {
+        "question": "Apakah uang pelanggan ditahan Marky?",
+        "answer": "Tidak. Pembayaran pelanggan masuk langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak pernah memegang uangnya."
+      },
+      {
+        "question": "Bisa booking tanpa bayar dulu?",
+        "answer": "Bisa. Atur cara bayar sebuah layanan menjadi bayar di tempat, dan pelanggan langsung dapat jadwal tanpa membayar dulu."
+      },
+      {
+        "question": "Pelanggan perlu unduh aplikasi?",
+        "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat WhatsApp atau email."
+      },
+      {
+        "question": "Bisa pakai voucher dan banner promo?",
+        "answer": "Bisa. Pasang banner di halaman dan buat kode diskon dengan kuota serta masa berlaku."
+      },
+      {
+        "question": "Ada potongan per transaksi dari Marky?",
+        "answer": "Tidak. Biaya QRIS ditagih langsung oleh Midtrans atau Xendit sesuai tarif mereka. Marky tidak memotong apa pun dari pembayaran pelanggan."
+      },
+      {
+        "question": "Bagaimana kalau saya ingin berhenti?",
+        "answer": "Unduh salinan data Anda lalu hapus akun dari menu Pengaturan. Tautan booking langsung berhenti berfungsi."
+      }
+    ]
+  },
+  "policies": {
+    "heading": "Kebijakan singkat",
+    "items": [
+      {
+        "title": "Uang pelanggan",
+        "body": "DP masuk ke akun Midtrans atau Xendit milik Anda. Marky tidak pernah menahan dana."
+      },
+      {
+        "title": "Data pribadi",
+        "body": "Data tidak dijual dan tidak dipakai untuk iklan pihak ketiga. Data disimpan di server Singapura."
+      },
+      {
+        "title": "Hak Anda",
+        "body": "Anda bisa mengunduh salinan data, memperbaikinya, atau menghapus akun kapan saja dari Pengaturan."
+      },
+      {
+        "title": "Yang dilarang",
+        "body": "Menerima DP untuk layanan yang tidak diberikan, atau menjual barang dan jasa yang melanggar hukum."
+      }
+    ],
+    "terms": "Baca syarat lengkap",
+    "privacy": "Baca kebijakan privasi"
+  },
+  "claim": {
+    "title": "Pelanggan Anda menerima pesan ini.",
+    "legend": "Jenis pesan",
+    "whatsappTo": "WhatsApp ke Ayu Lestari, {when}",
+    "note": "Contoh pesan.",
+    "formLabel": "Klaim tautan Marky",
+    "inputLabel": "Nama tautan setelah {host}/",
+    "placeholder": "nama-anda",
+    "submit": "Klaim tautan"
+  },
+  "footer": {
+    "tagline": "Untuk usaha jasa kecil di Indonesia.",
+    "nav": "Kaki halaman",
+    "pricing": "Harga",
+    "login": "Masuk",
+    "terms": "Syarat",
+    "privacy": "Privasi",
+    "industries": "Marky untuk jenis usaha",
+    "contact": "Media sosial dan kontak"
+  },
+  "industry": {
+    "pointsLabel": "Yang Anda dapat"
+  },
+  "bizCardNote": "Contoh halaman.",
+  "availability": {
+    "early": "Gratis selama masa awal, nanti di paket {tiers}.",
+    "paid": "Tersedia di paket {tiers}.",
+    "proStudio": "Pro dan Studio",
+    "studio": "Studio"
+  },
+  "examples": {
+    "biz": {
+      "riasbysekar": {
+        "label": "Salon",
+        "name": "Rias by Sekar",
+        "bio": "Makeup wisuda dan pengantin, Bandung",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Makeup Wisuda",
+            "price": "350.000"
+          },
+          {
+            "name": "Makeup Pesta",
+            "price": "450.000"
+          },
+          {
+            "name": "Pengantin, akad",
+            "price": "1.500.000"
+          }
+        ]
+      },
+      "terasdago": {
+        "label": "Restoran",
+        "name": "Teras Dago",
+        "bio": "Masakan Sunda, buka sampai 22.00",
+        "cta": "Reservasi meja",
+        "items": [
+          {
+            "name": "Reservasi meja",
+            "price": "gratis"
+          },
+          {
+            "name": "Paket ulang tahun",
+            "price": "1.500.000"
+          },
+          {
+            "name": "Rooftop privat",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "lensarumah": {
+        "label": "Fotografer",
+        "name": "Lensa Rumah",
+        "bio": "Foto keluarga dan produk, Jakarta",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Sesi keluarga",
+            "price": "750.000"
+          },
+          {
+            "name": "Foto produk",
+            "price": "600.000"
+          },
+          {
+            "name": "Prewedding",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "studionapas": {
+        "label": "Kelas",
+        "name": "Studio Napas",
+        "bio": "Yoga dan pilates, Yogyakarta",
+        "cta": "Pilih kelas",
+        "items": [
+          {
+            "name": "Yoga pagi",
+            "price": "85.000"
+          },
+          {
+            "name": "Pilates mat",
+            "price": "95.000"
+          },
+          {
+            "name": "Paket 8 kali",
+            "price": "600.000"
+          }
+        ]
+      },
+      "pangkasrapi": {
+        "label": "Barbershop",
+        "name": "Pangkas Rapi",
+        "bio": "Potong rambut dan cukur, Surabaya",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Potong rambut",
+            "price": "60.000"
+          },
+          {
+            "name": "Potong dan cukur",
+            "price": "90.000"
+          },
+          {
+            "name": "Hair coloring",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "klinikbundasehat": {
+        "label": "Klinik",
+        "name": "Klinik Bunda Sehat",
+        "bio": "Praktik dokter umum dan gigi, Medan",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Konsultasi dokter umum",
+            "price": "120.000"
+          },
+          {
+            "name": "Pembersihan karang gigi",
+            "price": "250.000"
+          },
+          {
+            "name": "Pemeriksaan lanjutan",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "arenasenja": {
+        "label": "Lapangan",
+        "name": "Arena Senja",
+        "bio": "Padel dan futsal, indoor dan outdoor",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Padel, jam biasa",
+            "price": "150.000/jam"
+          },
+          {
+            "name": "Padel, jam ramai",
+            "price": "250.000/jam"
+          },
+          {
+            "name": "Futsal, jam biasa",
+            "price": "120.000/jam"
+          }
+        ]
+      }
+    },
+    "messages": [
+      {
+        "label": "Konfirmasi",
+        "when": "Senin 22.05",
+        "text": "Booking Anda terkonfirmasi.\nMakeup Wisuda, Sabtu 21 Nov pukul 10.00.\nDP Rp350.000 sudah diterima Rias by Sekar."
+      },
+      {
+        "label": "Pengingat H-1",
+        "when": "Jumat 10.00",
+        "text": "Besok pukul 10.00, Makeup Wisuda di Rias by Sekar.\nPerlu pindah jadwal? Buka tautan di bawah."
+      },
+      {
+        "label": "Pindah jadwal",
+        "when": "Jumat 10.12",
+        "text": "Jadwal Anda sudah dipindah ke Senin 23 Nov pukul 13.00.\nDP tetap berlaku."
+      }
+    ],
+    "qris": [
+      {
+        "customer": "Ayu, Makeup Wisuda",
+        "amount": "350.000"
+      },
+      {
+        "customer": "Rina, Paket Ulang Tahun",
+        "amount": "450.000"
+      },
+      {
+        "customer": "Dimas, Sesi Keluarga",
+        "amount": "375.000"
+      }
+    ],
+    "agenda": [
+      {
+        "time": "09.00",
+        "who": "Hendra, 2 orang",
+        "status": "Hadir"
+      },
+      {
+        "time": "10.00",
+        "who": "Ayu, Makeup Wisuda",
+        "status": "Lunas"
+      },
+      {
+        "time": "13.30",
+        "who": "Keluarga Sutanto",
+        "status": "Di tempat"
+      },
+      {
+        "time": "15.00",
+        "who": "Rina, 20 orang",
+        "status": "DP masuk"
+      }
+    ]
+  }
+}

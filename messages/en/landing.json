@@ -1,0 +1,419 @@
+{
+  "meta": {
+    "title": "Marky: bookings, deposits, and reminders from one link",
+    "description": "One link in your bio for scheduling, deposits, and reminders. Customer deposits go straight to your own Midtrans or Xendit account. {offer}",
+    "offerEarly": "Every feature is free during the early period.",
+    "offerPaid": "Free for {n} transactions per month."
+  },
+  "nav": {
+    "main": "Main",
+    "mobile": "Mobile menu",
+    "menu": "Menu",
+    "howItWorks": "How it works",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "home": "Marky, home",
+    "login": "Log in",
+    "startLong": "Start for free",
+    "startShort": "Start"
+  },
+  "hero": {
+    "title": "Bookings come in on their own. You just serve.",
+    "lead": "One link in your bio for scheduling, deposits, and reminders.",
+    "claim": "Claim {host}/your-name",
+    "seeHow": "See how it works",
+    "noteEarly": "Every feature is free during the early period, no credit card needed.",
+    "notePaid": "Free for {n} transactions per month, no credit card needed.",
+    "figureLabel": "Before and after: a WhatsApp chat becomes a paid booking slip",
+    "before": "Before, over DM",
+    "chat1": "Hi, is Saturday at 10 still free?",
+    "chat2": "One moment, let me check",
+    "chat3": "Hello? Is it available or not?",
+    "chatDelay": "replied 3 hours later",
+    "business": "Rias by Sekar",
+    "after": "After, with Marky",
+    "service": "Service",
+    "serviceValue": "Graduation makeup",
+    "schedule": "Schedule",
+    "scheduleDate": "Sat 21 Nov,",
+    "customer": "Customer",
+    "customerName": "Ayu Lestari",
+    "dpQris": "Deposit via QRIS",
+    "paid": "Paid",
+    "slipNote": "Sample booking slip."
+  },
+  "motion": {
+    "button": "Pick a time",
+    "track": "Schedule",
+    "locked": "Time locked in",
+    "lockedWhen": "Sat 21 Nov, 10.00",
+    "dpIn": "Deposit received",
+    "slipService": "Graduation makeup, Sat 10.00",
+    "play": "Play animation",
+    "pause": "Pause animation"
+  },
+  "workflow": {
+    "title": "One booking, from link to the big day.",
+    "step1": "1. Customers open the link in your bio",
+    "step1Body": "They see your services, prices, and open times, in your business colors and logo.",
+    "examplesLegend": "Sample businesses",
+    "qrisTitle": "QRIS statement, Saturday",
+    "qrisCaption": "Sample deposits received.",
+    "qrisCustomer": "Customer",
+    "qrisIn": "Received",
+    "qrisNote": "Straight to your own Midtrans or Xendit account.",
+    "step2": "2. Deposits land in your payment account",
+    "step2Body": "Through QRIS, with no waiting for transfer receipts. Restaurants and barbershops can set services to pay on site.",
+    "step3": "3. Reminders go out on their own",
+    "step3Body": "A reminder goes out the day before by WhatsApp, email, or phone notification, with an optional extra reminder on the morning of the booking. {proStudio} Customers can reschedule themselves if you allow it.",
+    "reminderWhen": "Friday, 10.00",
+    "reminderText": "Hi Ayu, tomorrow at 10.00 you have Graduation makeup at Rias by Sekar. Need to reschedule? Open the link below.",
+    "reply": "Got it, see you tomorrow",
+    "reminderNote": "Sample reminder.",
+    "agendaNote": "Sample agenda.",
+    "step4": "4. On the day, everything is in order",
+    "step4Body": "The dashboard on your phone shows who is coming, who has paid, and who is paying on site."
+  },
+  "pricing": {
+    "titlePaid": "Start free, upgrade when you get busy.",
+    "zeroEarly": "during the early period",
+    "zeroPaid": "to start",
+    "futureHeading": "Future prices, after the early period",
+    "choosePlan": "Choose a plan",
+    "notIncluded": "Not included",
+    "no": "No",
+    "ctaFree": "Start for free",
+    "ctaStarter": "Start with Starter",
+    "ctaFromStarter": "Start from Starter",
+    "footEarly": "No credit card. Plan prices apply later.",
+    "footPaid": "No credit card. The Marky team helps with plan changes.",
+    "caption": "Marky plan comparison",
+    "planColumn": "Plan",
+    "perMonth": "{price} / month",
+    "noCard": "No credit card needed.",
+    "comparison": [
+      {
+        "label": "Transactions per month",
+        "STARTER": "{n}",
+        "PRO": "Unlimited",
+        "STUDIO": "Unlimited"
+      },
+      {
+        "label": "Services",
+        "STARTER": "1",
+        "PRO": "Unlimited",
+        "STUDIO": "Unlimited"
+      },
+      {
+        "label": "Booking page and QRIS",
+        "STARTER": "Yes",
+        "PRO": "Yes",
+        "STUDIO": "Yes"
+      },
+      {
+        "label": "Email and WhatsApp notifications",
+        "STARTER": "Yes",
+        "PRO": "Yes",
+        "STUDIO": "Yes"
+      },
+      {
+        "label": "Day-before reminders to customers",
+        "PRO": "Yes",
+        "STUDIO": "Yes"
+      },
+      {
+        "label": "Themes, colors, and fonts",
+        "STARTER": "3 themes",
+        "PRO": "All",
+        "STUDIO": "All"
+      },
+      {
+        "label": "Staff with their own schedules",
+        "STUDIO": "Yes"
+      },
+      {
+        "label": "Custom domain",
+        "STUDIO": "Yes"
+      }
+    ]
+  },
+  "faq": {
+    "heading": "FAQ",
+    "items": [
+      {
+        "question": "Does Marky hold my customers' money?",
+        "answer": "No. Customer payments go straight to your own Midtrans or Xendit account. Marky never holds the money."
+      },
+      {
+        "question": "Can customers book without paying first?",
+        "answer": "Yes. Set a service to pay on site, and customers get their time slot without paying anything up front."
+      },
+      {
+        "question": "Do customers need to download an app?",
+        "answer": "No. Customers book in their phone browser, and reminders arrive by WhatsApp or email."
+      },
+      {
+        "question": "Can I use vouchers and promo banners?",
+        "answer": "Yes. Put a banner on your page and create discount codes with a quota and an expiry date."
+      },
+      {
+        "question": "Does Marky take a cut of each transaction?",
+        "answer": "No. QRIS fees are charged directly by Midtrans or Xendit at their own rates. Marky takes nothing from your customers' payments."
+      },
+      {
+        "question": "What if I want to stop?",
+        "answer": "Download a copy of your data, then delete your account from the Settings menu. Your booking link stops working right away."
+      }
+    ]
+  },
+  "policies": {
+    "heading": "Policies in brief",
+    "items": [
+      {
+        "title": "Customer money",
+        "body": "Deposits go to your own Midtrans or Xendit account. Marky never holds funds."
+      },
+      {
+        "title": "Personal data",
+        "body": "Data is never sold or used for third-party ads. Data is stored on servers in Singapore."
+      },
+      {
+        "title": "Your rights",
+        "body": "You can download a copy of your data, correct it, or delete your account at any time from Settings."
+      },
+      {
+        "title": "Not allowed",
+        "body": "Taking deposits for services you do not deliver, or selling goods and services that break the law."
+      }
+    ],
+    "terms": "Read the full terms (in Indonesian)",
+    "privacy": "Read the privacy policy (in Indonesian)"
+  },
+  "claim": {
+    "title": "Your customers get this message.",
+    "legend": "Message type",
+    "whatsappTo": "WhatsApp to Ayu Lestari, {when}",
+    "note": "Sample message.",
+    "formLabel": "Claim your Marky link",
+    "inputLabel": "Link name after {host}/",
+    "placeholder": "your-name",
+    "submit": "Claim link"
+  },
+  "footer": {
+    "tagline": "For small service businesses in Indonesia.",
+    "nav": "Footer",
+    "pricing": "Pricing",
+    "login": "Log in",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "industries": "Marky by type of business",
+    "contact": "Social media and contact"
+  },
+  "industry": {
+    "pointsLabel": "What you get"
+  },
+  "bizCardNote": "Sample page.",
+  "availability": {
+    "early": "Free during the early period, later on the {tiers} plans.",
+    "paid": "Available on the {tiers} plans.",
+    "proStudio": "Pro and Studio",
+    "studio": "Studio"
+  },
+  "examples": {
+    "biz": {
+      "riasbysekar": {
+        "label": "Salon",
+        "name": "Rias by Sekar",
+        "bio": "Graduation and wedding makeup, Bandung",
+        "cta": "Pick a time",
+        "items": [
+          {
+            "name": "Graduation makeup",
+            "price": "350.000"
+          },
+          {
+            "name": "Party makeup",
+            "price": "450.000"
+          },
+          {
+            "name": "Bride, ceremony",
+            "price": "1.500.000"
+          }
+        ]
+      },
+      "terasdago": {
+        "label": "Restaurant",
+        "name": "Teras Dago",
+        "bio": "Sundanese food, open until 22.00",
+        "cta": "Reserve a table",
+        "items": [
+          {
+            "name": "Table reservation",
+            "price": "free"
+          },
+          {
+            "name": "Birthday package",
+            "price": "1.500.000"
+          },
+          {
+            "name": "Private rooftop",
+            "price": "on request"
+          }
+        ]
+      },
+      "lensarumah": {
+        "label": "Photographer",
+        "name": "Lensa Rumah",
+        "bio": "Family and product photos, Jakarta",
+        "cta": "Pick a time",
+        "items": [
+          {
+            "name": "Family session",
+            "price": "750.000"
+          },
+          {
+            "name": "Product photos",
+            "price": "600.000"
+          },
+          {
+            "name": "Prewedding",
+            "price": "on request"
+          }
+        ]
+      },
+      "studionapas": {
+        "label": "Classes",
+        "name": "Studio Napas",
+        "bio": "Yoga and pilates, Yogyakarta",
+        "cta": "Pick a class",
+        "items": [
+          {
+            "name": "Morning yoga",
+            "price": "85.000"
+          },
+          {
+            "name": "Mat pilates",
+            "price": "95.000"
+          },
+          {
+            "name": "8-class pack",
+            "price": "600.000"
+          }
+        ]
+      },
+      "pangkasrapi": {
+        "label": "Barbershop",
+        "name": "Pangkas Rapi",
+        "bio": "Haircuts and shaves, Surabaya",
+        "cta": "Pick a time",
+        "items": [
+          {
+            "name": "Haircut",
+            "price": "60.000"
+          },
+          {
+            "name": "Haircut and shave",
+            "price": "90.000"
+          },
+          {
+            "name": "Hair coloring",
+            "price": "on request"
+          }
+        ]
+      },
+      "klinikbundasehat": {
+        "label": "Clinic",
+        "name": "Klinik Bunda Sehat",
+        "bio": "General and dental practice, Medan",
+        "cta": "Pick a time",
+        "items": [
+          {
+            "name": "General doctor consultation",
+            "price": "120.000"
+          },
+          {
+            "name": "Dental scaling",
+            "price": "250.000"
+          },
+          {
+            "name": "Follow-up examination",
+            "price": "on request"
+          }
+        ]
+      },
+      "arenasenja": {
+        "label": "Courts",
+        "name": "Arena Senja",
+        "bio": "Padel and futsal, indoor and outdoor",
+        "cta": "Pick a time",
+        "items": [
+          {
+            "name": "Padel, regular hours",
+            "price": "150.000/hr"
+          },
+          {
+            "name": "Padel, peak hours",
+            "price": "250.000/hr"
+          },
+          {
+            "name": "Futsal, regular hours",
+            "price": "120.000/hr"
+          }
+        ]
+      }
+    },
+    "messages": [
+      {
+        "label": "Confirmation",
+        "when": "Monday 22.05",
+        "text": "Your booking is confirmed.\nGraduation makeup, Saturday 21 Nov at 10.00.\nDeposit of Rp350.000 received by Rias by Sekar."
+      },
+      {
+        "label": "Day-before reminder",
+        "when": "Friday 10.00",
+        "text": "Tomorrow at 10.00, Graduation makeup at Rias by Sekar.\nNeed to reschedule? Open the link below."
+      },
+      {
+        "label": "Rescheduled",
+        "when": "Friday 10.12",
+        "text": "Your booking has been moved to Monday 23 Nov at 13.00.\nYour deposit still applies."
+      }
+    ],
+    "qris": [
+      {
+        "customer": "Ayu, Graduation makeup",
+        "amount": "350.000"
+      },
+      {
+        "customer": "Rina, Birthday package",
+        "amount": "450.000"
+      },
+      {
+        "customer": "Dimas, Family session",
+        "amount": "375.000"
+      }
+    ],
+    "agenda": [
+      {
+        "time": "09.00",
+        "who": "Hendra, party of 2",
+        "status": "Arrived"
+      },
+      {
+        "time": "10.00",
+        "who": "Ayu, Graduation makeup",
+        "status": "Paid"
+      },
+      {
+        "time": "13.30",
+        "who": "Sutanto family",
+        "status": "On site"
+      },
+      {
+        "time": "15.00",
+        "who": "Rina, party of 20",
+        "status": "Deposit in"
+      }
+    ]
+  }
+}

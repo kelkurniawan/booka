@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { ROUTES } from "@/lib/routes";
@@ -35,7 +35,7 @@ function toSlug(raw: string) {
 }
 
 export function ClaimLink({ host, check = defaultCheck }: { host: string; check?: CheckFn }) {
-  const router = useRouter();
+  const t = useTranslations("landing.claim");
   const inputRef = useRef<HTMLInputElement>(null);
   const [slug, setSlug] = useState("");
   // Hasil disimpan bersama slug-nya; dipakai hanya bila slug masih sama.
@@ -70,26 +70,25 @@ export function ClaimLink({ host, check = defaultCheck }: { host: string; check?
   const blocked =
     current?.status === "taken" || current?.status === "reserved" || current?.status === "invalid";
 
+  // Kiriman GET bawaan form (muat penuh), bukan router.push: dari `/en`, /daftar bisa berbahasa lain
+  // dan katalog klien hanya berganti saat muat penuh. Yang terkirim hanya `next` tersembunyi.
+  const next = trimmed ? `${ROUTES.onboarding}?u=${encodeURIComponent(trimmed)}` : ROUTES.onboarding;
+
   function handleSubmit(event: React.FormEvent) {
+    if (!blocked) return;
     event.preventDefault();
-    if (blocked) {
-      inputRef.current?.focus();
-      return;
-    }
-    const next = trimmed
-      ? `${ROUTES.onboarding}?u=${encodeURIComponent(trimmed)}`
-      : ROUTES.onboarding;
-    router.push(`${ROUTES.signup}?next=${encodeURIComponent(next)}`);
+    inputRef.current?.focus();
   }
 
   return (
     <form
       action={ROUTES.signup}
       method="get"
-      aria-label="Klaim tautan Marky"
+      aria-label={t("formLabel")}
       onSubmit={handleSubmit}
       className="flex flex-col gap-3"
     >
+      <input type="hidden" name="next" value={next} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
         <label className="flex min-w-0 flex-1 flex-wrap items-baseline px-4 py-3 [overflow-wrap:anywhere]">
           <span aria-hidden className="shrink-0 select-none opacity-70">
@@ -99,8 +98,8 @@ export function ClaimLink({ host, check = defaultCheck }: { host: string; check?
             ref={inputRef}
             value={slug}
             onChange={(event) => setSlug(toSlug(event.target.value))}
-            aria-label={`Nama tautan setelah ${host}/`}
-            placeholder="nama-anda"
+            aria-label={t("inputLabel", { host })}
+            placeholder={t("placeholder")}
             maxLength={USERNAME_MAX}
             autoCapitalize="none"
             autoComplete="off"
@@ -111,7 +110,7 @@ export function ClaimLink({ host, check = defaultCheck }: { host: string; check?
           />
         </label>
         <button type="submit" className="btn btn--ink min-h-11">
-          Klaim tautan
+          {t("submit")}
         </button>
       </div>
 

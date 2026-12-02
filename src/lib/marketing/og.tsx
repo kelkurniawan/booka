@@ -2,9 +2,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
 
+import type { VisitorLocale } from "@/i18n/locales";
 import { markDataUri } from "@/lib/brand/mark";
 import { OG_IMAGE_SIZE } from "@/lib/site";
+
+import { industryBySlug } from "./industries";
+import { industryText } from "./landing-text";
 
 // Satori tidak membaca oklch, jadi hex dari token Coral (Keputusan 19).
 const PAPER = "#f7f3ef";
@@ -13,7 +18,7 @@ const MUTED = "#625a54";
 const STAMP = "#b8492f";
 
 /** Kartu OG bersama untuk beranda dan halaman per jenis usaha. */
-export async function renderOgCard({ title, subtitle }: { title: string; subtitle: string }) {
+export async function renderOgCard({ title, subtitle, stamp }: { title: string; subtitle: string; stamp: string }) {
   const font = await readFile(
     join(process.cwd(), "src/assets/fonts/general-sans/GeneralSans-Semibold.otf"),
   );
@@ -49,7 +54,7 @@ export async function renderOgCard({ title, subtitle }: { title: string; subtitl
               transform: "rotate(-4deg)",
             }}
           >
-            Lunas
+            {stamp}
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -60,4 +65,24 @@ export async function renderOgCard({ title, subtitle }: { title: string; subtitl
     ),
     { ...OG_IMAGE_SIZE, fonts: [{ name: "General Sans", data: font, style: "normal", weight: 600 }] },
   );
+}
+
+// Gambar OG dibuat saat build (tanpa request), jadi bahasanya selalu eksplisit.
+
+/** Kartu OG beranda `/` atau `/en`. */
+export async function landingOgCard(locale: VisitorLocale) {
+  const t = await getTranslations({ locale, namespace: "landing.hero" });
+  return renderOgCard({ title: t("title"), subtitle: t("lead"), stamp: t("paid") });
+}
+
+/** Kartu OG /untuk/<slug> atau /en/untuk/<slug>; null bila slug tidak dikenal. */
+export async function industryOgCard(locale: VisitorLocale, slug: string) {
+  const industry = industryBySlug(slug);
+  if (!industry) return null;
+  const [landing, industries] = await Promise.all([
+    getTranslations({ locale, namespace: "landing" }),
+    getTranslations({ locale, namespace: "industries" }),
+  ]);
+  const text = industryText(landing, industries, industry);
+  return renderOgCard({ title: text.h1, subtitle: text.name, stamp: landing("hero.paid") });
 }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { INDUSTRIES } from "@/lib/marketing/industries";
+import { staticSitemapEntries } from "@/lib/marketing/sitemap-entries";
 import { ROUTES } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
 import { sitemapUsernames } from "@/lib/sitemap-merchants";
@@ -20,16 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const url = (path: string) => new URL(path, base).toString();
 
-  const entries: MetadataRoute.Sitemap = [
-    { url: url(ROUTES.home), changeFrequency: "weekly", priority: 1 },
-    { url: url(ROUTES.terms), changeFrequency: "yearly", priority: 0.2 },
-    { url: url(ROUTES.privacy), changeFrequency: "yearly", priority: 0.2 },
-    ...INDUSTRIES.map((i) => ({
-      url: url(ROUTES.industry(i.slug)),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-  ];
+  const entries = staticSitemapEntries(base);
 
   try {
     for (const username of await sitemapUsernames(createPublicClient())) {

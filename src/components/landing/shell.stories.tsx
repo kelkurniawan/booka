@@ -27,12 +27,12 @@ const semua = contactLinks({
 });
 
 export const MastheadHP: Story = {
-  render: () => <Masthead />,
+  render: () => <Masthead idPath="/" />,
   globals: { viewport: { value: "hp", isRotated: false } },
 };
 
 export const MastheadDesktop: Story = {
-  render: () => <Masthead />,
+  render: () => <Masthead idPath="/" />,
   globals: { viewport: { value: "desktop", isRotated: false } },
 };
 

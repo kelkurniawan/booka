@@ -1,0 +1,659 @@
+{
+  "faqs": [
+    {
+      "question": "Apakah uang pelanggan ditahan Marky?",
+      "answer": "Tidak. Pembayaran pelanggan masuk langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak pernah memegang uangnya."
+    },
+    {
+      "question": "Bisa booking tanpa bayar dulu?",
+      "answer": "Bisa. Atur cara bayar sebuah layanan menjadi bayar di tempat, dan pelanggan langsung dapat jadwal tanpa membayar dulu."
+    },
+    {
+      "question": "Pelanggan perlu unduh aplikasi?",
+      "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat WhatsApp atau email."
+    },
+    {
+      "question": "Bisa pakai voucher dan banner promo?",
+      "answer": "Bisa. Pasang banner di halaman dan buat kode diskon dengan kuota serta masa berlaku."
+    },
+    {
+      "question": "Ada potongan per transaksi dari Marky?",
+      "answer": "Tidak. Biaya QRIS ditagih langsung oleh Midtrans atau Xendit sesuai tarif mereka. Marky tidak memotong apa pun dari pembayaran pelanggan."
+    },
+    {
+      "question": "Bagaimana kalau saya ingin berhenti?",
+      "answer": "Unduh salinan data Anda lalu hapus akun dari menu Pengaturan. Tautan booking langsung berhenti berfungsi."
+    }
+  ],
+  "policies": [
+    {
+      "title": "Uang pelanggan",
+      "body": "DP masuk ke akun Midtrans atau Xendit milik Anda. Marky tidak pernah menahan dana."
+    },
+    {
+      "title": "Data pribadi",
+      "body": "Data tidak dijual dan tidak dipakai untuk iklan pihak ketiga. Data disimpan di server Singapura."
+    },
+    {
+      "title": "Hak Anda",
+      "body": "Anda bisa mengunduh salinan data, memperbaikinya, atau menghapus akun kapan saja dari Pengaturan."
+    },
+    {
+      "title": "Yang dilarang",
+      "body": "Menerima DP untuk layanan yang tidak diberikan, atau menjual barang dan jasa yang melanggar hukum."
+    }
+  ],
+  "bizExamples": [
+    {
+      "label": "Salon",
+      "slug": "riasbysekar",
+      "name": "Rias by Sekar",
+      "bio": "Makeup wisuda dan pengantin, Bandung",
+      "cta": "Pilih jadwal",
+      "items": [
+        {
+          "name": "Makeup Wisuda",
+          "price": "350.000"
+        },
+        {
+          "name": "Makeup Pesta",
+          "price": "450.000"
+        },
+        {
+          "name": "Pengantin, akad",
+          "price": "1.500.000"
+        }
+      ]
+    },
+    {
+      "label": "Restoran",
+      "slug": "terasdago",
+      "name": "Teras Dago",
+      "bio": "Masakan Sunda, buka sampai 22.00",
+      "cta": "Reservasi meja",
+      "items": [
+        {
+          "name": "Reservasi meja",
+          "price": "gratis"
+        },
+        {
+          "name": "Paket ulang tahun",
+          "price": "1.500.000"
+        },
+        {
+          "name": "Rooftop privat",
+          "price": "ajukan"
+        }
+      ]
+    },
+    {
+      "label": "Fotografer",
+      "slug": "lensarumah",
+      "name": "Lensa Rumah",
+      "bio": "Foto keluarga dan produk, Jakarta",
+      "cta": "Pilih jadwal",
+      "items": [
+        {
+          "name": "Sesi keluarga",
+          "price": "750.000"
+        },
+        {
+          "name": "Foto produk",
+          "price": "600.000"
+        },
+        {
+          "name": "Prewedding",
+          "price": "ajukan"
+        }
+      ]
+    },
+    {
+      "label": "Kelas",
+      "slug": "studionapas",
+      "name": "Studio Napas",
+      "bio": "Yoga dan pilates, Yogyakarta",
+      "cta": "Pilih kelas",
+      "items": [
+        {
+          "name": "Yoga pagi",
+          "price": "85.000"
+        },
+        {
+          "name": "Pilates mat",
+          "price": "95.000"
+        },
+        {
+          "name": "Paket 8 kali",
+          "price": "600.000"
+        }
+      ]
+    }
+  ],
+  "messageExamples": [
+    {
+      "label": "Konfirmasi",
+      "when": "Senin 22.05",
+      "text": "Booking Anda terkonfirmasi.\nMakeup Wisuda, Sabtu 21 Nov pukul 10.00.\nDP Rp350.000 sudah diterima Rias by Sekar.",
+      "linkPath": "/pesanan/7f3a"
+    },
+    {
+      "label": "Pengingat H-1",
+      "when": "Jumat 10.00",
+      "text": "Besok pukul 10.00, Makeup Wisuda di Rias by Sekar.\nPerlu pindah jadwal? Buka tautan di bawah.",
+      "linkPath": "/pesanan/7f3a"
+    },
+    {
+      "label": "Pindah jadwal",
+      "when": "Jumat 10.12",
+      "text": "Jadwal Anda sudah dipindah ke Senin 23 Nov pukul 13.00.\nDP tetap berlaku.",
+      "linkPath": "/pesanan/7f3a"
+    }
+  ],
+  "qrisRows": [
+    {
+      "customer": "Ayu, Makeup Wisuda",
+      "amount": "350.000"
+    },
+    {
+      "customer": "Rina, Paket Ulang Tahun",
+      "amount": "450.000"
+    },
+    {
+      "customer": "Dimas, Sesi Keluarga",
+      "amount": "375.000"
+    }
+  ],
+  "agendaRows": [
+    {
+      "time": "09.00",
+      "who": "Hendra, 2 orang",
+      "status": "Hadir"
+    },
+    {
+      "time": "10.00",
+      "who": "Ayu, Makeup Wisuda",
+      "status": "Lunas"
+    },
+    {
+      "time": "13.30",
+      "who": "Keluarga Sutanto",
+      "status": "Di tempat"
+    },
+    {
+      "time": "15.00",
+      "who": "Rina, 20 orang",
+      "status": "DP masuk"
+    }
+  ],
+  "comparison": [
+    {
+      "label": "Transaksi per bulan",
+      "values": {
+        "STARTER": "10",
+        "PRO": "Tanpa batas",
+        "STUDIO": "Tanpa batas"
+      }
+    },
+    {
+      "label": "Jenis layanan",
+      "values": {
+        "STARTER": "1",
+        "PRO": "Tanpa batas",
+        "STUDIO": "Tanpa batas"
+      }
+    },
+    {
+      "label": "Halaman booking dan QRIS",
+      "values": {
+        "STARTER": "Ya",
+        "PRO": "Ya",
+        "STUDIO": "Ya"
+      }
+    },
+    {
+      "label": "Notifikasi email dan WhatsApp",
+      "values": {
+        "STARTER": "Ya",
+        "PRO": "Ya",
+        "STUDIO": "Ya"
+      }
+    },
+    {
+      "label": "Pengingat H-1 ke pelanggan",
+      "values": {
+        "STARTER": null,
+        "PRO": "Ya",
+        "STUDIO": "Ya"
+      }
+    },
+    {
+      "label": "Tema, warna, dan font",
+      "values": {
+        "STARTER": "3 tema",
+        "PRO": "Semua",
+        "STUDIO": "Semua"
+      }
+    },
+    {
+      "label": "Staf dengan jadwal sendiri",
+      "values": {
+        "STARTER": null,
+        "PRO": null,
+        "STUDIO": "Ya"
+      }
+    },
+    {
+      "label": "Domain sendiri",
+      "values": {
+        "STARTER": null,
+        "PRO": null,
+        "STUDIO": "Ya"
+      }
+    }
+  ],
+  "industries": [
+    {
+      "slug": "salon",
+      "name": "Salon dan MUA",
+      "metaTitle": "Marky untuk salon dan MUA: booking dan DP otomatis",
+      "metaDescription": "Halaman booking untuk salon dan MUA. Pelanggan pilih layanan dan jadwal, DP masuk langsung ke akun Midtrans atau Xendit Anda.",
+      "h1": "Booking salon dan MUA yang masuk sendiri.",
+      "intro": "Pelanggan memilih layanan dan jam dari satu tautan di bio, lalu membayar DP. Anda tidak perlu lagi menjawab \"masih kosong, Kak?\" berkali-kali.",
+      "example": {
+        "label": "Salon",
+        "slug": "riasbysekar",
+        "name": "Rias by Sekar",
+        "bio": "Makeup wisuda dan pengantin, Bandung",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Makeup Wisuda",
+            "price": "350.000"
+          },
+          {
+            "name": "Makeup Pesta",
+            "price": "450.000"
+          },
+          {
+            "name": "Pengantin, akad",
+            "price": "1.500.000"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "DP supaya jadwal tidak kosong",
+        "body": "Atur layanan seperti makeup pengantin dengan DP lewat QRIS, dan layanan harian dengan bayar penuh atau bayar di tempat. Cara bayar dipilih per layanan."
+      },
+      "points": [
+        {
+          "title": "Satu tautan di bio",
+          "body": "Layanan, harga, dan jam kosong tampil di satu halaman yang bisa ditaruh di Instagram atau WhatsApp."
+        },
+        {
+          "title": "Jam kerja dan hari libur",
+          "body": "Atur jam buka per hari. Pelanggan hanya melihat jam yang masih kosong."
+        },
+        {
+          "title": "Pengingat untuk pelanggan",
+          "body": "Pengingat H-1 dan opsional pagi hari H lewat WhatsApp, email, atau notifikasi HP. Gratis selama masa awal, nanti di paket Pro dan Studio."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Ke mana DP pelanggan masuk?",
+          "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+        },
+        {
+          "question": "Bisa pelanggan pindah jadwal sendiri?",
+          "answer": "Bisa, bila Anda mengizinkannya di Pengaturan. Pelanggan membuka tautan pesanan mereka. Bila tidak diizinkan, pelanggan bisa menghubungi Anda dari tautan yang sama."
+        }
+      ]
+    },
+    {
+      "slug": "barbershop",
+      "name": "Barbershop",
+      "metaTitle": "Marky untuk barbershop: jadwal potong tanpa antre obrolan",
+      "metaDescription": "Halaman booking untuk barbershop. Pelanggan memilih layanan dan jam, Anda melihat semuanya di satu kalender, termasuk per barber.",
+      "h1": "Jadwal barbershop terisi tanpa membalas satu per satu.",
+      "intro": "Pelanggan memilih layanan dan jam dari satu tautan. Anda tinggal membuka kalender dan melayani yang datang.",
+      "example": {
+        "label": "Barbershop",
+        "slug": "pangkasrapi",
+        "name": "Pangkas Rapi",
+        "bio": "Potong rambut dan cukur, Surabaya",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Potong rambut",
+            "price": "60.000"
+          },
+          {
+            "name": "Potong dan cukur",
+            "price": "90.000"
+          },
+          {
+            "name": "Hair coloring",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "Bayar di tempat tetap bisa",
+        "body": "Layanan cepat seperti potong rambut bisa memakai bayar di tempat, sedangkan layanan panjang bisa meminta DP. Cara bayar dipilih per layanan."
+      },
+      "points": [
+        {
+          "title": "Kalender per staf",
+          "body": "Setiap barber punya kalender sendiri dan pelanggan bisa memilih barbernya. Gratis selama masa awal, nanti di paket Studio."
+        },
+        {
+          "title": "Booking manual",
+          "body": "Pelanggan yang datang langsung atau memesan lewat DM bisa Anda catat sendiri di kalender yang sama."
+        },
+        {
+          "title": "Pelanggan bisa membatalkan",
+          "body": "Pelanggan membatalkan atau menghubungi Anda dari tautan pesanan, sesuai kebijakan yang Anda atur."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Bisa tiap barber punya jadwal sendiri?",
+          "answer": "Bisa, lewat fitur multi-staf. Setiap staf punya kalender sendiri. Gratis selama masa awal, nanti di paket Studio."
+        },
+        {
+          "question": "Ke mana DP pelanggan masuk?",
+          "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+        }
+      ]
+    },
+    {
+      "slug": "restoran",
+      "name": "Restoran dan kafe",
+      "metaTitle": "Marky untuk restoran dan kafe: reservasi meja online",
+      "metaDescription": "Halaman reservasi meja untuk restoran dan kafe. Pelanggan memilih jumlah tamu dan meja, bayar di tempat, tanpa balas obrolan.",
+      "h1": "Reservasi meja yang masuk sendiri.",
+      "intro": "Pelanggan memilih tanggal, jam, dan jumlah tamu dari satu tautan. Reservasi langsung muncul di dashboard, tanpa pesan \"meja untuk 4 orang masih ada?\".",
+      "example": {
+        "label": "Restoran",
+        "slug": "terasdago",
+        "name": "Teras Dago",
+        "bio": "Masakan Sunda, buka sampai 22.00",
+        "cta": "Reservasi meja",
+        "items": [
+          {
+            "name": "Reservasi meja",
+            "price": "gratis"
+          },
+          {
+            "name": "Paket ulang tahun",
+            "price": "1.500.000"
+          },
+          {
+            "name": "Rooftop privat",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "Reservasi dibayar di tempat",
+        "body": "Reservasi meja bisa memakai bayar di tempat, jadi pelanggan tidak perlu membayar apa pun saat memesan. Paket atau acara khusus tetap bisa meminta DP."
+      },
+      "points": [
+        {
+          "title": "Jumlah tamu dan kapasitas",
+          "body": "Atur total kursi. Reservasi tidak akan melebihi kapasitas yang Anda tetapkan."
+        },
+        {
+          "title": "Denah dan pilihan meja",
+          "body": "Susun denah meja Anda. Pelanggan bisa memilih meja, atau menekan Pilihkan untuk saya."
+        },
+        {
+          "title": "Satu agenda",
+          "body": "Semua reservasi tampil di dashboard Anda per hari, lengkap dengan jumlah tamu."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Apakah pelanggan bisa memilih meja?",
+          "answer": "Bisa, bila Anda menyusun denah meja. Pelanggan memilih meja di denah, atau menekan Pilihkan untuk saya agar meja dipilihkan."
+        },
+        {
+          "question": "Apakah pelanggan wajib membayar saat reservasi?",
+          "answer": "Tidak harus. Reservasi meja bisa diatur bayar di tempat. Anda juga bisa meminta DP untuk layanan tertentu."
+        }
+      ]
+    },
+    {
+      "slug": "fotografer",
+      "name": "Fotografer",
+      "metaTitle": "Marky untuk fotografer: booking sesi dan DP otomatis",
+      "metaDescription": "Halaman booking untuk fotografer. Pelanggan memilih paket dan jadwal sesi, DP masuk langsung ke akun Midtrans atau Xendit Anda.",
+      "h1": "Booking sesi foto dengan DP yang masuk sendiri.",
+      "intro": "Pelanggan memilih paket dan tanggal sesi dari satu tautan. Begitu DP masuk, tanggal sesi terkunci untuk pelanggan itu.",
+      "example": {
+        "label": "Fotografer",
+        "slug": "lensarumah",
+        "name": "Lensa Rumah",
+        "bio": "Foto keluarga dan produk, Jakarta",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Sesi keluarga",
+            "price": "750.000"
+          },
+          {
+            "name": "Foto produk",
+            "price": "600.000"
+          },
+          {
+            "name": "Prewedding",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "DP untuk mengunci sesi, ajukan untuk yang khusus",
+        "body": "Paket standar bisa memakai DP atau bayar penuh. Untuk paket yang perlu dibahas dulu, seperti prewedding, pelanggan mengajukan dan Anda yang menyetujui."
+      },
+      "points": [
+        {
+          "title": "Galeri di tiap layanan",
+          "body": "Pasang gambar contoh hasil kerja di setiap layanan agar calon pelanggan melihat gayanya. Video juga bisa dipasang. Gratis selama masa awal, nanti di paket Pro dan Studio."
+        },
+        {
+          "title": "Tampilan sesuai merek Anda",
+          "body": "Pilih tema, foto profil, dan latar halaman booking dari dashboard. Warna dan font bisa disetel juga. Gratis selama masa awal, nanti di paket Pro dan Studio."
+        },
+        {
+          "title": "Pengingat sesi",
+          "body": "Pelanggan menerima pengingat H-1 dan opsional pagi hari H. Gratis selama masa awal, nanti di paket Pro dan Studio."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Ke mana DP pelanggan masuk?",
+          "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+        },
+        {
+          "question": "Bisa pelanggan pindah jadwal sendiri?",
+          "answer": "Bisa, bila Anda mengizinkannya di Pengaturan. Pelanggan membuka tautan pesanan mereka. Bila tidak diizinkan, pelanggan bisa menghubungi Anda dari tautan yang sama."
+        }
+      ]
+    },
+    {
+      "slug": "klinik",
+      "name": "Klinik dan praktik",
+      "metaTitle": "Marky untuk klinik dan praktik: jadwal janji temu",
+      "metaDescription": "Halaman jadwal untuk klinik kecil dan praktik mandiri. Pelanggan memilih layanan dan jam, Anda melihat janji temu di satu kalender.",
+      "h1": "Jadwal janji temu yang terisi tanpa telepon.",
+      "intro": "Pasien memilih layanan dan jam dari satu tautan. Marky membantu mengatur jadwal dan pembayaran, bukan menyimpan data medis.",
+      "example": {
+        "label": "Klinik",
+        "slug": "klinikbundasehat",
+        "name": "Klinik Bunda Sehat",
+        "bio": "Praktik dokter umum dan gigi, Medan",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Konsultasi dokter umum",
+            "price": "120.000"
+          },
+          {
+            "name": "Pembersihan karang gigi",
+            "price": "250.000"
+          },
+          {
+            "name": "Pemeriksaan lanjutan",
+            "price": "ajukan"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "Bayar di tempat atau DP",
+        "body": "Konsultasi biasa bisa memakai bayar di tempat. Layanan yang memakan waktu panjang bisa meminta DP agar slot tidak terbuang."
+      },
+      "points": [
+        {
+          "title": "Jam praktik",
+          "body": "Atur jam buka per hari. Pasien hanya melihat jam yang masih kosong."
+        },
+        {
+          "title": "Kalender per staf",
+          "body": "Tiap dokter atau terapis punya kalender sendiri. Gratis selama masa awal, nanti di paket Studio."
+        },
+        {
+          "title": "Pengingat janji temu",
+          "body": "Pengingat H-1 dan opsional pagi hari H lewat WhatsApp, email, atau notifikasi HP. Gratis selama masa awal, nanti di paket Pro dan Studio."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Apakah Marky menyimpan rekam medis?",
+          "answer": "Tidak. Marky dipakai untuk jadwal dan pembayaran janji temu. Marky bukan tempat menyimpan rekam medis."
+        },
+        {
+          "question": "Ke mana DP pelanggan masuk?",
+          "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+        }
+      ]
+    },
+    {
+      "slug": "kelas",
+      "name": "Kelas dan studio",
+      "metaTitle": "Marky untuk kelas dan studio: booking kelas dan paket",
+      "metaDescription": "Halaman booking untuk studio yoga, pilates, dan kelas privat. Pelanggan memilih kelas dan jam, bayar lewat QRIS ke akun Anda sendiri.",
+      "h1": "Booking kelas yang terisi tanpa daftar manual.",
+      "intro": "Peserta memilih kelas dan jam dari satu tautan, lalu membayar. Anda tidak perlu lagi mencatat pendaftar dari obrolan.",
+      "example": {
+        "label": "Kelas",
+        "slug": "studionapas",
+        "name": "Studio Napas",
+        "bio": "Yoga dan pilates, Yogyakarta",
+        "cta": "Pilih kelas",
+        "items": [
+          {
+            "name": "Yoga pagi",
+            "price": "85.000"
+          },
+          {
+            "name": "Pilates mat",
+            "price": "95.000"
+          },
+          {
+            "name": "Paket 8 kali",
+            "price": "600.000"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "Bayar penuh untuk kelas, DP untuk paket",
+        "body": "Kelas satuan bisa memakai bayar penuh lewat QRIS. Paket yang lebih mahal bisa memakai DP. Cara bayar dipilih per layanan."
+      },
+      "points": [
+        {
+          "title": "Kelas dan paket jadi layanan",
+          "body": "Kelas satuan dan paket, misalnya paket 8 kali, bisa ditulis sebagai layanan terpisah dengan harga masing-masing."
+        },
+        {
+          "title": "Kode diskon dan banner",
+          "body": "Buat kode diskon dengan kuota dan masa berlaku, serta pasang banner promo di halaman. Gratis selama masa awal, nanti di paket Pro dan Studio."
+        },
+        {
+          "title": "Pindah jadwal oleh peserta",
+          "body": "Bila Anda mengizinkan, peserta memindahkan jadwal sendiri dari tautan pesanan mereka."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Ke mana DP pelanggan masuk?",
+          "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+        },
+        {
+          "question": "Bisa pelanggan pindah jadwal sendiri?",
+          "answer": "Bisa, bila Anda mengizinkannya di Pengaturan. Pelanggan membuka tautan pesanan mereka. Bila tidak diizinkan, pelanggan bisa menghubungi Anda dari tautan yang sama."
+        }
+      ]
+    },
+    {
+      "slug": "lapangan",
+      "name": "Lapangan olahraga",
+      "metaTitle": "Marky untuk lapangan: sewa per jam tanpa bentrok",
+      "metaDescription": "Halaman sewa lapangan untuk padel, futsal, mini soccer, badminton, dan tenis. Pelanggan pilih jam dan lapangan, jadwal tidak pernah terpesan ganda.",
+      "h1": "Sewa lapangan per jam yang terisi sendiri.",
+      "intro": "Pelanggan memilih tanggal, lama main, jam, dan lapangan dari satu tautan. Jadwal semua lapangan tampil sekaligus di dashboard, dan jam yang sudah dipesan langsung tertutup.",
+      "example": {
+        "label": "Lapangan",
+        "slug": "arenasenja",
+        "name": "Arena Senja",
+        "bio": "Padel dan futsal, indoor dan outdoor",
+        "cta": "Pilih jadwal",
+        "items": [
+          {
+            "name": "Padel, jam biasa",
+            "price": "150.000/jam"
+          },
+          {
+            "name": "Padel, jam ramai",
+            "price": "250.000/jam"
+          },
+          {
+            "name": "Futsal, jam biasa",
+            "price": "120.000/jam"
+          }
+        ]
+      },
+      "paymentFit": {
+        "title": "DP untuk mengunci jam, atau bayar di tempat",
+        "body": "Sewa lapangan bisa memakai DP lewat QRIS supaya jam tidak diambil orang lain, atau bayar di tempat untuk sewa harian. Cara bayar dipilih per layanan."
+      },
+      "points": [
+        {
+          "title": "Jadwal semua lapangan",
+          "body": "Lihat jam kosong dan terisi untuk semua lapangan dalam satu tampilan per hari, dengan setiap lapangan sebagai kolom."
+        },
+        {
+          "title": "Harga jam ramai",
+          "body": "Atur harga per jam dan aturan jam ramai per hari, misalnya sore dan malam di akhir pekan. Pelanggan melihat harga yang benar untuk jam yang mereka pilih."
+        },
+        {
+          "title": "Tanpa pesanan ganda",
+          "body": "Satu lapangan hanya bisa dipesan sekali untuk jam yang beririsan, termasuk saat dua pelanggan memesan di waktu yang sama."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Apakah pelanggan bisa memilih lapangan tertentu?",
+          "answer": "Bisa. Pelanggan memilih lapangan tertentu atau Mana saja, dan sistem memberi lapangan yang masih kosong di jam itu."
+        },
+        {
+          "question": "Bagaimana dengan lama main yang lebih dari satu jam?",
+          "answer": "Anda mengatur lama main minimum dan maksimum, dengan kelipatan 30 menit atau 1 jam. Harga dihitung sesuai lama main yang dipilih pelanggan."
+        },
+        {
+          "question": "Ke mana DP pelanggan masuk?",
+          "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+        }
+      ]
+    }
+  ]
+}

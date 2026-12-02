@@ -58,6 +58,25 @@ export function isEnglishPath(pathname: string): boolean {
 }
 
 /**
+ * Pengalihan landing Indonesia ke versi English: hanya `/` dan `/untuk/<slug>`, hanya bila bahasa
+ * pengunjung en (bot selalu id, cookie id menang), dan tidak pernah di domain sendiri merchant
+ * (di sana `/` adalah halaman booking, dan `/en` tidak ada).
+ */
+export function landingRedirect(input: {
+  pathname: string;
+  cookie?: string | null;
+  country?: string | null;
+  acceptLanguage?: string | null;
+  userAgent?: string | null;
+  isCustomDomain: boolean;
+}): string | null {
+  if (input.isCustomDomain) return null;
+  if (input.pathname !== "/" && !/^\/untuk\/[^/]+$/.test(input.pathname)) return null;
+  if (detectVisitorLocale(input) !== "en") return null;
+  return input.pathname === "/" ? "/en" : `/en${input.pathname}`;
+}
+
+/**
  * Wilayah merchant: bahasa akun, bila kosong bahasa pengunjung. Wilayah pengunjung: awalan `/en`
  * selalu en, path lain bahasa pengunjung dari proxy.
  */

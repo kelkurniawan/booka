@@ -1,14 +1,27 @@
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 import { MarkyLogo } from "@/components/brand/marky-mark";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { englishPath, landingHome } from "@/lib/marketing/landing-text";
 import { ROUTES } from "@/lib/routes";
 
 import { MastheadMenu } from "./masthead-menu";
 
-/** Masthead: tautan kiri, wordmark tengah, Masuk dan CTA kanan. */
-export function Masthead() {
+/**
+ * Masthead: pengganti bahasa di atas, lalu tautan kiri, wordmark tengah, Masuk dan CTA kanan.
+ * `idPath` adalah alamat Indonesia halaman ini (`/` atau `/untuk/<slug>`). Masuk memakai <a> biasa:
+ * halaman tanpa awalan bisa berbahasa lain dari `/en`, dan katalog klien hanya berganti saat muat penuh.
+ */
+export function Masthead({ idPath }: { idPath: string }) {
+  const t = useTranslations("landing.nav");
+  const locale = useLocale();
+  const home = landingHome(locale);
   return (
     <header className="wrap" style={{ paddingTop: "var(--space-lg)", position: "relative" }}>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "var(--space-sm)" }}>
+        <LanguageSwitcher current={locale === "en" ? "en" : "id"} idHref={idPath} enHref={englishPath(idPath)} />
+      </div>
       <div
         className="masthead"
         style={{
@@ -20,15 +33,15 @@ export function Masthead() {
       >
         <div style={{ display: "flex", alignItems: "center" }}>
           <MastheadMenu />
-          <nav aria-label="Utama" className="masthead-links" style={{ fontSize: "var(--text-small)" }}>
-            <Link href="/#alur" style={{ textDecoration: "none" }}>Cara kerja</Link>
-            <Link href="/#harga" style={{ textDecoration: "none" }}>Harga</Link>
-            <Link href="/#tanya" style={{ textDecoration: "none" }}>Tanya jawab</Link>
+          <nav aria-label={t("main")} className="masthead-links" style={{ fontSize: "var(--text-small)" }}>
+            <Link href={`${home}#alur`} style={{ textDecoration: "none" }}>{t("howItWorks")}</Link>
+            <Link href={`${home}#harga`} style={{ textDecoration: "none" }}>{t("pricing")}</Link>
+            <Link href={`${home}#tanya`} style={{ textDecoration: "none" }}>{t("faq")}</Link>
           </nav>
         </div>
         <Link
-          href="/"
-          aria-label="Marky, beranda"
+          href={home}
+          aria-label={t("home")}
           style={{
             justifySelf: "center",
             textDecoration: "none",
@@ -41,16 +54,16 @@ export function Masthead() {
           <MarkyLogo />
         </Link>
         <div style={{ justifySelf: "end", display: "flex", alignItems: "center", gap: "var(--space-md)" }}>
-          <Link href={ROUTES.login} className="masthead-login" style={{ fontSize: "var(--text-small)", textDecoration: "none" }}>
-            Masuk
-          </Link>
+          <a href={ROUTES.login} className="masthead-login" style={{ fontSize: "var(--text-small)", textDecoration: "none" }}>
+            {t("login")}
+          </a>
           <a
             href="#klaim"
             className="btn btn--ink"
             style={{ minHeight: 44, padding: "0 var(--space-md)", fontSize: "var(--text-small)" }}
           >
-            <span className="cta-long">Mulai gratis</span>
-            <span className="cta-short">Mulai</span>
+            <span className="cta-long">{t("startLong")}</span>
+            <span className="cta-short">{t("startShort")}</span>
           </a>
         </div>
       </div>
