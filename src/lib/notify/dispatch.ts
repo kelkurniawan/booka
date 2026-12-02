@@ -14,6 +14,7 @@ import type {
   NotificationKind,
 } from "@/types/database";
 
+import { reportSendFailure } from "./failure-alert";
 import { sendEmail, type EmailConfig } from "./email";
 import { REQUEST_REJECT_REASON } from "@/lib/booking/payment-mode";
 
@@ -164,6 +165,13 @@ async function deliver(
     result = await send();
   } catch (error) {
     result = { ok: false, reason: error instanceof Error ? error.message : "gagal mengirim" };
+  }
+  if ("ok" in result && !result.ok) {
+    try {
+      await reportSendFailure({ channel, kind, reason: result.reason });
+    } catch (error) {
+      console.error("[notify] gagal melaporkan kegagalan ke Sentry", error);
+    }
   }
   await settle(admin, logId, result);
 }
