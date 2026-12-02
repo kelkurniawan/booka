@@ -18,6 +18,19 @@
     "empty": "该日期还没有预约",
     "summary": "{total} 个预约：{paid} 个已付款，{deposit} 个定金，{unpaid} 个未付款，{requests} 个请求"
   },
+  "grid": {
+    "other": "其他",
+    "range": "{start} 至 {end}",
+    "aria": "{customer}，{column}，{time}，{code}，{pay}",
+    "pay": {
+      "request": "请求",
+      "waitingQris": "未付款，等待 QRIS",
+      "free": "免费",
+      "paid": "已付款",
+      "deposit": "定金 {paid}，余款 {rest}",
+      "onSite": "未付款，到店支付"
+    }
+  },
   "prevDay": "前一天",
   "nextDay": "后一天",
   "today": "今天",

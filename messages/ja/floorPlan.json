@@ -1,10 +1,10 @@
 {
-  "title": "フロアマップ",
+  "title": "テーブル配置図",
   "description": "エリアとテーブルを設定して、予約が席数を超えないようにします。",
   "actions": {
     "saveFailed": "設定を保存できませんでした。もう一度お試しください。",
     "invalidTable": "テーブルのデータが正しくありません。",
-    "layoutFailed": "フロアマップを保存できませんでした。もう一度お試しください。"
+    "layoutFailed": "テーブル配置図を保存できませんでした。もう一度お試しください。"
   },
   "capacity": {
     "title": "収容人数",
@@ -17,10 +17,10 @@
       },
       "AREA": {
         "label": "1時間あたりの総席数",
-        "description": "フロアマップなしで、席数に応じて予約を制限します。"
+        "description": "テーブル配置図なしで、席数に応じて予約を制限します。"
       },
       "TABLE": {
-        "label": "テーブルのフロアマップを使う",
+        "label": "テーブルのテーブル配置図を使う",
         "description": "Markyがテーブルごとに計算します。お客様はテーブルを選ぶことも、おまかせにすることもできます。"
       }
     },
@@ -35,7 +35,7 @@
     "saved": "変更を保存しました"
   },
   "editor": {
-    "region": "フロアマップエディター",
+    "region": "テーブル配置図エディター",
     "areaTablist": "エリア",
     "areaTab": "{name}、テーブル {count} 台",
     "addArea": "エリアを追加",
@@ -43,7 +43,7 @@
     "deleteArea": "エリアを削除",
     "addRound": "丸テーブルを追加",
     "addRect": "四角テーブルを追加",
-    "viewPlan": "フロアマップを表示",
+    "viewPlan": "テーブル配置図を表示",
     "viewList": "リストを表示",
     "emptyArea": "このエリアにはまだテーブルがありません。",
     "colName": "名前",
@@ -59,7 +59,7 @@
     "dragHint": "テーブルをドラッグするか、選択して矢印キーで移動します。",
     "tableTitle": "テーブル {name}",
     "nameLabel": "名前または番号",
-    "guests": "ゲスト数",
+    "guests": "お客様の人数",
     "minimum": "最少",
     "maximum": "最大",
     "stepDecrease": "{label}を減らす",
@@ -81,12 +81,12 @@
     "pickTable": "テーブルを選択すると詳細を編集できます。",
     "summary": "{area}エリアにテーブル {tables} 台、{seats} 席",
     "noAreas": "エリアがまだありません。最初のエリア（例：屋内、テラス）を追加してください。",
-    "save": "フロアマップを保存",
+    "save": "テーブル配置図を保存",
     "unsaved": "保存されていない変更があります。",
     "dialogAdd": "エリアを追加",
     "dialogRename": "エリア名を変更",
     "dialogDelete": "エリアを削除",
-    "deleteDescription": "フロアマップを保存すると、エリア {name} とそのすべてのテーブルが削除されます。",
+    "deleteDescription": "テーブル配置図を保存すると、エリア {name} とそのすべてのテーブルが削除されます。",
     "nameHint": "エリア名は30文字までです。",
     "areaNameLabel": "エリア名"
   }

@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-view";
 import { requireMerchant } from "@/lib/auth/session";
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
-import { formatLongDate } from "@/lib/format";
+import { formatLongDate, formatRupiah } from "@/lib/format";
 import { LOCALE_TAG } from "@/i18n/locales";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
@@ -19,6 +19,8 @@ import { BookingDetailShell } from "../bookings/booking-detail-shell";
 import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts } from "../bookings/loaders";
 import {
   buildScheduleGrid,
+  countsText,
+  type ScheduleGridLabels,
   fitHours,
   gridHours,
   holdsSlot,
@@ -219,6 +221,22 @@ export default async function CourtsPage({
     .map((c) => ({ id: c.id, name: c.name, note: te(c.environment) }));
   const rowMinutes = day.services.some((s) => s.court_unit_minutes === 30) ? 30 : 60;
   const { startHour, endHour } = fitHours(gridHours(day.windows), bookings, nowMs);
+  const labels: ScheduleGridLabels = {
+    other: t("grid.other"),
+    range: (start, end) => t("grid.range", { start, end }),
+    pay: (b, pay) => {
+      if (pay.group === "PERMINTAAN") return t("grid.pay.request");
+      if (pay.group === "DP") return t("grid.pay.deposit", { paid: formatRupiah(b.amountDueNow), rest: formatRupiah(b.amountDueOnSite) });
+      if (pay.group === "LUNAS") return b.amountDueNow === 0 && b.amountDueOnSite === 0 ? t("grid.pay.free") : t("grid.pay.paid");
+      return b.status === "PENDING" ? t("grid.pay.waitingQris") : t("grid.pay.onSite");
+    },
+    aria: (p) => t("grid.aria", p),
+    counts: {
+      empty: t("counts.empty"),
+      summary: (c) =>
+        t("counts.summary", { total: c.total, paid: c.lunas, deposit: c.dp, unpaid: c.belum, requests: c.permintaan }),
+    },
+  };
   const grid = buildScheduleGrid({
     columns: courts,
     bookings,
@@ -228,7 +246,7 @@ export default async function CourtsPage({
     endHour,
     rowMinutes,
     peak: peakMatcher(day.rules.map((r) => ({ start: r.start_time.slice(0, 5), end: r.end_time.slice(0, 5) }))),
-  });
+  }, labels);
 
   const selected = await loadSelectedBooking(raw.b, user.id);
   const [notifications, origin, serviceCourts] = selected
@@ -243,15 +261,7 @@ export default async function CourtsPage({
   return (
     <>
       {header}
-      <p className="text-muted-foreground -mt-4 text-sm">{grid.counts.total === 0
-          ? t("counts.empty")
-          : t("counts.summary", {
-              total: grid.counts.total,
-              paid: grid.counts.lunas,
-              deposit: grid.counts.dp,
-              unpaid: grid.counts.belum,
-              requests: grid.counts.permintaan,
-            })}</p>
+      <p className="text-muted-foreground -mt-4 text-sm">{countsText(grid.counts, labels.counts)}</p>
       <div data-tour="court-date-nav" className="flex flex-wrap items-center gap-1.5">
         <Link href={dateHref(shiftDateISO(dateISO, -1))} aria-label={t("prevDay")} className={navBtn}>
           <ChevronLeft className="size-4" />

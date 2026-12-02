@@ -61,11 +61,6 @@ export function defaultCourtSpot(index: number): { x: number; y: number } {
   return { x: 24 + (index % 6) * (COURT_W + 24), y: 24 + Math.floor(index / 6) * (COURT_H + 24) };
 }
 
-/** Teks aria tombol Putar, papan L6. */
-export function rotateAria(name: string): string {
-  return `Putar ${name} 90 derajat`;
-}
-
 /** Denah perlu disimpan bila ada lapangan yang belum punya posisi tersimpan (posisi awalnya hanya di editor). */
 export function needsLayoutSave(courts: { pos_x: number | null; pos_y: number | null }[]): boolean {
   return courts.some((c) => c.pos_x === null || c.pos_y === null);

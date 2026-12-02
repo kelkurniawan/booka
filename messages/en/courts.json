@@ -18,6 +18,19 @@
     "empty": "No bookings on this date yet",
     "summary": "{total, plural, one {# booking} other {# bookings}}: {paid} paid, {deposit} deposit, {unpaid} unpaid, {requests} requests"
   },
+  "grid": {
+    "other": "Other",
+    "range": "{start} to {end}",
+    "aria": "{customer}, {column}, {time}, {code}, {pay}",
+    "pay": {
+      "request": "Request",
+      "waitingQris": "Unpaid, waiting for QRIS",
+      "free": "No charge",
+      "paid": "Paid",
+      "deposit": "Deposit {paid}, {rest} remaining",
+      "onSite": "Unpaid, pay on site"
+    }
+  },
   "prevDay": "Previous day",
   "nextDay": "Next day",
   "today": "Today",

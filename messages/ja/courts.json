@@ -18,6 +18,19 @@
     "empty": "この日の予約はまだありません",
     "summary": "予約 {total} 件：支払い済み {paid} 件、前金 {deposit} 件、未払い {unpaid} 件、リクエスト {requests} 件"
   },
+  "grid": {
+    "other": "その他",
+    "range": "{start}～{end}",
+    "aria": "{customer}、{column}、{time}、{code}、{pay}",
+    "pay": {
+      "request": "リクエスト",
+      "waitingQris": "未払い（QRIS待ち）",
+      "free": "無料",
+      "paid": "支払い済み",
+      "deposit": "前金 {paid}、残り {rest}",
+      "onSite": "未払い（現地払い）"
+    }
+  },
   "prevDay": "前の日",
   "nextDay": "次の日",
   "today": "今日",

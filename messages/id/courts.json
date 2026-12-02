@@ -18,6 +18,19 @@
     "empty": "Belum ada booking di tanggal ini",
     "summary": "{total} booking: {paid} lunas, {deposit} DP, {unpaid} belum bayar, {requests} permintaan"
   },
+  "grid": {
+    "other": "Lainnya",
+    "range": "{start} sampai {end}",
+    "aria": "{customer}, {column}, {time}, {code}, {pay}",
+    "pay": {
+      "request": "Permintaan",
+      "waitingQris": "Belum bayar, menunggu QRIS",
+      "free": "Tanpa biaya",
+      "paid": "Lunas",
+      "deposit": "DP {paid}, sisa {rest}",
+      "onSite": "Belum bayar, di tempat"
+    }
+  },
   "prevDay": "Hari sebelumnya",
   "nextDay": "Hari berikutnya",
   "today": "Hari ini",
