@@ -8,6 +8,11 @@ terakhir per lapisan server action berisi pemetaan lokalnya. Kode yang tidak
 dikenal selalu jatuh ke pesan umum lapisannya dan dicatat di log. Catatan
 ketidakkonsistenan antarlapisan ada di bagian akhir.
 
+Pesan yang sampai ke merchant diterjemahkan lewat katalog `errors.*` dan
+`validation.*` (`messages/<locale>/`), dicari dari kode atau teks Indonesia oleh
+`src/lib/i18n-errors.ts` (DECISIONS #50). Tabel di bawah tetap memuat teks Indonesia
+sebagai sumber; respons API publik dan pesan untuk pengunjung tidak berubah.
+
 | Kode | Lapisan | HTTP | Pesan pengguna | Kapan |
 | --- | --- | --- | --- | --- |
 | P0002 | SQL trigger `bookings_enforce_quota`; API `POST /api/bookings`; booking manual | 409 | API: "Merchant sedang tidak menerima pesanan baru." Booking manual: "Kuota transaksi bulan ini sudah habis. Upgrade paket di menu Langganan untuk menambah booking." | Kuota transaksi bulanan Starter habis |

@@ -164,12 +164,12 @@
     "total": "合计"
   },
   "reservation": {
-    "legend": "宾客人数（选填）",
+    "legend": "客人人数（选填）",
     "min": "最少",
     "max": "最多",
-    "reserveTable": "餐桌预订",
+    "reserveTable": "餐桌预约",
     "seatDuration": "用餐时长（分钟）",
-    "seatHint": "一次预订占用餐桌或座位的时间。"
+    "seatHint": "一次预约占用餐桌或座位的时间。"
   },
   "media": {
     "heading": "照片和视频",

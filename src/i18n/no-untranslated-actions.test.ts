@@ -18,12 +18,11 @@ const TEXT_PROPS = new Set(["message", "error", "warning", "description", "title
 
 /**
  * Tidak dipindai dengan alasan: `console.*` dan `throw new Error(...)` (log dan galat yang ditangkap
- * error boundary, tidak pernah teks UI), judul bagian CSV analitik (isi berkas unduhan, bukan UI),
+ * error boundary, tidak pernah teks UI), judul bagian CSV analitik (isi berkas unduhan, ditandai `i18n-ignore` per baris),
  * dan nilai `cancel_reason` yang ditulis ke database (booking-state.ts, dibaca cron sebagai kunci).
  * Pemindai hanya melihat literal di properti bernama teks, argumen toast.*, dan konstanta bernama
  * pesan; teks yang lewat fungsi lain dijaga tes tiap fiturnya.
  */
-const EXCLUDED_FILES = ["src/app/dashboard/analitik/csv/route.ts"];
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -104,7 +103,6 @@ test("pemindai menandai kalimat Indonesia tanpa kunci katalog", () => {
 
 test("aksi server dan toast di wilayah merchant tidak mengembalikan teks Indonesia tanpa kunci", () => {
   const findings = ROOTS.flatMap(files)
-    .filter((f) => !EXCLUDED_FILES.includes(f))
     .flatMap((f) => findUntranslated(f, readFileSync(f, "utf8")));
   assert.deepEqual(findings, [], `Teks belum ada di katalog:\n${findings.join("\n")}`);
 });

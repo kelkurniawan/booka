@@ -1,6 +1,6 @@
 {
   "title": "桌边点单",
-  "description": "客人扫描桌上的二维码下单，并跟踪订单进度。",
+  "description": "客户扫描桌上的二维码下单，并跟踪订单进度。",
   "starterTitle": "Pro 或 Studio 套餐",
   "starterBody": "您可以先设置菜单和桌位，但暂时无法开启点单功能。",
   "tabsLabel": "桌边点单分区",
@@ -44,7 +44,7 @@
       "LAINNYA": "其他"
     },
     "taxInclusive": "含{label}",
-    "refundNeeded": "需要退款，请手动将款项退还给客人。",
+    "refundNeeded": "需要退款，请手动将款项退还给客户。",
     "markPaid": "标记为已付款",
     "confirmMarkPaid": "将 {code} 标记为已付款（{amount}）？",
     "markedPaid": "订单已付款",
@@ -128,7 +128,7 @@
     "taxHint": "请填写适用于您店铺的税率。税率不由 Marky 决定。",
     "taxInclusive": "菜单价格已含税",
     "taxExclusive": "在菜单价格之外另加",
-    "taxExample": "示例：菜品 {price}，税费 {tax}，客人支付 {total}。",
+    "taxExample": "示例：菜品 {price}，税费 {tax}，客户支付 {total}。",
     "save": "保存",
     "invoiceTitle": "发票",
     "invoiceDescription": "适用于之后开具的发票，已开具的发票不会改变。",

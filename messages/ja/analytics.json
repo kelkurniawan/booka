@@ -2,7 +2,7 @@
   "page": {
     "title": "分析",
     "lockedDescription": "売上、支払い率、人気のサービス。",
-    "description": "入金済みの金額、未入金の金額、そしてお客様が離脱する場所。",
+    "description": "支払い済みの金額、未払いの金額、そしてお客様が離脱する場所。",
     "studioTitle": "Studio プランの機能",
     "studioBody": "週ごとの売上、人気のサービス、最も忙しい曜日、リピーターを、スタッフ別に確認できます。",
     "viewStudio": "Studio プランを見る",
@@ -159,7 +159,7 @@
     "qrisCashier": "レジの QRIS",
     "transfer": "振込",
     "other": "カードなど",
-    "sub": "入金済みの {amount} のうち",
+    "sub": "支払い済みの {amount} のうち",
     "empty": "{period}の支払いはまだありません。",
     "donutVia": "経由",
     "donutOnline": "オンライン QRIS",

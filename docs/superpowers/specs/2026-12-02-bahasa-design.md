@@ -1,6 +1,6 @@
 # Bahasa: pengaturan bahasa merchant dan bahasa situs menurut lokasi
 
-Tanggal: 2026-12-02. Status: menunggu persetujuan pemilik.
+Tanggal: 2026-12-02. Status: rilis 1 (wilayah merchant, empat bahasa) selesai, DECISIONS #50. Halaman pengunjung dan pesan pelanggan menunggu rilis 2.
 Riset dasar: `docs/superpowers/research/2026-12-01-i18n.md` (inventaris teks, next-intl, risiko).
 
 ## Maksud

@@ -133,7 +133,7 @@
     "goals": {
       "NO_SHOW": "お客様のキャンセルや無断欠席",
       "DP_SULIT": "前金を事前にお願いしづらい",
-      "JADWAL_BENTROK": "スケジュールの重複やダブルブッキング",
+      "JADWAL_BENTROK": "スケジュールの重複や二重予約",
       "CHAT_BERULANG": "同じ質問への返信に疲れている",
       "HALAMAN_RAPI": "共有できる整ったページがまだない",
       "LAPORAN_PEMASUKAN": "収入が把握しづらい"

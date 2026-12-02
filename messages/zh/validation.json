@@ -73,7 +73,7 @@
   "seatDurationMax": "用餐时长最多为{max, number}",
   "partyPair": "请同时填写最少和最多人数，或两者都留空",
   "partyMaxBelowMin": "最多人数不能小于最少人数",
-  "partyRangeForSeating": "桌位预订服务需要填写人数范围",
+  "partyRangeForSeating": "桌位预约服务需要填写人数范围",
   "rentalStartInvalid": "开始时间间隔必须为 30 分钟或 1 小时",
   "minPlayRequired": "请填写最短时长",
   "maxPlayRequired": "请填写最长时长",

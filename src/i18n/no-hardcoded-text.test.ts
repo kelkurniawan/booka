@@ -100,3 +100,21 @@ test("direktori yang sudah diekstrak tidak punya teks UI tertulis langsung", () 
   );
   assert.deepEqual(findings, [], `Teks belum dipindah ke katalog:\n${findings.join("\n")}`);
 });
+
+/** Setiap direktori merchant yang punya .tsx (non-recursive) wajib terdaftar, supaya fitur baru tidak lolos pemindaian. */
+const dirsUnder = (root: string): string[] => [
+  root,
+  ...readdirSync(root, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? dirsUnder(join(root, e.name)) : [])),
+];
+
+test("setiap direktori wilayah merchant yang berisi .tsx terdaftar di EXTRACTED_DIRS", () => {
+  const roots = [
+    "src/app/dashboard",
+    "src/app/onboarding",
+    ...["layout", "schedule", "booking", "invoice", "analytics", "guide", "onboarding"].map((d) => `src/components/${d}`),
+  ];
+  const missing = roots
+    .flatMap(dirsUnder)
+    .filter((d) => tsxFiles(d).length > 0 && !EXTRACTED_DIRS.includes(d));
+  assert.deepEqual(missing, [], `Direktori belum didaftarkan di extracted-dirs.ts:\n${missing.join("\n")}`);
+});

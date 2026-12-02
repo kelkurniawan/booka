@@ -795,3 +795,23 @@ Spek: `docs/superpowers/specs/2026-12-02-akun-demo-design.md`. Rencana dan lapor
 10. **Sesi demo tidak bisa dijadikan akun tetap (I2, BK118).** Username akun DEMO dikunci trigger `reject_demo_username_change` (hanya service_role), aksi `updatePassword` dan `updateSettings` menolak lebih dulu. Kata sandi tidak bisa dikunci di lapisan data (`auth.updateUser` dari peramban), jadi kata sandi akun demo diputar acak setiap Buat, Siapkan ulang, dan Masuk, dan Masuk mencabut sesi demo lain (`signOut({ scope: "others" })`). Sisa risiko: kata sandi yang disetel sesi demo berlaku sampai pemilik berikutnya masuk atau menyiapkan ulang. Ganti email lewat `auth.updateUser` butuh konfirmasi kotak masuk (`.invalid` tidak menerima surat), dan Siapkan ulang mengembalikan email lewat `updateUserById`.
 
 **Migration:** `20261205000100`, `000200`, `000300`, `000400`. Wajib diterapkan ke produksi SEBELUM deploy. Kode: BK115 sampai BK118 dan `already_exists` di `docs/ERROR-CODES.md`.
+
+## 50. Bahasa merchant: id, en, zh, ja (rilis 1)
+
+Spek: `docs/superpowers/specs/2026-12-02-bahasa-design.md`. Rencana dan laporan: `.superpowers/sdd/2026-12-02-bahasa-rilis-1/`.
+
+**Putusan:**
+
+1. **next-intl tanpa routing.** Bahasa tidak masuk URL: `src/i18n/request.ts` memilih bahasa per permintaan dan memuat katalog per namespace dari `messages/<locale>/<ns>.json` (`messages/id/index.ts` jadi satu daftar namespace dan sumber tipe).
+2. **Proxy menulis dua header**: `x-pathname` (untuk menentukan wilayah) dan `x-visitor-locale` (cookie `NEXT_LOCALE`, lalu negara `x-vercel-ip-country`, lalu `Accept-Language`, lalu `id`; bot selalu `id`).
+3. **Wilayah merchant dan wilayah pengunjung.** Path `/dashboard` dan `/onboarding` memakai `merchants.locale`, kosong jatuh ke `x-visitor-locale`. Semua halaman lain (landing, halaman publik, `/pesanan`, `/meja`, masuk dan daftar) tetap `id` di rilis 1; tidak ada teks pengunjung yang berubah.
+4. **`merchants.locale` di-backfill `id`** untuk merchant yang sudah ada (mereka memakai Indonesia selama ini). Merchant baru mengambil bahasa pengunjung saat mendaftar. Migration `20261206000100`.
+5. **Terjemahan AI, tinjauan penutur asli menyusul.** Katalog en, zh, dan ja ditulis AI dan diperiksa ulang AI kedua terhadap `messages/GLOSSARY.md` (Task 13). Teks `id` identik dengan teks lama (tes snapshot SHA-256 untuk panduan).
+6. **Galat dicari balik.** Skema Zod dan peta galat tetap menghasilkan teks Indonesia (dipakai juga API dan halaman pengunjung). `src/lib/i18n-errors.ts` mencari kunci katalog `errors.*`/`validation.*` dari teks Indonesia atau kode, lalu menerjemahkannya; teks tak dikenal jatuh ke kunci cadangan, tidak pernah teks mentah Postgres. Harga bila salah: pesan berinterpolasi yang tidak cocok tampil Indonesia.
+7. **Angka polos sebagai argumen** (`{count}`); trik plural hanya untuk `en`. Di `id`/`zh`/`ja` bentuk `other {#}` mengelompokkan digit (1000 menjadi 1.000), jadi tidak dipakai (`plain-numbers.test.ts`).
+8. **Dokumen invoice tetap Indonesia** (`InvoiceA4`, `Receipt`, `labels.ts`): dokumen untuk pelanggan, bukan UI merchant.
+9. **Header ekspor CSV analitik dan data tetap Indonesia**: isi berkas unduhan, bukan UI. Hanya badan galat JSON-nya yang diterjemahkan.
+10. **Tes penjaga:** kesetaraan kunci dan argumen ICU empat bahasa (`messages.test.ts`), tidak ada teks JSX tertulis langsung (`no-hardcoded-text.test.ts`) dan semua direktori merchant terdaftar di `extracted-dirs.ts`, tidak ada kalimat Indonesia tanpa kunci di aksi/toast (`no-untranslated-actions.test.ts`).
+11. **Cakupan rilis 2:** halaman pengunjung dan landing (`/en`), `bookings.locale`/`orders.locale` dan pesan pelanggan (email, WhatsApp, pengingat, invoice) dalam bahasa pelanggan, bahasa di `/api/*` untuk pengunjung, tinjauan penutur asli.
+
+**Migration:** `20261206000100`. Wajib diterapkan ke produksi SEBELUM deploy. Kode galat tidak berubah; pemetaan terjemahan dicatat di `docs/ERROR-CODES.md`.

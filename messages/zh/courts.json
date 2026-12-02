@@ -11,7 +11,7 @@
   "loadScheduleFailed": "日程加载失败。请检查网络连接后重试。",
   "empty": {
     "title": "还没有场地",
-    "body": "请先添加场地，再将其关联到租赁服务，客户才能预订。",
+    "body": "请先添加场地，再将其关联到租赁服务，客户才能预约。",
     "add": "添加场地"
   },
   "counts": {
@@ -76,7 +76,7 @@
     "historyHint": "有预约记录的场地只会被停用，不会被删除。",
     "confirmDelete": "删除 {name}？场地照片也会一并删除。",
     "profileTitle": "{name} 的资料",
-    "bookableOnline": "可在线预订",
+    "bookableOnline": "可在线预约",
     "deactivate": "停用场地",
     "activate": "启用场地"
   },

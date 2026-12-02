@@ -19,7 +19,7 @@
     "payNow": "。请在 {time} 前支付 {amount}",
     "confirmReject": "确定拒绝？",
     "reject": "拒绝",
-    "approveAndBill": "同意并发送账单",
+    "approveAndBill": "同意并发送发票",
     "approve": "同意",
     "remindWhatsapp": "通过 WhatsApp 提醒"
   },
