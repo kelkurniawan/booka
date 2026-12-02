@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-view";
 import { requireMerchant } from "@/lib/auth/session";
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
-import { formatLongDate, formatRupiah } from "@/lib/format";
+import { formatLongDate } from "@/lib/format";
 import { LOCALE_TAG } from "@/i18n/locales";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
