@@ -186,6 +186,73 @@ test("orderReceiptDoc: item, pajak, dan lunas dari invoice pesanan meja", () => 
   assert.equal(orderReceiptDoc({ ...baseOrder(), order: { ...baseOrder().order, status: "CANCELLED" } }).stamp, "Dibatalkan");
 });
 
+test("bahasa dokumen: bawaan id, en menerjemahkan teks dokumen tanpa mengubah angka", () => {
+  const b = {
+    status: "PAID" as const,
+    amount_due_now: 100000,
+    amount_due_on_site: 280000,
+    paid_at: "2026-11-19T07:08:00Z",
+    paid_on_site_at: "2026-11-21T04:30:00Z",
+    paid_on_site_method: "CASH" as const,
+    staff_name: "Dewi",
+    table_label: "D5",
+    party_size: 2,
+    voucher_code: "WISUDA30",
+    discount_amount: 30000,
+  };
+  const id = doc(b, invoice);
+  assert.equal(id?.locale, "id");
+  assert.equal(id?.paid?.label, "Dibayar lewat QRIS dan di tempat, Tunai");
+  assert.equal(id?.paid?.method, "QRIS dan Tunai");
+  assert.equal(id?.schedule?.day, "Sabtu, 21 November 2026");
+  assert.equal(id?.schedule?.time, "10.00 sampai 11.30 WIB");
+  assert.equal(id?.lines[0].detail, "1 jam 30 menit, 2 orang");
+  assert.equal(id?.resource, "Dengan Dewi, Meja D5");
+
+  const en = bookingInvoiceDoc({ booking: { ...booking, ...b }, invoice, seller, statusUrl: null, locale: "en" });
+  assert.equal(en?.locale, "en");
+  assert.equal(en?.paid?.label, "Paid via QRIS and on site, Cash");
+  assert.equal(en?.paid?.method, "QRIS and Cash");
+  assert.equal(en?.schedule?.day, "Saturday, November 21, 2026");
+  assert.equal(en?.schedule?.time, "10.00 to 11.30 WIB");
+  assert.deepEqual(
+    en?.lines.map((l) => [l.label, l.detail, l.amount]),
+    [
+      ["Makeup Wisuda", "1 hr 30 min, 2 guests", 380000],
+      ["Voucher WISUDA30", null, -30000],
+    ],
+  );
+  assert.equal(en?.resource, "With Dewi, Table D5");
+  // Nilai semantik sama di semua bahasa; teks tampilnya dari katalog saat dirender.
+  assert.equal(en?.stamp, id?.stamp);
+  assert.equal(en?.total, id?.total);
+});
+
+test("bahasa dokumen: bayar di tempat saja dan QRIS saja dalam en", () => {
+  const onSite = bookingInvoiceDoc({
+    booking: { ...booking, paid_on_site_at: "2026-11-21T04:30:00Z", paid_on_site_method: null },
+    invoice,
+    seller,
+    statusUrl: null,
+    locale: "en",
+  });
+  assert.deepEqual([onSite?.paid?.label, onSite?.paid?.method], ["Paid on site", "On site"]);
+  const qris = bookingInvoiceDoc({
+    booking: { ...booking, status: "PAID", amount_due_now: 380000, amount_due_on_site: 0, paid_at: "2026-11-19T07:08:00Z" },
+    invoice,
+    seller,
+    statusUrl: null,
+    locale: "en",
+  });
+  assert.deepEqual([qris?.paid?.label, qris?.paid?.method], ["Paid via QRIS", "QRIS online"]);
+  assert.equal(doc({ duration_minutes: 60 })?.lines[0].detail, "1 jam");
+  assert.equal(doc({ duration_minutes: 45 })?.lines[0].detail, "45 menit");
+});
+
+test("orderReceiptDoc tetap Indonesia (pesanan meja belum punya bahasa)", () => {
+  assert.equal(orderReceiptDoc(baseOrder()).locale, "id");
+});
+
 function baseOrder() {
   return {
     invoice: { ...invoice, booking_id: null, order_id: "o-1" },

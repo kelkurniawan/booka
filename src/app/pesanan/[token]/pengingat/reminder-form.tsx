@@ -4,22 +4,27 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import type { VisitorLocale } from "@/i18n/locales";
 import { formatDateTime, MONTHS_ID_SHORT, toJakartaWallClock, WEEKDAYS_ID } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { reminderPrefsSchema } from "@/lib/validations/reminder-prefs";
 
 import type { ReminderView } from "../booking-status-view";
-import { IOS_INSTALL_HINT, subscribePush, unsubscribePush, usePushSupport } from "../push-client";
+import { subscribePush, unsubscribePush, usePushSupport } from "../push-client";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "Jum 20 Nov" */
-function hariSingkat(ms: number): string {
+const EN_SHORT_DAY = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+
+/** "Jum 20 Nov" / "Fri, Nov 20" */
+function hariSingkat(ms: number, locale: VisitorLocale): string {
+  if (locale === "en") return EN_SHORT_DAY.format(new Date(ms));
   const p = toJakartaWallClock(new Date(ms));
   return `${WEEKDAYS_ID[p.weekday].slice(0, 3)} ${p.day} ${MONTHS_ID_SHORT[p.month]}`;
 }
@@ -42,7 +47,9 @@ function SwitchRow({ id, label, hint, checked, onChange, disabled, children }: {
   );
 }
 
-export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, phoneLast4, offered, reachable, initial }: {
+export function ReminderForm({ locale = "id", token, vapidPublicKey, serviceName, startISO, phoneLast4, offered, reachable, initial }: {
+  /** Bahasa halaman pengunjung; tanggal ikut bahasa ini. */
+  locale?: VisitorLocale;
   token: string;
   vapidPublicKey: string | undefined;
   serviceName: string;
@@ -54,6 +61,7 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
   initial: { whatsapp: boolean; email: string | null; dayBefore: boolean; sameDay: boolean; push: boolean };
 }) {
   const router = useRouter();
+  const t = useTranslations("order");
   const support = usePushSupport();
   const [whatsapp, setWhatsapp] = useState(initial.whatsapp);
   const [emailOn, setEmailOn] = useState(!!initial.email);
@@ -72,18 +80,19 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
   const channels =
     (offered.whatsapp && whatsapp ? 1 : 0) + (offered.email && emailOn && emailValid ? 1 : 0) + (showPush && push ? 1 : 0);
   const offsets = (dayBefore ? 1 : 0) + (sameDay ? 1 : 0);
-  const summary = channels > 0 && offsets > 0 ? `${offsets * channels} pengingat lewat ${channels} kanal.` : "Tidak ada pengingat yang akan dikirim.";
+  const summary =
+    channels > 0 && offsets > 0 ? t("reminder.count", { count: offsets * channels, channels }) : t("reminder.none");
 
   async function togglePush(next: boolean) {
     if (!vapidPublicKey || pushBusy) return;
     setPushBusy(true);
-    setPushMsg(next ? "Mengaktifkan notifikasi..." : "Mematikan notifikasi...");
+    setPushMsg(next ? t("reminder.enabling") : t("reminder.disabling"));
     const result = next ? await subscribePush(token, vapidPublicKey) : await unsubscribePush(token);
     if (result.ok) {
       setPush(next);
-      setPushMsg(next ? "Notifikasi HP aktif." : "Notifikasi HP dimatikan untuk booking ini.");
+      setPushMsg(next ? t("reminder.pushOn") : t("reminder.pushOff"));
     } else {
-      setPushMsg(result.message);
+      setPushMsg(result.message ?? t(`push.${result.error}`));
     }
     setPushBusy(false);
   }
@@ -92,7 +101,7 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
     if (busy) return;
     setError(null);
     if (offered.email && emailOn && !emailValid) {
-      setEmailError("Alamat email tidak valid.");
+      setEmailError(t("reminder.emailInvalid"));
       return;
     }
     setEmailError(null);
@@ -116,19 +125,19 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
       setError(
         body && typeof body === "object" && "error" in body && typeof body.error === "string"
           ? body.error
-          : "Gagal menyimpan. Coba lagi.",
+          : t("common.saveFailed"),
       );
     } catch {
-      setError("Gagal menyimpan, periksa koneksi lalu coba lagi.");
+      setError(t("common.saveOffline"));
     }
     setBusy(false);
   }
 
   const pushDisabled = pushBusy || support === "unsupported" || support === "ios-needs-install" || support === "denied";
   const pushHint =
-    support === "ios-needs-install" ? IOS_INSTALL_HINT
-    : support === "unsupported" ? "Browser ini tidak mendukung notifikasi."
-    : support === "denied" ? "Izin notifikasi ditolak. Ubah di pengaturan browser."
+    support === "ios-needs-install" ? t("push.iosHint")
+    : support === "unsupported" ? t("reminder.unsupported")
+    : support === "denied" ? t("push.denied")
     : null;
 
   return (
@@ -136,22 +145,22 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
       <header className="flex flex-col gap-1">
         <Link
           href={ROUTES.bookingStatus(token)}
-          aria-label="Kembali ke booking Anda"
+          aria-label={t("common.backToYourBooking")}
           className="-ml-3 inline-flex size-11 items-center justify-center"
         >
           <ChevronLeft aria-hidden className="size-5" />
         </Link>
-        <p className="text-muted-foreground text-sm">{`${serviceName}, ${formatDateTime(startISO)}`}</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">Pengingat</h1>
+        <p className="text-muted-foreground text-sm">{`${serviceName}, ${formatDateTime(startISO, locale)}`}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("reminder.title")}</h1>
       </header>
 
       <section className="flex flex-col gap-1">
-        <h2 className="font-medium">Kirim lewat</h2>
+        <h2 className="font-medium">{t("reminder.sendVia")}</h2>
         {showPush ? (
           <SwitchRow
             id="rem-push"
-            label="Notifikasi HP"
-            hint="Berlaku untuk semua perangkat yang Anda aktifkan."
+            label={t("reminder.push")}
+            hint={t("reminder.pushHint")}
             checked={push}
             onChange={(v) => void togglePush(v)}
             disabled={pushDisabled}
@@ -161,13 +170,13 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
           </SwitchRow>
         ) : null}
         {offered.whatsapp ? (
-          <SwitchRow id="rem-wa" label="WhatsApp" hint={`Ke nomor berakhiran ${phoneLast4}`} checked={whatsapp} onChange={setWhatsapp} />
+          <SwitchRow id="rem-wa" label={t("reminder.whatsapp")} hint={t("reminder.whatsappHint", { digits: phoneLast4 })} checked={whatsapp} onChange={setWhatsapp} />
         ) : null}
         {offered.email ? (
-          <SwitchRow id="rem-email" label="Email" hint="Dengan file kalender (.ics)." checked={emailOn} onChange={setEmailOn}>
+          <SwitchRow id="rem-email" label={t("reminder.email")} hint={t("reminder.emailHint")} checked={emailOn} onChange={setEmailOn}>
             {emailOn ? (
               <div className="flex flex-col gap-1">
-                <Label htmlFor="rem-email-input">Alamat email</Label>
+                <Label htmlFor="rem-email-input">{t("reminder.emailLabel")}</Label>
                 <Input
                   id="rem-email-input"
                   type="email"
@@ -187,19 +196,17 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Kapan</h2>
+        <h2 className="font-medium">{t("reminder.when")}</h2>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant={dayBefore ? "default" : "outline"} aria-pressed={dayBefore} disabled={!reachable.dayBefore} className="min-h-11" onClick={() => setDayBefore(!dayBefore)}>
-            {`H-1 (${hariSingkat(Date.parse(startISO) - DAY_MS)})`}
+            {t("reminder.dayBefore", { day: hariSingkat(Date.parse(startISO) - DAY_MS, locale) })}
           </Button>
           <Button type="button" variant={sameDay ? "default" : "outline"} aria-pressed={sameDay} disabled={!reachable.sameDay} className="min-h-11" onClick={() => setSameDay(!sameDay)}>
-            Pagi hari jadwal
+            {t("reminder.sameDay")}
           </Button>
         </div>
         {!reachable.dayBefore || !reachable.sameDay ? (
-          <p className="text-muted-foreground text-sm text-pretty">
-            Waktu kirim yang sudah lewat atau terlalu dekat dengan jadwal tidak bisa dipilih.
-          </p>
+          <p className="text-muted-foreground text-sm text-pretty">{t("reminder.unreachable")}</p>
         ) : null}
         <p aria-live="polite" className="text-muted-foreground text-sm">{summary}</p>
       </section>
@@ -207,11 +214,9 @@ export function ReminderForm({ token, vapidPublicKey, serviceName, startISO, pho
       <div className="flex flex-col gap-2">
         {error ? <p role="alert" className="text-sm text-pretty">{error}</p> : null}
         <Button type="button" className="min-h-11 w-full" disabled={busy} onClick={() => void save()}>
-          {busy ? "Menyimpan..." : "Simpan pengingat"}
+          {busy ? t("reminder.saving") : t("reminder.save")}
         </Button>
-        <p className="text-muted-foreground text-sm text-pretty">
-          Bisa dimatikan kapan saja dari halaman ini atau tautan detail di setiap pesan.
-        </p>
+        <p className="text-muted-foreground text-sm text-pretty">{t("reminder.footer")}</p>
       </div>
     </div>
   );

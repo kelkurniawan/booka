@@ -430,6 +430,8 @@ export type Booking = {
   late_paid_at: string | null;
   /** Header Idempotency-Key POST /api/bookings; unik per merchant, ditulis create_booking. */
   idempotency_key: string | null;
+  /** Bahasa halaman pemesan, ditulis create_booking (p_locale). Null = booking lama atau manual: Indonesia. */
+  locale: "id" | "en" | null;
   paid_at: string | null;
   cancelled_at: string | null;
   cancel_reason: string | null;
@@ -819,6 +821,8 @@ export type Order = {
   paid_at: string | null;
   cancelled_at: string | null;
   cancel_reason: string | null;
+  /** Bahasa halaman tamu, ditulis create_table_order (p_locale). Null = pesanan lama: Indonesia. */
+  locale: "id" | "en" | null;
   created_at: string;
   updated_at: string;
 };
@@ -1263,6 +1267,7 @@ export type Database = {
           | "referrer_host"
           | "pixel_event_id"
           | "idempotency_key"
+          | "locale"
         > &
           Partial<
             Pick<
@@ -1647,6 +1652,8 @@ export type Database = {
           p_note: string | null;
           p_method: OrderPaymentMethod;
           p_expected_total: number;
+          /** Bahasa halaman tamu; selain id/en disimpan null. */
+          p_locale?: string | null;
         };
         Returns: { order_id: string; access_token: string }[];
       };
@@ -2058,6 +2065,8 @@ export type Database = {
           p_duration_minutes?: number | null;
           /** UUID dari header Idempotency-Key. Kunci sama dalam 24 jam: baris lama dikembalikan apa adanya. */
           p_idempotency_key?: string | null;
+          /** Bahasa halaman pemesan; selain id/en disimpan null, bukan galat. */
+          p_locale?: string | null;
         };
         Returns: Booking[];
       };

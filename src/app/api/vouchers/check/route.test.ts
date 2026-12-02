@@ -67,10 +67,10 @@ test("route: layanan biasa tidak mengirim jam mulai dan durasi", async () => {
 test("route: reason BK071 -> 422 dan BK054 -> 409 dengan pesan Indonesia", async () => {
   const a = await run(court, { ...okRow, reason: "BK071" }).res;
   assert.equal(a.status, 422);
-  assert.deepEqual(await a.json(), { error: "Lama main tidak valid untuk layanan ini." });
+  assert.deepEqual(await a.json(), { error: "Lama main tidak valid untuk layanan ini.", code: "BK071" });
   const b = await run(court, { reason: "BK054" }).res;
   assert.equal(b.status, 409);
-  assert.deepEqual(await b.json(), { error: "Harga layanan belum memenuhi minimal transaksi voucher ini." });
+  assert.deepEqual(await b.json(), { error: "Harga layanan belum memenuhi minimal transaksi voucher ini.", code: "BK054" });
 });
 
 test("route: rate limit habis 429, RPC kosong 503, merchant tidak ada 404", async () => {

@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { Plan } from "@/lib/plans";
 
 import type { ContactLink } from "./contact";
@@ -21,6 +22,8 @@ export function landingJsonLd(input: {
   plans: readonly Plan[];
   faqs: readonly Faq[];
   contact: ContactLink[];
+  /** Bahasa halaman (`/` atau `/en`); FAQ yang dikirim harus dalam bahasa yang sama. */
+  locale: Locale;
 }): object[] {
   const url = input.siteUrl.origin;
   const sameAs = input.contact
@@ -34,7 +37,7 @@ export function landingJsonLd(input: {
       name: "Marky",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
-      inLanguage: "id-ID",
+      inLanguage: input.locale === "en" ? "en" : "id-ID",
       url,
       offers: input.plans.map((p) => ({
         "@type": "Offer",

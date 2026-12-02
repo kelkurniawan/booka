@@ -52,6 +52,9 @@ export const ROUTES = {
 
   // Pemasaran -- segmen `untuk` dicadangkan di migration 20261122000100.
   industry: (slug: string) => `/untuk/${slug}`,
+  // Landing English -- segmen `en` dicadangkan di migration 20261207000100.
+  landingEn: "/en",
+  industryEn: (slug: string) => `/en/untuk/${slug}`,
 
   merchantPage: (username: string) => `/${username}`,
   // Pesan dari meja -- segmen `meja` dicadangkan di migration 20261130000100.

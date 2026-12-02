@@ -1,6 +1,8 @@
 // Modul murni tautan kontak merchant di sheet Hubungi. Kanal yang disembunyikan
 // merchant atau kosong tidak menghasilkan tautan. Tanpa React.
 
+import type { VisitorLocale } from "@/i18n/locales";
+import { orderText } from "@/i18n/visitor-text";
 import { formatDateTime } from "@/lib/format";
 import { whatsappLink } from "@/lib/booking/dashboard";
 import type { ContactChannel, MerchantSettings } from "@/types/database";
@@ -17,18 +19,19 @@ export const DEFAULT_CONTACT: ContactSettings = {
   contact_x: null, contact_tiktok: null, contact_hidden: [], reply_from: null, reply_until: null,
 };
 
-export function contactLinks(whatsapp: string | null, s: ContactSettings, whatsappText: string):
+export function contactLinks(whatsapp: string | null, s: ContactSettings, whatsappText: string, locale: VisitorLocale = "id"):
   { whatsapp: ContactLink | null; others: ContactLink[] } {
+  const t = orderText(locale);
   const visible = (channel: ContactChannel, value: string | null) =>
     value !== null && !s.contact_hidden.includes(channel);
 
   const waLink: ContactLink | null = whatsapp !== null && !s.contact_hidden.includes("WHATSAPP")
-    ? { channel: "WHATSAPP", label: "WhatsApp", handle: "Paling cepat dibalas", href: whatsappLink(whatsapp, whatsappText) }
+    ? { channel: "WHATSAPP", label: "WhatsApp", handle: t("contact.fastest"), href: whatsappLink(whatsapp, whatsappText) }
     : null;
 
   const others: ContactLink[] = [];
   if (visible("PHONE", s.contact_phone)) {
-    others.push({ channel: "PHONE", label: "Telepon", handle: s.contact_phone!, href: `tel:${s.contact_phone}` });
+    others.push({ channel: "PHONE", label: t("contact.phone"), handle: s.contact_phone!, href: `tel:${s.contact_phone}` });
   }
   if (visible("EMAIL", s.contact_email)) {
     others.push({ channel: "EMAIL", label: "Email", handle: s.contact_email!, href: `mailto:${s.contact_email}` });
@@ -53,9 +56,14 @@ export function contactLinks(whatsapp: string | null, s: ContactSettings, whatsa
 }
 
 /** Teks awal pesan WhatsApp ke merchant; pelanggan melanjutkan mengetik sendiri. */
-export function contactWhatsappText(p: { merchantName: string; customerName: string; code: string; startISO: string }): string {
+export function contactWhatsappText(p: {
+  merchantName: string; customerName: string; code: string; startISO: string; locale?: VisitorLocale;
+}): string {
+  const locale = p.locale ?? "id";
   const namaDepan = p.customerName.trim().split(/\s+/)[0];
-  return `Halo ${p.merchantName}, saya ${namaDepan}. Soal booking ${p.code}, ${formatDateTime(p.startISO)}: `;
+  return orderText(locale)("contact.whatsappText", {
+    merchant: p.merchantName, name: namaDepan, code: p.code, when: formatDateTime(p.startISO, locale),
+  });
 }
 
 /** "09:00:00" -> "09.00" */
@@ -63,7 +71,7 @@ function jam(t: string): string {
   return t.slice(0, 5).replace(":", ".");
 }
 
-export function replyHoursLabel(s: Pick<ContactSettings, "reply_from" | "reply_until">): string | null {
+export function replyHoursLabel(s: Pick<ContactSettings, "reply_from" | "reply_until">, locale: VisitorLocale = "id"): string | null {
   if (s.reply_from === null || s.reply_until === null) return null;
-  return `Jam balas pesan ${jam(s.reply_from)} sampai ${jam(s.reply_until)} WIB`;
+  return orderText(locale)("contact.replyHours", { from: jam(s.reply_from), until: jam(s.reply_until) });
 }

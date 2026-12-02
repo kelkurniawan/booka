@@ -32,7 +32,7 @@ export function PrintToolbar({
   /** Format datang dari URL; bila tidak, pakai format yang diingat. */
   explicit?: boolean;
   backHref: string;
-  /** Halaman pengunjung memakai bawaan Indonesia; dashboard mengirim teks terjemahan. */
+  /** Tanpa prop: Indonesia. Halaman pelanggan mengirim printLabels(bahasa pengunjung), dashboard teks bahasa merchant. */
   labels?: PrintToolbarLabels;
 }) {
   const router = useRouter();

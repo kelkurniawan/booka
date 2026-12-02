@@ -37,7 +37,27 @@ test("policyLines memakai policy_text atau baris pengembalian", () => {
   assert.equal(policyLines(b, { ...s, policy_text: "DP tidak dikembalikan." }, "X").at(-1), "DP tidak dikembalikan.");
   assert.equal(policyLines(b, s, "X").length, 2);
 });
-test("bookingCode", () => assert.equal(bookingCode(b.id), "BK-7F3A9C"));
+test("policyLines: teks Indonesia tetap, en dari katalog", () => {
+  const paid = { ...b, amount_due_now: 100000 };
+  assert.deepEqual(policyLines(paid, s, "Rias by Sekar"), [
+    "Ubah jadwal gratis sampai Jumat, 20 November 2026 pukul 10:00, maksimal 1 kali.",
+    "Batal sendiri paling lambat Jumat, 20 November 2026 pukul 10:00.",
+    "Soal pengembalian pembayaran, hubungi Rias by Sekar.",
+  ]);
+  assert.deepEqual(policyLines(paid, s, "Rias by Sekar", "en"), [
+    "Free rescheduling until Friday, November 20, 2026 10:00, up to 1 time.",
+    "Cancel yourself no later than Friday, November 20, 2026 10:00.",
+    "For refunds, contact Rias by Sekar.",
+  ]);
+  assert.deepEqual(policyLines(b, DEFAULT_MANAGE_SETTINGS, "X", "en"), [
+    "Rescheduling is not available on this page. Contact X.",
+    "Cancellation is not available on this page. Contact X.",
+  ]);
+  assert.deepEqual(policyLines({ ...b, status: "REQUESTED" }, s, "X", "en"), ["No payment yet."]);
+  // Teks kebijakan tulisan merchant tidak diterjemahkan.
+  assert.equal(policyLines(b, { ...s, policy_text: "DP tidak dikembalikan." }, "X", "en").at(-1), "DP tidak dikembalikan.");
+});
+test("bookingCode", () =>assert.equal(bookingCode(b.id), "BK-7F3A9C"));
 test("customerManageErrorMessage", () => {
   assert.equal(customerManageErrorMessage("BK043"), "Anda sudah memakai semua kesempatan ubah jadwal.");
   assert.equal(customerManageErrorMessage("BK044"), "Merchant tidak mengizinkan pembatalan lewat halaman ini.");

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 /**
  * GET /api/pesanan/[token]/manifest
@@ -8,7 +10,7 @@ import type { NextRequest } from "next/server";
  * pesanan yang tepat (iOS hanya mengizinkan web push dari PWA terpasang).
  * Tanpa query database: bentuk token saja yang diperiksa, isinya statis.
  */
-export async function GET(
+async function get(
   _request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -34,3 +36,7 @@ export async function GET(
     { headers: { "content-type": "application/manifest+json", "cache-control": "private, no-store" } },
   );
 }
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const GET = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await get(request, ctx), requestVisitorLocale(request));

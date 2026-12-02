@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useDocumentHidden, useMotionAllowed } from "@/components/booking-page/use-motion-allowed";
@@ -25,6 +26,7 @@ const place = (a: readonly number[]): CSSProperties => ({
 
 /** Panggung dekoratif: server merender frame diam, loop menulis gaya ke ref (tanpa setState per frame). */
 export function HeroMotion({ layout, paused, host }: { layout: LayoutName; paused: boolean; host: string }) {
+  const tr = useTranslations("landing");
   const L: MotionLayout = LAYOUTS[layout];
   const allowed = useMotionAllowed();
   const hidden = useDocumentHidden();
@@ -87,10 +89,10 @@ export function HeroMotion({ layout, paused, host }: { layout: LayoutName; pause
     <div ref={root} aria-hidden="true" className={`hm-root hm-${layout}`}>
       <div ref={stage} className="hm-stage" style={{ width: L.w, height: L.h }}>
         <div className="hm-card hm-s1" style={place(L.s1)}>
-          <span className="hm-mono">{host}/riasbysekar</span>
+          <span className="hm-mono">{host}/riasbysekar</span>{/* i18n-ignore */}
           <span className="hm-btn" data-part="button" style={initial.button}>
-            Pilih jadwal
-            <span className="hm-btn-on" data-part="pressedLayer" style={initial.pressedLayer}>Pilih jadwal</span>
+            {tr("motion.button")}
+            <span className="hm-btn-on" data-part="pressedLayer" style={initial.pressedLayer}>{tr("motion.button")}</span>
           </span>
         </div>
 
@@ -98,21 +100,21 @@ export function HeroMotion({ layout, paused, host }: { layout: LayoutName; pause
           <span className="hm-track" />
           <span className="hm-fill" data-part="fill" style={{ ...initial.fill, width: L.track }} />
           <span className="hm-tip" data-part="tip" style={initial.tip}><span ref={timeText}>{seek(SETTLED_T, L).time}</span></span>
-          <span className="hm-label">Jadwal</span>
+          <span className="hm-label">{tr("motion.track")}</span>
         </div>
 
         <div className="hm-card hm-note" data-part="card1" style={{ ...place(L.s3a), ...initial.card1 }}>
-          <strong>Jadwal dikunci</strong><span className="hm-label-s">Sabtu 21 Nov, 10.00</span>
+          <strong>{tr("motion.locked")}</strong><span className="hm-label-s">{tr("motion.lockedWhen")}</span>
         </div>
         <div className="hm-card hm-note" data-part="card2" style={{ ...place(L.s3b), ...initial.card2 }}>
-          <strong>DP masuk</strong><span className="hm-mono">Rp350.000</span>
+          <strong>{tr("motion.dpIn")}</strong><span className="hm-mono">Rp350.000</span>{/* i18n-ignore */}
         </div>
 
         <div className="hm-card hm-s4" style={place(L.s4)}>
-          <span className="hm-strong">Rias by Sekar</span>
-          <span className="hm-label-s">Makeup Wisuda, Sabtu 10.00</span>
+          <span className="hm-strong">{tr("hero.business")}</span>
+          <span className="hm-label-s">{tr("motion.slipService")}</span>
           <span className="hm-rule" />
-          <span className="hm-stamp" data-part="stamp" style={{ ...initial.stamp, fontSize: L.stampSize }}>Lunas</span>
+          <span className="hm-stamp" data-part="stamp" style={{ ...initial.stamp, fontSize: L.stampSize }}>{tr("hero.paid")}</span>
         </div>
 
         <span className="hm-hero" data-part="hero" style={initial.hero} />
@@ -123,6 +125,7 @@ export function HeroMotion({ layout, paused, host }: { layout: LayoutName; pause
 
 /** Merakit latar lebar, intro, tombol jeda, pita HP, dan meja. Satu state jeda untuk kedua panggung. */
 export function HeroMotionShell({ children, desk, host }: { children: ReactNode; desk: ReactNode; host: string }) {
+  const t = useTranslations("landing.motion");
   const [paused, setPaused] = useState(false);
   const allowed = useMotionAllowed();
   return (
@@ -131,7 +134,7 @@ export function HeroMotionShell({ children, desk, host }: { children: ReactNode;
       {children}
       {allowed && (
         <button type="button" className="hm-pause" onClick={() => setPaused((p) => !p)}>
-          {paused ? "Putar animasi" : "Jeda animasi"}
+          {paused ? t("play") : t("pause")}
         </button>
       )}
       <div className="hero-motion-band"><HeroMotion layout="compact" paused={paused} host={host} /></div>

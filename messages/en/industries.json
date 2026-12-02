@@ -1,0 +1,222 @@
+{
+  "sharedFaqs": {
+    "dp": {
+      "question": "Where do customer deposits go?",
+      "answer": "Straight to your own Midtrans or Xendit account. Marky does not hold funds and only charges a subscription fee."
+    },
+    "reschedule": {
+      "question": "Can customers reschedule on their own?",
+      "answer": "Yes, if you allow it in Settings. Customers open their booking link. If you do not allow it, customers can contact you from the same link."
+    }
+  },
+  "salon": {
+    "name": "Salons and makeup artists",
+    "metaTitle": "Marky for salons and MUAs: automatic bookings and deposits",
+    "metaDescription": "A booking page for salons and makeup artists. Customers pick a service and time, and deposits go straight to your Midtrans or Xendit account.",
+    "h1": "Salon and makeup bookings that come in on their own.",
+    "intro": "Customers pick a service and time from one link in your bio, then pay a deposit. No more answering \"is that slot still free?\" over and over.",
+    "paymentFit": {
+      "title": "Deposits so your schedule never sits empty",
+      "body": "Set services like bridal makeup to take a deposit via QRIS, and everyday services to full payment or pay on site. Payment is chosen per service."
+    },
+    "points": [
+      {
+        "title": "One link in your bio",
+        "body": "Services, prices, and open times on one page you can share on Instagram or WhatsApp."
+      },
+      {
+        "title": "Working hours and days off",
+        "body": "Set your opening hours for each day. Customers only see times that are still open."
+      },
+      {
+        "title": "Reminders for customers",
+        "body": "A reminder the day before, plus an optional one on the morning of the booking, by WhatsApp, email, or phone notification. {proStudio}"
+      }
+    ],
+    "faqs": []
+  },
+  "barbershop": {
+    "name": "Barbershops",
+    "metaTitle": "Marky for barbershops: cut schedules without chat queues",
+    "metaDescription": "A booking page for barbershops. Customers pick a service and time, and you see everything on one calendar, including per barber.",
+    "h1": "A full barbershop schedule without replying one by one.",
+    "intro": "Customers pick a service and time from one link. You just open the calendar and serve whoever walks in.",
+    "paymentFit": {
+      "title": "Paying on site still works",
+      "body": "Quick services like haircuts can be paid on site, while longer services can ask for a deposit. Payment is chosen per service."
+    },
+    "points": [
+      {
+        "title": "A calendar per staff member",
+        "body": "Each barber has their own calendar and customers can choose their barber. {studio}"
+      },
+      {
+        "title": "Manual bookings",
+        "body": "Walk-in customers or bookings that come in by DM can be added by you to the same calendar."
+      },
+      {
+        "title": "Customers can cancel",
+        "body": "Customers cancel or contact you from their booking link, following the policy you set."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can each barber have their own schedule?",
+        "answer": "Yes, with the multi-staff feature. Each staff member has their own calendar. {studio}"
+      }
+    ]
+  },
+  "restoran": {
+    "name": "Restaurants and cafes",
+    "metaTitle": "Marky for restaurants and cafes: online table reservations",
+    "metaDescription": "A table reservation page for restaurants and cafes. Guests choose the party size and table, pay on site, and you skip the chat replies.",
+    "h1": "Table reservations that come in on their own.",
+    "intro": "Guests pick a date, time, and party size from one link. Reservations show up in your dashboard right away, with no more \"is there a table for 4?\" messages.",
+    "paymentFit": {
+      "title": "Reservations paid on site",
+      "body": "Table reservations can be set to pay on site, so guests pay nothing when they book. Packages or special events can still ask for a deposit."
+    },
+    "points": [
+      {
+        "title": "Party size and capacity",
+        "body": "Set your total seats. Reservations never go over the capacity you set."
+      },
+      {
+        "title": "Floor plan and table choice",
+        "body": "Lay out your floor plan. Guests can pick a table, or tap Choose for me."
+      },
+      {
+        "title": "One agenda",
+        "body": "Every reservation shows up in your dashboard by day, complete with party size."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can guests choose their table?",
+        "answer": "Yes, if you set up a floor plan. Guests pick a table on the plan, or tap Choose for me to have one picked for them."
+      },
+      {
+        "question": "Do guests have to pay when they reserve?",
+        "answer": "Not necessarily. Table reservations can be set to pay on site. You can also ask for a deposit on specific services."
+      }
+    ]
+  },
+  "fotografer": {
+    "name": "Photographers",
+    "metaTitle": "Marky for photographers: session bookings and deposits",
+    "metaDescription": "A booking page for photographers. Customers pick a package and session date, and deposits go straight to your Midtrans or Xendit account.",
+    "h1": "Photo session bookings with deposits that come in on their own.",
+    "intro": "Customers pick a package and session date from one link. Once the deposit is in, the session date is locked for that customer.",
+    "paymentFit": {
+      "title": "Deposits to lock a session, requests for special ones",
+      "body": "Standard packages can take a deposit or full payment. For packages that need a conversation first, like prewedding shoots, customers send a request and you approve it."
+    },
+    "points": [
+      {
+        "title": "A gallery on every service",
+        "body": "Add sample photos of your work to each service so potential customers can see your style. Videos work too. {proStudio}"
+      },
+      {
+        "title": "A look that matches your brand",
+        "body": "Choose your booking page theme, profile photo, and background from the dashboard. Colors and fonts can be adjusted too. {proStudio}"
+      },
+      {
+        "title": "Session reminders",
+        "body": "Customers get a reminder the day before, plus an optional one on the morning of the session. {proStudio}"
+      }
+    ],
+    "faqs": []
+  },
+  "klinik": {
+    "name": "Clinics and practices",
+    "metaTitle": "Marky for clinics and practices: appointment scheduling",
+    "metaDescription": "A scheduling page for small clinics and independent practices. Patients pick a service and time, and you see appointments on one calendar.",
+    "h1": "An appointment schedule that fills up without phone calls.",
+    "intro": "Patients pick a service and time from one link. Marky helps with scheduling and payments, not with storing medical data.",
+    "paymentFit": {
+      "title": "Pay on site or a deposit",
+      "body": "Regular consultations can be paid on site. Longer services can ask for a deposit so the slot does not go to waste."
+    },
+    "points": [
+      {
+        "title": "Practice hours",
+        "body": "Set your opening hours for each day. Patients only see times that are still open."
+      },
+      {
+        "title": "A calendar per staff member",
+        "body": "Each doctor or therapist has their own calendar. {studio}"
+      },
+      {
+        "title": "Appointment reminders",
+        "body": "A reminder the day before, plus an optional one on the morning of the appointment, by WhatsApp, email, or phone notification. {proStudio}"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does Marky store medical records?",
+        "answer": "No. Marky is used for appointment scheduling and payments. Marky is not a place to store medical records."
+      }
+    ]
+  },
+  "kelas": {
+    "name": "Classes and studios",
+    "metaTitle": "Marky for classes and studios: class and package bookings",
+    "metaDescription": "A booking page for yoga, pilates, and private class studios. Participants pick a class and time, and pay via QRIS into your own account.",
+    "h1": "Class bookings that fill up without a manual sign-up list.",
+    "intro": "Participants pick a class and time from one link, then pay. No more writing down sign-ups from chats.",
+    "paymentFit": {
+      "title": "Full payment for classes, deposits for packages",
+      "body": "Single classes can take full payment via QRIS. Pricier packages can take a deposit. Payment is chosen per service."
+    },
+    "points": [
+      {
+        "title": "Classes and packages as services",
+        "body": "Single classes and packages, like an 8-class pack, can be listed as separate services, each with its own price."
+      },
+      {
+        "title": "Discount codes and banners",
+        "body": "Create discount codes with a quota and an expiry date, and put promo banners on your page. {proStudio}"
+      },
+      {
+        "title": "Participants reschedule themselves",
+        "body": "If you allow it, participants move their own booking from their booking link."
+      }
+    ],
+    "faqs": []
+  },
+  "lapangan": {
+    "name": "Sports courts",
+    "metaTitle": "Marky for courts: hourly rentals without clashes",
+    "metaDescription": "A court rental page for padel, futsal, mini soccer, badminton, and tennis. Customers pick a time and court, and nothing is ever double-booked.",
+    "h1": "Hourly court rentals that fill up on their own.",
+    "intro": "Customers pick a date, play length, time, and court from one link. Every court's schedule shows at once in the dashboard, and booked times close right away.",
+    "paymentFit": {
+      "title": "A deposit to lock the time, or pay on site",
+      "body": "Court rentals can take a deposit via QRIS so nobody else grabs the time, or pay on site for daily rentals. Payment is chosen per service."
+    },
+    "points": [
+      {
+        "title": "Every court's schedule",
+        "body": "See open and booked times for every court in one daily view, with each court as a column."
+      },
+      {
+        "title": "Peak-hour pricing",
+        "body": "Set an hourly price and peak-hour rules per day, such as weekend afternoons and evenings. Customers see the right price for the time they pick."
+      },
+      {
+        "title": "No double bookings",
+        "body": "A court can only be booked once for overlapping times, even when two customers book at the same moment."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can customers choose a specific court?",
+        "answer": "Yes. Customers choose a specific court or Any court, and the system assigns a court that is still free at that time."
+      },
+      {
+        "question": "What about playing for more than one hour?",
+        "answer": "You set the minimum and maximum play length, in steps of 30 minutes or 1 hour. The price follows the play length the customer picks."
+      }
+    ]
+  }
+}

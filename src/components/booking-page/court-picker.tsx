@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { formatDuration } from "@/lib/booking/court";
@@ -61,6 +62,8 @@ export function CourtPicker({
   /** Hanya diisi bila ada lapangan berposisi di denah. */
   onOpenVenue?: (() => void) | null;
 }) {
+  const tb = useTranslations("booking");
+  const t = useTranslations("booking.court");
   const rows = buildCourtSlotRows({
     slots,
     basePerHour: Number(service.price),
@@ -69,12 +72,14 @@ export function CourtPicker({
     durationMinutes: selectedDuration,
     unitMinutes: service.court_unit_minutes,
     selectedStart: selectedSlot,
+    t: tb,
   });
   const chosen = slots.find((s) => s.start === selectedSlot && !s.full) ?? null;
   const options = buildCourtOptions({
     courts,
     freeIds: chosen ? chosen.courts.map((c) => c.id) : null,
     selectedCourtId: selectedCourt,
+    t: tb,
   });
   const chosenRow = rows.find((r) => r.checked);
 
@@ -82,7 +87,7 @@ export function CourtPicker({
     <div className="flex flex-col gap-6">
       {durations.length > 1 ? (
         <section aria-labelledby="lama-h" className="flex flex-col gap-2">
-          <h3 id="lama-h" className="text-sm font-medium">Lama main</h3>
+          <h3 id="lama-h" className="text-sm font-medium">{t("durationTitle")}</h3>
           <div role="radiogroup" aria-labelledby="lama-h" className="grid grid-cols-3 gap-2">
             {durations.map((minutes) => {
               const on = minutes === selectedDuration;
@@ -99,7 +104,7 @@ export function CourtPicker({
                   )}
                   style={radius}
                 >
-                  {formatDuration(minutes)}
+                  {formatDuration(minutes, tb)}
                 </button>
               );
             })}
@@ -109,20 +114,20 @@ export function CourtPicker({
 
       <section aria-labelledby="jam-h" className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 id="jam-h" className="text-sm font-medium">Jam mulai</h3>
-          <span className="text-muted-foreground text-xs">Waktu Indonesia Barat</span>
+          <h3 id="jam-h" className="text-sm font-medium">{t("startTitle")}</h3>
+          <span className="text-muted-foreground text-xs">{tb("schedule.timeZone")}</span>
         </div>
         <div aria-live="polite" className="flex flex-col gap-3">
           {state === "loading" ? (
             <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
               <span aria-hidden className="border-border border-t-primary size-3.5 animate-spin rounded-full border-2 motion-reduce:animate-none" />
-              Memuat lapangan kosong...
+              {t("loading")}
             </p>
           ) : null}
           {state === "empty" ? (
             <div className="border-border flex flex-col items-start gap-2 border border-dashed p-4" style={radius}>
               <p className="font-medium">
-                Semua lapangan penuh untuk {formatDuration(selectedDuration)} di tanggal ini
+                {t("allFull", { duration: formatDuration(selectedDuration, tb) })}
               </p>
               {emptyHint ? (
                 <>
@@ -138,10 +143,10 @@ export function CourtPicker({
           ) : null}
           {state === "error" ? (
             <div role="alert" className="bg-muted flex flex-col items-start gap-2 p-4" style={radius}>
-              <p className="font-medium">Jadwal lapangan gagal dimuat</p>
-              <p className="text-muted-foreground text-sm">Periksa koneksi, lalu coba lagi.</p>
+              <p className="font-medium">{t("error")}</p>
+              <p className="text-muted-foreground text-sm">{tb("schedule.checkConnection")}</p>
               <Button type="button" variant="outline" className="min-h-11" onClick={onRetry}>
-                Coba lagi
+                {tb("schedule.retry")}
               </Button>
             </div>
           ) : null}
@@ -182,9 +187,11 @@ export function CourtPicker({
 
       <section aria-labelledby="lap-h" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 id="lap-h" className="text-sm font-medium">Lapangan</h3>
+          <h3 id="lap-h" className="text-sm font-medium">{t("courtsTitle")}</h3>
           <span className="text-muted-foreground text-xs">
-            {chosenRow ? `Untuk ${chosenRow.label}, ${formatDuration(selectedDuration)}` : "Pilih jam dulu"}
+            {chosenRow
+              ? t("forSlot", { time: chosenRow.label, duration: formatDuration(selectedDuration, tb) })
+              : t("pickTimeFirst")}
           </span>
         </div>
         <div role="radiogroup" aria-labelledby="lap-h" className="flex flex-col gap-2">
@@ -224,7 +231,7 @@ export function CourtPicker({
                   className="border-border text-muted-foreground flex size-16 shrink-0 items-center justify-center border border-dashed text-xs font-medium"
                   style={radius}
                 >
-                  Acak
+                  {t("random")}
                 </span>
               ) : null}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -241,7 +248,7 @@ export function CourtPicker({
             onClick={onOpenVenue}
             className="text-primary min-h-11 self-start text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            Lihat denah dan foto lapangan
+            {t("openVenue")}
           </button>
         ) : null}
       </section>

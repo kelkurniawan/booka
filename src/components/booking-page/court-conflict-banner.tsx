@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui/button";
 
 /** Lapangan diambil orang lain saat submit (BK070). Papan L2, keadaan "taken". */
@@ -12,6 +14,7 @@ export function CourtConflictBanner({
   onUseAlt: (courtId: string) => void;
   onPickOtherTime: () => void;
 }) {
+  const t = useTranslations("booking.court");
   return (
     <div
       role="alert"
@@ -19,21 +22,19 @@ export function CourtConflictBanner({
       style={{ borderRadius: "var(--radius)" }}
     >
       <strong>
-        {alt
-          ? `${takenName} baru saja dipesan orang lain`
-          : `${takenName} baru saja dipesan orang lain dan tidak ada lapangan lain yang kosong`}
+        {alt ? t("takenAlt", { court: takenName }) : t("takenNone", { court: takenName })}
       </strong>
       {alt ? (
-        <span className="text-sm">{alt.name} masih kosong di jam yang sama dengan harga yang sama.</span>
+        <span className="text-sm">{t("altFree", { court: alt.name })}</span>
       ) : null}
       <div className="flex flex-wrap gap-2">
         {alt ? (
           <Button type="button" className="min-h-11" onClick={() => onUseAlt(alt.id)}>
-            Pakai {alt.name}
+            {t("useAlt", { court: alt.name })}
           </Button>
         ) : null}
         <Button type="button" variant="ghost" className="min-h-11" onClick={onPickOtherTime}>
-          Pilih jam lain
+          {t("otherTime")}
         </Button>
       </div>
     </div>

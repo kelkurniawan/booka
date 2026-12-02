@@ -7,6 +7,8 @@ import type { CheckVoucherResult } from "@/lib/booking/voucher";
 import { readBodyText } from "@/lib/http/read-body";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkVoucherRequestSchema } from "@/lib/validations/booking";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 const MAX_BODY_BYTES = 1024;
 
@@ -17,7 +19,8 @@ const MAX_BODY_BYTES = 1024;
  * WhatsApp, jadi tidak bisa dipakai menebak riwayat pelanggan. Rate limit
  * 10 per ip+merchant per 15 menit; gagal memeriksa rate limit = ditolak (429).
  */
-export const POST = (request: NextRequest) => handleVoucherCheck(request);
+export const POST = async (request: NextRequest) =>
+  localizeResponse(await handleVoucherCheck(request), requestVisitorLocale(request));
 
 /** Isi POST; klien admin disuntikkan supaya bisa diuji tanpa DB. */
 export async function handleVoucherCheck(
@@ -81,7 +84,7 @@ export async function handleVoucherCheck(
   }
   if (row.reason !== null) {
     const mapped = mapBookingError(row.reason);
-    return NextResponse.json({ error: mapped.message }, { status: mapped.status });
+    return NextResponse.json({ error: mapped.message, code: row.reason }, { status: mapped.status });
   }
 
   // Kolom syarat terisi bila reason null (lihat check_voucher).

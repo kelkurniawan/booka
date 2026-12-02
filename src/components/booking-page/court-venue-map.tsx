@@ -1,9 +1,10 @@
+import { useTranslations } from "next-intl";
+
 import type { CourtProfile, VenueAreaView } from "@/types/database";
 
 import {
   courtShort,
   courtStatus,
-  ENVIRONMENT_LABEL,
   venueAria,
   venueLayout,
 } from "@/lib/booking/court-ui";
@@ -33,17 +34,19 @@ export function CourtVenueMap({
   selectedCourtId: string | null;
   onSelect: (courtId: string) => void;
 }) {
+  const tb = useTranslations("booking");
+  const t = useTranslations("booking.court");
   const layout = venueLayout({ courts, areas, markers });
   const sel = courts.find((c) => c.id === selectedCourtId) ?? courts[0] ?? null;
   // Foto tanpa teks alternatif tidak ditampilkan (aturan spesifikasi).
   const photos = sel ? sel.photos.filter((p) => (p.alt_text ?? "").trim() !== "") : [];
   const selStatus = sel ? courtStatus(sel.id, busyCourtIds, selectedCourtId) : "Kosong";
-  const tags = sel ? [ENVIRONMENT_LABEL[sel.environment], ...sel.features] : [];
+  const tags = sel ? [t(`environment.${sel.environment}`), ...sel.features] : [];
 
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="denah-h" className="flex flex-col gap-2">
-        <h3 id="denah-h" className="sr-only">Denah tempat</h3>
+        <h3 id="denah-h" className="sr-only">{t("mapTitle")}</h3>
         <div
           role="radiogroup"
           aria-labelledby="denah-h"
@@ -75,7 +78,7 @@ export function CourtVenueMap({
                 type="button"
                 role="radio"
                 aria-checked={status === "Dipilih"}
-                aria-label={venueAria(court.name, status, court.features[0] ?? ENVIRONMENT_LABEL[court.environment])}
+                aria-label={venueAria(court.name, status, court.features[0] ?? t(`environment.${court.environment}`), tb)}
                 onClick={() => onSelect(court.id)}
                 className={cn(
                   "absolute flex items-center justify-center overflow-hidden p-0 text-xs focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
@@ -87,16 +90,16 @@ export function CourtVenueMap({
               >
                 <span className="flex flex-col items-center gap-0.5">
                   <strong>{courtShort(court.name)}</strong>
-                  <span>{status}</span>
+                  <span>{t(`status.${status}`)}</span>
                 </span>
               </button>
             );
           })}
         </div>
-        <ul aria-label="Arti tanda" className="text-muted-foreground flex flex-wrap gap-3.5 text-xs">
-          <li className="flex items-center gap-1.5"><span aria-hidden className="bg-primary size-3.5 rounded" />Dipilih</li>
-          <li className="flex items-center gap-1.5"><span aria-hidden className="border-primary bg-card size-3.5 rounded border-2" />Kosong</li>
-          <li className="flex items-center gap-1.5"><span aria-hidden className="border-muted-foreground bg-muted size-3.5 rounded border border-dashed" />Terisi di jam ini</li>
+        <ul aria-label={t("legend")} className="text-muted-foreground flex flex-wrap gap-3.5 text-xs">
+          <li className="flex items-center gap-1.5"><span aria-hidden className="bg-primary size-3.5 rounded" />{t("status.Dipilih")}</li>
+          <li className="flex items-center gap-1.5"><span aria-hidden className="border-primary bg-card size-3.5 rounded border-2" />{t("status.Kosong")}</li>
+          <li className="flex items-center gap-1.5"><span aria-hidden className="border-muted-foreground bg-muted size-3.5 rounded border border-dashed" />{t("busyTag")}</li>
         </ul>
       </section>
 
@@ -106,7 +109,7 @@ export function CourtVenueMap({
             <div className="flex flex-col gap-1.5">
               <div
                 role="region"
-                aria-label={`Foto ${sel.name}, geser untuk foto lain`}
+                aria-label={t("photosAria", { court: sel.name })}
                 tabIndex={0}
                 className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
@@ -125,15 +128,17 @@ export function CourtVenueMap({
                 ))}
               </div>
               <span className="text-muted-foreground text-xs">
-                {photos.length} foto{photos.length > 1 ? ", geser ke samping" : ""}
+                {photos.length > 1
+                  ? t("photoCountSwipe", { count: photos.length })
+                  : t("photoCount", { count: photos.length })}
               </span>
             </div>
           ) : null}
           <div className="flex flex-col gap-1.5">
             <h3 id="prof-h" className="text-lg font-medium">{sel.name}</h3>
-            <ul aria-label="Ciri lapangan" className="flex flex-wrap gap-1.5">
-              {tags.map((t) => (
-                <li key={t} className="bg-muted rounded-full px-2.5 py-1 text-xs font-medium">{t}</li>
+            <ul aria-label={t("features")} className="flex flex-wrap gap-1.5">
+              {tags.map((tag) => (
+                <li key={tag} className="bg-muted rounded-full px-2.5 py-1 text-xs font-medium">{tag}</li>
               ))}
             </ul>
           </div>
@@ -141,12 +146,12 @@ export function CourtVenueMap({
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
             {sel.surface ? (
               <>
-                <dt className="text-muted-foreground">Permukaan</dt>
+                <dt className="text-muted-foreground">{t("surface")}</dt>
                 <dd>{sel.surface}</dd>
               </>
             ) : null}
-            <dt className="text-muted-foreground">Di jam ini</dt>
-            <dd className="font-medium">{selStatus === "Terisi" ? "Terisi" : "Kosong"}</dd>
+            <dt className="text-muted-foreground">{t("atThisTime")}</dt>
+            <dd className="font-medium">{t(selStatus === "Terisi" ? "status.Terisi" : "status.Kosong")}</dd>
           </dl>
         </section>
       ) : null}

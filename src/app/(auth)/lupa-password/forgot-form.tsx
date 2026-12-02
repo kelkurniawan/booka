@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -10,17 +11,15 @@ import { requestPasswordReset } from "../actions";
 import { EmailField, FormError, SubmitButton } from "../auth-ui";
 
 export function ForgotPasswordForm() {
+  const t = useTranslations("auth.forgot");
   const [state, formAction] = useActionState(requestPasswordReset, INITIAL_AUTH_STATE);
 
   if (state.status === "sent") {
     return (
       <Alert>
         <CheckCircle2 />
-        <AlertTitle>Tautan pemulihan sudah dikirim</AlertTitle>
-        <AlertDescription>
-          Kalau email tersebut terdaftar, tautan untuk mengganti password sudah
-          masuk ke kotak masuknya. Tautan berlaku 1 jam.
-        </AlertDescription>
+        <AlertTitle>{t("sentTitle")}</AlertTitle>
+        <AlertDescription>{t("sentBody")}</AlertDescription>
       </Alert>
     );
   }
@@ -29,7 +28,7 @@ export function ForgotPasswordForm() {
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <EmailField error={state.fieldErrors?.email} />
       <FormError message={state.message} />
-      <SubmitButton>Kirim tautan pemulihan</SubmitButton>
+      <SubmitButton>{t("submit")}</SubmitButton>
     </form>
   );
 }

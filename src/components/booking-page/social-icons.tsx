@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { whatsappLink } from "@/lib/booking/dashboard";
 
 const ICON_PROPS = {
@@ -45,6 +47,7 @@ export function SocialIcons({
   tiktok: string | null;
   whatsapp: string | null;
 }) {
+  const t = useTranslations("booking.misc");
   const ig = handle(instagram);
   const tt = handle(tiktok);
   const items = [
@@ -55,7 +58,7 @@ export function SocialIcons({
   if (items.length === 0) return null;
 
   return (
-    <ul aria-label="Media sosial" className="flex flex-wrap justify-center gap-2">
+    <ul aria-label={t("socials")} className="flex flex-wrap justify-center gap-2">
       {items.map((i) => (
         <li key={i.key}>
           <a

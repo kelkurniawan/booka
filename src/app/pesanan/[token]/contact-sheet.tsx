@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -28,12 +29,13 @@ export function ContactSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("order.contact");
   const preview = whatsappText.length > PREVIEW_MAX ? `${whatsappText.slice(0, PREVIEW_MAX)}...` : whatsappText;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="gap-4 pb-6">
         <SheetHeader>
-          <SheetTitle>Hubungi {merchantName}</SheetTitle>
+          <SheetTitle>{t("title", { merchant: merchantName })}</SheetTitle>
           {contact.replyHours ? <SheetDescription>{contact.replyHours}</SheetDescription> : null}
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4">
@@ -51,10 +53,10 @@ export function ContactSheet({
                 </span>
                 <span className="bg-primary text-primary-foreground inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius)] px-4 text-sm font-medium">
                   <MessageCircle className="size-4" aria-hidden />
-                  Chat
+                  {t("chat")}
                 </span>
               </span>
-              <span className="text-muted-foreground text-sm text-pretty">&quot;{preview}&quot;</span>
+              <span className="text-muted-foreground text-sm text-pretty">{`"${preview}"`}</span>
             </a>
           ) : null}
           {contact.others.map((link) => {
@@ -71,9 +73,7 @@ export function ContactSheet({
               </a>
             );
           })}
-          <p className="text-muted-foreground text-sm text-pretty">
-            Hanya kanal yang diaktifkan {merchantName} yang tampil di sini.
-          </p>
+          <p className="text-muted-foreground text-sm text-pretty">{t("onlyEnabled", { merchant: merchantName })}</p>
         </div>
       </SheetContent>
     </Sheet>
@@ -92,12 +92,13 @@ export function ContactButton({
   contact: ContactData;
   className?: string;
 }) {
+  const t = useTranslations("order.contact");
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button type="button" variant="outline" className={className} onClick={() => setOpen(true)}>
         <MessageCircle aria-hidden />
-        Hubungi
+        {t("button")}
       </Button>
       <ContactSheet
         merchantName={merchantName}

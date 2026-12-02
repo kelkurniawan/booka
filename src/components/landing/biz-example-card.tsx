@@ -1,7 +1,10 @@
+import { useTranslations } from "next-intl";
+
 import type { BizExample } from "@/lib/marketing/content";
 
 /** Kartu contoh halaman usaha (.stock). Fiktif; selalu diberi tanda "Contoh halaman." */
 export function BizExampleCard({ example, host }: { example: BizExample; host: string }) {
+  const t = useTranslations("landing");
   return (
     <div className="stock" style={{ width: "100%", maxWidth: 360, padding: "var(--space-lg)", display: "flex", flexDirection: "column", gap: "var(--space-md)" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -20,7 +23,7 @@ export function BizExampleCard({ example, host }: { example: BizExample; host: s
         ))}
       </ul>
       <span className="btn btn--ink" aria-hidden="true" style={{ pointerEvents: "none" }}>{example.cta}</span>
-      <span className="note">Contoh halaman.</span>
+      <span className="note">{t("bizCardNote")}</span>
     </div>
   );
 }

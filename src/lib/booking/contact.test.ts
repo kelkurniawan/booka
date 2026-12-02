@@ -48,6 +48,25 @@ test("replyHoursLabel", () => {
   assert.equal(replyHoursLabel({ reply_from: null, reply_until: "20:00:00" }), null);
 });
 
+test("teks kontak dalam en: label telepon, jam balas, dan pesan WhatsApp", () => {
+  const { whatsapp, others } = contactLinks(WA, base, "hi", "en");
+  assert.equal(whatsapp?.handle, "Fastest reply");
+  assert.equal(others.find((l) => l.channel === "PHONE")?.label, "Phone");
+  assert.equal(contactLinks(WA, base, "hi").whatsapp?.handle, "Paling cepat dibalas");
+  assert.equal(contactLinks(WA, base, "hi").others.find((l) => l.channel === "PHONE")?.label, "Telepon");
+  assert.equal(replyHoursLabel({ reply_from: "09:00:00", reply_until: "20:00:00" }, "en"), "Replies between 09.00 and 20.00 WIB");
+  assert.equal(
+    contactWhatsappText({
+      merchantName: "Rias by Sekar", customerName: "Ayu Lestari", code: "BK-7F3A9C", startISO: "2026-11-21T03:00:00Z", locale: "en",
+    }),
+    "Hello Rias by Sekar, this is Ayu. About booking BK-7F3A9C, Saturday, November 21, 2026 10:00: ",
+  );
+  assert.equal(
+    contactWhatsappText({ merchantName: "Rias by Sekar", customerName: "Ayu Lestari", code: "BK-7F3A9C", startISO: "2026-11-21T03:00:00Z" }),
+    "Halo Rias by Sekar, saya Ayu. Soal booking BK-7F3A9C, Sabtu, 21 November 2026 pukul 10:00: ",
+  );
+});
+
 test("contactWhatsappText memakai nama depan", () => {
   const text = contactWhatsappText({
     merchantName: "Rias by Sekar", customerName: "Ayu Lestari", code: "BK-7F3A9C", startISO: "2026-11-21T03:00:00Z",

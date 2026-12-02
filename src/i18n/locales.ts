@@ -1,4 +1,5 @@
 import type { idMessages } from "../../messages/id";
+import type { idVisitorMessages } from "../../messages/id/visitor";
 
 /** Bahasa dashboard merchant. Halaman pengunjung hanya memakai VISITOR_LOCALES. */
 export const LOCALES = ["id", "en", "zh", "ja"] as const;
@@ -32,10 +33,10 @@ export function isVisitorLocale(v: unknown): v is VisitorLocale {
 }
 
 // getLocale() dan useLocale() mengembalikan Locale, dan kunci t()/useTranslations() diperiksa
-// terhadap katalog Indonesia (messages/id/index.ts).
+// terhadap katalog Indonesia (messages/id/index.ts untuk merchant, messages/id/visitor.ts untuk pengunjung).
 declare module "next-intl" {
   interface AppConfig {
     Locale: Locale;
-    Messages: typeof idMessages;
+    Messages: typeof idMessages & typeof idVisitorMessages;
   }
 }

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
 
 import { markDataUri } from "@/lib/brand/mark";
 import { OG_IMAGE_SIZE } from "@/lib/site";
@@ -28,6 +29,7 @@ export default async function Image({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
+  const t = await getTranslations("booking.page");
 
   const { data: merchant } = await createPublicClient()
     .from("merchants")
@@ -45,7 +47,7 @@ export default async function Image({
     ? merchant.bio.length > BIO_MAX_CHARS
       ? `${merchant.bio.slice(0, BIO_MAX_CHARS - 1)}…`
       : merchant.bio
-    : "Pilih layanan, jadwal, dan bayar DP lewat QRIS.";
+    : t("ogTagline");
 
   return new ImageResponse(
     (
@@ -76,7 +78,7 @@ export default async function Image({
               color: theme.accentForeground,
             }}
           >
-            {name.trim().charAt(0).toUpperCase() || "M"}
+            {name.trim().charAt(0).toUpperCase() || "M" /* i18n-ignore: inisial merek */}
           </div>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, maxWidth: 840 }}>
             {name}
@@ -92,11 +94,11 @@ export default async function Image({
               color: theme.accentForeground,
             }}
           >
-            Pesan jadwal sekarang
+            {t("ogCta")}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, color: theme.mutedForeground }}>
             <img src={markDataUri({ color: theme.mutedForeground })} width={24} height={24} alt="" />
-            <div style={{ fontFamily: "monospace" }}>marky</div>
+            <div style={{ fontFamily: "monospace" }}>{/* i18n-ignore: merek */}marky</div>
           </div>
         </div>
       </div>

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CalendarOff } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { BookingFaqSection } from "@/components/booking-page/faq-section";
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { BookingProfileHeader } from "@/components/booking-page/profile-header";
 import { SocialIcons } from "@/components/booking-page/social-icons";
 import { DesktopHandoff } from "@/components/booking-page/desktop-handoff";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   Empty,
   EmptyDescription,
@@ -13,6 +15,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import type { VisitorLocale } from "@/i18n/locales";
 import type { PaymentSettings } from "@/lib/booking/payment-mode";
 import type { PublicStaff } from "@/lib/booking/staff";
 import { publicMediaUrl } from "@/lib/media/url";
@@ -84,6 +87,8 @@ export function BookingPageView({
   entry = NO_ENTRY,
   nonce,
 }: BookingPageViewProps) {
+  const t = useTranslations("booking.page");
+  const locale = useLocale() as VisitorLocale;
   const name = merchant.full_name ?? merchant.username;
   // Staf dengan jam sendiri membuat halaman bisa menerima pesanan walau jam
   // kerja usaha kosong.
@@ -142,9 +147,9 @@ export function BookingPageView({
             <EmptyMedia variant="icon">
               <CalendarOff />
             </EmptyMedia>
-            <EmptyTitle>Belum menerima pesanan</EmptyTitle>
+            <EmptyTitle>{t("closedTitle")}</EmptyTitle>
             <EmptyDescription>
-              {name} belum mengatur layanan atau jam kerja. Coba kunjungi lagi nanti.
+              {t("closedBody", { name })}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -178,12 +183,18 @@ export function BookingPageView({
         />
       ) : null}
 
+      {/* Permukaan kartu: teks pengganti bahasa tidak boleh langsung di atas latar bergerak. */}
+      <LanguageSwitcher
+        current={locale}
+        className="text-muted-foreground bg-card mt-auto self-center rounded-full px-2"
+      />
+
       {merchant.subscription_tier === "STARTER" ? (
         <Link
           href={ROUTES.home}
-          className="text-muted-foreground hover:text-foreground bg-card mt-auto self-center rounded-full px-3 py-1 text-xs"
+          className="text-muted-foreground hover:text-foreground bg-card self-center rounded-full px-3 py-1 text-xs"
         >
-          Dibuat dengan Marky
+          {t("madeWith")}
         </Link>
       ) : null}
     </BookingPageShell>

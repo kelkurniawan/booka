@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { BookingPageShell } from "@/components/booking-page/page-shell";
 import { Button } from "@/components/ui/button";
+import { isVisitorLocale, type VisitorLocale } from "@/i18n/locales";
 import { clientEnv } from "@/lib/env/client";
 import { DEFAULT_REMINDER_SETTINGS, reachableOffsets, REMINDER_TIERS } from "@/lib/notify/reminder-plan";
 import { ROUTES } from "@/lib/routes";
@@ -16,10 +18,10 @@ import { ReminderForm } from "./reminder-form";
 // Sama seperti halaman status: pilihan pengingat berubah-ubah, jangan di-cache.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Pengingat",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("order");
+  return { title: t("meta.reminders"), robots: { index: false, follow: false } };
+}
 
 // access_token sengaja tidak dipilih: hanya dipakai sebagai filter WHERE.
 const BOOKING_COLUMNS = "id, merchant_id, service_name, start_datetime, end_datetime, status, customer_whatsapp" as const;
@@ -38,9 +40,16 @@ type MerchantRow = {
 // Di luar komponen: react-hooks/purity melarang Date.now() saat render.
 const nowMs = () => Date.now();
 
+/** Bahasa halaman pengunjung ini; selain id/en (tak mungkin di path pengunjung) jatuh ke id. */
+async function visitorLocale(): Promise<VisitorLocale> {
+  const locale = await getLocale();
+  return isVisitorLocale(locale) ? locale : "id";
+}
+
 export default async function ReminderPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!/^[0-9a-f]{48}$/.test(token)) notFound();
+  const [locale, t] = await Promise.all([visitorLocale(), getTranslations("order")]);
   const admin = createAdminClient();
 
   const { data: booking, error: bookingError } = await admin
@@ -103,9 +112,9 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
     return (
       <BookingPageShell theme={theme} demo={merchant.is_demo}>
         <section className="border-border bg-card flex flex-col gap-4 rounded-[var(--radius)] border p-4">
-          <h1 className="text-lg font-semibold text-balance">Pengingat tidak tersedia untuk booking ini.</h1>
+          <h1 className="text-lg font-semibold text-balance">{t("reminder.unavailable")}</h1>
           <Button asChild className="min-h-11 w-full">
-            <Link href={backHref}>Kembali ke booking</Link>
+            <Link href={backHref}>{t("common.backToBooking")}</Link>
           </Button>
         </section>
       </BookingPageShell>
@@ -115,6 +124,7 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
   return (
     <BookingPageShell theme={theme} demo={merchant.is_demo}>
       <ReminderForm
+        locale={locale}
         token={token}
         vapidPublicKey={clientEnv().vapidPublicKey}
         serviceName={booking.service_name}

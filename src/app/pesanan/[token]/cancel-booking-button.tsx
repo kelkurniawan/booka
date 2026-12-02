@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import { ROUTES } from "@/lib/routes";
 /** Pelanggan membatalkan booking sendiri; kebijakan ditegakkan RPC, dialog hanya menampilkannya. */
 export function CancelBookingButton({ token, policy }: { token: string; policy: string[] }) {
   const router = useRouter();
+  const t = useTranslations("order.cancel");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,12 +49,12 @@ export function CancelBookingButton({ token, policy }: { token: string; policy: 
         setError(
           body && typeof body === "object" && "error" in body && typeof body.error === "string"
             ? body.error
-            : "Gagal membatalkan. Coba lagi.",
+            : t("failed"),
         );
         if (response.status === 409) setStale(true);
       }
     } catch {
-      setError("Gagal membatalkan, periksa koneksi lalu coba lagi.");
+      setError(t("offline"));
     }
     setBusy(false);
   }
@@ -60,18 +62,18 @@ export function CancelBookingButton({ token, policy }: { token: string; policy: 
   return (
     <>
       <Button type="button" variant="destructive" className="min-h-11 w-full" onClick={() => setOpen(true)}>
-        Batalkan booking
+        {t("button")}
       </Button>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Batalkan booking ini?</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription asChild>
               <div className="flex flex-col gap-2">
                 {policy.map((line) => (
                   <p key={line}>{line}</p>
                 ))}
-                <p>Slot Anda dilepas dan tidak bisa dikembalikan.</p>
+                <p>{t("released")}</p>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -82,11 +84,11 @@ export function CancelBookingButton({ token, policy }: { token: string; policy: 
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" className="min-h-11" onClick={() => onOpenChange(false)} disabled={busy}>
-              Kembali
+              {t("back")}
             </Button>
             <Button type="button" variant="destructive" className="min-h-11" onClick={cancel} disabled={busy}>
               {busy ? <Spinner aria-hidden /> : null}
-              Ya, batalkan
+              {t("confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

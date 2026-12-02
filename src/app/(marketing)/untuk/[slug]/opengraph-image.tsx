@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { INDUSTRIES, industryBySlug } from "@/lib/marketing/industries";
-import { renderOgCard } from "@/lib/marketing/og";
+import { INDUSTRIES } from "@/lib/marketing/industries";
+import { industryOgCard } from "@/lib/marketing/og";
 import { OG_IMAGE_SIZE } from "@/lib/site";
 
 export const alt = "Marky untuk jenis usaha Anda";
@@ -13,7 +13,5 @@ export function generateStaticParams() {
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const industry = industryBySlug((await params).slug);
-  if (!industry) notFound();
-  return renderOgCard({ title: industry.h1, subtitle: industry.name });
+  return (await industryOgCard("id", (await params).slug)) ?? notFound();
 }

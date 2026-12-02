@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -53,26 +54,28 @@ function GoogleButton({ label }: { label: string }) {
 }
 
 export function OrDivider() {
+  const t = useTranslations("auth.common");
   return (
     <div className="flex items-center gap-3">
       <Separator className="flex-1" />
-      <span className="text-muted-foreground text-xs">atau</span>
+      <span className="text-muted-foreground text-xs">{t("or")}</span>
       <Separator className="flex-1" />
     </div>
   );
 }
 
 export function EmailField({ error }: { error?: string }) {
+  const t = useTranslations("auth.common");
   return (
     <Field data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor="email">Email</FieldLabel>
+      <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>
       <Input
         id="email"
         name="email"
         type="email"
         inputMode="email"
         autoComplete="email"
-        placeholder="nama@email.com"
+        placeholder={t("emailPlaceholder")}
         required
         aria-invalid={Boolean(error)}
       />
@@ -84,7 +87,7 @@ export function EmailField({ error }: { error?: string }) {
 export function PasswordField({
   id = "password",
   name = "password",
-  label = "Password",
+  label,
   autoComplete,
   description,
   error,
@@ -96,11 +99,12 @@ export function PasswordField({
   description?: string;
   error?: string;
 }) {
+  const t = useTranslations("auth.common");
   const [visible, setVisible] = useState(false);
 
   return (
     <Field data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label ?? t("passwordLabel")}</FieldLabel>
       <div className="relative">
         <Input
           id={id}
@@ -116,7 +120,7 @@ export function PasswordField({
           onClick={() => setVisible((current) => !current)}
           // Tombolnya hanya mengubah tampilan di perangkat ini, jadi tidak
           // perlu diumumkan ulang sebagai perubahan state form.
-          aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
+          aria-label={visible ? t("passwordHide") : t("passwordShow")}
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md focus-visible:ring-[3px] focus-visible:outline-none"
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

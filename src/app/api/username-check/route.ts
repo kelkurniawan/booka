@@ -7,6 +7,8 @@ import {
   type UsernameCheckResult,
 } from "@/lib/marketing/username-check";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 type ClaimArgs = { p_username: string; p_ip_hash: string };
 type ClaimRpcCall = (
@@ -18,7 +20,8 @@ type ClaimRpcCall = (
  * mencakup /api/*). Admin client hanya untuk RPC ini; RPC tidak membaca data
  * milik merchant tertentu. Beban dijaga rate limit di dalam RPC.
  */
-export const GET = (request: NextRequest) => handleUsernameCheck(request);
+export const GET = async (request: NextRequest) =>
+  localizeResponse(await handleUsernameCheck(request), requestVisitorLocale(request));
 
 /** Isi GET; RPC disuntikkan supaya bisa diuji tanpa DB. */
 export async function handleUsernameCheck(

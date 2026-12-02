@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- gambar sudah dikompres saat diunggah. */
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { formatRupiah } from "@/lib/format";
 import { publicMediaUrl } from "@/lib/media/url";
+import { tableOrderBody, type TableOrderPayload } from "@/lib/orders/client-request";
 import type { TableMenu } from "@/lib/orders/guest";
 import { orderTotals, taxLabel } from "@/lib/orders/totals";
 import { ROUTES } from "@/lib/routes";
@@ -21,13 +23,14 @@ const MAX_QTY = 50;
 const MAX_LINES = 30;
 
 function Stepper({ name, qty, onChange }: { name: string; qty: number; onChange: (qty: number) => void }) {
+  const t = useTranslations("table.menu");
   return (
     <div className="flex items-center gap-2">
       <Button
         type="button"
         variant="outline"
         className="size-11"
-        aria-label={`Kurangi ${name}`}
+        aria-label={t("decrease", { name })}
         onClick={() => onChange(qty - 1)}
       >
         −
@@ -39,7 +42,7 @@ function Stepper({ name, qty, onChange }: { name: string; qty: number; onChange:
         type="button"
         variant="outline"
         className="size-11"
-        aria-label={`Tambah ${name}`}
+        aria-label={t("increase", { name })}
         disabled={qty >= MAX_QTY}
         onClick={() => onChange(qty + 1)}
       >
@@ -50,6 +53,9 @@ function Stepper({ name, qty, onChange }: { name: string; qty: number; onChange:
 }
 
 export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableMenu, "theme" | "isDemo"> }) {
+  const t = useTranslations("table.menu");
+  const ts = useTranslations("table.summary");
+  const pageLocale = useLocale() === "en" ? "en" : "id";
   const router = useRouter();
   const [cart, setCart] = useState<Record<string, Line>>({});
   const [name, setName] = useState("");
@@ -84,15 +90,17 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) {
-      setError("Nama wajib diisi.");
+      setError(t("nameRequired"));
       return;
     }
-    const payload = {
+    const payload: TableOrderPayload = {
       items: lines.map((l) => ({ id: l.item.id, qty: l.qty, note: l.note })),
       customerName: name,
       note,
       method,
       expectedTotal: total,
+      // Bahasa halaman: API memakainya untuk pesan dan notifikasi ke tamu.
+      locale: pageLocale,
     };
     const body = JSON.stringify(payload);
     if (attempt.current?.body !== body) attempt.current = { body, key: crypto.randomUUID() };
@@ -103,11 +111,11 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
       const response = await fetch(ROUTES.tableOrderApi(qrToken), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, key: attempt.current.key }),
+        body: tableOrderBody(payload, attempt.current.key),
       });
       const result = (await response.json()) as { token?: string; error?: string; message?: string };
       if (!response.ok || !result.token) {
-        setError(result.message ?? "Pesanan gagal dikirim.");
+        setError(result.message ?? t("sendFailed"));
         // Harga, pajak, atau ketersediaan berubah: ambil menu terbaru.
         if (result.error === "BK091" || result.error === "BK095" || result.error === "BK094") router.refresh();
         setSending(false);
@@ -127,27 +135,27 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
       }
       router.push(ROUTES.tableOrderStatus(result.token));
     } catch {
-      setError("Koneksi terputus. Ketuk kirim lagi; pesanan tidak akan tercatat dua kali.");
+      setError(t("offline"));
       setSending(false);
     }
   }
 
-  if (menu.items.length === 0) return <p className="text-center text-sm">Menu belum tersedia.</p>;
+  if (menu.items.length === 0) return <p className="text-center text-sm">{t("empty")}</p>;
 
   const totals = (
     <dl className="flex flex-col gap-1 text-sm">
       <div className="flex justify-between">
-        <dt>Subtotal</dt>
+        <dt>{ts("subtotal")}</dt>
         <dd>{formatRupiah(subtotal)}</dd>
       </div>
       {menu.tax ? (
         <div className="flex justify-between">
-          <dt>{taxLabel(menu.tax.name, menu.tax.rate, menu.tax.inclusive)}</dt>
+          <dt>{taxLabel(menu.tax.name, menu.tax.rate, menu.tax.inclusive, pageLocale, ts("including"))}</dt>
           <dd>{formatRupiah(tax)}</dd>
         </div>
       ) : null}
       <div className="flex justify-between text-base font-semibold">
-        <dt>Total</dt>
+        <dt>{ts("total")}</dt>
         <dd>{formatRupiah(total)}</dd>
       </div>
     </dl>
@@ -157,7 +165,7 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       {!menu.open ? (
         <p role="status" className="border-border bg-card rounded-[var(--radius)] border p-4 text-center text-sm">
-          Pemesanan dari meja sedang tidak tersedia. Silakan pesan lewat staf.
+          {t("closed")}
         </p>
       ) : null}
 
@@ -191,14 +199,14 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
                       </div>
                     </div>
                     {!item.is_available ? (
-                      <p className="text-muted-foreground text-sm">Habis</p>
+                      <p className="text-muted-foreground text-sm">{t("soldOut")}</p>
                     ) : menu.open ? (
                       <div className="flex justify-end">
                         {cart[item.id] ? (
                           <Stepper name={item.name} qty={cart[item.id].qty} onChange={(qty) => setLine(item.id, { qty })} />
                         ) : (
                           <Button type="button" className="h-11" onClick={() => setLine(item.id, { qty: 1 })}>
-                            Tambah
+                            {t("add")}
                           </Button>
                         )}
                       </div>
@@ -212,7 +220,7 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
 
       {checkout && lines.length > 0 ? (
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Pesanan Anda</h2>
+          <h2 className="text-lg font-semibold">{t("yourOrder")}</h2>
           {lines.map((l) => (
             <div key={l.item.id} className="border-border bg-card flex flex-col gap-2 rounded-[var(--radius)] border p-3">
               <div className="flex items-center justify-between gap-2">
@@ -220,8 +228,8 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
                 <Stepper name={l.item.name} qty={l.qty} onChange={(qty) => setLine(l.item.id, { qty })} />
               </div>
               <Input
-                aria-label={`Catatan untuk ${l.item.name}`}
-                placeholder="Catatan, mis. tanpa sambal"
+                aria-label={t("noteFor", { name: l.item.name })}
+                placeholder={t("notePlaceholder")}
                 maxLength={120}
                 value={l.note}
                 onChange={(e) => setLine(l.item.id, { note: e.target.value })}
@@ -229,19 +237,19 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
             </div>
           ))}
           <label className="flex flex-col gap-1 text-sm font-medium">
-            Nama Anda
+            {t("yourName")}
             <Input className="h-11" maxLength={60} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">
-            Catatan pesanan (opsional)
+            {t("orderNote")}
             <Textarea maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
           <fieldset className="flex flex-col">
-            <legend className="text-sm font-medium">Cara bayar</legend>
+            <legend className="text-sm font-medium">{t("payHow")}</legend>
             {(
               [
-                ["CASHIER", "Bayar di kasir", menu.cashier],
-                ["ONLINE", "Bayar sekarang (QRIS, transfer, virtual account, e-wallet)", menu.online],
+                ["CASHIER", t("payCashier"), menu.cashier],
+                ["ONLINE", t("payOnline"), menu.online],
               ] as const
             )
               .filter(([, , available]) => available)
@@ -274,17 +282,17 @@ export function MenuView({ qrToken, menu }: { qrToken: string; menu: Omit<TableM
             {checkout ? (
               <>
                 <Button type="button" variant="outline" className="h-12" onClick={() => setCheckout(false)}>
-                  Menu
+                  {t("backToMenu")}
                 </Button>
                 <Button key="send" type="submit" className="h-12 flex-1" disabled={sending}>
                   {sending ? <Spinner /> : null}
-                  Kirim pesanan · {formatRupiah(total)}
+                  {t("send", { total: formatRupiah(total) })}
                 </Button>
               </>
             ) : (
               // key berbeda: tanpa itu ketukan ini bisa ikut mengirim form.
               <Button key="open" type="button" className="h-12 flex-1" onClick={() => setCheckout(true)}>
-                Lihat pesanan ({count}) · {formatRupiah(total)}
+                {t("viewOrder", { count, total: formatRupiah(total) })}
               </Button>
             )}
           </div>

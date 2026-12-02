@@ -11,7 +11,9 @@ ketidakkonsistenan antarlapisan ada di bagian akhir.
 Pesan yang sampai ke merchant diterjemahkan lewat katalog `errors.*` dan
 `validation.*` (`messages/<locale>/`), dicari dari kode atau teks Indonesia oleh
 `src/lib/i18n-errors.ts` (DECISIONS #50). Tabel di bawah tetap memuat teks Indonesia
-sebagai sumber; respons API publik dan pesan untuk pengunjung tidak berubah.
+sebagai sumber. Respons API publik memilih teks `error`/`message` menurut `locale` body,
+cookie `NEXT_LOCALE`, negara `x-vercel-ip-country`, lalu `Accept-Language` (id atau en, `src/lib/visitor-errors.ts`); kode
+dan status HTTP tidak pernah berubah, dan teks id tetap persis seperti di tabel ini.
 
 | Kode | Lapisan | HTTP | Pesan pengguna | Kapan |
 | --- | --- | --- | --- | --- |
@@ -125,4 +127,4 @@ sebagai sumber; respons API publik dan pesan untuk pengunjung tidak berubah.
 3. `customer-manage.ts` (jadwal ulang pelanggan) tidak memetakan BK070, BK071, BK063, 22023, dan 42501. Saat ini RPC `reschedule_booking` tidak menaikkannya, tetapi bila menaikkan, hasilnya 500 "Gagal menyimpan. Coba lagi." Rute `ubah-jadwal` kini mengirim `code` mesin stabil di samping `error` (lihat baris `ubah-jadwal` di atas); 409 untuk semua kode terpetakan, termasuk kebijakan (BK040 sampai BK046), dan 500 `save_failed` untuk sisanya.
 4. `rescheduleErrorMessage` (merchant) tidak memetakan 22023, 42501, dan BK071; semuanya jadi "Gagal menyimpan. Coba lagi." Tidak ada status HTTP karena server action.
 5. 23505 pada `POST /api/bookings` jatuh ke 500 umum (tidak ada unique yang bisa dipicu publik); pada server action lapangan dan onboarding ia dipetakan (nama ganda, username).
-6. `POST /api/vouchers/check` memakai `mapBookingError`, jadi BK054 dan BK071 mengikuti peta booking. Galat bawaannya: 400 "Data kode voucher tidak valid", 404 "Merchant tidak ditemukan", 429 "Terlalu banyak percobaan kode. Coba lagi beberapa menit lagi." (batas cek kode habis, juga saat RPC `check_voucher_rate_limit` error: gagal tertutup), 503 "Pemeriksaan kode sedang gangguan. Coba lagi sebentar." (RPC `check_voucher` gagal), 500 "Gagal memuat data merchant". Kodenya belum punya `code` mesin stabil, hanya teks (ditunda).
+6. `POST /api/vouchers/check` memakai `mapBookingError`, jadi BK054 dan BK071 mengikuti peta booking. Galat bawaannya: 400 "Data kode voucher tidak valid", 404 "Merchant tidak ditemukan", 429 "Terlalu banyak percobaan kode. Coba lagi beberapa menit lagi." (batas cek kode habis, juga saat RPC `check_voucher_rate_limit` error: gagal tertutup), 503 "Pemeriksaan kode sedang gangguan. Coba lagi sebentar." (RPC `check_voucher` gagal), 500 "Gagal memuat data merchant". Sejak rilis 2 (DECISIONS #51) semua badan galat memuat `code` mesin stabil di samping `error`, supaya klien tidak mencocokkan teks (kedaluwarsa voucher dikenali lewat kode itu).

@@ -13,6 +13,8 @@ import { courtSlotsResponse, isCourtService, loadCourtData } from "@/lib/booking
 import { loadPublicStaff } from "@/lib/booking/staff";
 import { createClient as createSessionClient, createPublicClient } from "@/lib/supabase/server";
 import { usernameSchema } from "@/lib/validations/merchant";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 type PublicClient = ReturnType<typeof createPublicClient>;
 
@@ -88,7 +90,7 @@ const sameInstant = (a: string, b: string) => Date.parse(a) === Date.parse(b);
  * `get_seat_availability` menentukan mana yang masih muat untuk `party`
  * tamu (Keputusan 5 F8). Respons: `{ slots: SeatSlot[] }`, hanya yang kosong.
  */
-export const GET = (request: NextRequest) => handleSlots(request);
+export const GET = async (request: NextRequest) => localizeResponse(await handleSlots(request), requestVisitorLocale(request));
 
 /** Isi GET; klien Supabase disuntikkan supaya cabang sewa bisa diuji tanpa DB. */
 export async function handleSlots(

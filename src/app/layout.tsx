@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { headers } from "next/headers";
 import { connection } from "next/server";
+import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 
 import { Toaster } from "@/components/ui/sonner";
-import { LOCALE_TAG } from "@/i18n/locales";
+import { isMerchantPath } from "@/i18n/detect";
+import { isVisitorLocale, LOCALE_TAG, type VisitorLocale } from "@/i18n/locales";
+import { CLIENT_VISITOR_NAMESPACES, loadMessages } from "@/i18n/messages";
 import { siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -33,13 +37,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   // Wajib untuk gambar OG: tanpa ini Next memakai localhost dan pratinjau
   // tautan di WhatsApp/Instagram tidak pernah muncul.
   metadataBase: siteUrl(),
   openGraph: {
     siteName: "Marky",
-    locale: "id_ID",
+    locale: (await getLocale()) === "en" ? "en_US" : "id_ID",
     type: "website",
   },
   title: {
@@ -48,7 +52,7 @@ export const metadata: Metadata = {
   },
   description:
     "Terima booking dan DP lewat satu tautan. Dana masuk langsung ke rekening Anda.",
-};
+});
 
 export default async function RootLayout({
   children,
@@ -58,8 +62,17 @@ export default async function RootLayout({
   // CSP ber-nonce (src/proxy.ts) menuntut setiap halaman dirender per request:
   // HTML statis hasil build tidak punya nonce, sehingga skripnya diblokir.
   await connection();
-  // Halaman pengunjung selalu id di rilis 1; wilayah merchant mengikuti bahasa akun.
-  const locale = await getLocale();
+  // Wilayah merchant mengikuti bahasa akun, halaman pengunjung bahasa pengunjung (src/i18n/request.ts).
+  const [locale, h] = await Promise.all([getLocale(), headers()]);
+  // Root layout tidak dirender ulang saat navigasi klien, jadi katalog pengunjung dikirim juga di
+  // wilayah merchant (redirect aksi ke landing, tautan ke halaman publik). Di sana bahasanya bahasa
+  // pengunjung dari proxy; layout dashboard dan onboarding memasang provider sendiri yang menimpanya.
+  const headerLocale = h.get("x-visitor-locale");
+  const visitorLocale: VisitorLocale =
+    !isMerchantPath(h.get("x-pathname") ?? "") && isVisitorLocale(locale)
+      ? locale
+      : isVisitorLocale(headerLocale) ? headerLocale : "id";
+  const visitorMessages = await loadMessages(visitorLocale, CLIENT_VISITOR_NAMESPACES);
   return (
     <html
       lang={LOCALE_TAG[locale]}
@@ -67,7 +80,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        {children}
+        <NextIntlClientProvider locale={visitorLocale} messages={visitorMessages}>
+          {children}
+        </NextIntlClientProvider>
         <Toaster position="top-center" richColors />
       </body>
     </html>

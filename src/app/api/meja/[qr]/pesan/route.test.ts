@@ -82,3 +82,26 @@ test("NUL atau karakter kontrol di isian teks: 422 BK092 tanpa menyentuh databas
   // Catatan multi-baris tetap sah.
   assert.equal((await run(d.value, { ...body, note: "pedas\n\tkuah pisah" })).status, 201);
 });
+
+test("locale body id/en diteruskan sebagai p_locale; nilai asing menjadi null", async () => {
+  for (const [locale, expected] of [["en", "en"], ["id", "id"], ["zh", null], [undefined, null]] as const) {
+    let args: Record<string, unknown> = {};
+    const d = deps({ create: async (a) => ((args = a), { token: "t".repeat(48), error: null }) });
+    assert.equal((await run(d.value, { ...body, locale })).status, 201);
+    assert.equal(args.p_locale, expected, String(locale));
+  }
+});
+
+test("galat yang sama: id byte-identik, en diterjemahkan, kode tetap", async () => {
+  const soldOut = deps({ create: async () => ({ token: null, error: { code: "BK091", message: "x" } }) }).value;
+  const id = await run(soldOut, { ...body, locale: "id" });
+  assert.deepEqual(id.json, { error: "BK091", message: "Ada menu yang baru saja habis. Muat ulang menu, lalu pesan lagi." });
+  const en = await run(soldOut, { ...body, locale: "en" });
+  assert.equal(en.status, id.status);
+  assert.deepEqual(en.json, { error: "BK091", message: "An item has just run out. Reload the menu, then order again." });
+  // Tanpa locale di body: header permintaan (cookie) yang dipakai.
+  const limited = deps({ allowed: async () => false }).value;
+  const res = await handlePlaceOrder(QR, body, "ip", limited, new Headers({ cookie: "NEXT_LOCALE=en" }));
+  assert.equal(res.status, 429);
+  assert.deepEqual(await res.json(), { error: "RATE_LIMITED", message: "Too many orders from this network. Wait a few minutes." });
+});

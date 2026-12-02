@@ -1,4 +1,8 @@
 import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+
+import { loadMessages } from "@/i18n/messages";
 
 import "@/components/landing/marketing.css";
 
@@ -11,7 +15,12 @@ const generalSans = localFont({
   display: "optional",
 });
 
-export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+  // Provider bersarang menimpa katalog root seluruhnya; komponen klien landing hanya memakai
+  // `landing` dan `visitorCommon` (pengganti bahasa), jadi hanya dua itu yang dikirim. Rute lain
+  // memakai layoutnya sendiri sehingga kembali ke katalog root.
+  const locale = await getLocale();
+  const messages = await loadMessages(locale, ["visitorCommon", "landing"]);
   return (
     <div className={`${generalSans.variable} marketing flex-1`}>
       {/* Filter cap "Lunas" (kanvas), dirujuk lewat url(#press). */}
@@ -27,7 +36,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </feMerge>
         </filter>
       </svg>
-      {children}
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        {children}
+      </NextIntlClientProvider>
     </div>
   );
 }

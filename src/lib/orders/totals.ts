@@ -30,8 +30,14 @@ export function taxFromSettings(row: {
   return { name: row.order_tax_name, rate: Number(row.order_tax_rate), inclusive: row.order_tax_inclusive };
 }
 
-/** "PB1 10%" atau "Termasuk PB1 10%". */
-export function taxLabel(name: string, rate: number | string, inclusive: boolean): string {
-  const label = `${name} ${Number(rate).toLocaleString("id-ID")}%`;
-  return inclusive ? `Termasuk ${label}` : label;
+/** "PB1 10%" atau "Termasuk PB1 10%"; bahasa en memakai awalan dan format angka sendiri. */
+export function taxLabel(
+  name: string,
+  rate: number | string,
+  inclusive: boolean,
+  locale: "id" | "en" = "id",
+  including = "Termasuk",
+): string {
+  const label = `${name} ${Number(rate).toLocaleString(locale === "en" ? "en-US" : "id-ID")}%`;
+  return inclusive ? `${including} ${label}` : label;
 }

@@ -6,6 +6,8 @@ import { encryptSecret } from "@/lib/crypto/secret-box";
 import { endpointHash, pushConfig, pushSubscriptionSchema } from "@/lib/notify/push";
 import { REMINDER_TIERS } from "@/lib/notify/reminder-plan";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 /**
  * POST/DELETE /api/pesanan/[token]/push
@@ -30,7 +32,7 @@ async function loadBooking(token: string) {
   return { booking: data, error };
 }
 
-export async function POST(
+async function post(
   request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -121,7 +123,7 @@ export async function POST(
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(
+async function remove(
   _request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -146,3 +148,11 @@ export async function DELETE(
   }
   return NextResponse.json({ ok: true });
 }
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const POST = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await post(request, ctx), requestVisitorLocale(request));
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const DELETE = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await remove(request, ctx), requestVisitorLocale(request));

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { IconSvg } from "@/components/booking-page/social-icons";
 import { isSafeLinkUrl } from "@/lib/funnel/pixel-ids";
 import { linkHost, linkIconFor } from "@/lib/funnel/link-icon";
@@ -13,13 +15,14 @@ export function LinksSection({
   links: Pick<MerchantLink, "id" | "label" | "url">[];
   onLinkClick?: (id: string) => void;
 }) {
+  const t = useTranslations("booking.misc");
   const aman = links.filter((l) => isSafeLinkUrl(l.url));
   if (aman.length === 0) return null;
 
   return (
     <section aria-labelledby="tautan-heading">
       <h2 id="tautan-heading" className="sr-only">
-        Tautan
+        {t("links")}
       </h2>
       <ul className="flex flex-col gap-2.5">
         {aman.map((l) => (

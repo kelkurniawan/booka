@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { requestVisitorLocale } from "@/i18n/detect";
+import { isVisitorLocale, type VisitorLocale } from "@/i18n/locales";
 import { extractClientIp, hashClientIp, rateLimitAllows } from "@/lib/booking/rate-limit";
 import { readBodyText } from "@/lib/http/read-body";
 import { mapOrderError } from "@/lib/orders/errors";
 import { QR_TOKEN } from "@/lib/orders/guest";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { placeOrderSchema } from "@/lib/validations/table-order";
+import { localizeResponse } from "@/lib/visitor-errors";
 import type { Database } from "@/types/database";
 
 const MAX_BODY_BYTES = 8192;
@@ -48,11 +51,28 @@ const reply = (code: string) => {
   return NextResponse.json({ error, message }, { status });
 };
 
+/**
+ * Pesan galat mengikuti bahasa pengunjung (`locale` body, lalu cookie dan Accept-Language dari
+ * `headers`); `p_locale` hanya dari body, nilai selain id/en menjadi null.
+ */
 export async function handlePlaceOrder(
   qrToken: string,
   body: unknown,
   ipHash: string,
   deps: PlaceOrderDeps,
+  headers: Headers = new Headers(),
+): Promise<NextResponse> {
+  const bodyLocale = (body as { locale?: unknown } | null)?.locale;
+  const response = await placeOrder(qrToken, body, ipHash, deps, isVisitorLocale(bodyLocale) ? bodyLocale : null);
+  return localizeResponse(response, requestVisitorLocale({ headers }, bodyLocale));
+}
+
+async function placeOrder(
+  qrToken: string,
+  body: unknown,
+  ipHash: string,
+  deps: PlaceOrderDeps,
+  locale: VisitorLocale | null,
 ): Promise<NextResponse> {
   if (!QR_TOKEN.test(qrToken)) return reply("BK099");
   const parsed = placeOrderSchema.safeParse(body);
@@ -78,6 +98,7 @@ export async function handlePlaceOrder(
     p_note: v.note,
     p_method: v.method,
     p_expected_total: v.expectedTotal,
+    p_locale: locale,
   });
   if (error || !token) {
     if (!error?.code?.startsWith("BK")) {
@@ -99,9 +120,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // json tetap null -> ditolak schema
   }
   try {
-    return await handlePlaceOrder(qr, json, hashClientIp(extractClientIp(request.headers)), defaultDeps());
+    return await handlePlaceOrder(qr, json, hashClientIp(extractClientIp(request.headers)), defaultDeps(), request.headers);
   } catch (error) {
     console.error("[api/meja] gagal memproses pesanan", { error });
-    return reply("");
+    return localizeResponse(reply(""), requestVisitorLocale(request, (json as { locale?: unknown } | null)?.locale));
   }
 }

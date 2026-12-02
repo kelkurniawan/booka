@@ -1,0 +1,75 @@
+{
+  "taxId": "Tax ID (NPWP)",
+  "number": "Number",
+  "issued": "Issued",
+  "created": "Created",
+  "bookingCode": "Booking code",
+  "orderCode": "Order code",
+  "showCode": "Show this code when you arrive.",
+  "billedTo": "Billed to",
+  "whatsapp": "WhatsApp",
+  "schedule": "Schedule",
+  "details": "Details",
+  "amount": "Amount",
+  "total": "Total",
+  "restOnSite": "Balance due on site",
+  "unpaid": "Unpaid",
+  "paymentId": "Payment ID",
+  "bookingPage": "Booking page",
+  "madeWith": "Made with Marky",
+  "title": {
+    "invoice": "Invoice",
+    "bill": "Bill"
+  },
+  "stamp": {
+    "paid": "Paid",
+    "deposit": "Deposit paid",
+    "cancelled": "Cancelled"
+  },
+  "receipt": {
+    "no": "No",
+    "date": "Date",
+    "code": "Code",
+    "table": "Table",
+    "customer": "Customer",
+    "subtotal": "Subtotal",
+    "paid": "Paid",
+    "restOnSite": "Due on site",
+    "pay": "Payment",
+    "status": "Status",
+    "thanks": "Thank you"
+  },
+  "toolbar": {
+    "a4": "A4 invoice",
+    "receipt80": "80 mm receipt",
+    "receipt58": "58 mm receipt",
+    "formatGroup": "Print format",
+    "back": "Back",
+    "print": "Print",
+    "pdf": "Download PDF"
+  },
+  "line": {
+    "paidQris": "Paid via QRIS",
+    "methodQrisOnline": "QRIS online",
+    "paidQrisAndOnSite": "Paid via QRIS and on site",
+    "methodQrisAnd": "QRIS and {method}",
+    "onSiteLower": "on site",
+    "paidOnSite": "Paid on site",
+    "methodOnSite": "{method} on site",
+    "onSite": "On site",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "voucher": "Voucher {code}",
+    "voucherNoCode": "Voucher",
+    "withStaff": "With {name}",
+    "table": "Table {label}",
+    "time": "{start} to {end} WIB",
+    "minutes": "{minutes} min",
+    "hours": "{hours} hr",
+    "hoursMinutes": "{hours} hr {minutes} min"
+  },
+  "onSiteMethod": {
+    "CASH": "Cash",
+    "QRIS": "QRIS",
+    "TRANSFER": "Transfer"
+  }
+}

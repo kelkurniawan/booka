@@ -23,7 +23,7 @@
   "BK057": "The banner target must be a public voucher or one of your own services.",
   "BK058": "A banner uses this voucher. Change the banner target before making it private.",
   "BK060": "There is no room for this number of guests at that time. Please choose another time.",
-  "BK061": "The selected table is taken or does not fit this number of guests. Choose another table or Pick for me.",
+  "BK061": "The selected table is taken or does not fit this number of guests. Choose another table or Choose for me.",
   "BK062": "This table or area still has upcoming reservations. Move the reservations first, then delete it.",
   "BK063": "The number of guests is outside the limit for this service.",
   "BK064": "The table layout is not valid. Check the number, names, and combinations of tables, then try again.",

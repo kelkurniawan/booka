@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import {
   Card,
@@ -13,9 +14,10 @@ import { ROUTES, sanitizeRedirect } from "@/lib/routes";
 
 import { SignUpForm } from "./sign-up-form";
 
-export const metadata: Metadata = {
-  title: "Daftar",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.signUp");
+  return { title: t("metaTitle") };
+}
 
 export default async function SignUpPage({
   searchParams,
@@ -23,6 +25,7 @@ export default async function SignUpPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const params = await searchParams;
+  const t = await getTranslations("auth.signUp");
   // Merchant yang datang dari kolom klaim tautan di halaman depan membawa
   // `?next=/onboarding?u=…`; sisanya langsung ke onboarding.
   const next = sanitizeRedirect(params.next ?? null, ROUTES.onboarding);
@@ -30,23 +33,21 @@ export default async function SignUpPage({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Buat akun Marky</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <CardDescription>
-          {EARLY_ACCESS_FREE
-            ? "Semua fitur gratis selama masa awal. Tanpa kartu kredit."
-            : "Gratis selamanya untuk 10 transaksi per bulan. Tanpa kartu kredit."}
+          {EARLY_ACCESS_FREE ? t("descriptionFree") : t("descriptionQuota")}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <SignUpForm next={next} />
 
         <p className="text-muted-foreground text-center text-sm">
-          Sudah punya akun?{" "}
+          {t("haveAccount")}{" "}
           <Link
             href={ROUTES.login}
             className="text-foreground underline underline-offset-4"
           >
-            Masuk
+            {t("loginLink")}
           </Link>
         </p>
       </CardContent>

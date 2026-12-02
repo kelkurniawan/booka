@@ -5,6 +5,8 @@ import type { NextRequest } from "next/server";
 import { REMINDER_TIERS } from "@/lib/notify/reminder-plan";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reminderPrefsSchema } from "@/lib/validations/reminder-prefs";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 /**
  * PUT /api/pesanan/[token]/pengingat
@@ -18,7 +20,7 @@ import { reminderPrefsSchema } from "@/lib/validations/reminder-prefs";
 
 const MAX_BODY_BYTES = 4096;
 
-export async function PUT(
+async function put(
   request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -78,3 +80,7 @@ export async function PUT(
   }
   return NextResponse.json({ ok: true });
 }
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const PUT = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await put(request, ctx), requestVisitorLocale(request));

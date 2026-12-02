@@ -39,12 +39,19 @@ test("belum diperiksa: kode tetap, tanpa pesan", () => {
   });
 });
 
+import { VoucherCheckError } from "./checkout";
 import { voucherFailureMessage } from "./entry";
 
 test("pesan gagal voucher: kedaluwarsa, alasan server, jaringan", () => {
   assert.equal(
-    voucherFailureMessage(new Error("Kode voucher tidak ditemukan atau sudah tidak berlaku."), "ABCD").title,
+    voucherFailureMessage(new VoucherCheckError("Code not found.", "BK050"), "ABCD").title,
     "Kode ABCD sudah tidak berlaku.",
+  );
+  assert.equal(voucherFailureMessage(new VoucherCheckError("x", "BK051"), "ABCD").title, "Kode ABCD sudah tidak berlaku.");
+  // Teks yang sama tanpa kode bukan "kedaluwarsa".
+  assert.equal(
+    voucherFailureMessage(new Error("Kode voucher tidak ditemukan atau sudah tidak berlaku."), "ABCD").title,
+    "Kode ABCD belum dipasang.",
   );
   assert.match(voucherFailureMessage(new Error("Kuota voucher ini sudah habis."), "ABCD").body, /^Kuota voucher ini sudah habis\. Booking/);
   assert.equal(voucherFailureMessage(new TypeError("Failed to fetch"), "ABCD").title, "Voucher belum bisa dicek.");

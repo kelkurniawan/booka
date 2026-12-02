@@ -39,6 +39,8 @@ export type BookingListItem = Omit<
   | "payment_method"
   // Hanya untuk replay create_booking, tidak ditampilkan.
   | "idempotency_key"
+  // Bahasa notifikasi pelanggan, belum di-SELECT daftar booking.
+  | "locale"
 >;
 
 /**

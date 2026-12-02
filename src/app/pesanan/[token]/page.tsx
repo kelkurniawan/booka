@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { contactLinks, contactWhatsappText, DEFAULT_CONTACT, replyHoursLabel, type ContactSettings } from "@/lib/booking/contact";
@@ -10,6 +11,7 @@ import {
   policyLines,
   type ManageSettings,
 } from "@/lib/booking/customer-manage";
+import { isVisitorLocale, type VisitorLocale } from "@/i18n/locales";
 import { clientEnv } from "@/lib/env/client";
 import { DEFAULT_REMINDER_SETTINGS, reachableOffsets, REMINDER_TIERS } from "@/lib/notify/reminder-plan";
 import { loadAvailableMethods } from "@/lib/payments/booking-payment";
@@ -73,7 +75,7 @@ type MerchantInfo = {
  * sama-sama memanggil ini dalam satu request tidak menembak database dua
  * kali (pola sama seperti `getMerchantPageData` di src/app/[username]/page.tsx).
  */
-const getBookingPageData = cache(async (token: string) => {
+const getBookingPageData = cache(async (token: string, locale: VisitorLocale) => {
   const admin = createAdminClient();
 
   const { data: booking, error: bookingError } = await admin
@@ -202,12 +204,12 @@ const getBookingPageData = cache(async (token: string) => {
       }
     : null;
   const whatsappText = contactWhatsappText({
-    merchantName, customerName: booking.customer_name, code, startISO: booking.start_datetime,
+    merchantName, customerName: booking.customer_name, code, startISO: booking.start_datetime, locale,
   });
-  const links = contactLinks(merchant.whatsapp_number, settings, whatsappText);
-  const contact = { ...links, replyHours: replyHoursLabel(settings) };
+  const links = contactLinks(merchant.whatsapp_number, settings, whatsappText, locale);
+  const contact = { ...links, replyHours: replyHoursLabel(settings, locale) };
   const manage = manageState(booking, settings, nowMs);
-  const policy = policyLines(booking, settings, merchantName);
+  const policy = policyLines(booking, settings, merchantName, locale);
 
   // merchant_themes bisa objek (relasi 1-1) atau array satu elemen; sama
   // seperti src/app/[username]/page.tsx.
@@ -218,23 +220,30 @@ const getBookingPageData = cache(async (token: string) => {
   return { booking, merchant, merchantName, theme, isExpiredPending, code, manage, policy, contact, reminders, pay, grace };
 });
 
+/** Bahasa halaman pengunjung ini; selain id/en (tak mungkin di path pengunjung) jatuh ke id. */
+async function visitorLocale(): Promise<VisitorLocale> {
+  const locale = await getLocale();
+  return isVisitorLocale(locale) ? locale : "id";
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<BookingPageParams>;
 }): Promise<Metadata> {
   const { token } = await params;
-  const data = await getBookingPageData(token);
+  const data = await getBookingPageData(token, await visitorLocale());
 
   if (!data) {
     return { robots: { index: false, follow: false } };
   }
+  const t = await getTranslations("order");
 
   // Judul netral -- SENGAJA tidak menyebut nama pelanggan/merchant. Halaman
   // ini berisi PII, jadi tidak boleh masuk indeks mesin pencari maupun
   // bocor lewat judul tab/riwayat browser yang bisa dilihat orang lain.
   return {
-    title: "Status booking",
+    title: t("meta.status"),
     robots: { index: false, follow: false },
   };
 }
@@ -245,7 +254,8 @@ export default async function BookingStatusPage({
   params: Promise<BookingPageParams>;
 }) {
   const { token } = await params;
-  const data = await getBookingPageData(token);
+  const locale = await visitorLocale();
+  const data = await getBookingPageData(token, locale);
 
   if (!data) {
     notFound();
@@ -256,6 +266,7 @@ export default async function BookingStatusPage({
 
   return (
     <BookingStatusView
+      locale={locale}
       token={token}
       booking={booking}
       merchantName={merchantName}

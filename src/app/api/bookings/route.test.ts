@@ -326,3 +326,37 @@ test("nominal dalam rentang: booking tidak dibatalkan karena metode kosong", asy
   assert.equal(r.payCalls.length, 1);
   assert.equal(r.f.updates.length, 0);
 });
+
+const CONFIRMED_ROW = { id: "b1", status: "CONFIRMED", access_token: "t", amount_due_now: 0, amount_due_on_site: 0 };
+
+test("locale body id/en diteruskan sebagai p_locale; nilai asing atau kosong menjadi null", async () => {
+  for (const [locale, expected] of [["en", "en"], ["id", "id"], ["fr", null], [42, null], [undefined, null]] as const) {
+    const { f, res } = run({ ...body, locale }, undefined, CONFIRMED_ROW);
+    assert.equal((await res).status, 201, String(locale));
+    assert.equal(f.rpcCalls.find((c) => c.name === "create_booking")!.args.p_locale, expected, String(locale));
+  }
+});
+
+test("galat yang sama: id byte-identik, en diterjemahkan, status dan code tetap", async () => {
+  const idText = "Semua lapangan penuh untuk lama main ini di tanggal ini. Coba lama main lebih singkat atau pilih tanggal lain.";
+  const id = await run({ ...body, locale: "id" }, { code: "BK072" }).res;
+  assert.deepEqual(await id.json(), { error: idText, code: "BK072" });
+  const en = await run({ ...body, locale: "en" }, { code: "BK072" }).res;
+  assert.equal(en.status, id.status);
+  const json = await en.json();
+  assert.equal(json.code, "BK072");
+  assert.notEqual(json.error, idText);
+  assert.match(json.error, /court/i);
+});
+
+test("tanpa locale di body: galat memakai cookie lalu Accept-Language; locale asing jatuh ke id", async () => {
+  const cookie = await run(body, { code: "23P01" }, undefined, { headers: { cookie: "NEXT_LOCALE=en" } }).res;
+  assert.equal((await cookie.json()).error, "That time was just booked by someone else. Please choose another time.");
+  const bad = await handleBooking(
+    new Request("http://localhost/api/bookings", { method: "POST", body: "{", headers: { "accept-language": "en-US" } }),
+  );
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).error, "The request body must be valid JSON");
+  const foreign = await run({ ...body, locale: "fr" }, { code: "23P01" }).res;
+  assert.equal((await foreign.json()).error, "Jam tersebut baru saja dipesan orang lain, silakan pilih jadwal lain.");
+});

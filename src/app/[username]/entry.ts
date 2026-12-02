@@ -1,5 +1,7 @@
 // Keadaan masuk dari tautan iklan (?t=) atau ?kode=. Murni, supaya bisa diuji.
 
+import { ID_BOOKING_T, type BookingT } from "@/lib/booking/booking-text";
+
 export type EntryNotice = "VOUCHER_APPLIED" | "VOUCHER_EXPIRED" | "SERVICE_GONE";
 
 export type Entry = {
@@ -28,23 +30,28 @@ export function resolveEntry(
   return { serviceId, voucherCode: link.voucherCode, notice };
 }
 
-const NORMAL_PRICE = "Booking tetap bisa dilanjutkan dengan harga normal.";
-const EXPIRED_MESSAGES = new Set([
-  "Kode voucher tidak ditemukan atau sudah tidak berlaku.",
-  "Voucher ini belum berlaku atau sudah berakhir.",
-]);
+// Kode hilang/berakhir dicocokkan lewat kode stabil, karena pesannya mengikuti bahasa pengunjung.
+const EXPIRED_CODES = new Set(["BK050", "BK051"]);
 
 /**
  * Pesan saat kode dari tautan gagal dipasang. `Error` dari rute cek membawa
  * alasan server; hanya kode hilang/berakhir yang memakai teks papan "tidak
  * berlaku". Selain Error (jaringan putus) dipakai teks netral.
  */
-export function voucherFailureMessage(error: unknown, code: string): { title: string; body: string } {
+export function voucherFailureMessage(
+  error: unknown,
+  code: string,
+  t: BookingT = ID_BOOKING_T,
+): { title: string; body: string } {
+  const normal = t("voucher.normalPrice");
   if (!(error instanceof Error) || error instanceof TypeError) {
-    return { title: "Voucher belum bisa dicek.", body: NORMAL_PRICE };
+    return { title: t("voucher.cantCheck"), body: normal };
   }
-  if (EXPIRED_MESSAGES.has(error.message)) {
-    return { title: `Kode ${code} sudah tidak berlaku.`, body: NORMAL_PRICE };
+  if (EXPIRED_CODES.has((error as { code?: unknown }).code as string)) {
+    return { title: t("voucher.expired", { code }), body: normal };
   }
-  return { title: `Kode ${code} belum dipasang.`, body: `${error.message.replace(/\.$/, "")}. ${NORMAL_PRICE}` };
+  return {
+    title: t("voucher.notApplied", { code }),
+    body: t("voucher.reasonThenNormal", { reason: error.message.replace(/\.$/, ""), normal }),
+  };
 }

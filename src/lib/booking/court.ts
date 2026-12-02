@@ -1,5 +1,6 @@
 import type { DayOfWeek } from "@/types/database";
 
+import { ID_BOOKING_T, type BookingT } from "./booking-text";
 import { isoDayOfWeek, jakartaWallClockToUtc, type AvailabilityWindow } from "./slots";
 
 export type CourtPriceRule = { dayOfWeek: DayOfWeek; start: string; end: string; pricePerHour: number };
@@ -54,8 +55,9 @@ export function durationOptions(params: { minMinutes: number; maxMinutes: number
   return out;
 }
 
-export function formatDuration(minutes: number): string {
-  return `${(minutes / 60).toString().replace(".", ",")} jam`;
+/** "1,5 jam" untuk id: angka jam diformat ICU sesuai bahasa penerjemah. */
+export function formatDuration(minutes: number, t: BookingT = ID_BOOKING_T): string {
+  return t("court.hours", { hours: minutes / 60 });
 }
 
 type CourtRef = { id: string; name: string; sortOrder: number };

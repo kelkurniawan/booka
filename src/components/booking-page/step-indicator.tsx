@@ -1,16 +1,18 @@
-import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
-const STEPS: readonly string[] = ["Layanan", "Jadwal", "Data diri"];
+import { cn } from "@/lib/utils";
 
 export function BookingStepIndicator({
   current,
-  labels = STEPS,
+  labels: custom,
 }: {
   current: number;
   labels?: readonly string[];
 }) {
+  const t = useTranslations("booking.steps");
+  const labels = custom ?? [t("service"), t("schedule"), t("details")];
   return (
-    <ol className="flex items-center gap-2 text-sm" aria-label="Langkah pemesanan">
+    <ol className="flex items-center gap-2 text-sm" aria-label={t("label")}>
       {labels.map((label, index) => {
         const step = index + 1;
         const active = step === current;
@@ -23,7 +25,7 @@ export function BookingStepIndicator({
               active ? "border-primary font-medium" : "border-border text-muted-foreground",
             )}
           >
-            <span className="text-xs">Langkah {step}</span>
+            <span className="text-xs">{t("number", { step })}</span>
             <span>{label}</span>
           </li>
         );

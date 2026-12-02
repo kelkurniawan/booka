@@ -1,6 +1,7 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-import { detectVisitorLocale } from "@/i18n/detect";
+import { LOCALE_COOKIE } from "@/i18n/cookie";
+import { detectVisitorLocale, landingRedirect } from "@/i18n/detect";
 import { handleCustomDomain } from "@/lib/domains/proxy";
 import { isAppHost } from "@/lib/domains/routing";
 import { buildCsp } from "@/lib/security-headers";
@@ -25,28 +26,39 @@ export async function proxy(request: NextRequest) {
   // Dibaca src/i18n/request.ts. Dipasang sebelum percabangan supaya domain sendiri ikut membawanya,
   // dan selalu ditimpa supaya nilai kiriman klien tidak pernah dipakai.
   request.headers.set("x-pathname", request.nextUrl.pathname);
-  request.headers.set(
-    "x-visitor-locale",
-    detectVisitorLocale({
-      cookie: request.cookies.get("NEXT_LOCALE")?.value,
-      country: request.headers.get("x-vercel-ip-country"),
-      acceptLanguage: request.headers.get("accept-language"),
-      userAgent: request.headers.get("user-agent"),
-    }),
-  );
+  const visitor = {
+    cookie: request.cookies.get(LOCALE_COOKIE)?.value,
+    country: request.headers.get("x-vercel-ip-country"),
+    acceptLanguage: request.headers.get("accept-language"),
+    userAgent: request.headers.get("user-agent"),
+  };
+  request.headers.set("x-visitor-locale", detectVisitorLocale(visitor));
 
-  const response = await route(request);
-  response.headers.set("Content-Security-Policy", csp);
-  return response;
-}
-
-async function route(request: NextRequest) {
   // x-forwarded-host bisa berupa daftar "a, b" bila melewati beberapa proxy;
   // yang pertama adalah host yang diminta pengunjung.
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")
     .split(",")[0]
     .trim();
-  if (host && !isAppHost(host, process.env.NEXT_PUBLIC_APP_URL)) {
+  const isCustomDomain = Boolean(host) && !isAppHost(host, process.env.NEXT_PUBLIC_APP_URL);
+
+  const target = landingRedirect({ ...visitor, pathname: request.nextUrl.pathname, isCustomDomain });
+  const response = target ? redirectToEnglish(request, target) : await route(request, host, isCustomDomain);
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+/** 302, bukan 301: tujuannya bergantung negara dan cookie, jadi tidak boleh disimpan cache mana pun. */
+function redirectToEnglish(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  const response = NextResponse.redirect(url, 302);
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Vary", "Cookie, Accept-Language");
+  return response;
+}
+
+async function route(request: NextRequest, host: string, isCustomDomain: boolean) {
+  if (isCustomDomain) {
     const handled = await handleCustomDomain(request, host);
     if (handled) return handled;
   }

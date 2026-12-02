@@ -1,7 +1,8 @@
+import type { VisitorLocale } from "@/i18n/locales";
+import { invoiceDocText, type InvoiceDocText } from "@/i18n/visitor-text";
 import { bookingCode } from "@/lib/booking/customer-manage";
-import { ON_SITE_METHOD_LABEL } from "@/lib/booking/payment-mode";
 import { paymentState } from "@/lib/booking/payment-state";
-import { formatDuration, formatLongDate, formatTime } from "@/lib/format";
+import { formatLongDate, formatTime } from "@/lib/format";
 import { channelLabel } from "@/lib/orders/status";
 import { taxLabel } from "@/lib/orders/totals";
 import type { Booking, Invoice, InvoiceSeller, Order, OrderItem, OrderPayment } from "@/types/database";
@@ -20,11 +21,15 @@ export function parseInvoiceFormat(raw: string | undefined): InvoiceFormat {
  */
 export type InvoiceDoc = {
   kind: "booking" | "order";
+  /** Bahasa teks dokumen; label A4 dan struk ikut bahasa ini, bukan bahasa halaman yang membukanya. */
+  locale: VisitorLocale;
+  /** Nilai semantik; teks tampilnya dari katalog `invoiceDoc.title`. */
   title: "Invoice" | "Tagihan";
   number: string | null;
   /** Tanggal terbit invoice, atau tanggal booking dibuat untuk Tagihan. */
   issuedAt: string;
   code: string;
+  /** Nilai semantik; teks tampilnya dari katalog `invoiceDoc.stamp`. */
   stamp: "Lunas" | "DP dibayar" | "Dibatalkan" | null;
   seller: InvoiceSeller;
   customer: { name: string; whatsapp: string | null };
@@ -69,28 +74,42 @@ export type InvoiceBooking = Pick<
 
 const hhmm = (iso: string) => formatTime(iso).replace(":", ".");
 
-function bookingPaid(b: InvoiceBooking, effectiveStatus: Booking["status"], amount: number): InvoiceDoc["paid"] {
+/** "90" -> "1 jam 30 menit"; cermin formatDuration dalam bahasa dokumen. */
+function duration(t: InvoiceDocText, total: number): string {
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours === 0) return t("line.minutes", { minutes });
+  if (minutes === 0) return t("line.hours", { hours });
+  return t("line.hoursMinutes", { hours, minutes });
+}
+
+function bookingPaid(
+  t: InvoiceDocText,
+  b: InvoiceBooking,
+  effectiveStatus: Booking["status"],
+  amount: number,
+): InvoiceDoc["paid"] {
   if (amount <= 0) return null;
   const online = effectiveStatus === "PAID" && Number(b.amount_due_now) > 0;
   const onSite = b.paid_on_site_at !== null && Number(b.amount_due_on_site) > 0;
-  const method = b.paid_on_site_method ? ON_SITE_METHOD_LABEL[b.paid_on_site_method] : null;
+  const method = b.paid_on_site_method ? t(`onSiteMethod.${b.paid_on_site_method}`) : null;
   if (online && onSite) {
     return {
-      label: `Dibayar lewat QRIS dan di tempat${method ? `, ${method}` : ""}`,
-      method: `QRIS dan ${method ?? "di tempat"}`,
+      label: `${t("line.paidQrisAndOnSite")}${method ? `, ${method}` : ""}`,
+      method: t("line.methodQrisAnd", { method: method ?? t("line.onSiteLower") }),
       at: b.paid_on_site_at,
       amount,
     };
   }
   if (onSite) {
     return {
-      label: `Dibayar di tempat${method ? `, ${method}` : ""}`,
-      method: method ? `${method} di tempat` : "Di tempat",
+      label: `${t("line.paidOnSite")}${method ? `, ${method}` : ""}`,
+      method: method ? t("line.methodOnSite", { method }) : t("line.onSite"),
       at: b.paid_on_site_at,
       amount,
     };
   }
-  return { label: "Dibayar lewat QRIS", method: "QRIS online", at: b.paid_at, amount };
+  return { label: t("line.paidQris"), method: t("line.methodQrisOnline"), at: b.paid_at, amount };
 }
 
 /** null bila booking dibatalkan sebelum ada pembayaran (BK104): tidak ada dokumen. */
@@ -100,8 +119,12 @@ export function bookingInvoiceDoc(input: {
   /** Identitas penjual dari pengaturan, dipakai selama invoice belum terbit. */
   seller: InvoiceSeller;
   statusUrl: string | null;
+  /** Bahasa dokumen; bawaan id. */
+  locale?: VisitorLocale;
 }): InvoiceDoc | null {
   const { booking: b, invoice } = input;
+  const locale = input.locale ?? "id";
+  const t = invoiceDocText(locale);
   const cancelled = b.status === "CANCELLED";
   if (cancelled && !invoice) return null;
 
@@ -114,7 +137,7 @@ export function bookingInvoiceDoc(input: {
     paidOnSiteAt: b.paid_on_site_at,
   });
   const total = Number(b.amount_due_now) + Number(b.amount_due_on_site);
-  const paid = pay ? bookingPaid(b, effective, pay.paid) : null;
+  const paid = pay ? bookingPaid(t, b, effective, pay.paid) : null;
   const rest = cancelled || !pay ? 0 : pay.rest;
 
   const stamp: InvoiceDoc["stamp"] = !invoice
@@ -127,21 +150,30 @@ export function bookingInvoiceDoc(input: {
           ? "DP dibayar"
           : null;
 
-  const detail = [formatDuration(b.duration_minutes), b.party_size ? `${b.party_size} orang` : null]
+  const detail = [duration(t, b.duration_minutes), b.party_size ? t("line.guests", { count: b.party_size }) : null]
     .filter(Boolean)
     .join(", ");
   const lines: InvoiceDoc["lines"] = [{ label: b.service_name, detail: detail || null, amount: Number(b.service_price) }];
   if (Number(b.discount_amount) > 0) {
-    lines.push({ label: `Voucher ${b.voucher_code ?? ""}`.trim(), detail: null, amount: -Number(b.discount_amount) });
+    lines.push({
+      label: b.voucher_code ? t("line.voucher", { code: b.voucher_code }) : t("line.voucherNoCode"),
+      detail: null,
+      amount: -Number(b.discount_amount),
+    });
   }
   const resource =
-    [b.staff_name ? `Dengan ${b.staff_name}` : null, b.court_name, b.table_label ? `Meja ${b.table_label}` : null]
+    [
+      b.staff_name ? t("line.withStaff", { name: b.staff_name }) : null,
+      b.court_name,
+      b.table_label ? t("line.table", { label: b.table_label }) : null,
+    ]
       .filter(Boolean)
       .join(", ") || null;
   const seller = invoice?.seller ?? input.seller;
 
   return {
     kind: "booking",
+    locale,
     title: invoice ? "Invoice" : "Tagihan",
     number: invoice?.number ?? null,
     issuedAt: invoice?.issued_at ?? b.created_at,
@@ -150,8 +182,8 @@ export function bookingInvoiceDoc(input: {
     seller,
     customer: { name: b.customer_name, whatsapp: b.customer_whatsapp },
     schedule: {
-      day: formatLongDate(b.start_datetime),
-      time: `${hhmm(b.start_datetime)} sampai ${hhmm(b.end_datetime)} WIB`,
+      day: formatLongDate(b.start_datetime, locale),
+      time: t("line.time", { start: hhmm(b.start_datetime), end: hhmm(b.end_datetime) }),
     },
     resource,
     lines,
@@ -178,6 +210,8 @@ export function orderReceiptDoc(input: {
   const total = Number(order.total);
   return {
     kind: "order",
+    // shortcut: struk pesanan meja selalu Indonesia; sambungkan ke orders.locale saat halaman meja diterjemahkan.
+    locale: "id",
     title: "Invoice",
     number: invoice.number,
     issuedAt: invoice.issued_at,

@@ -5,6 +5,8 @@ import { customerManageErrorMessage } from "@/lib/booking/customer-manage";
 import { mapPublicBookingError } from "@/lib/booking/errors";
 import { notifyCustomerChange } from "@/lib/notify/dispatch";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 /**
  * POST /api/pesanan/[token]/batal
@@ -15,7 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * kunci baris ada di RPC cancel_booking_by_customer, yang mencari lewat
  * access_token; token tidak pernah dikembalikan.
  */
-export async function POST(
+async function post(
   _request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
@@ -43,3 +45,7 @@ export async function POST(
   if (row) after(() => notifyCustomerChange(row.booking_id, { type: "CANCELLED" }));
   return NextResponse.json({ ok: true });
 }
+
+/** Pesan galat dalam bahasa pengunjung (cookie, lalu Accept-Language). */
+export const POST = async (request: NextRequest, ctx: { params: Promise<{ token: string }> }) =>
+  localizeResponse(await post(request, ctx), requestVisitorLocale(request));

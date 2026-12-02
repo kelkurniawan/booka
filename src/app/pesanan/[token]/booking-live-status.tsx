@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { formatCountdown } from "@/lib/booking/countdown";
 import { formatTime } from "@/lib/format";
@@ -66,6 +67,7 @@ export type BookingLiveStatusProps = {
  */
 export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiveStatusProps) {
   const router = useRouter();
+  const t = useTranslations("order.live");
 
   const [status, setStatus] = useState<PollStatus>("PENDING");
   const [currentExpiresAt, setCurrentExpiresAt] = useState(expiresAt);
@@ -215,7 +217,7 @@ export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiv
       <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 text-xs">
         <div className="flex items-center gap-2">
           <Loader2 className="size-3.5 animate-spin" aria-hidden />
-          Memperbarui status booking...
+          {t("updating")}
         </div>
         {/* Jaring pengaman SUNGGUHAN (I3) -- router.refresh() di atas cuma
             dipicu SEKALI (refreshTriggeredRef), dan kalau panggilan itu
@@ -233,7 +235,7 @@ export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiv
           disabled={reloading}
           className="text-foreground underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
         >
-          {reloading ? "Memuat ulang..." : "Muat ulang halaman"}
+          {reloading ? t("reloading") : t("reload")}
         </button>
       </div>
     );
@@ -255,15 +257,13 @@ export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiv
           // jalan di latar belakang (lihat komentar besar di atas komponen),
           // jadi pesan di sini menjelaskan itu, bukan menampilkan hitung
           // mundur negatif yang membingungkan.
-          <p className="text-sm text-pretty">
-            Waktu pembayaran menurut perangkatmu sudah lewat. Kami masih memeriksa status
-            pembayaran terakhir -- kalau kamu sudah membayar, jangan tutup halaman ini dulu.
-          </p>
+          <p className="text-sm text-pretty">{t("clientExpired")}</p>
         ) : (
           <p className="text-sm text-pretty">
-            Selesaikan pembayaran sebelum{" "}
-            <span className="font-medium">{formatTime(currentExpiresAt)} WIB</span> agar slot ini
-            tidak hangus.
+            {t.rich("deadline", {
+              time: formatTime(currentExpiresAt),
+              b: (chunks) => <span className="font-medium">{chunks}</span>,
+            })}
             {countdownLabel ? (
               <>
                 {" "}
@@ -273,7 +273,7 @@ export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiv
                     isUrgent ? "text-destructive" : "text-foreground",
                   )}
                 >
-                  (tersisa {countdownLabel})
+                  {t("remaining", { time: countdownLabel })}
                 </span>
               </>
             ) : null}
@@ -281,7 +281,7 @@ export function BookingLiveStatus({ bookingId, expiresAt, children }: BookingLiv
         )}
         <div className="text-muted-foreground flex items-center gap-2 text-xs">
           <Loader2 className="size-3.5 animate-spin" aria-hidden />
-          {pollError ? "Gagal memeriksa status, mencoba lagi..." : "Memeriksa status pembayaran..."}
+          {pollError ? t("pollError") : t("polling")}
         </div>
       </div>
     </div>

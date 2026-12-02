@@ -4,15 +4,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { serverEnv } from "@/lib/env/server";
 import { ROUTES } from "@/lib/routes";
-import type { Database, Invoice, InvoiceSeller } from "@/types/database";
+import type { VisitorLocale } from "@/i18n/locales";
+import type { Booking, Database, Invoice, InvoiceSeller } from "@/types/database";
 
 import { bookingInvoiceDoc, type InvoiceBooking, type InvoiceDoc } from "./doc";
 
 /** Kolom booking untuk invoice, eksplisit. `access_token` hanya untuk alamat halaman pesanan. */
 export const INVOICE_BOOKING_COLUMNS =
-  "id, merchant_id, access_token, status, service_name, service_price, duration_minutes, start_datetime, end_datetime, customer_name, customer_whatsapp, staff_name, party_size, table_label, court_name, voucher_code, discount_amount, amount_due_now, amount_due_on_site, paid_at, paid_on_site_at, paid_on_site_method, payment_reference, created_at" as const;
+  "id, merchant_id, access_token, locale, status, service_name, service_price, duration_minutes, start_datetime, end_datetime, customer_name, customer_whatsapp, staff_name, party_size, table_label, court_name, voucher_code, discount_amount, amount_due_now, amount_due_on_site, paid_at, paid_on_site_at, paid_on_site_method, payment_reference, created_at" as const;
 
-export type InvoiceBookingRow = InvoiceBooking & { merchant_id: string; access_token: string };
+export type InvoiceBookingRow = InvoiceBooking & Pick<Booking, "merchant_id" | "access_token" | "locale">;
 
 function fail(context: string, error: unknown): never {
   console.error(`[invoice-booking] gagal memuat ${context}`, { error });
@@ -48,10 +49,14 @@ async function sellerFromSettings(client: SupabaseClient<Database>, merchantId: 
  * Mengembalikan null untuk BK103 (bukan milik pemanggil) dan BK104 (batal
  * sebelum dibayar); keduanya jadi 404. `client` admin atau bersesi; setiap
  * query difilter `merchant_id` booking.
+ *
+ * Bahasa dokumen: bawaan bahasa pelanggan saat memesan (`bookings.locale`, null = id), dipakai
+ * dashboard apa pun bahasa merchant. Halaman pelanggan mengirim bahasa pengunjungnya sendiri.
  */
 export async function loadBookingInvoiceDoc(
   client: SupabaseClient<Database>,
   booking: InvoiceBookingRow,
+  locale: VisitorLocale = booking.locale ?? "id",
 ): Promise<InvoiceDoc | null> {
   const existing = await client
     .from("invoices")
@@ -77,5 +82,6 @@ export async function loadBookingInvoiceDoc(
     invoice,
     seller,
     statusUrl: `${serverEnv().appUrl.replace(/\/$/, "")}${ROUTES.bookingStatus(booking.access_token)}`,
+    locale,
   });
 }

@@ -3,6 +3,8 @@
 // reschedule_booking dan cancel_booking_by_customer (Keputusan 3 dan 4 di
 // rencana F4). Tanpa React dan tanpa akses data, supaya bisa diuji langsung.
 
+import type { VisitorLocale } from "@/i18n/locales";
+import { orderText } from "@/i18n/visitor-text";
 import { formatDateTime } from "@/lib/format";
 import type { Booking, MerchantSettings } from "@/types/database";
 
@@ -76,25 +78,27 @@ export function manageState(b: ManageBooking, s: ManageSettings, nowMs: number):
 }
 
 /** Baris kebijakan untuk halaman pelanggan. Tenggat dihitung dari setelan, meski booking sudah lewat tenggat. */
-export function policyLines(b: ManageBooking, s: ManageSettings, merchantName: string): string[] {
+export function policyLines(b: ManageBooking, s: ManageSettings, merchantName: string, locale: VisitorLocale = "id"): string[] {
+  const t = orderText(locale);
   // REQUESTED boleh dibatalkan tanpa kebijakan (Keputusan 4): belum ada uang dan belum ada janji slot.
-  if (b.status === "REQUESTED") return ["Belum ada pembayaran."];
+  if (b.status === "REQUESTED") return [t("policy.requested")];
   const startMs = Date.parse(b.start_datetime);
   const lines: string[] = [];
   if (s.allow_customer_reschedule) {
     const deadline = new Date(startMs - s.reschedule_min_hours * HOUR_MS).toISOString();
-    lines.push(`Ubah jadwal gratis sampai ${formatDateTime(deadline)}, maksimal ${s.max_reschedules} kali.`);
+    lines.push(t("policy.rescheduleFree", { deadline: formatDateTime(deadline, locale), max: s.max_reschedules }));
   } else {
-    lines.push(`Ubah jadwal lewat halaman ini tidak tersedia. Hubungi ${merchantName}.`);
+    lines.push(t("policy.rescheduleOff", { merchant: merchantName }));
   }
   if (s.allow_customer_cancel) {
     const deadline = new Date(startMs - s.cancel_min_hours * HOUR_MS).toISOString();
-    lines.push(`Batal sendiri paling lambat ${formatDateTime(deadline)}.`);
+    lines.push(t("policy.cancelBy", { deadline: formatDateTime(deadline, locale) }));
   } else {
-    lines.push(`Pembatalan lewat halaman ini tidak tersedia. Hubungi ${merchantName}.`);
+    lines.push(t("policy.cancelOff", { merchant: merchantName }));
   }
+  // Teks kebijakan tulisan merchant tidak diterjemahkan.
   if (s.policy_text) lines.push(s.policy_text);
-  else if (b.amount_due_now > 0) lines.push(`Soal pengembalian pembayaran, hubungi ${merchantName}.`);
+  else if (b.amount_due_now > 0) lines.push(t("policy.refund", { merchant: merchantName }));
   return lines;
 }
 

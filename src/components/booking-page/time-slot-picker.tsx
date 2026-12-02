@@ -1,9 +1,12 @@
 import { Check } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { groupSlotsByPeriod, SLOT_PERIOD_LABEL } from "@/lib/booking/schedule";
+import type { VisitorLocale } from "@/i18n/locales";
+import { groupSlotsByPeriod } from "@/lib/booking/schedule";
 import { remainingLabel } from "@/lib/booking/reservation";
 import type { FreeSlot } from "@/lib/booking/slots";
+import { formatCalendarDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** `remaining` hanya terisi untuk layanan reservasi mode meja. */
@@ -15,13 +18,6 @@ export type TimeSlotState =
   | { kind: "error" }
   | { kind: "empty"; nextDate: string | null }
   | { kind: "ready"; slots: PickerSlot[] };
-
-const TANGGAL = new Intl.DateTimeFormat("id-ID", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
 
 export function TimeSlotPicker({
   state,
@@ -37,31 +33,34 @@ export function TimeSlotPicker({
   onRetry: () => void;
   onPickDate: (dateISO: string) => void;
 }) {
+  const tb = useTranslations("booking");
+  const t = useTranslations("booking.schedule");
+  const locale = useLocale() as VisitorLocale;
   return (
     <div className="flex flex-col gap-3">
       <div aria-live="polite" className="flex flex-col gap-3">
         {state.kind === "idle" ? (
-          <p className="text-muted-foreground text-sm">Pilih tanggal dulu untuk melihat jam kosong.</p>
+          <p className="text-muted-foreground text-sm">{tb("flow.pickDateFirst")}</p>
         ) : null}
         {state.kind === "loading" ? (
-          <p className="text-muted-foreground text-sm">Memuat jam kosong...</p>
+          <p className="text-muted-foreground text-sm">{t("loading")}</p>
         ) : null}
         {state.kind === "error" ? (
           <div className="flex flex-col items-start gap-2">
-            <p className="font-medium">Jam kosong gagal dimuat</p>
-            <p className="text-muted-foreground text-sm">Periksa koneksi, lalu coba lagi.</p>
+            <p className="font-medium">{t("error")}</p>
+            <p className="text-muted-foreground text-sm">{t("checkConnection")}</p>
             <Button type="button" variant="outline" className="min-h-11" onClick={onRetry}>
-              Coba lagi
+              {t("retry")}
             </Button>
           </div>
         ) : null}
         {state.kind === "empty" ? (
           <div className="flex flex-col items-start gap-2">
-            <p className="font-medium">Jam di tanggal ini sudah penuh</p>
+            <p className="font-medium">{t("full")}</p>
             {state.nextDate ? (
               <>
                 <p className="text-muted-foreground text-sm">
-                  Hari buka berikutnya: {TANGGAL.format(new Date(`${state.nextDate}T12:00:00Z`))}
+                  {t("nextOpen", { date: formatCalendarDate(state.nextDate, locale) })}
                 </p>
                 <Button
                   type="button"
@@ -69,7 +68,7 @@ export function TimeSlotPicker({
                   className="min-h-11"
                   onClick={() => onPickDate(state.nextDate as string)}
                 >
-                  Lihat {TANGGAL.format(new Date(`${state.nextDate}T12:00:00Z`))}
+                  {tb("flow.viewDate", { date: formatCalendarDate(state.nextDate, locale) })}
                 </Button>
               </>
             ) : null}
@@ -80,11 +79,11 @@ export function TimeSlotPicker({
         <>
           {groupSlotsByPeriod(state.slots).map(({ period, slots }) => (
             <fieldset key={period} className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-medium">{SLOT_PERIOD_LABEL[period]}</legend>
+              <legend className="mb-2 text-sm font-medium">{t(`period.${period}`)}</legend>
               <div className="grid grid-cols-3 gap-2">
                 {slots.map((slot) => {
                   const checked = selected === slot.startUtc;
-                  const sisa = remainingLabel(slot.remaining ?? null);
+                  const sisa = remainingLabel(slot.remaining ?? null, tb);
                   return (
                     <label
                       key={slot.startUtc}
@@ -101,7 +100,11 @@ export function TimeSlotPicker({
                         value={slot.startUtc}
                         checked={checked}
                         onChange={() => onSelect(slot)}
-                        aria-label={sisa ? `${slot.label.replace(":", ".")}, ${sisa.toLowerCase()}` : undefined}
+                        aria-label={
+                          sisa
+                            ? t("slotAria", { time: slot.label.replace(":", "."), remaining: sisa.toLowerCase() })
+                            : undefined
+                        }
                       />
                       <span className="flex items-center gap-1">
                         {checked ? <Check aria-hidden className="size-3.5" /> : null}
@@ -114,7 +117,7 @@ export function TimeSlotPicker({
               </div>
             </fieldset>
           ))}
-          <p className="text-muted-foreground text-xs">Waktu Indonesia Barat</p>
+          <p className="text-muted-foreground text-xs">{t("timeZone")}</p>
         </>
       ) : null}
     </div>

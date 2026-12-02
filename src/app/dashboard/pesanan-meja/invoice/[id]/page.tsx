@@ -40,7 +40,7 @@ export default async function MerchantInvoicePage({
   if (!invoice?.order_id) notFound();
 
   const [order, items, payment] = await Promise.all([
-    supabase.from("orders").select(ORDER_COLUMNS).eq("id", invoice.order_id).eq("merchant_id", user.id).single(),
+    supabase.from("orders").select(`${ORDER_COLUMNS}, locale`).eq("id", invoice.order_id).eq("merchant_id", user.id).single(),
     supabase
       .from("order_items")
       .select("*")
@@ -53,10 +53,13 @@ export default async function MerchantInvoicePage({
   ]);
   if (order.error || items.error || payment?.error) throw new Error("Gagal memuat rincian invoice.");
 
-  const details: OrderWithDetails = { ...order.data, items: items.data, invoiceId: invoice.id, hasDuplicate: false };
+  // Dokumen untuk tamu: bahasa pesanan, bukan bahasa dashboard (bisa zh/ja).
+  const { locale: orderLocale, ...orderRow } = order.data;
+  const documentLocale = orderLocale === "en" ? "en" : "id";
+  const details: OrderWithDetails = { ...orderRow, items: items.data, invoiceId: invoice.id, hasDuplicate: false };
   const raw = typeof query.format === "string" ? query.format : undefined;
   const format = parseInvoiceFormat(raw);
-  // Hanya bilah cetak yang diterjemahkan; dokumen invoice tetap Indonesia (dilihat pelanggan).
+  // Bilah cetak mengikuti bahasa dashboard; dokumen A4 mengikuti bahasa pesanan (dilihat pelanggan).
   const t = await getTranslations("bookings");
   const labels: PrintToolbarLabels = {
     a4: t("invoice.a4"),
@@ -78,7 +81,7 @@ export default async function MerchantInvoicePage({
         labels={labels}
       />
       {format === "a4" ? (
-        <InvoiceView invoice={invoice} order={details} payment={payment?.data ?? null} />
+        <InvoiceView invoice={invoice} order={details} payment={payment?.data ?? null} locale={documentLocale} />
       ) : (
         <Receipt
           doc={orderReceiptDoc({ invoice, order: details, payment: payment?.data ?? null })}

@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 export function BookingSummary({
   rows,
   total,
@@ -8,6 +10,7 @@ export function BookingSummary({
   /** Nominal yang dibayar langsung ke merchant saat layanan; kosong bila tidak ada. */
   onSite?: string;
 }) {
+  const t = useTranslations("booking.summary");
   return (
     <dl
       className="bg-card border-border flex flex-col gap-2 border p-4 text-sm"
@@ -20,12 +23,12 @@ export function BookingSummary({
         </div>
       ))}
       <div className="border-border flex justify-between gap-3 border-t pt-2">
-        <dt className="font-medium">Dibayar sekarang</dt>
+        <dt className="font-medium">{t("paidNow")}</dt>
         <dd className="text-right font-medium">{total}</dd>
       </div>
       {onSite ? (
         <div className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">Bayar di tempat</dt>
+          <dt className="text-muted-foreground">{t("onSite")}</dt>
           <dd className="text-right font-medium">{onSite}</dd>
         </div>
       ) : null}

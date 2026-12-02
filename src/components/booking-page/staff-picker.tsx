@@ -1,7 +1,11 @@
 "use client";
 
 import { Check, RotateCcw, Users } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
+
+import type { VisitorLocale } from "@/i18n/locales";
+import type { BookingT } from "@/lib/booking/booking-text";
 
 import { nearestSlotText } from "@/lib/booking/schedule";
 import { ANY_STAFF_KEY, type NearestSlot } from "@/lib/booking/slots";
@@ -32,31 +36,39 @@ type Props = {
   forceStatic?: boolean;
 };
 
-function nearestLine(nearest: NearestState, key: string, todayISO: string): string | null {
-  if (nearest === "loading") return "Mencari jam kosong";
+function nearestLine(
+  nearest: NearestState,
+  key: string,
+  todayISO: string,
+  t: BookingT,
+  locale: VisitorLocale,
+): string | null {
+  if (nearest === "loading") return t("staff.searching");
   if (nearest === "error" || !(key in nearest)) return null;
-  return nearestSlotText(nearest[key], todayISO);
+  return nearestSlotText(nearest[key], todayISO, t, locale);
 }
 
 export function StaffPicker({ staff, selectedId, onSelect, nearest, todayISO, forceStatic }: Props) {
+  const t = useTranslations("booking");
+  const locale = useLocale() as VisitorLocale;
   const selected = staff.find((member) => member.id === selectedId) ?? null;
   const cards = [
-    { id: null, key: ANY_STAFF_KEY, name: "Siapa saja", role: "Paling cepat", photoUrl: null },
+    { id: null, key: ANY_STAFF_KEY, name: t("staff.any"), role: t("staff.anyRole"), photoUrl: null },
     ...staff.map((member) => ({ ...member, key: member.id })),
   ];
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-sm font-medium">Dengan siapa?</h2>
+      <h2 className="text-sm font-medium">{t("staff.title")}</h2>
       <div
         role="radiogroup"
-        aria-label="Dengan siapa?"
+        aria-label={t("staff.title")}
         className="-mx-4 flex scroll-px-4 snap-x gap-2 overflow-x-auto px-4 py-1"
       >
         {cards.map((card) => {
           const checked = card.id === selectedId;
-          const line = nearestLine(nearest, card.key, todayISO);
-          const label = [card.name, card.role, line ? `kosong paling cepat ${line}` : null]
+          const line = nearestLine(nearest, card.key, todayISO, t, locale);
+          const label = [card.name, card.role, line ? t("staff.nearestAria", { when: line }) : null]
             .filter(Boolean)
             .join(", ");
           return (
@@ -100,6 +112,7 @@ export function StaffPicker({ staff, selectedId, onSelect, nearest, todayISO, fo
 }
 
 export function StaffProfileCard({ member, forceStatic }: { member: StaffOption; forceStatic?: boolean }) {
+  const t = useTranslations("booking.staff");
   const motionAllowed = useMotionAllowed();
   const hidden = useDocumentHidden();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -146,7 +159,7 @@ export function StaffProfileCard({ member, forceStatic }: { member: StaffOption;
               />
               <button
                 type="button"
-                aria-label="Putar lagi klip"
+                aria-label={t("replay")}
                 onClick={replay}
                 className="border-border bg-card/85 text-foreground absolute bottom-0 right-0 flex size-11 items-center justify-center rounded-full border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >

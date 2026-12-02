@@ -1,15 +1,10 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { landingHome } from "@/lib/marketing/landing-text";
 import { ROUTES } from "@/lib/routes";
-
-const LINKS = [
-  { href: "/#alur", label: "Cara kerja" },
-  { href: "/#harga", label: "Harga" },
-  { href: "/#tanya", label: "Tanya jawab" },
-  { href: ROUTES.login, label: "Masuk" },
-];
 
 const linkStyle = {
   display: "flex",
@@ -21,7 +16,15 @@ const linkStyle = {
 
 /** Menu HP: tombol 44px plus panel. Panel diposisikan absolut di bawah masthead. */
 export function MastheadMenu() {
+  const t = useTranslations("landing.nav");
+  const home = landingHome(useLocale());
   const [open, setOpen] = useState(false);
+  const links = [
+    { href: `${home}#alur`, label: t("howItWorks") },
+    { href: `${home}#harga`, label: t("pricing") },
+    { href: `${home}#tanya`, label: t("faq") },
+    { href: ROUTES.login, label: t("login") },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +40,7 @@ export function MastheadMenu() {
         className="menu-btn"
         aria-expanded={open}
         aria-controls="menu-hp"
-        aria-label="Menu"
+        aria-label={t("menu")}
         onClick={() => setOpen((v) => !v)}
         style={{
           width: 44,
@@ -60,7 +63,7 @@ export function MastheadMenu() {
         id="menu-hp"
         className="menu-panel"
         data-open={open}
-        aria-label="Menu HP"
+        aria-label={t("mobile")}
         style={{
           position: "absolute",
           left: 0,
@@ -73,7 +76,7 @@ export function MastheadMenu() {
           borderBottom: "1px solid var(--color-rule)",
         }}
       >
-        {LINKS.map((l) => (
+        {links.map((l) => (
           <a key={l.href} href={l.href} onClick={() => setOpen(false)} style={linkStyle}>
             {l.label}
           </a>

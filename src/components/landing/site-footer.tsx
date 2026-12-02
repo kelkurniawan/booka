@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { ContactKind, ContactLink } from "@/lib/marketing/contact";
 import { INDUSTRIES } from "@/lib/marketing/industries";
+import { industryPath, landingHome } from "@/lib/marketing/landing-text";
 import { ROUTES } from "@/lib/routes";
 
 const svg = (children: ReactNode) => (
@@ -27,7 +29,7 @@ const ICONS: Record<ContactKind, ReactNode> = {
     </>,
   ),
   threads: <span style={{ fontWeight: 700, fontSize: 18 }}>@</span>,
-  x: <span style={{ fontWeight: 700, fontSize: 17 }}>X</span>,
+  x: <span style={{ fontWeight: 700, fontSize: 17 }}>X</span>, // i18n-ignore: logo X
   tiktok: svg(<path d="M9 12a4 4 0 1 0 4 4V3c.5 2.5 2.5 4.5 5 5" />),
   discord: svg(
     <>
@@ -51,7 +53,11 @@ const iconLink = {
   textDecoration: "none",
 } as const;
 
+/** Masuk, Syarat, dan Privasi memakai <a> biasa: halaman tanpa awalan bisa berbahasa lain dari `/en`. */
 export function SiteFooter({ contact }: { contact: ContactLink[] }) {
+  const t = useTranslations("landing.footer");
+  const industries = useTranslations("industries");
+  const locale = useLocale();
   return (
     <footer className="wrap" style={{ paddingBottom: "var(--space-xl)" }}>
       <p
@@ -65,7 +71,7 @@ export function SiteFooter({ contact }: { contact: ContactLink[] }) {
           color: "var(--color-ink)",
         }}
       >
-        marky
+        marky{/* i18n-ignore */}
       </p>
       <div
         style={{
@@ -80,21 +86,21 @@ export function SiteFooter({ contact }: { contact: ContactLink[] }) {
           color: "var(--color-muted)",
         }}
       >
-        <span style={{ flex: "1 1 280px" }}>Untuk usaha jasa kecil di Indonesia.</span>
-        <nav aria-label="Kaki halaman" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-sm) var(--space-lg)" }}>
-          <Link href="/#harga">Harga</Link>
-          <Link href={ROUTES.login}>Masuk</Link>
-          <Link href={ROUTES.terms}>Syarat</Link>
-          <Link href={ROUTES.privacy}>Privasi</Link>
+        <span style={{ flex: "1 1 280px" }}>{t("tagline")}</span>
+        <nav aria-label={t("nav")} style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-sm) var(--space-lg)" }}>
+          <Link href={`${landingHome(locale)}#harga`}>{t("pricing")}</Link>
+          <a href={ROUTES.login}>{t("login")}</a>
+          <a href={ROUTES.terms}>{t("terms")}</a>
+          <a href={ROUTES.privacy}>{t("privacy")}</a>
         </nav>
-        <nav aria-label="Marky untuk jenis usaha" style={{ flexBasis: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-sm) var(--space-lg)" }}>
+        <nav aria-label={t("industries")} style={{ flexBasis: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-sm) var(--space-lg)" }}>
           {INDUSTRIES.map((i) => (
-            <Link key={i.slug} href={ROUTES.industry(i.slug)}>{i.name}</Link>
+            <Link key={i.slug} href={industryPath(locale, i.slug)}>{industries(`${i.slug}.name`)}</Link>
           ))}
         </nav>
         {contact.length > 0 && (
           <ul
-            aria-label="Media sosial dan kontak"
+            aria-label={t("contact")}
             style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "var(--space-sm)" }}
           >
             {contact.map((c) => (

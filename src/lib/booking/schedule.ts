@@ -1,4 +1,10 @@
+import type { VisitorLocale } from "@/i18n/locales";
+import { formatCalendarDate } from "@/lib/format";
 import type { DayOfWeek } from "@/types/database";
+
+import booking from "../../../messages/id/booking.json";
+
+import { ID_BOOKING_T, type BookingT } from "./booking-text";
 import { isoDayOfWeek, type FreeSlot } from "./slots";
 
 export type DateStripDay = { dateISO: string; open: boolean };
@@ -29,12 +35,8 @@ export function nextOpenDate(strip: DateStripDay[], afterISO: string): string | 
 
 export type SlotPeriod = "PAGI" | "SIANG" | "SORE" | "MALAM";
 
-export const SLOT_PERIOD_LABEL: Record<SlotPeriod, string> = {
-  PAGI: "Pagi",
-  SIANG: "Siang",
-  SORE: "Sore",
-  MALAM: "Malam",
-};
+/** Label Indonesia; halaman pengunjung memakai `booking.schedule.period` lewat penerjemah. */
+export const SLOT_PERIOD_LABEL: Record<SlotPeriod, string> = booking.schedule.period;
 
 /** Batas atas (exclusive) tiap periode dalam menit sejak 00:00 Jakarta. */
 const PERIOD_UPPER_MINUTES: [SlotPeriod, number][] = [
@@ -69,27 +71,24 @@ export function groupSlotsByPeriod<T extends FreeSlot>(
     .map((period) => ({ period, slots: buckets.get(period) ?? [] }));
 }
 
-/** Nama bulan dan tahun dalam Bahasa Indonesia, mis. "November 2026". */
-export function monthLabel(dateISO: string): string {
-  return new Date(`${dateISO}T12:00:00Z`).toLocaleDateString("id-ID", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+/** Nama bulan dan tahun, mis. "November 2026". */
+export function monthLabel(dateISO: string, locale: VisitorLocale = "id"): string {
+  return formatCalendarDate(dateISO, locale, { month: "long", year: "numeric" });
 }
-
-const weekdayShort = new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "UTC" });
 
 /** "Hari ini 14:00", "Besok 09:00", "Sab 10:00"; null jadi "Belum ada jadwal". */
 export function nearestSlotText(
   slot: { dateISO: string; label: string } | null,
   todayISO: string,
+  t: BookingT = ID_BOOKING_T,
+  locale: VisitorLocale = "id",
 ): string {
-  if (!slot) return "Belum ada jadwal";
-  if (slot.dateISO === todayISO) return `Hari ini ${slot.label}`;
+  if (!slot) return t("schedule.nearestNone");
+  if (slot.dateISO === todayISO) return t("schedule.nearestToday", { time: slot.label });
   const tomorrow = new Date(Date.parse(`${todayISO}T12:00:00Z`) + 24 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 10);
-  if (slot.dateISO === tomorrow) return `Besok ${slot.label}`;
-  return `${weekdayShort.format(new Date(`${slot.dateISO}T12:00:00Z`))} ${slot.label}`;
+  if (slot.dateISO === tomorrow) return t("schedule.nearestTomorrow", { time: slot.label });
+  const day = formatCalendarDate(slot.dateISO, locale, { weekday: "short" });
+  return t("schedule.nearestDay", { day, time: slot.label });
 }

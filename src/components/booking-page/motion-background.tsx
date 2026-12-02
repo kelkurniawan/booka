@@ -1,6 +1,7 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -39,6 +40,7 @@ export function MotionBackground({
   speed,
   forceStatic = false,
 }: MotionBackgroundProps) {
+  const t = useTranslations("booking.misc");
   const reducedMotion = useMedia("(prefers-reduced-motion: reduce)");
   const saveData = useSaveData();
   const hidden = useDocumentHidden();
@@ -151,7 +153,7 @@ export function MotionBackground({
         <button
           type="button"
           aria-pressed={paused}
-          aria-label={paused ? "Putar animasi latar" : "Jeda animasi latar"}
+          aria-label={paused ? t("motionPlay") : t("motionPause")}
           onClick={() => setPaused((p) => !p)}
           className="fixed right-2 top-2 z-30 flex size-11 items-center justify-center rounded-full border border-border bg-card/85 text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >

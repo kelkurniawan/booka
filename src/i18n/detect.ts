@@ -1,5 +1,7 @@
+import { industryBySlug } from "@/lib/marketing/industries";
 import { isProtectedPath } from "@/lib/routes";
 
+import { LOCALE_COOKIE } from "./cookie";
 import { isVisitorLocale, type Locale, type VisitorLocale } from "./locales";
 
 // Perayap mesin pencari dan pratinjau tautan (WhatsApp, Telegram, Facebook, X) selalu melihat versi
@@ -22,6 +24,21 @@ export function detectVisitorLocale(input: {
   return (input.acceptLanguage && fromAcceptLanguage(input.acceptLanguage)) || "id";
 }
 
+/**
+ * Bahasa pesan galat /api/* (di luar matcher proxy, jadi tanpa x-visitor-locale): `locale` dari body
+ * bila id/en, lalu urutan yang sama dengan halaman (cookie NEXT_LOCALE, negara Vercel,
+ * Accept-Language, id), supaya galat tidak berbeda bahasa dengan halaman yang memanggilnya.
+ */
+export function requestVisitorLocale(request: { headers: Headers }, bodyLocale?: unknown): VisitorLocale {
+  if (isVisitorLocale(bodyLocale)) return bodyLocale;
+  const cookie = new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]*)`).exec(request.headers.get("cookie") ?? "")?.[1];
+  return detectVisitorLocale({
+    cookie,
+    country: request.headers.get("x-vercel-ip-country"),
+    acceptLanguage: request.headers.get("accept-language"),
+  });
+}
+
 /** Bahasa pengunjung pertama yang didukung, diurutkan menurut bobot q. */
 function fromAcceptLanguage(header: string): VisitorLocale | undefined {
   return header
@@ -41,11 +58,41 @@ function fromAcceptLanguage(header: string): VisitorLocale | undefined {
 /** Wilayah merchant (bahasa akun) sama dengan rute yang butuh login: /dashboard dan /onboarding. */
 export const isMerchantPath = isProtectedPath;
 
-/** Wilayah merchant: bahasa akun, bila kosong bahasa pengunjung. Halaman pengunjung tetap id di rilis 1. */
+/** Landing English: `/en` dan turunannya, segmen utuh (username `enak-salon` bukan). */
+export function isEnglishPath(pathname: string): boolean {
+  return pathname === "/en" || pathname.startsWith("/en/");
+}
+
+/**
+ * Pengalihan landing Indonesia ke versi English: hanya `/` dan `/untuk/<slug>`, hanya bila bahasa
+ * pengunjung en (bot selalu id, cookie id menang), dan tidak pernah di domain sendiri merchant
+ * (di sana `/` adalah halaman booking, dan `/en` tidak ada).
+ */
+export function landingRedirect(input: {
+  pathname: string;
+  cookie?: string | null;
+  country?: string | null;
+  acceptLanguage?: string | null;
+  userAgent?: string | null;
+  isCustomDomain: boolean;
+}): string | null {
+  if (input.isCustomDomain) return null;
+  const slug = /^\/untuk\/([^/]+)$/.exec(input.pathname)?.[1];
+  // Slug tak dikenal tetap di halaman 404 Indonesia, bukan dialihkan ke 404 English.
+  if (input.pathname !== "/" && !(slug && industryBySlug(slug))) return null;
+  if (detectVisitorLocale(input) !== "en") return null;
+  return input.pathname === "/" ? "/en" : `/en${input.pathname}`;
+}
+
+/**
+ * Wilayah merchant: bahasa akun, bila kosong bahasa pengunjung. Wilayah pengunjung: awalan `/en`
+ * selalu en, path lain bahasa pengunjung dari proxy.
+ */
 export function resolveRequestLocale(input: {
   pathname: string;
   visitorLocale: VisitorLocale;
   merchantLocale: Locale | null;
 }): Locale {
-  return isMerchantPath(input.pathname) ? (input.merchantLocale ?? input.visitorLocale) : "id";
+  if (isMerchantPath(input.pathname)) return input.merchantLocale ?? input.visitorLocale;
+  return isEnglishPath(input.pathname) ? "en" : input.visitorLocale;
 }

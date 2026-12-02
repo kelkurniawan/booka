@@ -1,0 +1,83 @@
+{
+  "menu": {
+    "metaTitle": "Pesan dari meja",
+    "empty": "Menu belum tersedia.",
+    "closed": "Pemesanan dari meja sedang tidak tersedia. Silakan pesan lewat staf.",
+    "soldOut": "Habis",
+    "add": "Tambah",
+    "decrease": "Kurangi {name}",
+    "increase": "Tambah {name}",
+    "yourOrder": "Pesanan Anda",
+    "noteFor": "Catatan untuk {name}",
+    "notePlaceholder": "Catatan, mis. tanpa sambal",
+    "yourName": "Nama Anda",
+    "orderNote": "Catatan pesanan (opsional)",
+    "payHow": "Cara bayar",
+    "payCashier": "Bayar di kasir",
+    "payOnline": "Bayar sekarang (QRIS, transfer, virtual account, e-wallet)",
+    "backToMenu": "Menu",
+    "send": "Kirim pesanan · {total}",
+    "viewOrder": "Lihat pesanan ({count}) · {total}",
+    "nameRequired": "Nama wajib diisi.",
+    "sendFailed": "Pesanan gagal dikirim.",
+    "offline": "Koneksi terputus. Ketuk kirim lagi; pesanan tidak akan tercatat dua kali."
+  },
+  "summary": {
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "including": "Termasuk"
+  },
+  "status": {
+    "metaTitle": "Status pesanan",
+    "orderLine": "{table} · Pesanan {code}",
+    "steps": {
+      "PLACED": "Dipesan",
+      "PREPARING": "Diproses",
+      "READY": "Siap"
+    },
+    "cancelledExpired": "Pesanan dibatalkan karena belum dibayar dalam 30 menit.",
+    "cancelled": "Pesanan dibatalkan.",
+    "ready": "Pesanan Anda sudah siap.",
+    "completed": "Pesanan selesai. Terima kasih.",
+    "preparing": "Pesanan Anda sedang diproses.",
+    "awaitingPayment": "Menunggu pembayaran.",
+    "received": "Pesanan diterima, menunggu diproses.",
+    "paid": "Lunas",
+    "unpaid": "Belum dibayar",
+    "refund": "Ada pembayaran yang perlu dikembalikan. Tunjukkan halaman ini ke kasir.",
+    "actionFailed": "Aksi gagal.",
+    "offline": "Koneksi terputus. Coba lagi.",
+    "payNow": "Bayar sekarang",
+    "payOnline": "Bayar online",
+    "payCashierInstead": "Bayar di kasir saja",
+    "cashierOr": "Atau bayar di kasir dengan menyebut kode {code}.",
+    "cashierOnly": "Bayar di kasir dengan menyebut kode {code}.",
+    "viewInvoice": "Lihat invoice",
+    "orderAgain": "Pesan lagi",
+    "cancel": "Batalkan pesanan",
+    "confirmCancel": "Batalkan pesanan ini?"
+  },
+  "invoice": {
+    "metaTitle": "Invoice",
+    "heading": "INVOICE · LUNAS",
+    "number": "Nomor",
+    "date": "Tanggal",
+    "orderCode": "Kode pesanan",
+    "table": "Meja",
+    "guest": "Nama tamu",
+    "paymentId": "ID pembayaran",
+    "gatewayId": "ID transaksi gateway",
+    "paidVia": "Dibayar lewat",
+    "paidOnline": "Online ({provider}), {channel}",
+    "paidCashier": "Kasir, {channel}",
+    "taxId": "NPWP {id}",
+    "cancelledAfterPaid": "Pesanan ini dibatalkan setelah dibayar.",
+    "channels": {
+      "TUNAI": "Tunai",
+      "KARTU": "Kartu",
+      "QRIS_KASIR": "QRIS kasir",
+      "TRANSFER": "Transfer",
+      "LAINNYA": "Lainnya"
+    }
+  }
+}

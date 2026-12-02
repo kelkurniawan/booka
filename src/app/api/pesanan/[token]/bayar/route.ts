@@ -9,6 +9,8 @@ import { loadAvailableMethods, startBookingPayment } from "@/lib/payments/bookin
 import { findChargeProvider } from "@/lib/payments/charge-booking";
 import { isPaymentMethod, type PaymentMethod } from "@/lib/payments/methods";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestVisitorLocale } from "@/i18n/detect";
+import { localizeResponse } from "@/lib/visitor-errors";
 
 const bodySchema = z.object({ method: z.custom<PaymentMethod>(isPaymentMethod) });
 
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } catch {
     // body tetap null -> ditolak schema
   }
-  return handlePay(token, body);
+  return localizeResponse(await handlePay(token, body), requestVisitorLocale(request));
 }
 
 type PayDeps = {

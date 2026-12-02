@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { validationText } from "@/lib/i18n-errors";
+import { VisitorPreviewIntl } from "@/components/booking-page/preview-intl";
 import { StaffPicker, type StaffOption } from "@/components/booking-page/staff-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -378,14 +379,16 @@ export function StaffProfileDialog({
             <h3 className="text-sm font-medium">{t("profile.preview")}</h3>
             <div style={themeStyle} className="bg-background text-foreground border p-3" aria-live="off">
               {/* todayISO kosong aman: nearest `{}` tidak pernah memakainya. */}
-              <StaffPicker
-                staff={[preview]}
-                selectedId={member.id}
-                onSelect={() => {}}
-                nearest={{}}
-                todayISO=""
-                forceStatic={!showMotion}
-              />
+              <VisitorPreviewIntl>
+                <StaffPicker
+                  staff={[preview]}
+                  selectedId={member.id}
+                  onSelect={() => {}}
+                  nearest={{}}
+                  todayISO=""
+                  forceStatic={!showMotion}
+                />
+              </VisitorPreviewIntl>
             </div>
           </div>
         </div>

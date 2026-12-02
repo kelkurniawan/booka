@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import landingId from "../../../messages/id/landing.json";
 import { PLANS } from "@/lib/plans";
 import { contactLinks } from "@/lib/marketing/contact";
-import { LANDING_FAQS } from "@/lib/marketing/content";
 import { landingJsonLd } from "@/lib/marketing/json-ld";
+
+const LANDING_FAQS = landingId.faq.items;
 
 const siteUrl = new URL("https://marky.id");
 const filled = contactLinks({
@@ -18,7 +20,8 @@ const filled = contactLinks({
 });
 
 type Node = Record<string, unknown>;
-const build = (contact = filled) => landingJsonLd({ siteUrl, plans: PLANS, faqs: LANDING_FAQS, contact }) as Node[];
+const build = (contact = filled, locale: "id" | "en" = "id") =>
+  landingJsonLd({ siteUrl, plans: PLANS, faqs: LANDING_FAQS, contact, locale }) as Node[];
 
 test("tiga objek berurutan", () => {
   assert.deepEqual(build().map((n) => n["@type"]), ["SoftwareApplication", "Organization", "FAQPage"]);
@@ -54,4 +57,9 @@ test("kontak terisi: sameAs empat URL (tanpa WhatsApp dan email), email ikut", (
 test("tanpa aggregateRating, review, ratingValue", () => {
   const json = JSON.stringify(build());
   for (const word of ["aggregateRating", "review", "ratingValue"]) assert.ok(!json.includes(word), word);
+});
+
+test("inLanguage mengikuti bahasa halaman", () => {
+  assert.equal(build()[0].inLanguage, "id-ID");
+  assert.equal(build(filled, "en")[0].inLanguage, "en");
 });
