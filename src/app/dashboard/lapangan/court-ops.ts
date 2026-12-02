@@ -25,7 +25,7 @@ export type Fail = { ok: false; code: string; error: string; /** has_bookings: l
 export type Result<T = object> = ({ ok: true } & T) | Fail;
 type Ctx = "delete" | "photo" | undefined;
 
-const MSG = {
+export const MSG = {
   validation: "Data tidak valid. Periksa isian lalu coba lagi.",
   name_taken: "Nama lapangan itu sudah dipakai. Pakai nama lain.",
   forbidden: "Anda tidak punya akses untuk tindakan ini.",

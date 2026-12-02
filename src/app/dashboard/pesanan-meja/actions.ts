@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -24,21 +25,23 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 type DbError = { code?: string; message: string } | null;
 
 /** Satu pemetaan untuk semua aksi halaman ini; teks Postgres hanya masuk log. */
-function done(error: DbError, merchantId: string, context: string): ActionResult {
+async function done(error: DbError, merchantId: string, context: string): Promise<ActionResult> {
   if (!error) {
     revalidatePath(ROUTES.tableOrders);
     return { ok: true };
   }
   if (error.code?.startsWith("BK") || error.code === "55P03") return { ok: false, error: mapOrderError(error.code).message };
   if (error.code === "23514" || error.code === "22P02" || error.code === "23503") {
-    return { ok: false, error: "Data tidak valid. Periksa isian lalu coba lagi." };
+    return { ok: false, error: (await getTranslations("tableOrders.actions"))("invalidData") };
   }
   console.error(`[pesanan-meja] ${context} gagal`, { merchantId, error });
   return { ok: false, error: mapOrderError(undefined).message };
 }
 
 const invalid = (message: string): ActionResult => ({ ok: false, error: message });
-const NOT_FOUND = "Data tidak ditemukan. Muat ulang halaman.";
+async function notFound(): Promise<ActionResult> {
+  return invalid((await getTranslations("tableOrders.actions"))("notFound"));
+}
 
 async function session() {
   const { user } = await requireMerchant();
@@ -63,7 +66,7 @@ export async function saveOrderingSettings(input: OrderingSettingsInput): Promis
     })
     .eq("merchant_id", merchantId)
     .select("merchant_id");
-  if (!error && !data?.length) return invalid(NOT_FOUND);
+  if (!error && !data?.length) return notFound();
   return done(error, merchantId, "simpan pengaturan");
 }
 
@@ -124,7 +127,7 @@ export async function saveMenuItem(input: {
   if (!parsed.success) return invalid(parsed.error.issues[0].message);
   const v = parsed.data;
   const { merchantId, supabase } = await session();
-  if (v.photoPath && !isScopedMediaPath(v.photoPath, merchantId)) return invalid("Foto tidak valid.");
+  if (v.photoPath && !isScopedMediaPath(v.photoPath, merchantId)) return invalid((await getTranslations("tableOrders.actions"))("invalidPhoto"));
   const row = {
     category_id: v.categoryId,
     name: v.name,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ export function CourtsManager({
   areas: VenueArea[];
   markers: VenueArea[];
 }) {
+  const t = useTranslations("courts.manager");
   const [courts, setCourts] = useState(initialCourts);
   const [selected, setSelected] = useState<string | null>(initialCourts[0]?.id ?? null);
   const router = useRouter();
@@ -76,7 +78,7 @@ export function CourtsManager({
   }
 
   function remove(c: ManagedCourt) {
-    if (!window.confirm(`Hapus ${c.name}? Foto lapangan ikut terhapus.`)) return;
+    if (!window.confirm(t("confirmDelete", { name: c.name }))) return;
     start(async () => {
       const r = await deleteCourt(c.id);
       if (!r.ok) {
@@ -93,39 +95,39 @@ export function CourtsManager({
   return (
     <div className="flex flex-col gap-4">
       <section aria-labelledby="list-h" className="flex flex-col gap-2 rounded-xl border p-3" data-tour="court-list">
-        <h2 id="list-h" className="text-[15px] font-semibold">Daftar lapangan</h2>
+        <h2 id="list-h" className="text-[15px] font-semibold">{t("listTitle")}</h2>
         {error ? <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p> : null}
-        {courts.length === 0 ? <p className="text-muted-foreground text-sm">Belum ada lapangan. Pakai Tambah lapangan di denah.</p> : null}
+        {courts.length === 0 ? <p className="text-muted-foreground text-sm">{t("emptyList")}</p> : null}
         <ul className="flex flex-col gap-1">
           {courts.map((c, i) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 text-sm">
               <button type="button" aria-pressed={c.id === selected} onClick={() => setSelected(c.id)} className={`h-11 flex-1 rounded-lg border px-3 text-left ${c.id === selected ? "border-foreground font-semibold" : ""}`}>
-                {c.name}{c.is_active ? "" : " (nonaktif)"}
+                {c.name}{c.is_active ? "" : t("inactive")}
               </button>
-              <button type="button" aria-label={`Naikkan ${c.name}`} disabled={i === 0 || pending} onClick={() => move(i, -1)} className="size-11 rounded-lg border disabled:opacity-40">Naik</button>
-              <button type="button" aria-label={`Turunkan ${c.name}`} disabled={i === courts.length - 1 || pending} onClick={() => move(i, 1)} className="size-11 rounded-lg border disabled:opacity-40">Turun</button>
-              <button type="button" onClick={() => remove(c)} disabled={pending} className="h-11 rounded-lg border px-3 text-red-700">Hapus</button>
+              <button type="button" aria-label={t("moveUpAria", { name: c.name })} disabled={i === 0 || pending} onClick={() => move(i, -1)} className="size-11 rounded-lg border disabled:opacity-40">{t("up")}</button>
+              <button type="button" aria-label={t("moveDownAria", { name: c.name })} disabled={i === courts.length - 1 || pending} onClick={() => move(i, 1)} className="size-11 rounded-lg border disabled:opacity-40">{t("down")}</button>
+              <button type="button" onClick={() => remove(c)} disabled={pending} className="h-11 rounded-lg border px-3 text-red-700">{t("delete")}</button>
             </li>
           ))}
         </ul>
-        <span className="text-muted-foreground text-xs">Lapangan yang punya riwayat booking dinonaktifkan, bukan dihapus.</span>
+        <span className="text-muted-foreground text-xs">{t("historyHint")}</span>
       </section>
 
       <div className="flex flex-wrap items-start gap-4">
           <VenueEditor courts={courts} layout={layout} onLayout={setLayout} selectedCourtId={selected} onSelectCourt={setSelected} dirty={dirty} onDirty={setDirty} onAddCourt={add} adding={pending} />
           {sel ? (
             <aside aria-labelledby="prof-h" className="flex min-w-72 flex-[1_1_300px] flex-col gap-3.5 rounded-xl border p-4">
-              <h2 id="prof-h" className="text-[15px] font-semibold">Profil {sel.name}</h2>
+              <h2 id="prof-h" className="text-[15px] font-semibold">{t("profileTitle", { name: sel.name })}</h2>
               <CourtProfileForm key={sel.id} courtId={sel.id} value={sel} onSaved={(v) => patch(sel.id, v)} />
               <CourtPhotos merchantId={merchantId} courtId={sel.id} photos={sel.photos} onChange={(photos) => patch(sel.id, { photos })} />
               <label className="flex min-h-8 cursor-pointer items-center gap-2.5">
                 <input type="checkbox" className="size-[18px]" checked={sel.is_active} disabled={pending} onChange={() => toggle(sel)} />
-                Bisa dipesan online
+                {t("bookableOnline")}
               </label>
               <button type="button" disabled={pending} onClick={() => toggle(sel)} className="h-9 self-start rounded-lg border px-2.5 text-sm font-medium text-red-700">
-                {sel.is_active ? "Nonaktifkan lapangan" : "Aktifkan lapangan"}
+                {sel.is_active ? t("deactivate") : t("activate")}
               </button>
-              <span className="text-muted-foreground text-xs">Lapangan yang punya riwayat booking dinonaktifkan, bukan dihapus.</span>
+              <span className="text-muted-foreground text-xs">{t("historyHint")}</span>
             </aside>
           ) : null}
       </div>

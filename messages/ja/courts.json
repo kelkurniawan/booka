@@ -1,0 +1,120 @@
+{
+  "title": "コートのスケジュール",
+  "manualBooking": "手動予約",
+  "tabsLabel": "コートの表示",
+  "tabs": {
+    "schedule": "スケジュール",
+    "courts": "コートとレイアウト"
+  },
+  "loading": "コートのスケジュールを読み込み中...",
+  "loadCourtsFailed": "コート一覧を読み込めませんでした。接続を確認してもう一度お試しください。",
+  "loadScheduleFailed": "スケジュールを読み込めませんでした。接続を確認してもう一度お試しください。",
+  "empty": {
+    "title": "コートがまだありません",
+    "body": "まずコートを追加し、レンタルサービスに紐づけると、お客様が予約できるようになります。",
+    "add": "コートを追加"
+  },
+  "counts": {
+    "empty": "この日の予約はまだありません",
+    "summary": "予約 {total} 件：支払い済み {paid} 件、前金 {deposit} 件、未払い {unpaid} 件、リクエスト {requests} 件"
+  },
+  "prevDay": "前の日",
+  "nextDay": "次の日",
+  "today": "今日",
+  "swipeHint": "横にスワイプすると他のコートを表示できます。空いている時間をタップすると予約を追加できます。",
+  "detailLabels": {
+    "markPaid": "残額を支払い済みにする",
+    "whatsapp": "WhatsAppを送る"
+  },
+  "environment": {
+    "INDOOR": "屋内",
+    "OUTDOOR": "屋外",
+    "OUTDOOR_BERATAP": "屋根付き屋外"
+  },
+  "sport": {
+    "PADEL": "パデル",
+    "FUTSAL": "フットサル",
+    "MINI_SOCCER": "ミニサッカー",
+    "BADMINTON": "バドミントン",
+    "TENIS": "テニス"
+  },
+  "errors": {
+    "validation": "データが正しくありません。入力内容を確認してもう一度お試しください。",
+    "name_taken": "そのコート名は既に使われています。別の名前にしてください。",
+    "forbidden": "この操作を行う権限がありません。",
+    "invalid_data": "データが正しくありません。入力内容を確認してもう一度お試しください。",
+    "has_bookings": "予約履歴のあるコートは削除されず、無効になります。",
+    "court_not_found": "コートが見つかりません。ページを再読み込みしてもう一度お試しください。",
+    "photo_not_found": "写真が見つかりません。ページを再読み込みしてもう一度お試しください。",
+    "photo_limit": "1つのコートに登録できる写真は最大5枚です。",
+    "invalid_path": "ファイルを認識できません。画像をもう一度アップロードしてください。",
+    "reorder_partial": "並び順の一部しか保存されませんでした。ページを再読み込みして実際の順序を確認してください。",
+    "server_error": "エラーが発生しました。もう一度お試しください。"
+  },
+  "manager": {
+    "listTitle": "コート一覧",
+    "emptyList": "コートがまだありません。レイアウトの「コートを追加」を使ってください。",
+    "inactive": "（無効）",
+    "moveUpAria": "{name} を上へ",
+    "moveDownAria": "{name} を下へ",
+    "up": "上へ",
+    "down": "下へ",
+    "delete": "削除",
+    "historyHint": "予約履歴のあるコートは削除されず、無効になります。",
+    "confirmDelete": "{name} を削除しますか？コートの写真も一緒に削除されます。",
+    "profileTitle": "{name} のプロフィール",
+    "bookableOnline": "オンライン予約可",
+    "deactivate": "コートを無効にする",
+    "activate": "コートを有効にする"
+  },
+  "profile": {
+    "name": "名前",
+    "sport": "スポーツ",
+    "place": "場所",
+    "surface": "コートの表面",
+    "description": "説明",
+    "features": "特徴（1行につき1つ、最大5つ）",
+    "save": "プロフィールを保存",
+    "saving": "保存中...",
+    "saved": "コートのプロフィールを保存しました"
+  },
+  "photos": {
+    "legend": "写真（最大{max}枚）",
+    "tooBig": "写真のサイズが大きすぎます。5 MB以下のJPG、PNG、WebPを使ってください。",
+    "uploadFailed": "写真をアップロードできませんでした。もう一度お試しください。",
+    "altLabel": "写真{n}の代替テキスト",
+    "cover": "（カバー）",
+    "altPlaceholder": "スクリーンリーダー向けに写真の内容を説明してください",
+    "altRequired": "写真を表示するには代替テキストが必須です。",
+    "deleteAria": "写真{n}を削除",
+    "delete": "削除",
+    "upload": "写真をアップロード",
+    "processing": "処理中...",
+    "firstCover": "最初の写真が予約ページのカバーになります。"
+  },
+  "venue": {
+    "title": "会場レイアウト",
+    "addCourt": "コートを追加",
+    "addArea": "エリアを追加",
+    "addMarker": "マーカーを追加",
+    "rotate": "回転",
+    "rotateAria": "{name} を90度回転",
+    "rotateFallback": "コートを回転",
+    "save": "レイアウトを保存",
+    "saving": "保存中...",
+    "saved": "レイアウトを保存しました",
+    "canvasAria": "レイアウト。コートを選択するとプロフィールを編集できます",
+    "courtItem": "{name}、{environment}{rotated}",
+    "rotated": "、回転済み",
+    "areaItem": "エリア {label}",
+    "markerItem": "マーカー {label}",
+    "newArea": "新しいエリア",
+    "newMarker": "新しいマーカー",
+    "maxAreas": "エリアは最大20個です",
+    "maxMarkers": "マーカーは最大50個です",
+    "labelArea": "エリアのラベル",
+    "labelMarker": "マーカーのラベル",
+    "delete": "削除",
+    "hint": "コートをドラッグして移動するか、選択して矢印キーで動かします。サイズはスポーツごとに決まります（パデルは10 x 20メートル）。"
+  }
+}

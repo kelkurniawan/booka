@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -22,15 +23,7 @@ type Settings = Pick<
   "table_mode" | "seats_per_slot" | "table_hold_minutes" | "auto_join_tables"
 >;
 
-const MODES: { value: TableMode; label: string; description: string }[] = [
-  { value: "NONE", label: "Mati", description: "Setiap jam hanya untuk satu booking, seperti layanan biasa." },
-  { value: "AREA", label: "Total kursi per jam", description: "Reservasi dibatasi jumlah kursi, tanpa denah." },
-  {
-    value: "TABLE",
-    label: "Pakai denah meja",
-    description: "Marky menghitung per meja. Pelanggan bisa memilih meja atau dipilihkan.",
-  },
-];
+const MODES: TableMode[] = ["NONE", "AREA", "TABLE"];
 
 export function CapacitySettingsForm({
   settings,
@@ -43,6 +36,8 @@ export function CapacitySettingsForm({
   /** Bisa diganti (Storybook); bawaannya server action asli. */
   save?: (input: CapacitySettingsInput) => Promise<{ ok: true } | { ok: false; error: string }>;
 }) {
+  const t = useTranslations("floorPlan.capacity");
+  const tc = useTranslations("common");
   const [mode, setMode] = useState<TableMode>(settings.table_mode);
   const [seats, setSeats] = useState(settings.seats_per_slot?.toString() ?? "");
   const [hold, setHold] = useState(settings.table_hold_minutes.toString());
@@ -60,7 +55,7 @@ export function CapacitySettingsForm({
         tableHoldMinutes: hold,
         autoJoinTables: autoJoin,
       });
-      if (hasil.ok) toast.success("Perubahan tersimpan");
+      if (hasil.ok) toast.success(t("saved"));
       else setError({ field: hasil.error.includes("kapasitas kursi") ? "seats" : undefined, message: hasil.error });
     });
   }
@@ -68,35 +63,35 @@ export function CapacitySettingsForm({
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle>Kapasitas</CardTitle>
-        <CardDescription>Cara Marky membatasi jumlah reservasi di satu jam.</CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="flex flex-col gap-5" noValidate data-tour="dining-capacity">
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-sm font-medium">Cara menghitung reservasi</legend>
+            <legend className="mb-2 text-sm font-medium">{t("modeLegend")}</legend>
             <OptionCardGroup className="lg:grid-cols-1 sm:grid-cols-1">
               {MODES.map((m) => (
                 <OptionCard
-                  key={m.value}
+                  key={m}
                   name="table_mode"
-                  value={m.value}
-                  checked={mode === m.value}
+                  value={m}
+                  checked={mode === m}
                   onSelect={(v) => setMode(v as TableMode)}
-                  label={m.label}
-                  description={m.description}
+                  label={t(`modes.${m}.label`)}
+                  description={t(`modes.${m}.description`)}
                 />
               ))}
             </OptionCardGroup>
           </fieldset>
 
           {mode !== settings.table_mode ? (
-            <p className="text-muted-foreground text-sm">Reservasi yang sudah ada tetap memakai cara lama.</p>
+            <p className="text-muted-foreground text-sm">{t("keepOld")}</p>
           ) : null}
 
           {mode === "AREA" ? (
             <Field data-invalid={error?.field === "seats"}>
-              <FieldLabel htmlFor="seats_per_slot">Kapasitas per jam</FieldLabel>
+              <FieldLabel htmlFor="seats_per_slot">{t("seatsLabel")}</FieldLabel>
               <div className="flex items-center gap-2 text-sm">
                 <Input
                   id="seats_per_slot"
@@ -109,7 +104,7 @@ export function CapacitySettingsForm({
                   aria-invalid={error?.field === "seats"}
                   className="w-28"
                 />
-                <span>kursi</span>
+                <span>{t("seatsUnit")}</span>
               </div>
               {error?.field === "seats" ? <FieldError>{error.message}</FieldError> : null}
             </Field>
@@ -117,7 +112,7 @@ export function CapacitySettingsForm({
 
           {mode !== "NONE" ? (
             <Field>
-              <FieldLabel htmlFor="table_hold_minutes">Meja ditahan jika telat</FieldLabel>
+              <FieldLabel htmlFor="table_hold_minutes">{t("holdLabel")}</FieldLabel>
               <div className="flex items-center gap-2 text-sm">
                 <Input
                   id="table_hold_minutes"
@@ -129,7 +124,7 @@ export function CapacitySettingsForm({
                   onChange={(e) => setHold(e.target.value)}
                   className="w-28"
                 />
-                <span>menit</span>
+                <span>{t("minutesUnit")}</span>
               </div>
             </Field>
           ) : null}
@@ -144,23 +139,26 @@ export function CapacitySettingsForm({
                 className="size-4"
               />
               <label htmlFor="auto_join_tables" className="inline-flex min-h-11 flex-1 items-center">
-                Gabung meja otomatis untuk rombongan
+                {t("autoJoin")}
               </label>
             </div>
           ) : null}
 
           {mode !== "NONE" && !hasReservationService ? (
             <p className="text-muted-foreground text-sm">
-              Tandai layanan sebagai reservasi meja agar kapasitas ini dipakai.{" "}
-              <Link href={ROUTES.services} className="text-foreground underline underline-offset-4">
-                Buka Layanan
-              </Link>
+              {t.rich("needsService", {
+                link: (chunks) => (
+                  <Link href={ROUTES.services} className="text-foreground underline underline-offset-4">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
           ) : null}
 
           {error && !error.field ? (
             <Alert variant="destructive">
-              <AlertTitle>Gagal menyimpan</AlertTitle>
+              <AlertTitle>{t("failedTitle")}</AlertTitle>
               <AlertDescription>{error.message}</AlertDescription>
             </Alert>
           ) : null}
@@ -168,7 +166,7 @@ export function CapacitySettingsForm({
           <div>
             <Button type="submit" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Simpan
+              {tc("actions.save")}
             </Button>
           </div>
         </form>

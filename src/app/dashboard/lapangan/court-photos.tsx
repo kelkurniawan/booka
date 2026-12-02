@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +13,7 @@ import { isPhotoPublishable, MAX_COURT_PHOTOS } from "@/lib/validations/court";
 import type { CourtMedia } from "@/types/database";
 
 import { deleteCourtPhoto, saveCourtPhotoAlt, uploadCourtPhoto } from "./actions";
-import { COURT_PHOTO_MAX_BYTES, COURT_PHOTO_TOO_BIG, courtPhotoPath } from "./court-photo-rules";
+import { COURT_PHOTO_MAX_BYTES, courtPhotoPath } from "./court-photo-rules";
 
 type Photo = Pick<CourtMedia, "id" | "path" | "alt_text" | "width" | "height">;
 
@@ -28,6 +29,7 @@ export function CourtPhotos({
   photos: Photo[];
   onChange: (photos: Photo[]) => void;
 }) {
+  const t = useTranslations("courts.photos");
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [alts, setAlts] = useState<Record<string, string>>({});
@@ -37,7 +39,7 @@ export function CourtPhotos({
     if (!file) return;
     setError(null);
     if (!MEDIA_LIMITS.imageTypes.includes(file.type as never) || file.size > COURT_PHOTO_MAX_BYTES) {
-      setError(COURT_PHOTO_TOO_BIG);
+      setError(t("tooBig"));
       return;
     }
     start(async () => {
@@ -52,7 +54,7 @@ export function CourtPhotos({
         onChange([...photos, { id: r.id, path, alt_text: null, width: out.width, height: out.height }]);
       } catch {
         if (path) await removeMedia([path]).catch(() => undefined);
-        setError("Foto gagal diunggah. Coba lagi.");
+        setError(t("uploadFailed"));
       }
     });
   }
@@ -77,7 +79,7 @@ export function CourtPhotos({
 
   return (
     <fieldset className="flex flex-col gap-2" data-tour="court-photos">
-      <legend className="mb-2 font-medium">Foto, maksimal {MAX_COURT_PHOTOS}</legend>
+      <legend className="mb-2 font-medium">{t("legend", { max: MAX_COURT_PHOTOS })}</legend>
       {error ? <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p> : null}
       {photos.map((p, i) => {
         const missing = !isPhotoPublishable(alts[p.id] ?? p.alt_text);
@@ -87,31 +89,31 @@ export function CourtPhotos({
             <img src={publicMediaUrl(p.path)} alt={p.alt_text ?? ""} width={72} height={54} className="h-[54px] w-[72px] shrink-0 rounded-md object-cover" />
             <div className="flex flex-1 flex-col gap-1">
               <label htmlFor={`alt-${p.id}`} className="text-muted-foreground text-xs">
-                Teks alternatif foto {i + 1}{i === 0 ? ", sampul" : ""}
+                {t("altLabel", { n: i + 1 })}{i === 0 ? t("cover") : ""}
               </label>
               <input
                 id={`alt-${p.id}`}
                 maxLength={140}
                 value={alts[p.id] ?? p.alt_text ?? ""}
-                placeholder="Jelaskan isi foto untuk pembaca layar"
+                placeholder={t("altPlaceholder")}
                 aria-invalid={missing}
                 onChange={(e) => setAlts({ ...alts, [p.id]: e.target.value })}
                 onBlur={() => saveAlt(p)}
                 className={`h-9 w-full rounded-lg border px-2.5 text-sm ${missing ? "border-red-700" : ""}`}
               />
-              {missing ? <span className="text-xs text-red-700">Teks alternatif wajib diisi sebelum foto tampil.</span> : null}
+              {missing ? <span className="text-xs text-red-700">{t("altRequired")}</span> : null}
             </div>
-            <button type="button" aria-label={`Hapus foto ${i + 1}`} disabled={pending} onClick={() => remove(p)} className="h-9 px-2 text-sm text-red-700 disabled:opacity-50">
-              Hapus
+            <button type="button" aria-label={t("deleteAria", { n: i + 1 })} disabled={pending} onClick={() => remove(p)} className="h-9 px-2 text-sm text-red-700 disabled:opacity-50">
+              {t("delete")}
             </button>
           </div>
         );
       })}
       <input ref={input} type="file" accept={MEDIA_LIMITS.imageTypes.join(",")} className="sr-only" tabIndex={-1} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
       <Button type="button" variant="outline" className="h-11 self-start border-dashed" disabled={pending || photos.length >= MAX_COURT_PHOTOS} onClick={() => input.current?.click()}>
-        {pending ? "Memproses..." : "Unggah foto"}
+        {pending ? t("processing") : t("upload")}
       </Button>
-      <span className="text-muted-foreground text-xs">Foto pertama jadi sampul di halaman booking.</span>
+      <span className="text-muted-foreground text-xs">{t("firstCover")}</span>
     </fieldset>
   );
 }

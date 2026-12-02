@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -5,9 +6,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { ScheduleLegend, ScheduleView } from "@/components/schedule/schedule-view";
 import { requireMerchant } from "@/lib/auth/session";
-import { ENVIRONMENT_LABEL } from "@/lib/booking/court-ui";
 import { isoDayOfWeek, jakartaDateISO, jakartaWallClockToUtc } from "@/lib/booking/slots";
 import { formatLongDate } from "@/lib/format";
+import { LOCALE_TAG } from "@/i18n/locales";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,6 @@ import { BookingDetailShell } from "../bookings/booking-detail-shell";
 import { loadNotifications, loadOrigin, loadSelectedBooking, loadServiceCourts } from "../bookings/loaders";
 import {
   buildScheduleGrid,
-  countsText,
   fitHours,
   gridHours,
   holdsSlot,
@@ -29,11 +29,13 @@ import {
 } from "./schedule-grid";
 import { CourtsManager } from "./courts-manager";
 
-export const metadata: Metadata = { title: "Jadwal lapangan" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("courts"))("title") };
+}
 
 const TABS = [
-  { key: "jadwal", label: "Jadwal" },
-  { key: "lapangan", label: "Lapangan dan denah" },
+  { key: "jadwal", label: "schedule" },
+  { key: "lapangan", label: "courts" },
 ] as const;
 
 async function loadDay(merchantId: string, dateISO: string) {
@@ -71,6 +73,10 @@ export default async function CourtsPage({
   searchParams: Promise<{ tab?: string; date?: string; b?: string }>;
 }) {
   const raw = await searchParams;
+  const t = await getTranslations("courts");
+  const te = await getTranslations("courts.environment");
+  const tc = await getTranslations("common");
+  const locale = await getLocale();
   const { user, merchant } = await requireMerchant();
   const tab = raw.tab === "lapangan" ? "lapangan" : "jadwal";
   const todayISO = jakartaDateISO(new Date());
@@ -79,32 +85,32 @@ export default async function CourtsPage({
 
   const header = (
     <PageHeader
-      title="Jadwal lapangan"
+      title={t("title")}
       action={
         <Link
           href={ROUTES.newBooking}
           data-tour="court-add-manual"
           className="bg-primary text-primary-foreground inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium"
         >
-          Booking manual
+          {t("manualBooking")}
         </Link>
       }
     />
   );
   const tabs = (
-    <div role="tablist" aria-label="Tampilan lapangan" data-tour="court-tabs" className="flex gap-1 border-b">
-      {TABS.map((t) => (
+    <div role="tablist" aria-label={t("tabsLabel")} data-tour="court-tabs" className="flex gap-1 border-b">
+      {TABS.map((item) => (
         <Link
-          key={t.key}
+          key={item.key}
           role="tab"
-          aria-selected={tab === t.key}
-          href={t.key === "jadwal" ? ROUTES.courts : `${ROUTES.courts}?tab=lapangan`}
+          aria-selected={tab === item.key}
+          href={item.key === "jadwal" ? ROUTES.courts : `${ROUTES.courts}?tab=lapangan`}
           className={cn(
             "inline-flex h-11 items-center border-b-2 px-3 text-sm",
-            tab === t.key ? "border-foreground font-semibold" : "text-muted-foreground border-transparent",
+            tab === item.key ? "border-foreground font-semibold" : "text-muted-foreground border-transparent",
           )}
         >
-          {t.label}
+          {t(`tabs.${item.label}`)}
         </Link>
       ))}
     </div>
@@ -131,9 +137,9 @@ export default async function CourtsPage({
           {header}
           {tabs}
           <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <span className="flex-1">Daftar lapangan gagal dimuat. Periksa koneksi, lalu coba lagi.</span>
+            <span className="flex-1">{t("loadCourtsFailed")}</span>
             <Link href={`${ROUTES.courts}?tab=lapangan`} className="inline-flex h-11 items-center rounded-lg border border-red-800 bg-white px-3">
-              Coba lagi
+              {tc("actions.retry")}
             </Link>
           </div>
         </>
@@ -163,9 +169,9 @@ export default async function CourtsPage({
         {header}
         {tabs}
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <span className="flex-1">Jadwal gagal dimuat. Periksa koneksi, lalu coba lagi.</span>
+          <span className="flex-1">{t("loadScheduleFailed")}</span>
           <Link href={dateHref(dateISO)} className="inline-flex h-11 items-center rounded-lg border border-red-800 bg-white px-3">
-            Coba lagi
+            {tc("actions.retry")}
           </Link>
         </div>
       </>
@@ -178,12 +184,12 @@ export default async function CourtsPage({
         {header}
         {tabs}
         <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8">
-          <strong>Belum ada lapangan</strong>
+          <strong>{t("empty.title")}</strong>
           <span className="text-muted-foreground text-sm">
-            Tambahkan lapangan dulu, lalu kaitkan ke layanan sewa supaya pelanggan bisa memesan.
+            {t("empty.body")}
           </span>
           <Link href={`${ROUTES.courts}?tab=lapangan`} className="bg-primary text-primary-foreground inline-flex h-11 items-center rounded-lg px-4 text-sm font-medium">
-            Tambah lapangan
+            {t("empty.add")}
           </Link>
         </div>
       </>
@@ -210,7 +216,7 @@ export default async function CourtsPage({
   const used = new Set(bookings.filter((b) => holdsSlot(b, nowMs)).map((b) => b.courtId));
   const courts = day.courts
     .filter((c) => c.is_active || used.has(c.id))
-    .map((c) => ({ id: c.id, name: c.name, note: ENVIRONMENT_LABEL[c.environment] }));
+    .map((c) => ({ id: c.id, name: c.name, note: te(c.environment) }));
   const rowMinutes = day.services.some((s) => s.court_unit_minutes === 30) ? 30 : 60;
   const { startHour, endHour } = fitHours(gridHours(day.windows), bookings, nowMs);
   const grid = buildScheduleGrid({
@@ -237,23 +243,33 @@ export default async function CourtsPage({
   return (
     <>
       {header}
-      <p className="text-muted-foreground -mt-4 text-sm">{countsText(grid.counts)}</p>
+      <p className="text-muted-foreground -mt-4 text-sm">{grid.counts.total === 0
+          ? t("counts.empty")
+          : t("counts.summary", {
+              total: grid.counts.total,
+              paid: grid.counts.lunas,
+              deposit: grid.counts.dp,
+              unpaid: grid.counts.belum,
+              requests: grid.counts.permintaan,
+            })}</p>
       <div data-tour="court-date-nav" className="flex flex-wrap items-center gap-1.5">
-        <Link href={dateHref(shiftDateISO(dateISO, -1))} aria-label="Hari sebelumnya" className={navBtn}>
+        <Link href={dateHref(shiftDateISO(dateISO, -1))} aria-label={t("prevDay")} className={navBtn}>
           <ChevronLeft className="size-4" />
         </Link>
-        <span className="min-w-40 text-center font-semibold">{formatLongDate(`${dateISO}T12:00:00+07:00`).replace(/ \d{4}$/, "")}</span>
-        <Link href={dateHref(shiftDateISO(dateISO, 1))} aria-label="Hari berikutnya" className={navBtn}>
+        <span className="min-w-40 text-center font-semibold">{locale === "id"
+            ? formatLongDate(`${dateISO}T12:00:00+07:00`).replace(/ \d{4}$/, "")
+            : new Intl.DateTimeFormat(LOCALE_TAG[locale], { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" }).format(new Date(`${dateISO}T12:00:00+07:00`))}</span>
+        <Link href={dateHref(shiftDateISO(dateISO, 1))} aria-label={t("nextDay")} className={navBtn}>
           <ChevronRight className="size-4" />
         </Link>
         <Link href={dateHref(todayISO)} className="inline-flex h-11 items-center rounded-lg border px-3 text-sm">
-          Hari ini
+          {t("today")}
         </Link>
       </div>
       {tabs}
       <ScheduleLegend tour="court-legend" />
       <p className="text-muted-foreground text-xs md:hidden">
-        Geser ke samping untuk lapangan lain. Ketuk jam kosong untuk menambah booking.
+        {t("swipeHint")}
       </p>
       <div className={selected ? "lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6" : undefined}>
         <ScheduleView
@@ -274,7 +290,7 @@ export default async function CourtsPage({
               notifications={notifications}
               origin={origin}
               courts={serviceCourts}
-              labels={{ markPaid: "Tandai sisa sudah dibayar", whatsapp: "Kirim WhatsApp" }}
+              labels={{ markPaid: t("detailLabels.markPaid"), whatsapp: t("detailLabels.whatsapp") }}
               actions={{
                 cancel: cancelBooking,
                 decide: decideRequest,

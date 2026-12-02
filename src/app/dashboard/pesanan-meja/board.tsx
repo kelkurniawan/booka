@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -9,8 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatRupiah, formatTime } from "@/lib/format";
 import type { OrderWithDetails } from "@/lib/orders/load";
-import { CASHIER_CHANNELS, isAwaitingPayment, NEXT_ACTION_LABEL, nextStatus, STATUS_LABEL } from "@/lib/orders/status";
-import { taxLabel } from "@/lib/orders/totals";
+import { CASHIER_CHANNELS, isAwaitingPayment, nextStatus } from "@/lib/orders/status";
 import { ROUTES } from "@/lib/routes";
 import type { CashierChannel } from "@/types/database";
 
@@ -30,11 +30,17 @@ function beep(context: AudioContext) {
 }
 
 function OrderCard({ order }: { order: OrderWithDetails }) {
+  const t = useTranslations("tableOrders.board");
+  const locale = useLocale();
   const { pending, run } = useAction();
   const [channel, setChannel] = useState<CashierChannel>("TUNAI");
   const paid = order.payment_state === "PAID";
   const next = nextStatus(order);
   const open = order.status !== "COMPLETED" && order.status !== "CANCELLED";
+  const taxText = (name: string, rate: number | string, inclusive: boolean) => {
+    const label = `${name} ${Number(rate).toLocaleString(locale)}%`;
+    return inclusive ? t("taxInclusive", { label }) : label;
+  };
   const refund = order.hasDuplicate || (order.status === "CANCELLED" && paid);
 
   return (
@@ -44,12 +50,12 @@ function OrderCard({ order }: { order: OrderWithDetails }) {
           <p className="font-semibold">
             {order.table_label} · {order.code}
           </p>
-          <Badge variant={paid ? "default" : "outline"}>{paid ? "Lunas" : "Belum dibayar"}</Badge>
+          <Badge variant={paid ? "default" : "outline"}>{paid ? t("paid") : t("unpaid")}</Badge>
         </div>
         <p className="text-muted-foreground text-sm">
           {order.customer_name} · {formatTime(order.created_at)} ·{" "}
-          {order.payment_method === "ONLINE" ? "Bayar online" : "Bayar di kasir"}
-          {open ? "" : ` · ${STATUS_LABEL[order.status]}`}
+          {order.payment_method === "ONLINE" ? t("payOnline") : t("payCashier")}
+          {open ? "" : ` · ${t(`status.${order.status}`)}`}
         </p>
         <ul className="text-sm">
           {order.items.map((item) => (
@@ -65,33 +71,33 @@ function OrderCard({ order }: { order: OrderWithDetails }) {
           {order.tax_name && order.tax_rate !== null ? (
             <span className="text-muted-foreground font-normal">
               {" "}
-              · {taxLabel(order.tax_name, order.tax_rate, order.tax_inclusive)}: {formatRupiah(order.tax_amount)}
+              · {taxText(order.tax_name, order.tax_rate, order.tax_inclusive)}: {formatRupiah(order.tax_amount)}
             </span>
           ) : null}
         </p>
         {refund ? (
           <p role="alert" className="text-destructive text-sm font-medium">
-            Perlu pengembalian dana. Kembalikan uang tamu secara manual.
+            {t("refundNeeded")}
           </p>
         ) : null}
 
         <div className="flex flex-wrap gap-2">
           {open && next ? (
             <Button disabled={pending} onClick={() => run(() => setOrderStatus(order.id, next))}>
-              {NEXT_ACTION_LABEL[next]}
+              {t(`nextAction.${next as "PREPARING" | "READY" | "COMPLETED"}`)}
             </Button>
           ) : null}
           {!paid && order.status !== "CANCELLED" ? (
             <div className="flex flex-wrap gap-2">
               <select
-                aria-label="Metode bayar di kasir"
+                aria-label={t("channelLabel")}
                 className="border-input bg-background h-9 rounded-md border px-2 text-sm"
                 value={channel}
                 onChange={(e) => setChannel(e.target.value as CashierChannel)}
               >
                 {CASHIER_CHANNELS.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.label}
+                    {t(`channel.${c.value}`)}
                   </option>
                 ))}
               </select>
@@ -99,18 +105,18 @@ function OrderCard({ order }: { order: OrderWithDetails }) {
                 variant="outline"
                 disabled={pending}
                 onClick={() => {
-                  if (window.confirm(`Tandai ${order.code} lunas, ${formatRupiah(order.total)}?`)) {
-                    run(() => markOrderPaid(order.id, channel), "Pesanan lunas");
+                  if (window.confirm(t("confirmMarkPaid", { code: order.code, amount: formatRupiah(order.total) }))) {
+                    run(() => markOrderPaid(order.id, channel), t("markedPaid"));
                   }
                 }}
               >
-                Tandai lunas
+                {t("markPaid")}
               </Button>
             </div>
           ) : null}
           {order.invoiceId ? (
             <Button asChild variant="ghost">
-              <Link href={`${ROUTES.tableOrders}/invoice/${order.invoiceId}`}>Invoice</Link>
+              <Link href={`${ROUTES.tableOrders}/invoice/${order.invoiceId}`}>{t("invoice")}</Link>
             </Button>
           ) : null}
           {open ? (
@@ -118,13 +124,13 @@ function OrderCard({ order }: { order: OrderWithDetails }) {
               variant="ghost"
               disabled={pending}
               onClick={() => {
-                const warning = paid ? " Pesanan sudah lunas: kembalikan uang secara manual." : "";
-                if (window.confirm(`Batalkan pesanan ${order.code}?${warning}`)) {
-                  run(() => setOrderStatus(order.id, "CANCELLED"), "Pesanan dibatalkan");
+                const warning = paid ? t("cancelWarning") : "";
+                if (window.confirm(t("confirmCancel", { code: order.code, warning }))) {
+                  run(() => setOrderStatus(order.id, "CANCELLED"), t("cancelled"));
                 }
               }}
             >
-              Batalkan
+              {t("cancel")}
             </Button>
           ) : null}
         </div>
@@ -133,13 +139,10 @@ function OrderCard({ order }: { order: OrderWithDetails }) {
   );
 }
 
-const COLUMNS = [
-  { status: "PLACED", title: "Baru" },
-  { status: "PREPARING", title: "Diproses" },
-  { status: "READY", title: "Siap" },
-] as const;
+const COLUMNS = ["PLACED", "PREPARING", "READY"] as const;
 
 export function OrderBoard({ open, history }: { open: OrderWithDetails[]; history: OrderWithDetails[] }) {
+  const t = useTranslations("tableOrders.board");
   const router = useRouter();
   const audio = useRef<AudioContext | null>(null);
   const [sound, setSound] = useState(false);
@@ -181,18 +184,18 @@ export function OrderBoard({ open, history }: { open: OrderWithDetails[]; histor
             setSound(!sound);
           }}
         >
-          {sound ? "Bunyi aktif" : "Aktifkan bunyi pesanan baru"}
+          {sound ? t("soundOn") : t("soundOff")}
         </Button>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {COLUMNS.map((column) => {
-          const list = queue.filter((o) => o.status === column.status);
+          const list = queue.filter((o) => o.status === column);
           return (
-            <section key={column.status} aria-label={column.title} className="flex flex-col gap-3">
+            <section key={column} aria-label={t(`columns.${column}`)} className="flex flex-col gap-3">
               <h2 className="text-sm font-semibold">
-                {column.title} <span className="text-muted-foreground tabular-nums">{list.length}</span>
+                {t(`columns.${column}`)} <span className="text-muted-foreground tabular-nums">{list.length}</span>
               </h2>
-              {list.length === 0 ? <p className="text-muted-foreground text-sm">Tidak ada pesanan.</p> : null}
+              {list.length === 0 ? <p className="text-muted-foreground text-sm">{t("noOrders")}</p> : null}
               {list.map((o) => (
                 <OrderCard key={o.id} order={o} />
               ))}
@@ -202,7 +205,7 @@ export function OrderBoard({ open, history }: { open: OrderWithDetails[]; histor
       </div>
       {waiting.length > 0 ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold">Menunggu pembayaran online ({waiting.length})</h2>
+          <h2 className="text-sm font-semibold">{t("waiting", { count: waiting.length })}</h2>
           <div className="grid gap-3 lg:grid-cols-3">
             {waiting.map((o) => (
               <OrderCard key={o.id} order={o} />
@@ -213,7 +216,7 @@ export function OrderBoard({ open, history }: { open: OrderWithDetails[]; histor
       {history.length > 0 ? (
         <details>
           <summary className="min-h-11 cursor-pointer text-sm font-semibold">
-            Riwayat terbaru ({history.length})
+            {t("history", { count: history.length })}
           </summary>
           <div className="grid gap-3 pt-3 lg:grid-cols-3">
             {history.map((o) => (

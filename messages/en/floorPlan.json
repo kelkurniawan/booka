@@ -1,0 +1,93 @@
+{
+  "title": "Floor plan",
+  "description": "Set up areas and tables so reservations never exceed the space you have.",
+  "actions": {
+    "saveFailed": "Could not save the settings. Please try again.",
+    "invalidTable": "Invalid table data.",
+    "layoutFailed": "Could not save the floor plan. Please try again."
+  },
+  "capacity": {
+    "title": "Capacity",
+    "description": "How Marky limits the number of reservations in a given hour.",
+    "modeLegend": "How reservations are counted",
+    "modes": {
+      "NONE": {
+        "label": "Off",
+        "description": "Each hour takes only one booking, like a regular service."
+      },
+      "AREA": {
+        "label": "Total seats per hour",
+        "description": "Reservations are limited by the number of seats, without a floor plan."
+      },
+      "TABLE": {
+        "label": "Use the table floor plan",
+        "description": "Marky counts per table. Customers can pick a table or be assigned one."
+      }
+    },
+    "keepOld": "Existing reservations keep the old method.",
+    "seatsLabel": "Capacity per hour",
+    "seatsUnit": "seats",
+    "holdLabel": "Hold the table if late",
+    "minutesUnit": "minutes",
+    "autoJoin": "Join tables automatically for large groups",
+    "needsService": "Mark a service as a table reservation so this capacity is used. <link>Open Services</link>",
+    "failedTitle": "Could not save",
+    "saved": "Changes saved"
+  },
+  "editor": {
+    "region": "Floor plan editor",
+    "areaTablist": "Areas",
+    "areaTab": "{name}, {count, plural, one {# table} other {# tables}}",
+    "addArea": "Add area",
+    "renameArea": "Rename area",
+    "deleteArea": "Delete area",
+    "addRound": "Add round table",
+    "addRect": "Add square table",
+    "viewPlan": "View floor plan",
+    "viewList": "View list",
+    "emptyArea": "No tables in this area yet.",
+    "colName": "Name",
+    "colArea": "Area",
+    "colSeats": "Seats",
+    "colOnline": "Online",
+    "colActions": "Actions",
+    "editTableAria": "Edit table {name}",
+    "seatsExact": "{max, plural, one {# seat} other {# seats}}",
+    "seatsRange": "{min} to {max} seats",
+    "tableAria": "Table {name}, {seats}, column {col}, row {row}",
+    "announce": "Table {name} at column {col}, row {row}",
+    "dragHint": "Drag a table, or select it and move it with the arrow keys.",
+    "tableTitle": "Table {name}",
+    "nameLabel": "Name or number",
+    "guests": "Number of guests",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "stepDecrease": "Decrease {label}",
+    "stepIncrease": "Increase {label}",
+    "stepMinLabel": "minimum",
+    "stepMaxLabel": "maximum",
+    "col": "Column",
+    "row": "Row",
+    "width": "Width (cells)",
+    "height": "Height (cells)",
+    "shape": "Shape",
+    "round": "Round",
+    "rect": "Square",
+    "note": "Note for customers",
+    "bookableOnline": "Bookable online",
+    "joinWith": "Can be joined with",
+    "noOthers": "No other tables in this area yet.",
+    "deleteTable": "Delete table",
+    "pickTable": "Select a table to edit its details.",
+    "summary": "{tables, plural, one {# table} other {# tables}}, {seats, plural, one {# seat} other {# seats}} in {area}",
+    "noAreas": "No areas yet. Add your first area, for example Indoor or Terrace.",
+    "save": "Save floor plan",
+    "unsaved": "You have unsaved changes.",
+    "dialogAdd": "Add area",
+    "dialogRename": "Rename area",
+    "dialogDelete": "Delete area",
+    "deleteDescription": "The area {name} and all its tables are deleted when you save the floor plan.",
+    "nameHint": "Area names can be up to 30 characters.",
+    "areaNameLabel": "Area name"
+  }
+}

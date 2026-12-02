@@ -1,12 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { ENVIRONMENT_LABEL } from "@/lib/booking/court-ui";
 import { VENUE_LABEL_MAX } from "@/lib/validations/court";
-import { canvasSize, clampBox, courtSize, nudge, rotateAria, rotateCourt, type Rotation } from "@/lib/venue/geometry";
+import { canvasSize, clampBox, courtSize, nudge, rotateCourt, type Rotation } from "@/lib/venue/geometry";
 import type { Court } from "@/types/database";
 
 import { saveVenueLayout } from "./actions";
@@ -36,6 +36,8 @@ export function VenueEditor({
   onAddCourt: () => void;
   adding: boolean;
 }) {
+  const t = useTranslations("courts.venue");
+  const te = useTranslations("courts.environment");
   const canvasRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ sel: Sel; dx: number; dy: number } | null>(null);
   const [other, setOther] = useState<Sel | null>(null); // area atau penanda terpilih
@@ -102,10 +104,10 @@ export function VenueEditor({
   }
 
   function add(kind: "area" | "marker") {
-    const label = kind === "area" ? "Area baru" : "Penanda baru";
+    const label = kind === "area" ? t("newArea") : t("newMarker");
     const b: VenueBox = { id: crypto.randomUUID(), label, x: 24, y: 24, w: kind === "area" ? 200 : 120, h: kind === "area" ? 150 : 40 };
     const key = kind === "area" ? "areas" : "markers";
-    if (layout[key].length >= (kind === "area" ? 20 : 50)) return setError(kind === "area" ? "Maksimal 20 area" : "Maksimal 50 penanda");
+    if (layout[key].length >= (kind === "area" ? 20 : 50)) return setError(kind === "area" ? t("maxAreas") : t("maxMarkers"));
     onLayout({ ...layout, [key]: [...layout[key], b] });
     setOther({ kind, id: b.id });
     onDirty(true);
@@ -130,27 +132,27 @@ export function VenueEditor({
       });
       if (!r.ok) { setError(r.error); return; }
       onDirty(false);
-      toast.success("Denah tersimpan");
+      toast.success(t("saved"));
     });
   }
 
   return (
     <section aria-labelledby="map-h" className="min-w-0 flex-[999_1_460px] overflow-hidden rounded-xl border" data-tour="court-venue">
       <div className="flex flex-wrap items-center gap-2 border-b p-2.5">
-        <h2 id="map-h" className="mr-2 text-[15px] font-semibold">Denah tempat</h2>
-        <button type="button" className={tool} disabled={adding} onClick={onAddCourt}>Tambah lapangan</button>
-        <button type="button" className={tool} onClick={() => add("area")}>Tambah area</button>
-        <button type="button" className={tool} onClick={() => add("marker")}>Tambah penanda</button>
+        <h2 id="map-h" className="mr-2 text-[15px] font-semibold">{t("title")}</h2>
+        <button type="button" className={tool} disabled={adding} onClick={onAddCourt}>{t("addCourt")}</button>
+        <button type="button" className={tool} onClick={() => add("area")}>{t("addArea")}</button>
+        <button type="button" className={tool} onClick={() => add("marker")}>{t("addMarker")}</button>
         <span className="flex-1" />
-        <button type="button" className={tool} disabled={!selectedCourt} aria-label={selectedCourt ? rotateAria(selectedCourt.name) : "Putar lapangan"} onClick={rotate}>Putar</button>
-        <Button type="button" className="h-11" disabled={!dirty || pending} onClick={save}>{pending ? "Menyimpan..." : "Simpan denah"}</Button>
+        <button type="button" className={tool} disabled={!selectedCourt} aria-label={selectedCourt ? t("rotateAria", { name: selectedCourt.name }) : t("rotateFallback")} onClick={rotate}>{t("rotate")}</button>
+        <Button type="button" className="h-11" disabled={!dirty || pending} onClick={save}>{pending ? t("saving") : t("save")}</Button>
       </div>
       {error ? <p role="alert" className="m-2.5 rounded-lg bg-red-50 p-2 text-sm text-red-800">{error}</p> : null}
       <div className="overflow-auto bg-muted/40">
         <div
           ref={canvasRef}
           role="group"
-          aria-label="Denah, pilih lapangan untuk mengubah profilnya"
+          aria-label={t("canvasAria")}
           className="relative w-full min-w-[480px]"
           style={{ aspectRatio: `${canvas.w} / ${canvas.h}` }}
         >
@@ -158,8 +160,8 @@ export function VenueEditor({
             const on = (it.kind === "court" && it.id === selectedCourtId) || (other?.id === it.id);
             const label =
               it.kind === "court"
-                ? `${it.label}, ${ENVIRONMENT_LABEL[courts.find((c) => c.id === it.id)!.environment]}${it.rotation === 90 ? ", diputar" : ""}`
-                : `${it.kind === "area" ? "Area" : "Penanda"} ${it.label}`;
+                ? t("courtItem", { name: it.label, environment: te(courts.find((c) => c.id === it.id)!.environment), rotated: it.rotation === 90 ? t("rotated") : "" })
+                : t(it.kind === "area" ? "areaItem" : "markerItem", { label: it.label });
             return (
               <button
                 key={`${it.kind}-${it.id}`}
@@ -188,14 +190,14 @@ export function VenueEditor({
       {otherBox && other ? (
         <div className="flex flex-wrap items-end gap-2 border-t p-2.5">
           <div className="flex flex-col gap-1">
-            <label htmlFor="lbl" className="text-xs">Label {other.kind === "area" ? "area" : "penanda"}</label>
+            <label htmlFor="lbl" className="text-xs">{other.kind === "area" ? t("labelArea") : t("labelMarker")}</label>
             <input id="lbl" maxLength={VENUE_LABEL_MAX} value={otherBox.label} onChange={(e) => patchOther({ label: e.target.value })} className="h-11 rounded-lg border px-2.5 text-sm" />
           </div>
-          <button type="button" className={`${tool} text-red-700`} onClick={() => patchOther(null)}>Hapus</button>
+          <button type="button" className={`${tool} text-red-700`} onClick={() => patchOther(null)}>{t("delete")}</button>
         </div>
       ) : null}
       <p className="text-muted-foreground border-t p-2.5 text-[13px]">
-        Seret lapangan untuk memindahkan, atau pilih lalu geser dengan tombol panah. Ukuran mengikuti jenis olahraga: padel 10 x 20 meter.
+        {t("hint")}
       </p>
     </section>
   );

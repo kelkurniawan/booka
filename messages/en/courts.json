@@ -1,0 +1,120 @@
+{
+  "title": "Court schedule",
+  "manualBooking": "Manual booking",
+  "tabsLabel": "Court views",
+  "tabs": {
+    "schedule": "Schedule",
+    "courts": "Courts and layout"
+  },
+  "loading": "Loading the court schedule...",
+  "loadCourtsFailed": "The court list could not be loaded. Check your connection and try again.",
+  "loadScheduleFailed": "The schedule could not be loaded. Check your connection and try again.",
+  "empty": {
+    "title": "No courts yet",
+    "body": "Add a court first, then link it to a rental service so customers can book it.",
+    "add": "Add a court"
+  },
+  "counts": {
+    "empty": "No bookings on this date yet",
+    "summary": "{total, plural, one {# booking} other {# bookings}}: {paid} paid, {deposit} deposit, {unpaid} unpaid, {requests} requests"
+  },
+  "prevDay": "Previous day",
+  "nextDay": "Next day",
+  "today": "Today",
+  "swipeHint": "Swipe sideways to see other courts. Tap an empty time slot to add a booking.",
+  "detailLabels": {
+    "markPaid": "Mark the balance as paid",
+    "whatsapp": "Send WhatsApp"
+  },
+  "environment": {
+    "INDOOR": "Indoor",
+    "OUTDOOR": "Outdoor",
+    "OUTDOOR_BERATAP": "Covered outdoor"
+  },
+  "sport": {
+    "PADEL": "Padel",
+    "FUTSAL": "Futsal",
+    "MINI_SOCCER": "Mini soccer",
+    "BADMINTON": "Badminton",
+    "TENIS": "Tennis"
+  },
+  "errors": {
+    "validation": "Invalid data. Check your entries and try again.",
+    "name_taken": "That court name is already taken. Use a different name.",
+    "forbidden": "You do not have permission to do this.",
+    "invalid_data": "Invalid data. Check your entries and try again.",
+    "has_bookings": "Courts with booking history are deactivated, not deleted.",
+    "court_not_found": "Court not found. Reload the page and try again.",
+    "photo_not_found": "Photo not found. Reload the page and try again.",
+    "photo_limit": "Each court can have up to 5 photos.",
+    "invalid_path": "The file was not recognised. Try uploading the image again.",
+    "reorder_partial": "The order was only partly saved. Reload the page to see the actual order.",
+    "server_error": "Something went wrong. Please try again."
+  },
+  "manager": {
+    "listTitle": "Court list",
+    "emptyList": "No courts yet. Use Add court in the layout.",
+    "inactive": " (inactive)",
+    "moveUpAria": "Move {name} up",
+    "moveDownAria": "Move {name} down",
+    "up": "Up",
+    "down": "Down",
+    "delete": "Delete",
+    "historyHint": "Courts with booking history are deactivated, not deleted.",
+    "confirmDelete": "Delete {name}? The court's photos are deleted too.",
+    "profileTitle": "Profile of {name}",
+    "bookableOnline": "Bookable online",
+    "deactivate": "Deactivate court",
+    "activate": "Activate court"
+  },
+  "profile": {
+    "name": "Name",
+    "sport": "Sport",
+    "place": "Location",
+    "surface": "Surface",
+    "description": "Description",
+    "features": "Features, one per line, up to 5",
+    "save": "Save profile",
+    "saving": "Saving...",
+    "saved": "Court profile saved"
+  },
+  "photos": {
+    "legend": "Photos, up to {max}",
+    "tooBig": "The photo is too large. Use a JPG, PNG, or WebP file up to 5 MB.",
+    "uploadFailed": "The photo could not be uploaded. Please try again.",
+    "altLabel": "Alt text for photo {n}",
+    "cover": ", cover",
+    "altPlaceholder": "Describe the photo for screen readers",
+    "altRequired": "Alt text is required before the photo is shown.",
+    "deleteAria": "Delete photo {n}",
+    "delete": "Delete",
+    "upload": "Upload photo",
+    "processing": "Processing...",
+    "firstCover": "The first photo becomes the cover on the booking page."
+  },
+  "venue": {
+    "title": "Venue layout",
+    "addCourt": "Add court",
+    "addArea": "Add area",
+    "addMarker": "Add marker",
+    "rotate": "Rotate",
+    "rotateAria": "Rotate {name} by 90 degrees",
+    "rotateFallback": "Rotate court",
+    "save": "Save layout",
+    "saving": "Saving...",
+    "saved": "Layout saved",
+    "canvasAria": "Layout, select a court to edit its profile",
+    "courtItem": "{name}, {environment}{rotated}",
+    "rotated": ", rotated",
+    "areaItem": "Area {label}",
+    "markerItem": "Marker {label}",
+    "newArea": "New area",
+    "newMarker": "New marker",
+    "maxAreas": "At most 20 areas",
+    "maxMarkers": "At most 50 markers",
+    "labelArea": "Area label",
+    "labelMarker": "Marker label",
+    "delete": "Delete",
+    "hint": "Drag a court to move it, or select it and nudge it with the arrow keys. Sizes follow the sport: padel is 10 x 20 meters."
+  }
+}

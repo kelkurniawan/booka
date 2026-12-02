@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 
 import { requireMerchant } from "@/lib/auth/session";
@@ -21,11 +22,19 @@ function refresh(username: string) {
   revalidatePath(ROUTES.merchantPage(username));
 }
 
+/** Pesan bawaan court-ops (Indonesia) diganti teks bahasa merchant; pesan zod khusus dibiarkan. */
+async function localize<T extends { ok: boolean }>(r: T): Promise<T> {
+  const f = r as unknown as ops.Fail;
+  if (f.ok || !(f.code in ops.MSG) || f.error !== ops.MSG[f.code as keyof typeof ops.MSG]) return r;
+  const t = await getTranslations("courts.errors");
+  return { ...r, error: t(f.code as keyof typeof ops.MSG) };
+}
+
 async function run<T extends { ok: boolean }>(fn: (c: Awaited<ReturnType<typeof ctx>>) => Promise<T>): Promise<T> {
   const c = await ctx();
   const r = await fn(c);
   if (r.ok) refresh(c.username);
-  return r;
+  return localize(r);
 }
 
 export async function createCourt(name: string) {

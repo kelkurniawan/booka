@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,8 @@ const COLUMNS =
 const SAFE_QUERY = /[^A-Za-z0-9_-]/g;
 
 export async function InvoiceList({ merchantId, query }: { merchantId: string; query: string }) {
+  const t = await getTranslations("tableOrders.invoices");
+  const locale = await getLocale();
   const supabase = await createClient();
   const q = query.replace(SAFE_QUERY, "").slice(0, 60);
   let paymentIds: string[] = [];
@@ -50,14 +53,14 @@ export async function InvoiceList({ merchantId, query }: { merchantId: string; q
     <div className="flex max-w-3xl flex-col gap-4">
       <form className="flex gap-2" action={ROUTES.tableOrders}>
         <input type="hidden" name="tab" value="invoice" />
-        <Input name="q" defaultValue={q} aria-label="Cari invoice" placeholder="Nomor invoice atau ID pembayaran" />
+        <Input name="q" defaultValue={q} aria-label={t("searchAria")} placeholder={t("searchPlaceholder")} />
         <Button type="submit" variant="outline">
-          Cari
+          {t("search")}
         </Button>
       </form>
       {rows.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          {q ? "Tidak ada invoice yang cocok." : "Invoice terbit otomatis saat pesanan lunas."}
+          {q ? t("noMatch") : t("emptyState")}
         </p>
       ) : (
         <ul className="divide-y">
@@ -70,8 +73,8 @@ export async function InvoiceList({ merchantId, query }: { merchantId: string; q
                 <span>
                   <span className="block text-sm font-medium">{row.number}</span>
                   <span className="text-muted-foreground block text-sm">
-                    {formatDate(row.issued_at)} · {row.orders.table_label} · {row.orders.code}
-                    {row.orders.status === "CANCELLED" ? " · Dibatalkan" : ""}
+                    {formatDate(row.issued_at, locale)} · {row.orders.table_label} · {row.orders.code}
+                    {row.orders.status === "CANCELLED" ? ` · ${t("cancelled")}` : ""}
                   </span>
                   <span className="text-muted-foreground block text-xs break-all">{row.order_payments?.reference}</span>
                 </span>
@@ -82,7 +85,7 @@ export async function InvoiceList({ merchantId, query }: { merchantId: string; q
         </ul>
       )}
       {rows.length === 50 ? (
-        <p className="text-muted-foreground text-sm">Menampilkan 50 invoice terbaru. Pakai pencarian untuk yang lebih lama.</p>
+        <p className="text-muted-foreground text-sm">{t("limit", { count: 50 })}</p>
       ) : null}
     </div>
   );

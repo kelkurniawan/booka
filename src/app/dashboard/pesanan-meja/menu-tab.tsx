@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- gambar sudah dikompres di browser, sama seperti halaman publik. */
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -41,6 +42,7 @@ function ItemDialog({
   initial: Draft;
   onClose: () => void;
 }) {
+  const t = useTranslations("tableOrders.menu");
   const [draft, setDraft] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
   const { pending, run } = useAction();
@@ -63,10 +65,10 @@ function ItemDialog({
         const result = await saveMenuItem({ ...draft, photoPath });
         // Berkas yang tidak jadi dipakai, atau yang digantikan, dibuang.
         const unused = result.ok ? (initial.photoPath !== photoPath ? initial.photoPath : null) : uploaded;
-        if (unused) await removeMedia([unused]).catch(() => toast.warning("Berkas lama belum terhapus."));
+        if (unused) await removeMedia([unused]).catch(() => toast.warning(t("staleFile")));
         return result;
       },
-      "Menu tersimpan",
+      t("itemSaved"),
       onClose,
     );
   }
@@ -76,14 +78,14 @@ function ItemDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{initial.id ? "Ubah menu" : "Tambah menu"}</DialogTitle>
+            <DialogTitle>{initial.id ? t("editTitle") : t("addTitle")}</DialogTitle>
           </DialogHeader>
           <Field>
-            <FieldLabel htmlFor="item_name">Nama</FieldLabel>
+            <FieldLabel htmlFor="item_name">{t("name")}</FieldLabel>
             <Input id="item_name" maxLength={60} value={draft.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
           <Field>
-            <FieldLabel htmlFor="item_category">Kategori</FieldLabel>
+            <FieldLabel htmlFor="item_category">{t("category")}</FieldLabel>
             <select
               id="item_category"
               className="border-input bg-background h-11 rounded-md border px-3 text-sm"
@@ -98,7 +100,7 @@ function ItemDialog({
             </select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="item_price">Harga (Rp)</FieldLabel>
+            <FieldLabel htmlFor="item_price">{t("price")}</FieldLabel>
             <Input
               id="item_price"
               inputMode="numeric"
@@ -107,7 +109,7 @@ function ItemDialog({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="item_description">Deskripsi (opsional)</FieldLabel>
+            <FieldLabel htmlFor="item_description">{t("description")}</FieldLabel>
             <Input
               id="item_description"
               maxLength={200}
@@ -116,7 +118,7 @@ function ItemDialog({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="item_photo">Foto (opsional)</FieldLabel>
+            <FieldLabel htmlFor="item_photo">{t("photo")}</FieldLabel>
             <Input
               id="item_photo"
               type="file"
@@ -127,18 +129,18 @@ function ItemDialog({
               <div className="flex items-center gap-3">
                 <img src={publicMediaUrl(draft.photoPath)} alt="" className="size-16 rounded-md object-cover" />
                 <Button type="button" variant="ghost" onClick={() => set("photoPath", null)}>
-                  Hapus foto
+                  {t("removePhoto")}
                 </Button>
               </div>
             ) : null}
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Batal
+              {t("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
               {pending ? <Spinner /> : null}
-              Simpan
+              {t("save")}
             </Button>
           </DialogFooter>
         </form>
@@ -156,6 +158,7 @@ export function MenuTab({
   categories: MenuCategory[];
   items: MenuItem[];
 }) {
+  const t = useTranslations("tableOrders.menu");
   const [newCategory, setNewCategory] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const { pending, run } = useAction();
@@ -166,23 +169,23 @@ export function MenuTab({
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => saveCategory({ name: newCategory }), "Kategori ditambahkan", () => setNewCategory(""));
+          run(() => saveCategory({ name: newCategory }), t("categoryAdded"), () => setNewCategory(""));
         }}
       >
         <Input
-          aria-label="Nama kategori baru"
-          placeholder="Kategori baru, mis. Makanan"
+          aria-label={t("categoryAria")}
+          placeholder={t("categoryPlaceholder")}
           maxLength={40}
           value={newCategory}
           onChange={(e) => setNewCategory(e.target.value)}
         />
         <Button type="submit" disabled={pending}>
-          Tambah kategori
+          {t("addCategory")}
         </Button>
       </form>
 
       {categories.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Buat satu kategori dulu, lalu tambahkan menu di dalamnya.</p>
+        <p className="text-muted-foreground text-sm">{t("noCategories")}</p>
       ) : null}
 
       {categories.map((category) => {
@@ -205,38 +208,38 @@ export function MenuTab({
                     })
                   }
                 >
-                  Tambah menu
+                  {t("addItem")}
                 </Button>
                 <Button
                   variant="ghost"
                   disabled={pending}
                   onClick={() => {
-                    const name = window.prompt("Nama kategori", category.name);
-                    if (name !== null) run(() => saveCategory({ id: category.id, name }), "Kategori diubah");
+                    const name = window.prompt(t("categoryNamePrompt"), category.name);
+                    if (name !== null) run(() => saveCategory({ id: category.id, name }), t("categoryRenamed"));
                   }}
                 >
-                  Ubah nama
+                  {t("renameCategory")}
                 </Button>
                 <Button
                   variant="ghost"
                   disabled={pending}
                   onClick={() => {
-                    if (window.confirm(`Hapus kategori ${category.name} beserta ${list.length} menunya?`)) {
+                    if (window.confirm(t("confirmDeleteCategory", { name: category.name, count: list.length }))) {
                       run(async () => {
                         const result = await deleteCategory(category.id);
                         const photos = list.flatMap((i) => (i.photo_path ? [i.photo_path] : []));
                         if (result.ok) await removeMedia(photos).catch(() => {});
                         return result;
-                      }, "Kategori dihapus");
+                      }, t("categoryDeleted"));
                     }
                   }}
                 >
-                  Hapus
+                  {t("delete")}
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
-              {list.length === 0 ? <p className="text-muted-foreground text-sm">Belum ada menu.</p> : null}
+              {list.length === 0 ? <p className="text-muted-foreground text-sm">{t("noItems")}</p> : null}
               <ul className="divide-y">
                 {list.map((item) => (
                   <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -247,7 +250,7 @@ export function MenuTab({
                       <p className="truncate text-sm font-medium">{item.name}</p>
                       <p className="text-muted-foreground text-sm">
                         {formatRupiah(item.price)}
-                        {item.is_available ? "" : " · Habis"}
+                        {item.is_available ? "" : t("soldOut")}
                       </p>
                     </div>
                     <Button
@@ -255,7 +258,7 @@ export function MenuTab({
                       disabled={pending}
                       onClick={() => run(() => setMenuItemAvailable(item.id, !item.is_available))}
                     >
-                      {item.is_available ? "Tandai habis" : "Tersedia lagi"}
+                      {item.is_available ? t("markSoldOut") : t("backAvailable")}
                     </Button>
                     <Button
                       variant="ghost"
@@ -271,21 +274,21 @@ export function MenuTab({
                         })
                       }
                     >
-                      Ubah
+                      {t("edit")}
                     </Button>
                     <Button
                       variant="ghost"
                       disabled={pending}
                       onClick={() => {
-                        if (!window.confirm(`Hapus menu ${item.name}?`)) return;
+                        if (!window.confirm(t("confirmDeleteItem", { name: item.name }))) return;
                         run(async () => {
                           const result = await deleteMenuItem(item.id);
                           if (result.ok && item.photo_path) await removeMedia([item.photo_path]).catch(() => {});
                           return result;
-                        }, "Menu dihapus");
+                        }, t("itemDeleted"));
                       }}
                     >
-                      Hapus
+                      {t("delete")}
                     </Button>
                   </li>
                 ))}

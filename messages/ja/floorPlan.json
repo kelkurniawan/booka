@@ -1,0 +1,93 @@
+{
+  "title": "フロアマップ",
+  "description": "エリアとテーブルを設定して、予約が席数を超えないようにします。",
+  "actions": {
+    "saveFailed": "設定を保存できませんでした。もう一度お試しください。",
+    "invalidTable": "テーブルのデータが正しくありません。",
+    "layoutFailed": "フロアマップを保存できませんでした。もう一度お試しください。"
+  },
+  "capacity": {
+    "title": "収容人数",
+    "description": "1時間あたりの予約数をMarkyがどのように制限するかを設定します。",
+    "modeLegend": "予約の計算方法",
+    "modes": {
+      "NONE": {
+        "label": "オフ",
+        "description": "1時間につき予約は1件のみで、通常のサービスと同じです。"
+      },
+      "AREA": {
+        "label": "1時間あたりの総席数",
+        "description": "フロアマップなしで、席数に応じて予約を制限します。"
+      },
+      "TABLE": {
+        "label": "テーブルのフロアマップを使う",
+        "description": "Markyがテーブルごとに計算します。お客様はテーブルを選ぶことも、おまかせにすることもできます。"
+      }
+    },
+    "keepOld": "既存の予約は従来の方法のままです。",
+    "seatsLabel": "1時間あたりの収容人数",
+    "seatsUnit": "席",
+    "holdLabel": "遅刻時にテーブルを確保する時間",
+    "minutesUnit": "分",
+    "autoJoin": "団体のテーブルを自動で連結する",
+    "needsService": "このキャパシティを使うには、サービスをテーブル予約として設定してください。<link>サービスを開く</link>",
+    "failedTitle": "保存できませんでした",
+    "saved": "変更を保存しました"
+  },
+  "editor": {
+    "region": "フロアマップエディター",
+    "areaTablist": "エリア",
+    "areaTab": "{name}、テーブル {count} 台",
+    "addArea": "エリアを追加",
+    "renameArea": "エリア名を変更",
+    "deleteArea": "エリアを削除",
+    "addRound": "丸テーブルを追加",
+    "addRect": "四角テーブルを追加",
+    "viewPlan": "フロアマップを表示",
+    "viewList": "リストを表示",
+    "emptyArea": "このエリアにはまだテーブルがありません。",
+    "colName": "名前",
+    "colArea": "エリア",
+    "colSeats": "席数",
+    "colOnline": "オンライン",
+    "colActions": "操作",
+    "editTableAria": "テーブル {name} を編集",
+    "seatsExact": "{max}席",
+    "seatsRange": "{min}～{max}席",
+    "tableAria": "テーブル {name}、{seats}、{col}列目、{row}行目",
+    "announce": "テーブル {name} は {col}列目、{row}行目",
+    "dragHint": "テーブルをドラッグするか、選択して矢印キーで移動します。",
+    "tableTitle": "テーブル {name}",
+    "nameLabel": "名前または番号",
+    "guests": "ゲスト数",
+    "minimum": "最少",
+    "maximum": "最大",
+    "stepDecrease": "{label}を減らす",
+    "stepIncrease": "{label}を増やす",
+    "stepMinLabel": "最少人数",
+    "stepMaxLabel": "最大人数",
+    "col": "列",
+    "row": "行",
+    "width": "幅（マス）",
+    "height": "高さ（マス）",
+    "shape": "形",
+    "round": "丸",
+    "rect": "四角",
+    "note": "お客様へのメモ",
+    "bookableOnline": "オンライン予約可",
+    "joinWith": "連結できるテーブル",
+    "noOthers": "このエリアにほかのテーブルはまだありません。",
+    "deleteTable": "テーブルを削除",
+    "pickTable": "テーブルを選択すると詳細を編集できます。",
+    "summary": "{area}エリアにテーブル {tables} 台、{seats} 席",
+    "noAreas": "エリアがまだありません。最初のエリア（例：屋内、テラス）を追加してください。",
+    "save": "フロアマップを保存",
+    "unsaved": "保存されていない変更があります。",
+    "dialogAdd": "エリアを追加",
+    "dialogRename": "エリア名を変更",
+    "dialogDelete": "エリアを削除",
+    "deleteDescription": "フロアマップを保存すると、エリア {name} とそのすべてのテーブルが削除されます。",
+    "nameHint": "エリア名は30文字までです。",
+    "areaNameLabel": "エリア名"
+  }
+}

@@ -19,4 +19,9 @@ export const EXTRACTED_DIRS: string[] = [
   "src/app/dashboard/services",
   "src/app/dashboard/availability",
   "src/app/dashboard/staf",
+  "src/app/dashboard/pesanan-meja",
+  "src/app/dashboard/pesanan-meja/cetak",
+  "src/app/dashboard/pesanan-meja/invoice/[id]",
+  "src/app/dashboard/denah",
+  "src/app/dashboard/lapangan",
 ];

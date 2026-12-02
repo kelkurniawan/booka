@@ -1,0 +1,120 @@
+{
+  "title": "Jadwal lapangan",
+  "manualBooking": "Booking manual",
+  "tabsLabel": "Tampilan lapangan",
+  "tabs": {
+    "schedule": "Jadwal",
+    "courts": "Lapangan dan denah"
+  },
+  "loading": "Memuat jadwal lapangan...",
+  "loadCourtsFailed": "Daftar lapangan gagal dimuat. Periksa koneksi, lalu coba lagi.",
+  "loadScheduleFailed": "Jadwal gagal dimuat. Periksa koneksi, lalu coba lagi.",
+  "empty": {
+    "title": "Belum ada lapangan",
+    "body": "Tambahkan lapangan dulu, lalu kaitkan ke layanan sewa supaya pelanggan bisa memesan.",
+    "add": "Tambah lapangan"
+  },
+  "counts": {
+    "empty": "Belum ada booking di tanggal ini",
+    "summary": "{total} booking: {paid} lunas, {deposit} DP, {unpaid} belum bayar, {requests} permintaan"
+  },
+  "prevDay": "Hari sebelumnya",
+  "nextDay": "Hari berikutnya",
+  "today": "Hari ini",
+  "swipeHint": "Geser ke samping untuk lapangan lain. Ketuk jam kosong untuk menambah booking.",
+  "detailLabels": {
+    "markPaid": "Tandai sisa sudah dibayar",
+    "whatsapp": "Kirim WhatsApp"
+  },
+  "environment": {
+    "INDOOR": "Indoor",
+    "OUTDOOR": "Outdoor",
+    "OUTDOOR_BERATAP": "Outdoor beratap"
+  },
+  "sport": {
+    "PADEL": "Padel",
+    "FUTSAL": "Futsal",
+    "MINI_SOCCER": "Mini soccer",
+    "BADMINTON": "Badminton",
+    "TENIS": "Tenis"
+  },
+  "errors": {
+    "validation": "Data tidak valid. Periksa isian lalu coba lagi.",
+    "name_taken": "Nama lapangan itu sudah dipakai. Pakai nama lain.",
+    "forbidden": "Anda tidak punya akses untuk tindakan ini.",
+    "invalid_data": "Data tidak valid. Periksa isian lalu coba lagi.",
+    "has_bookings": "Lapangan yang punya riwayat booking dinonaktifkan, bukan dihapus.",
+    "court_not_found": "Lapangan tidak ditemukan. Muat ulang halaman lalu coba lagi.",
+    "photo_not_found": "Foto tidak ditemukan. Muat ulang halaman lalu coba lagi.",
+    "photo_limit": "Satu lapangan maksimal 5 foto.",
+    "invalid_path": "Berkas tidak dikenali. Coba unggah ulang gambarnya.",
+    "reorder_partial": "Urutan hanya tersimpan sebagian. Muat ulang halaman untuk melihat urutan sebenarnya.",
+    "server_error": "Terjadi kesalahan. Coba lagi."
+  },
+  "manager": {
+    "listTitle": "Daftar lapangan",
+    "emptyList": "Belum ada lapangan. Pakai Tambah lapangan di denah.",
+    "inactive": " (nonaktif)",
+    "moveUpAria": "Naikkan {name}",
+    "moveDownAria": "Turunkan {name}",
+    "up": "Naik",
+    "down": "Turun",
+    "delete": "Hapus",
+    "historyHint": "Lapangan yang punya riwayat booking dinonaktifkan, bukan dihapus.",
+    "confirmDelete": "Hapus {name}? Foto lapangan ikut terhapus.",
+    "profileTitle": "Profil {name}",
+    "bookableOnline": "Bisa dipesan online",
+    "deactivate": "Nonaktifkan lapangan",
+    "activate": "Aktifkan lapangan"
+  },
+  "profile": {
+    "name": "Nama",
+    "sport": "Olahraga",
+    "place": "Tempat",
+    "surface": "Permukaan",
+    "description": "Deskripsi",
+    "features": "Ciri, satu per baris, maksimal 5",
+    "save": "Simpan profil",
+    "saving": "Menyimpan...",
+    "saved": "Profil lapangan tersimpan"
+  },
+  "photos": {
+    "legend": "Foto, maksimal {max}",
+    "tooBig": "Foto terlalu besar. Pakai JPG, PNG, atau WebP maksimal 5 MB.",
+    "uploadFailed": "Foto gagal diunggah. Coba lagi.",
+    "altLabel": "Teks alternatif foto {n}",
+    "cover": ", sampul",
+    "altPlaceholder": "Jelaskan isi foto untuk pembaca layar",
+    "altRequired": "Teks alternatif wajib diisi sebelum foto tampil.",
+    "deleteAria": "Hapus foto {n}",
+    "delete": "Hapus",
+    "upload": "Unggah foto",
+    "processing": "Memproses...",
+    "firstCover": "Foto pertama jadi sampul di halaman booking."
+  },
+  "venue": {
+    "title": "Denah tempat",
+    "addCourt": "Tambah lapangan",
+    "addArea": "Tambah area",
+    "addMarker": "Tambah penanda",
+    "rotate": "Putar",
+    "rotateAria": "Putar {name} 90 derajat",
+    "rotateFallback": "Putar lapangan",
+    "save": "Simpan denah",
+    "saving": "Menyimpan...",
+    "saved": "Denah tersimpan",
+    "canvasAria": "Denah, pilih lapangan untuk mengubah profilnya",
+    "courtItem": "{name}, {environment}{rotated}",
+    "rotated": ", diputar",
+    "areaItem": "Area {label}",
+    "markerItem": "Penanda {label}",
+    "newArea": "Area baru",
+    "newMarker": "Penanda baru",
+    "maxAreas": "Maksimal 20 area",
+    "maxMarkers": "Maksimal 50 penanda",
+    "labelArea": "Label area",
+    "labelMarker": "Label penanda",
+    "delete": "Hapus",
+    "hint": "Seret lapangan untuk memindahkan, atau pilih lalu geser dengan tombol panah. Ukuran mengikuti jenis olahraga: padel 10 x 20 meter."
+  }
+}

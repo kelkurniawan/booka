@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -14,6 +15,7 @@ import { useAction } from "./use-action";
 export type TableRow = { id: string; name: string; areaName: string; qrToken: string; active: boolean };
 
 export function TablesTab({ tables }: { tables: TableRow[] }) {
+  const t = useTranslations("tableOrders.tables");
   const [count, setCount] = useState("");
   const { pending, run } = useAction();
 
@@ -23,29 +25,32 @@ export function TablesTab({ tables }: { tables: TableRow[] }) {
         className="flex flex-wrap items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => createTables(Number(count)), "Meja dibuat", () => setCount(""));
+          run(() => createTables(Number(count)), t("created"), () => setCount(""));
         }}
       >
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Buat beberapa meja sekaligus
+          {t("createLabel")}
           <Input
             className="w-32"
             inputMode="numeric"
-            placeholder="Jumlah"
+            placeholder={t("countPlaceholder")}
             value={count}
             onChange={(e) => setCount(e.target.value.replace(/\D/g, ""))}
           />
         </label>
         <Button type="submit" disabled={pending || !count}>
-          Buat meja
+          {t("createSubmit")}
         </Button>
       </form>
       <p className="text-muted-foreground text-sm">
-        {tables.length} meja. Ubah nama, kursi, dan posisi di{" "}
-        <Link href={ROUTES.floorPlan} className="text-foreground underline underline-offset-4">
-          Denah meja
-        </Link>{" "}
-        (tampil saat cara hitung reservasi memakai denah meja).
+        {t.rich("summary", {
+          count: tables.length,
+          link: (chunks) => (
+            <Link href={ROUTES.floorPlan} className="text-foreground underline underline-offset-4">
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
 
       {tables.length > 0 ? (
@@ -53,45 +58,45 @@ export function TablesTab({ tables }: { tables: TableRow[] }) {
           <div>
             <Button asChild variant="outline">
               <Link href={`${ROUTES.tableOrders}/cetak`} target="_blank">
-                Cetak semua QR
+                {t("printAll")}
               </Link>
             </Button>
           </div>
           <Card>
             <CardContent>
               <ul className="divide-y">
-                {tables.map((t) => (
-                  <li key={t.id} className="flex flex-wrap items-center gap-2 py-3">
+                {tables.map((row) => (
+                  <li key={row.id} className="flex flex-wrap items-center gap-2 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{t.name}</p>
+                      <p className="text-sm font-medium">{row.name}</p>
                       <p className="text-muted-foreground text-sm">
-                        {t.areaName}
-                        {t.active ? "" : " · Tidak menerima pesanan"}
+                        {row.areaName}
+                        {row.active ? "" : t("notOrdering")}
                       </p>
                     </div>
                     <Button asChild variant="ghost">
-                      <a href={ROUTES.tableMenu(t.qrToken)} target="_blank" rel="noreferrer">
-                        Buka
+                      <a href={ROUTES.tableMenu(row.qrToken)} target="_blank" rel="noreferrer">
+                        {t("open")}
                       </a>
                     </Button>
                     <Button asChild variant="ghost">
-                      <Link href={`${ROUTES.tableOrders}/cetak?meja=${t.id}`} target="_blank">
-                        Cetak
+                      <Link href={`${ROUTES.tableOrders}/cetak?meja=${row.id}`} target="_blank">
+                        {t("print")}
                       </Link>
                     </Button>
                     <Button
                       variant="ghost"
                       disabled={pending}
                       onClick={() => {
-                        if (window.confirm(`Ganti QR ${t.name}? QR yang sudah dicetak tidak akan berlaku lagi.`)) {
-                          run(() => regenerateQr(t.id), "QR diganti. Cetak ulang QR meja ini.");
+                        if (window.confirm(t("confirmRegenerate", { name: row.name }))) {
+                          run(() => regenerateQr(row.id), t("regenerated"));
                         }
                       }}
                     >
-                      Ganti QR
+                      {t("regenerate")}
                     </Button>
-                    <Button variant="outline" disabled={pending} onClick={() => run(() => setTableOrdering(t.id, !t.active))}>
-                      {t.active ? "Nonaktifkan" : "Aktifkan"}
+                    <Button variant="outline" disabled={pending} onClick={() => run(() => setTableOrdering(row.id, !row.active))}>
+                      {row.active ? t("deactivate") : t("activate")}
                     </Button>
                   </li>
                 ))}

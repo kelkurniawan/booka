@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -11,7 +12,9 @@ import { ORDER_COLUMNS, type OrderWithDetails } from "@/lib/orders/load";
 import { ROUTES } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Invoice" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("tableOrders"))("invoicePageTitle") };
+}
 
 export default async function MerchantInvoicePage({
   params,
