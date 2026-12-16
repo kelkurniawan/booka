@@ -84,6 +84,8 @@
     "description": "Customers can choose the channels you turn on. Customers can still turn them off themselves.",
     "tierNote": "Customer reminders are available on the Pro and Studio plans.",
     "viewPlans": "View plans",
+    "comingSoon": "Coming soon",
+    "whatsappComingSoon": "Automatic WhatsApp messages are not active yet. Customers can't choose this channel yet.",
     "whatsappHint": "Most likely to be read.",
     "emailHint": "Includes a .ics calendar file.",
     "pushLabel": "Phone notifications",

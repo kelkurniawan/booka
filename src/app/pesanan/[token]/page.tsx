@@ -1,3 +1,5 @@
+import { serverEnv } from "@/lib/env/server";
+import { isWhatsappConfigured } from "@/lib/notify/whatsapp";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -185,18 +187,19 @@ const getBookingPageData = cache(async (token: string, locale: VisitorLocale) =>
   const merchantName = merchant.full_name ?? merchant.username ?? "Merchant";
   const code = bookingCode(booking.id);
   // Keputusan 17: kanal efektif = dinyalakan merchant DAN dipilih pelanggan.
+  const waOffered = settings.reminder_whatsapp && isWhatsappConfigured(serverEnv());
   const reminderOn = REMINDER_TIERS.includes(merchant.subscription_tier) &&
     (booking.status === "PAID" || booking.status === "CONFIRMED") &&
     Date.parse(booking.end_datetime) > nowMs &&
-    (settings.reminder_whatsapp || settings.reminder_email || settings.reminder_push);
+    (waOffered || settings.reminder_email || settings.reminder_push);
   // Hanya offset yang masih bisa terkirim (jam kirim belum lewat), supaya tampilan tidak menjanjikan pengingat yang tak akan datang.
   const reachable = reachableOffsets(booking.start_datetime, booking.end_datetime, nowMs);
   const reminders: ReminderView | null = reminderOn
     ? {
-        whatsapp: settings.reminder_whatsapp && (prefs?.whatsapp ?? true),
+        whatsapp: waOffered && (prefs?.whatsapp ?? true),
         email: settings.reminder_email && !!prefs?.email,
         push: settings.reminder_push && hasPush,
-        channelsOffered: { whatsapp: settings.reminder_whatsapp, email: settings.reminder_email, push: settings.reminder_push },
+        channelsOffered: { whatsapp: waOffered, email: settings.reminder_email, push: settings.reminder_push },
         offsets: {
           dayBefore: (prefs?.day_before ?? settings.reminder_day_before) && reachable.dayBefore,
           sameDay: (prefs?.same_day ?? settings.reminder_same_day) && reachable.sameDay,

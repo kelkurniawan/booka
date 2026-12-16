@@ -12,7 +12,7 @@ import { CHECKLIST_LINKS, GUIDE_STRUCTURE, checklistCopy, guideFor, guideKeyName
 import { CHECKLIST_ORDER, GUIDE_PAGE_KEYS } from "./guide";
 
 /** SHA-256 dari keluaran guideFor/checklistCopy (katalog id) untuk semua halaman dan langkah checklist. */
-const GUIDE_ID_HASH = "f93ec6d3fbfd2d26fc07327a8b026061c6746117209396f37e07b51e35610fb2";
+const GUIDE_ID_HASH = "b4659c59d637edd9f2523b9c61d4a74fc031415379249dde690526002828d5d7";
 
 type Tree ={ [key: string]: Tree | string };
 

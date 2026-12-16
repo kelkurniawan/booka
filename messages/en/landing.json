@@ -65,7 +65,7 @@
     "step2": "2. Deposits land in your payment account",
     "step2Body": "Through QRIS, with no waiting for transfer receipts. Restaurants and barbershops can set services to pay on site.",
     "step3": "3. Reminders go out on their own",
-    "step3Body": "A reminder goes out the day before by WhatsApp, email, or phone notification, with an optional extra reminder on the morning of the booking. {proStudio} Customers can reschedule themselves if you allow it.",
+    "step3Body": "A reminder goes out the day before by email or phone notification (WhatsApp coming soon), with an optional extra reminder on the morning of the booking. {proStudio} Customers can reschedule themselves if you allow it.",
     "reminderWhen": "Friday, 10.00",
     "reminderText": "Hi Ayu, tomorrow at 10.00 you have Graduation makeup at Rias by Sekar. Need to reschedule? Open the link below.",
     "reply": "Got it, see you tomorrow",
@@ -111,7 +111,7 @@
         "STUDIO": "Yes"
       },
       {
-        "label": "Email and WhatsApp notifications",
+        "label": "Email notifications (WhatsApp coming soon)",
         "STARTER": "Yes",
         "PRO": "Yes",
         "STUDIO": "Yes"
@@ -150,7 +150,7 @@
       },
       {
         "question": "Do customers need to download an app?",
-        "answer": "No. Customers book in their phone browser, and reminders arrive by WhatsApp or email."
+        "answer": "No. Customers book in their phone browser, and reminders arrive by email or phone notification (WhatsApp coming soon)."
       },
       {
         "question": "Can I use vouchers and promo banners?",
@@ -192,7 +192,7 @@
   "claim": {
     "title": "Your customers get this message.",
     "legend": "Message type",
-    "whatsappTo": "WhatsApp to Ayu Lestari, {when}",
+    "whatsappTo": "Email to Ayu Lestari, {when}",
     "note": "Sample message.",
     "formLabel": "Claim your Marky link",
     "inputLabel": "Link name after {host}/",

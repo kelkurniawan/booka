@@ -49,7 +49,7 @@ export const PLANS: Plan[] = [
       { label: `${STARTER_MONTHLY_TRANSACTIONS} transaksi per bulan` },
       { label: "1 jenis layanan" },
       { label: "Halaman booking + QRIS" },
-      { label: "Notifikasi email & WhatsApp" },
+      { label: "Notifikasi email (WhatsApp segera hadir)" },
       { label: "3 tema halaman + FAQ" },
       { label: "Ada watermark Marky" },
     ],
@@ -64,7 +64,7 @@ export const PLANS: Plan[] = [
     features: [
       { label: "Transaksi tanpa batas" },
       { label: "Layanan tanpa batas" },
-      { label: "Pengingat ke pelanggan lewat WhatsApp, email, dan notifikasi HP" },
+      { label: "Pengingat ke pelanggan lewat email dan notifikasi HP (WhatsApp segera hadir)" },
       { label: "Tanpa watermark" },
       { label: "Semua tema, plus atur warna dan font" },
       { label: "Video pada layanan" },
@@ -127,7 +127,7 @@ export const PLAN_COMPARISON: readonly ComparisonRow[] = [
     values: { STARTER: "Ya", PRO: "Ya", STUDIO: "Ya" },
   },
   {
-    label: "Notifikasi email dan WhatsApp",
+    label: "Notifikasi email (WhatsApp segera hadir)",
     values: { STARTER: "Ya", PRO: "Ya", STUDIO: "Ya" },
   },
   {

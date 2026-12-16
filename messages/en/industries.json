@@ -30,7 +30,7 @@
       },
       {
         "title": "Reminders for customers",
-        "body": "A reminder the day before, plus an optional one on the morning of the booking, by WhatsApp, email, or phone notification. {proStudio}"
+        "body": "A reminder the day before, plus an optional one on the morning of the booking, by email or phone notification (WhatsApp coming soon). {proStudio}"
       }
     ],
     "faqs": []
@@ -148,7 +148,7 @@
       },
       {
         "title": "Appointment reminders",
-        "body": "A reminder the day before, plus an optional one on the morning of the appointment, by WhatsApp, email, or phone notification. {proStudio}"
+        "body": "A reminder the day before, plus an optional one on the morning of the appointment, by email or phone notification (WhatsApp coming soon). {proStudio}"
       }
     ],
     "faqs": [

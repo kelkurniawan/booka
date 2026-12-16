@@ -84,6 +84,8 @@
     "description": "您开启的渠道客户可以选择。客户仍可自行关闭。",
     "tierNote": "客户提醒适用于 Pro 和 Studio 套餐。",
     "viewPlans": "查看套餐",
+    "comingSoon": "即将推出",
+    "whatsappComingSoon": "自动 WhatsApp 消息尚未启用,顾客暂时无法选择此渠道。",
     "whatsappHint": "阅读率最高。",
     "emailHint": "附带 .ics 日历文件。",
     "pushLabel": "手机通知",

@@ -23,6 +23,14 @@ export type WhatsappConfig = {
   session: string;
 };
 
+/**
+ * Satu sumber kebenaran: kanal WhatsApp aktif hanya bila penyedia dan kunci terisi
+ * (syarat yang sama dengan dispatch.ts). Belum aktif = tampil "Segera hadir".
+ */
+export function isWhatsappConfigured(env: { whatsappProvider?: string; whatsappApiKey?: string }): boolean {
+  return !!env.whatsappProvider && !!env.whatsappApiKey;
+}
+
 export type SendResult = { ok: true } | { ok: false; reason: string };
 
 /** "+6281234" -> "6281234". Semua penyedia memakai digit tanpa '+'. */

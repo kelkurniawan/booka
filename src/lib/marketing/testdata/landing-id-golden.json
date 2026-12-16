@@ -10,7 +10,7 @@
     },
     {
       "question": "Pelanggan perlu unduh aplikasi?",
-      "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat WhatsApp atau email."
+      "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat email atau notifikasi HP (WhatsApp segera hadir)."
     },
     {
       "question": "Bisa pakai voucher dan banner promo?",
@@ -211,7 +211,7 @@
       }
     },
     {
-      "label": "Notifikasi email dan WhatsApp",
+      "label": "Notifikasi email (WhatsApp segera hadir)",
       "values": {
         "STARTER": "Ya",
         "PRO": "Ya",
@@ -295,7 +295,7 @@
         },
         {
           "title": "Pengingat untuk pelanggan",
-          "body": "Pengingat H-1 dan opsional pagi hari H lewat WhatsApp, email, atau notifikasi HP. Gratis selama masa awal, nanti di paket Pro dan Studio."
+          "body": "Pengingat H-1 dan opsional pagi hari H lewat email atau notifikasi HP (WhatsApp segera hadir). Gratis selama masa awal, nanti di paket Pro dan Studio."
         }
       ],
       "faqs": [
@@ -523,7 +523,7 @@
         },
         {
           "title": "Pengingat janji temu",
-          "body": "Pengingat H-1 dan opsional pagi hari H lewat WhatsApp, email, atau notifikasi HP. Gratis selama masa awal, nanti di paket Pro dan Studio."
+          "body": "Pengingat H-1 dan opsional pagi hari H lewat email atau notifikasi HP (WhatsApp segera hadir). Gratis selama masa awal, nanti di paket Pro dan Studio."
         }
       ],
       "faqs": [

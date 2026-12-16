@@ -29,7 +29,7 @@
         "1": "{n} transaksi per bulan",
         "2": "1 jenis layanan",
         "3": "Halaman booking + QRIS",
-        "4": "Notifikasi email & WhatsApp",
+        "4": "Notifikasi email (WhatsApp segera hadir)",
         "5": "3 tema halaman + FAQ",
         "6": "Ada watermark Marky"
       }
@@ -42,7 +42,7 @@
       "features": {
         "1": "Transaksi tanpa batas",
         "2": "Layanan tanpa batas",
-        "3": "Pengingat ke pelanggan lewat WhatsApp, email, dan notifikasi HP",
+        "3": "Pengingat ke pelanggan lewat email dan notifikasi HP (WhatsApp segera hadir)",
         "4": "Tanpa watermark",
         "5": "Semua tema, plus atur warna dan font",
         "6": "Video pada layanan",

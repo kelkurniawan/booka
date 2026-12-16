@@ -65,7 +65,7 @@
     "step2": "2. DP masuk ke akun pembayaran Anda",
     "step2Body": "Lewat QRIS, tanpa menunggu bukti transfer. Untuk restoran atau barbershop, layanan bisa diatur bayar di tempat.",
     "step3": "3. Pengingat terkirim sendiri",
-    "step3Body": "Pengingat H-1 dikirim lewat WhatsApp, email, atau notifikasi HP, dan bisa ditambah pengingat pagi hari H. {proStudio} Pelanggan bisa pindah jadwal sendiri bila Anda mengizinkan.",
+    "step3Body": "Pengingat H-1 dikirim lewat email atau notifikasi HP (WhatsApp segera hadir), dan bisa ditambah pengingat pagi hari H. {proStudio} Pelanggan bisa pindah jadwal sendiri bila Anda mengizinkan.",
     "reminderWhen": "Jumat, 10.00",
     "reminderText": "Halo Ayu, besok pukul 10.00 jadwal Makeup Wisuda di Rias by Sekar. Perlu pindah jadwal? Buka tautan di bawah.",
     "reply": "Siap, sampai besok",
@@ -111,7 +111,7 @@
         "STUDIO": "Ya"
       },
       {
-        "label": "Notifikasi email dan WhatsApp",
+        "label": "Notifikasi email (WhatsApp segera hadir)",
         "STARTER": "Ya",
         "PRO": "Ya",
         "STUDIO": "Ya"
@@ -150,7 +150,7 @@
       },
       {
         "question": "Pelanggan perlu unduh aplikasi?",
-        "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat WhatsApp atau email."
+        "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat email atau notifikasi HP (WhatsApp segera hadir)."
       },
       {
         "question": "Bisa pakai voucher dan banner promo?",
@@ -192,7 +192,7 @@
   "claim": {
     "title": "Pelanggan Anda menerima pesan ini.",
     "legend": "Jenis pesan",
-    "whatsappTo": "WhatsApp ke Ayu Lestari, {when}",
+    "whatsappTo": "Email ke Ayu Lestari, {when}",
     "note": "Contoh pesan.",
     "formLabel": "Klaim tautan Marky",
     "inputLabel": "Nama tautan setelah {host}/",
