@@ -1,3 +1,5 @@
+import { serverEnv } from "@/lib/env/server";
+import { isWhatsappConfigured } from "@/lib/notify/whatsapp";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -103,11 +105,12 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
   const backHref = ROUTES.bookingStatus(token);
   const reachable = reachableOffsets(booking.start_datetime, booking.end_datetime, nowMs());
 
+  const waOffered = settings.reminder_whatsapp && isWhatsappConfigured(serverEnv());
   const available =
     REMINDER_TIERS.includes(merchant.subscription_tier) &&
     (booking.status === "PAID" || booking.status === "CONFIRMED") &&
     Date.parse(booking.end_datetime) > nowMs() &&
-    (settings.reminder_whatsapp || settings.reminder_email || settings.reminder_push);
+    (waOffered || settings.reminder_email || settings.reminder_push);
   if (!available) {
     return (
       <BookingPageShell theme={theme} demo={merchant.is_demo}>
@@ -130,7 +133,7 @@ export default async function ReminderPage({ params }: { params: Promise<{ token
         serviceName={booking.service_name}
         startISO={booking.start_datetime}
         phoneLast4={booking.customer_whatsapp.slice(-4)}
-        offered={{ whatsapp: settings.reminder_whatsapp, email: settings.reminder_email, push: settings.reminder_push }}
+        offered={{ whatsapp: waOffered, email: settings.reminder_email, push: settings.reminder_push }}
         reachable={reachable}
         initial={{
           whatsapp: prefs?.whatsapp ?? true,

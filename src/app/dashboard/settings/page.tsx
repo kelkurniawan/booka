@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isWhatsappConfigured } from "@/lib/notify/whatsapp";
 import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -79,6 +80,7 @@ export default async function SettingsPage() {
       <ReminderSettingsForm
         settings={{ ...DEFAULT_REMINDER_SETTINGS, ...settingsRow }}
         tier={merchant.subscription_tier}
+        whatsappConfigured={isWhatsappConfigured(serverEnv())}
       />
       <LanguageForm />
       <AccountSection username={merchant.username} />

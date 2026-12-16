@@ -34,7 +34,7 @@ function Stack({ mode, tier = "PRO", action = ok }: { mode: "on" | "off"; tier?:
     <div className="flex flex-col gap-6">
       <CustomerPolicyForm settings={on ? policyOn : DEFAULT_MANAGE_SETTINGS} action={action} />
       <ContactSettingsForm settings={on ? contactOn : contactOff} whatsapp={on ? "+6281234567890" : null} action={action} />
-      <ReminderSettingsForm settings={on ? remOn : remOff} tier={tier} action={action} />
+      <ReminderSettingsForm settings={on ? remOn : remOff} tier={tier} whatsappConfigured={false} action={action} />
     </div>
   );
 }

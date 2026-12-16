@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { sendEmail } from "./email";
-import { sendWhatsapp, toProviderNumber, type WhatsappConfig } from "./whatsapp";
+import { isWhatsappConfigured, sendWhatsapp, toProviderNumber, type WhatsappConfig } from "./whatsapp";
 
 type Captured = { url: string; init: RequestInit };
 
@@ -106,4 +106,11 @@ test("Resend: bearer token dan penerima dalam array", async () => {
   assert.equal(captured[0].url, "https://api.resend.com/emails");
   assert.equal((captured[0].init.headers as Record<string, string>).Authorization, "Bearer re_x");
   assert.deepEqual(JSON.parse(String(captured[0].init.body)).to, ["m@b.id"]);
+});
+
+test("isWhatsappConfigured: aktif hanya bila penyedia dan kunci terisi", () => {
+  assert.equal(isWhatsappConfigured({}), false);
+  assert.equal(isWhatsappConfigured({ whatsappProvider: "waha" }), false);
+  assert.equal(isWhatsappConfigured({ whatsappApiKey: "k" }), false);
+  assert.equal(isWhatsappConfigured({ whatsappProvider: "waha", whatsappApiKey: "k" }), true);
 });

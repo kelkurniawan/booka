@@ -58,6 +58,8 @@ Setelah itu naikkan **Rate Limits → emails per hour** sesuai kebutuhan.
 
 ## WhatsApp (WAHA self-host, gratis)
 
+Tanpa env `WHATSAPP_PROVIDER` (dan `WHATSAPP_API_KEY`), kanal WhatsApp tampil "Segera hadir" di Pengaturan merchant dan disembunyikan dari pelanggan; dispatch mencatat SKIPPED. Setel env itu di Vercel lalu deploy ulang, kanal otomatis aktif tanpa perubahan kode (`isWhatsappConfigured` di `src/lib/notify/whatsapp.ts`).
+
 WAHA adalah gateway WhatsApp open-source. Ia **bukan API resmi** WhatsApp:
 nomor pengirim bisa diblokir kalau dianggap spam. Karena itu:
 

@@ -84,6 +84,8 @@
     "description": "オンにしたチャネルをお客様が選べます。お客様は自分でオフにすることもできます。",
     "tierNote": "お客様へのリマインダーは Pro と Studio プランでご利用いただけます。",
     "viewPlans": "プランを見る",
+    "comingSoon": "近日公開",
+    "whatsappComingSoon": "WhatsAppの自動メッセージはまだ有効ではありません。お客様はこのチャネルをまだ選べません。",
     "whatsappHint": "最もよく読まれます。",
     "emailHint": ".ics カレンダーファイル付きです。",
     "pushLabel": "スマートフォン通知",

@@ -84,6 +84,8 @@
     "description": "Kanal yang Anda nyalakan bisa dipilih pelanggan. Pelanggan tetap bisa mematikannya sendiri.",
     "tierNote": "Pengingat untuk pelanggan tersedia di paket Pro dan Studio.",
     "viewPlans": "Lihat paket",
+    "comingSoon": "Segera hadir",
+    "whatsappComingSoon": "Pesan WhatsApp otomatis belum aktif. Pelanggan belum bisa memilih kanal ini.",
     "whatsappHint": "Paling sering dibaca.",
     "emailHint": "Dengan file kalender .ics.",
     "pushLabel": "Notifikasi HP",
