@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
@@ -39,6 +40,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
       <NextIntlClientProvider locale={locale} messages={messages}>
         {children}
       </NextIntlClientProvider>
+      {/* Hanya di landing: halaman booking, pesanan, dan dashboard tidak dihitung, jadi token
+          pesanan di URL tidak pernah terkirim. Tanpa cookie. */}
+      <Analytics />
     </div>
   );
 }

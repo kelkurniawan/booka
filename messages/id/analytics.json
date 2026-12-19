@@ -15,7 +15,7 @@
     "groupDrop": "Di mana pelanggan berhenti",
     "groupWhen": "Kapan dan apa yang laku",
     "groupSource": "Dari mana pelanggan datang",
-    "footnote": "Uang masuk menghitung pembayaran yang sudah lunas: QRIS online, DP, dan bayar di tempat yang sudah ditandai. Kunjungan dihitung per sesi browser tanpa cookie pelacak.",
+    "footnote": "Uang masuk menghitung pembayaran yang sudah lunas: pembayaran online, DP, dan bayar di tempat yang sudah ditandai. Kunjungan dihitung per sesi browser tanpa cookie pelacak.",
     "loading": "Memuat analitik...",
     "failed": "Analitik gagal dimuat. Data Anda aman; ini masalah koneksi atau server kami."
   },
@@ -136,7 +136,7 @@
     "viewAsTable": "Lihat sebagai tabel"
   },
   "revenue": {
-    "online": "QRIS online",
+    "online": "Online",
     "deposit": "DP",
     "onSite": "Bayar di tempat",
     "orders": "Pesan dari meja",
@@ -154,7 +154,7 @@
     "previous": "Sebelumnya"
   },
   "payment": {
-    "gateway": "QRIS online",
+    "gateway": "Online",
     "cash": "Tunai di tempat",
     "qrisCashier": "QRIS kasir",
     "transfer": "Transfer",
@@ -162,7 +162,7 @@
     "sub": "Dari {amount} yang sudah masuk",
     "empty": "Belum ada pembayaran dalam {period}.",
     "donutVia": "lewat",
-    "donutOnline": "QRIS online",
+    "donutOnline": "online",
     "owed": "Belum ditagih di tempat",
     "dpHeld": "DP diterima, sisa di tempat",
     "caption": "Uang masuk per cara bayar",

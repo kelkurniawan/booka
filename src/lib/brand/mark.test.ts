@@ -1,19 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { INK_HEX, MARK_PATH, PAPER_HEX, markDataUri, markSvg } from "./mark";
+import { INK_HEX, MARK_PATH, MARK_TRANSFORM, PAPER_HEX, markDataUri, markSvg } from "./mark";
 
-test("markSvg: memuat path m dan rect cap yang dimiringkan", () => {
+test("markSvg: satu goresan m berlingkar dengan ujung spidol miring", () => {
   const svg = markSvg({});
   assert.match(svg, /viewBox="0 0 100 100"/);
+  assert.equal(svg.match(/<path/g)?.length, 1);
   assert.ok(svg.includes(MARK_PATH));
-  assert.match(svg, /rotate\(-8 50 50\)/);
-  assert.match(svg, new RegExp(`fill="${INK_HEX}"`));
-});
-
-test("markSvg: maskId berbeda menghasilkan id mask berbeda", () => {
-  assert.match(markSvg({ maskId: "a" }), /id="a"/);
-  assert.match(markSvg({ maskId: "b" }), /url\(#b\)/);
+  assert.ok(svg.includes(`transform="${MARK_TRANSFORM}"`));
+  assert.match(svg, new RegExp(`stroke="${INK_HEX}"`));
 });
 
 test("markSvg adaptive: warna kertas saat prefers-color-scheme dark", () => {
@@ -23,9 +19,9 @@ test("markSvg adaptive: warna kertas saat prefers-color-scheme dark", () => {
 });
 
 test("markSvg tile: kotak latar lalu simbol diperkecil", () => {
-  const svg = markSvg({ color: PAPER_HEX, tile: { background: INK_HEX, radius: 22, scale: 0.66 } });
+  const svg = markSvg({ color: PAPER_HEX, tile: { background: INK_HEX, radius: 22, scale: 0.62 } });
   assert.match(svg, new RegExp(`<rect[^>]*rx="22"[^>]*fill="${INK_HEX}"`));
-  assert.match(svg, /scale\(0\.66\)/);
+  assert.match(svg, /scale\(0\.62\)/);
 });
 
 test("markSvg size: atribut width dan height", () => {

@@ -85,7 +85,7 @@
     "modes": {
       "FULL": {
         "title": "Bayar penuh saat booking",
-        "description": "Seluruh harga dibayar lewat QRIS. Paling aman dari pembatalan mendadak.",
+        "description": "Seluruh harga dibayar online di muka. Paling aman dari pembatalan mendadak.",
         "fit": "kelas, sesi foto, tiket acara"
       },
       "DEPOSIT": {

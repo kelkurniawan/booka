@@ -2,220 +2,220 @@
   "sharedFaqs": {
     "dp": {
       "question": "Ke mana DP pelanggan masuk?",
-      "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana dan hanya menarik biaya langganan."
+      "answer": "Langsung ke akun Midtrans atau Xendit milik Anda. Marky hanya menarik biaya langganan."
     },
     "reschedule": {
-      "question": "Bisa pelanggan pindah jadwal sendiri?",
-      "answer": "Bisa, bila Anda mengizinkannya di Pengaturan. Pelanggan membuka tautan pesanan mereka. Bila tidak diizinkan, pelanggan bisa menghubungi Anda dari tautan yang sama."
+      "question": "Apakah pelanggan bisa pindah jadwal sendiri?",
+      "answer": "Bisa, kalau Anda mengizinkannya di Pengaturan. Mereka tinggal membuka tautan pesanan. Kalau tidak diizinkan, mereka bisa menghubungi Anda dari tautan yang sama."
     }
   },
   "salon": {
     "name": "Salon dan MUA",
-    "metaTitle": "Marky untuk salon dan MUA: booking dan DP otomatis",
-    "metaDescription": "Halaman booking untuk salon dan MUA. Pelanggan pilih layanan dan jadwal, DP masuk langsung ke akun Midtrans atau Xendit Anda.",
-    "h1": "Booking salon dan MUA yang masuk sendiri.",
-    "intro": "Pelanggan memilih layanan dan jam dari satu tautan di bio, lalu membayar DP. Anda tidak perlu lagi menjawab \"masih kosong, Kak?\" berkali-kali.",
+    "metaTitle": "Aplikasi booking salon dan MUA, dengan DP | Marky",
+    "metaDescription": "Aplikasi booking untuk salon dan MUA. Pelanggan pilih layanan dan jam, lalu bayar DP ke akun Midtrans atau Xendit Anda sendiri.",
+    "h1": "Aplikasi booking untuk salon dan MUA.",
+    "intro": "Pelanggan memilih layanan dan jam dari tautan di bio, lalu membayar DP. Pertanyaan \"masih kosong, Kak?\" sudah terjawab di halamannya.",
     "paymentFit": {
-      "title": "DP supaya jadwal tidak kosong",
-      "body": "Atur layanan seperti makeup pengantin dengan DP lewat QRIS, dan layanan harian dengan bayar penuh atau bayar di tempat. Cara bayar dipilih per layanan."
+      "title": "Minta DP untuk layanan yang panjang",
+      "body": "Makeup pengantin bisa memakai DP lewat QRIS. Untuk layanan harian, pilih bayar penuh atau bayar di tempat. Tiap layanan boleh beda."
     },
     "points": [
       {
-        "title": "Satu tautan di bio",
-        "body": "Layanan, harga, dan jam kosong tampil di satu halaman yang bisa ditaruh di Instagram atau WhatsApp."
+        "title": "Harga dan jam kosong di bio",
+        "body": "Pasang tautannya di Instagram atau WhatsApp. Pelanggan langsung melihat layanan, harga, dan jam yang masih kosong."
       },
       {
         "title": "Jam kerja dan hari libur",
-        "body": "Atur jam buka per hari. Pelanggan hanya melihat jam yang masih kosong."
+        "body": "Atur jam buka untuk tiap hari. Jam di luar itu tidak bisa dipilih pelanggan."
       },
       {
         "title": "Pengingat untuk pelanggan",
-        "body": "Pengingat H-1 dan opsional pagi hari H lewat email atau notifikasi HP (WhatsApp segera hadir). {proStudio}"
+        "body": "Pelanggan diingatkan sehari sebelumnya lewat email atau notifikasi HP (WhatsApp segera hadir). Pengingat pagi hari H bisa ditambah. {proStudio}"
       }
     ],
     "faqs": []
   },
   "barbershop": {
     "name": "Barbershop",
-    "metaTitle": "Marky untuk barbershop: jadwal potong tanpa antre obrolan",
-    "metaDescription": "Halaman booking untuk barbershop. Pelanggan memilih layanan dan jam, Anda melihat semuanya di satu kalender, termasuk per barber.",
-    "h1": "Jadwal barbershop terisi tanpa membalas satu per satu.",
-    "intro": "Pelanggan memilih layanan dan jam dari satu tautan. Anda tinggal membuka kalender dan melayani yang datang.",
+    "metaTitle": "Aplikasi booking barbershop, jadwal per barber | Marky",
+    "metaDescription": "Aplikasi barbershop untuk booking online. Pelanggan pilih layanan, barber, dan jam. Yang datang langsung dicatat di kalender yang sama.",
+    "h1": "Aplikasi booking untuk barbershop.",
+    "intro": "Pelanggan memilih layanan dan jam dari satu tautan, lalu jadwalnya muncul di kalender Anda. Anda tidak perlu berhenti mencukur untuk membalas chat.",
     "paymentFit": {
-      "title": "Bayar di tempat tetap bisa",
-      "body": "Layanan cepat seperti potong rambut bisa memakai bayar di tempat, sedangkan layanan panjang bisa meminta DP. Cara bayar dipilih per layanan."
+      "title": "Potong rambut bisa bayar di tempat",
+      "body": "Untuk layanan yang lama, seperti coloring, Anda bisa meminta DP. Cara bayarnya diatur di tiap layanan."
     },
     "points": [
       {
-        "title": "Kalender per staf",
-        "body": "Setiap barber punya kalender sendiri dan pelanggan bisa memilih barbernya. {studio}"
+        "title": "Kalender tiap barber",
+        "body": "Pelanggan yang sudah punya barber langganan bisa langsung memilih jadwal barber itu. {studio}"
       },
       {
-        "title": "Booking manual",
-        "body": "Pelanggan yang datang langsung atau memesan lewat DM bisa Anda catat sendiri di kalender yang sama."
+        "title": "Pelanggan yang datang langsung",
+        "body": "Catat di kalender yang sama, begitu juga yang pesan lewat DM. Jam itu langsung tertutup untuk booking online."
       },
       {
-        "title": "Pelanggan bisa membatalkan",
-        "body": "Pelanggan membatalkan atau menghubungi Anda dari tautan pesanan, sesuai kebijakan yang Anda atur."
+        "title": "Pembatalan dari pelanggan",
+        "body": "Pelanggan bisa membatalkan dari tautan pesanan, sesuai aturan yang Anda buat. Mereka juga bisa menghubungi Anda dari sana."
       }
     ],
     "faqs": [
       {
-        "question": "Bisa tiap barber punya jadwal sendiri?",
-        "answer": "Bisa, lewat fitur multi-staf. Setiap staf punya kalender sendiri. {studio}"
+        "question": "Bisa beda jadwal untuk tiap barber?",
+        "answer": "Bisa, lewat fitur multi-staf. Jadwal tiap barber terpisah. {studio}"
       }
     ]
   },
   "restoran": {
     "name": "Restoran dan kafe",
-    "metaTitle": "Marky untuk restoran dan kafe: reservasi meja online",
-    "metaDescription": "Halaman reservasi meja untuk restoran dan kafe. Pelanggan memilih jumlah tamu dan meja, bayar di tempat, tanpa balas obrolan.",
-    "h1": "Reservasi meja yang masuk sendiri.",
-    "intro": "Pelanggan memilih tanggal, jam, dan jumlah tamu dari satu tautan. Reservasi langsung muncul di dashboard, tanpa pesan \"meja untuk 4 orang masih ada?\".",
+    "metaTitle": "Aplikasi reservasi restoran dan kafe | Marky",
+    "metaDescription": "Aplikasi reservasi meja untuk restoran dan kafe. Tamu memilih tanggal, jam, jumlah orang, dan meja dari satu tautan, lalu bayar di tempat.",
+    "h1": "Aplikasi reservasi meja untuk restoran dan kafe.",
+    "intro": "Tamu memilih tanggal, jam, dan jumlah orang dari satu tautan. Reservasinya langsung masuk ke dashboard, jadi \"meja untuk 4 orang masih ada?\" tidak perlu ditanyakan lewat chat.",
     "paymentFit": {
-      "title": "Reservasi dibayar di tempat",
-      "body": "Reservasi meja bisa memakai bayar di tempat, jadi pelanggan tidak perlu membayar apa pun saat memesan. Paket atau acara khusus tetap bisa meminta DP."
+      "title": "Reservasi tanpa bayar di depan",
+      "body": "Pilih bayar di tempat untuk reservasi biasa. Untuk paket atau acara khusus, Anda tetap bisa meminta DP."
     },
     "points": [
       {
-        "title": "Jumlah tamu dan kapasitas",
-        "body": "Atur total kursi. Reservasi tidak akan melebihi kapasitas yang Anda tetapkan."
+        "title": "Batas jumlah tamu",
+        "body": "Isi total kursi yang tersedia. Kalau sudah penuh, jam itu tidak bisa dipesan lagi."
       },
       {
         "title": "Denah dan pilihan meja",
-        "body": "Susun denah meja Anda. Pelanggan bisa memilih meja, atau menekan Pilihkan untuk saya."
+        "body": "Gambar denah meja Anda. Tamu bisa memilih meja sendiri atau menekan Pilihkan untuk saya."
       },
       {
-        "title": "Satu agenda",
-        "body": "Semua reservasi tampil di dashboard Anda per hari, lengkap dengan jumlah tamu."
+        "title": "Daftar tamu per hari",
+        "body": "Buka dashboard untuk melihat siapa yang datang hari itu dan berapa orang."
       }
     ],
     "faqs": [
       {
         "question": "Apakah pelanggan bisa memilih meja?",
-        "answer": "Bisa, bila Anda menyusun denah meja. Pelanggan memilih meja di denah, atau menekan Pilihkan untuk saya agar meja dipilihkan."
+        "answer": "Bisa, kalau Anda sudah menggambar denahnya. Tamu yang tidak mau memilih bisa menekan Pilihkan untuk saya."
       },
       {
         "question": "Apakah pelanggan wajib membayar saat reservasi?",
-        "answer": "Tidak harus. Reservasi meja bisa diatur bayar di tempat. Anda juga bisa meminta DP untuk layanan tertentu."
+        "answer": "Tidak. Reservasi meja bisa dibuat bayar di tempat. Kalau perlu, Anda bisa meminta DP untuk layanan tertentu."
       }
     ]
   },
   "fotografer": {
     "name": "Fotografer",
-    "metaTitle": "Marky untuk fotografer: booking sesi dan DP otomatis",
-    "metaDescription": "Halaman booking untuk fotografer. Pelanggan memilih paket dan jadwal sesi, DP masuk langsung ke akun Midtrans atau Xendit Anda.",
-    "h1": "Booking sesi foto dengan DP yang masuk sendiri.",
-    "intro": "Pelanggan memilih paket dan tanggal sesi dari satu tautan. Begitu DP masuk, tanggal sesi terkunci untuk pelanggan itu.",
+    "metaTitle": "Aplikasi booking fotografer, dengan DP | Marky",
+    "metaDescription": "Aplikasi booking untuk fotografer. Klien memilih paket dan tanggal sesi, lalu membayar DP ke akun Midtrans atau Xendit Anda sendiri.",
+    "h1": "Aplikasi booking untuk fotografer.",
+    "intro": "Klien memilih paket dan tanggal sesi dari satu tautan. Setelah DP dibayar, tanggal itu terkunci untuk mereka.",
     "paymentFit": {
-      "title": "DP untuk mengunci sesi, ajukan untuk yang khusus",
-      "body": "Paket standar bisa memakai DP atau bayar penuh. Untuk paket yang perlu dibahas dulu, seperti prewedding, pelanggan mengajukan dan Anda yang menyetujui."
+      "title": "DP untuk paket biasa, pengajuan untuk prewedding",
+      "body": "Paket standar bisa memakai DP atau bayar penuh. Untuk yang perlu dibahas dulu, klien mengirim pengajuan dan Anda yang menyetujui."
     },
     "points": [
       {
-        "title": "Galeri di tiap layanan",
-        "body": "Pasang gambar contoh hasil kerja di setiap layanan agar calon pelanggan melihat gayanya. Video juga bisa dipasang. {proStudio}"
+        "title": "Hasil foto di tiap layanan",
+        "body": "Pasang contoh hasil kerja supaya calon klien bisa melihat gaya Anda. Video juga bisa. {proStudio}"
       },
       {
-        "title": "Tampilan sesuai merek Anda",
-        "body": "Pilih tema, foto profil, dan latar halaman booking dari dashboard. Warna dan font bisa disetel juga. {proStudio}"
+        "title": "Tampilan halaman",
+        "body": "Pilih tema, foto profil, dan latar dari dashboard. Warna dan font juga bisa diganti. {proStudio}"
       },
       {
         "title": "Pengingat sesi",
-        "body": "Pelanggan menerima pengingat H-1 dan opsional pagi hari H. {proStudio}"
+        "body": "Klien diingatkan sehari sebelum sesi. Pengingat pagi hari H bisa ditambah. {proStudio}"
       }
     ],
     "faqs": []
   },
   "klinik": {
     "name": "Klinik dan praktik",
-    "metaTitle": "Marky untuk klinik dan praktik: jadwal janji temu",
-    "metaDescription": "Halaman jadwal untuk klinik kecil dan praktik mandiri. Pelanggan memilih layanan dan jam, Anda melihat janji temu di satu kalender.",
-    "h1": "Jadwal janji temu yang terisi tanpa telepon.",
-    "intro": "Pasien memilih layanan dan jam dari satu tautan. Marky membantu mengatur jadwal dan pembayaran, bukan menyimpan data medis.",
+    "metaTitle": "Jadwal janji temu online untuk klinik kecil | Marky",
+    "metaDescription": "Jadwal janji temu online untuk klinik kecil dan praktik mandiri. Pasien memilih layanan dan jam, Anda melihat semuanya di satu kalender.",
+    "h1": "Janji temu online untuk klinik kecil.",
+    "intro": "Pasien memilih layanan dan jam dari satu tautan, tanpa harus menelepon. Marky mengurus jadwal dan pembayaran saja. Data medis tidak disimpan di sini.",
     "paymentFit": {
-      "title": "Bayar di tempat atau DP",
-      "body": "Konsultasi biasa bisa memakai bayar di tempat. Layanan yang memakan waktu panjang bisa meminta DP agar slot tidak terbuang."
+      "title": "Konsultasi bayar di tempat, tindakan panjang pakai DP",
+      "body": "Dengan DP, jam yang panjang tidak terbuang kalau pasien tidak datang. Anda yang menentukan layanan mana yang perlu."
     },
     "points": [
       {
         "title": "Jam praktik",
-        "body": "Atur jam buka per hari. Pasien hanya melihat jam yang masih kosong."
+        "body": "Atur jam praktik untuk tiap hari. Pasien hanya bisa memilih jam yang masih kosong."
       },
       {
-        "title": "Kalender per staf",
-        "body": "Tiap dokter atau terapis punya kalender sendiri. {studio}"
+        "title": "Kalender dokter dan terapis",
+        "body": "Jadwal tiap dokter atau terapis terpisah. {studio}"
       },
       {
         "title": "Pengingat janji temu",
-        "body": "Pengingat H-1 dan opsional pagi hari H lewat email atau notifikasi HP (WhatsApp segera hadir). {proStudio}"
+        "body": "Pasien diingatkan sehari sebelumnya lewat email atau notifikasi HP (WhatsApp segera hadir). Pengingat pagi hari H bisa ditambah. {proStudio}"
       }
     ],
     "faqs": [
       {
         "question": "Apakah Marky menyimpan rekam medis?",
-        "answer": "Tidak. Marky dipakai untuk jadwal dan pembayaran janji temu. Marky bukan tempat menyimpan rekam medis."
+        "answer": "Tidak. Marky dipakai untuk jadwal dan pembayaran janji temu saja."
       }
     ]
   },
   "kelas": {
     "name": "Kelas dan studio",
-    "metaTitle": "Marky untuk kelas dan studio: booking kelas dan paket",
-    "metaDescription": "Halaman booking untuk studio yoga, pilates, dan kelas privat. Pelanggan memilih kelas dan jam, bayar lewat QRIS ke akun Anda sendiri.",
-    "h1": "Booking kelas yang terisi tanpa daftar manual.",
-    "intro": "Peserta memilih kelas dan jam dari satu tautan, lalu membayar. Anda tidak perlu lagi mencatat pendaftar dari obrolan.",
+    "metaTitle": "Aplikasi booking kelas yoga dan pilates | Marky",
+    "metaDescription": "Aplikasi booking untuk studio yoga, pilates, dan kelas privat. Peserta memilih kelas dan jam, lalu membayar lewat QRIS ke akun Anda sendiri.",
+    "h1": "Aplikasi booking untuk kelas dan studio.",
+    "intro": "Peserta memilih kelas dan jam dari satu tautan, lalu membayar. Daftar pesertanya tidak perlu lagi disalin dari chat.",
     "paymentFit": {
-      "title": "Bayar penuh untuk kelas, DP untuk paket",
-      "body": "Kelas satuan bisa memakai bayar penuh lewat QRIS. Paket yang lebih mahal bisa memakai DP. Cara bayar dipilih per layanan."
+      "title": "Kelas satuan bayar penuh, paket boleh DP",
+      "body": "Pembayaran kelas satuan masuk lewat QRIS saat booking. Untuk paket yang lebih mahal, Anda bisa meminta DP dulu."
     },
     "points": [
       {
-        "title": "Kelas dan paket jadi layanan",
-        "body": "Kelas satuan dan paket, misalnya paket 8 kali, bisa ditulis sebagai layanan terpisah dengan harga masing-masing."
+        "title": "Kelas satuan dan paket",
+        "body": "Tulis kelas satuan dan paket, misalnya paket 8 kali, sebagai layanan terpisah dengan harga masing-masing."
       },
       {
         "title": "Kode diskon dan banner",
-        "body": "Buat kode diskon dengan kuota dan masa berlaku, serta pasang banner promo di halaman. {proStudio}"
+        "body": "Buat kode diskon dengan kuota dan masa berlaku, lalu pasang bannernya di halaman. {proStudio}"
       },
       {
-        "title": "Pindah jadwal oleh peserta",
-        "body": "Bila Anda mengizinkan, peserta memindahkan jadwal sendiri dari tautan pesanan mereka."
+        "title": "Peserta bisa pindah jadwal",
+        "body": "Kalau Anda izinkan, peserta memindahkan jadwalnya dari tautan pesanan."
       }
     ],
     "faqs": []
   },
   "lapangan": {
     "name": "Lapangan olahraga",
-    "metaTitle": "Marky untuk lapangan: sewa per jam tanpa bentrok",
-    "metaDescription": "Halaman sewa lapangan untuk padel, futsal, mini soccer, badminton, dan tenis. Pelanggan pilih jam dan lapangan, jadwal tidak pernah terpesan ganda.",
-    "h1": "Sewa lapangan per jam yang terisi sendiri.",
-    "intro": "Pelanggan memilih tanggal, lama main, jam, dan lapangan dari satu tautan. Jadwal semua lapangan tampil sekaligus di dashboard, dan jam yang sudah dipesan langsung tertutup.",
+    "metaTitle": "Aplikasi booking lapangan padel dan futsal | Marky",
+    "metaDescription": "Aplikasi booking lapangan padel, futsal, mini soccer, badminton, dan tenis. Penyewa memilih jam dan lapangan, dan jam yang terisi langsung tertutup.",
+    "h1": "Aplikasi booking lapangan olahraga.",
+    "intro": "Penyewa memilih tanggal, lama main, jam, dan lapangan dari satu tautan. Di dashboard, Anda melihat jadwal semua lapangan dalam satu layar.",
     "paymentFit": {
-      "title": "DP untuk mengunci jam, atau bayar di tempat",
-      "body": "Sewa lapangan bisa memakai DP lewat QRIS supaya jam tidak diambil orang lain, atau bayar di tempat untuk sewa harian. Cara bayar dipilih per layanan."
+      "title": "Pakai DP atau bayar di tempat",
+      "body": "DP lewat QRIS mengunci jam supaya tidak diambil penyewa lain. Kalau penyewanya sudah langganan, bayar di tempat juga bisa."
     },
     "points": [
       {
         "title": "Jadwal semua lapangan",
-        "body": "Lihat jam kosong dan terisi untuk semua lapangan dalam satu tampilan per hari, dengan setiap lapangan sebagai kolom."
+        "body": "Tiap lapangan punya kolom sendiri, jadi jam yang kosong kelihatan untuk hari itu."
       },
       {
         "title": "Harga jam ramai",
-        "body": "Atur harga per jam dan aturan jam ramai per hari, misalnya sore dan malam di akhir pekan. Pelanggan melihat harga yang benar untuk jam yang mereka pilih."
+        "body": "Atur harga per jam dan harga jam ramai, misalnya sore dan malam di akhir pekan. Penyewa melihat harganya sebelum memesan."
       },
       {
         "title": "Tanpa pesanan ganda",
-        "body": "Satu lapangan hanya bisa dipesan sekali untuk jam yang beririsan, termasuk saat dua pelanggan memesan di waktu yang sama."
+        "body": "Kalau dua orang memesan jam yang sama bersamaan, hanya satu yang berhasil. Ini juga berlaku untuk jam yang beririsan."
       }
     ],
     "faqs": [
       {
-        "question": "Apakah pelanggan bisa memilih lapangan tertentu?",
-        "answer": "Bisa. Pelanggan memilih lapangan tertentu atau Mana saja, dan sistem memberi lapangan yang masih kosong di jam itu."
+        "question": "Apakah penyewa bisa memilih lapangan tertentu?",
+        "answer": "Bisa. Kalau mereka memilih Mana saja, sistem memberi lapangan yang masih kosong di jam itu."
       },
       {
-        "question": "Bagaimana dengan lama main yang lebih dari satu jam?",
-        "answer": "Anda mengatur lama main minimum dan maksimum, dengan kelipatan 30 menit atau 1 jam. Harga dihitung sesuai lama main yang dipilih pelanggan."
+        "question": "Bagaimana kalau mau main lebih dari satu jam?",
+        "answer": "Anda mengatur lama main paling pendek dan paling panjang, dengan kelipatan 30 menit atau 1 jam. Harganya mengikuti lama main yang dipilih."
       }
     ]
   }

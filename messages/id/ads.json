@@ -131,7 +131,7 @@
         "note": "Termasuk booking bayar di tempat"
       },
       "paid": {
-        "what": "Pembayaran QRIS berhasil",
+        "what": "Pembayaran online berhasil",
         "note": "Membawa nilai dalam rupiah"
       }
     },

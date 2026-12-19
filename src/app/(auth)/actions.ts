@@ -6,6 +6,7 @@ import type { z } from "zod";
 
 import authId from "../../../messages/id/auth.json";
 
+import { isLeakedPassword } from "@/lib/auth/leaked-password";
 import { demoAccountGuard } from "@/lib/demo/role";
 import { serverEnv } from "@/lib/env/server";
 import { ROUTES, sanitizeRedirect } from "@/lib/routes";
@@ -59,6 +60,10 @@ export async function signUpWithPassword(
   });
 
   if (!parsed.success) return toFieldErrors(parsed.error, t);
+
+  if (await isLeakedPassword(parsed.data.password)) {
+    return { status: "error", fieldErrors: { password: t("validation.passwordLeaked") } };
+  }
 
   const next = sanitizeRedirect(formData.get("next")?.toString() ?? null, ROUTES.onboarding);
   const supabase = await createClient();
@@ -259,6 +264,10 @@ export async function updatePassword(
       status: "error",
       message: lock === "BK118" ? t("errors.demoLocked") : t("errors.saveFailed"),
     };
+  }
+
+  if (await isLeakedPassword(parsed.data.password)) {
+    return { status: "error", fieldErrors: { password: t("validation.passwordLeaked") } };
   }
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });

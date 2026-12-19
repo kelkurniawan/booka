@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Marky: booking, DP, dan pengingat lewat satu tautan",
-    "description": "Satu tautan di bio untuk jadwal, DP, dan pengingat. DP pelanggan masuk langsung ke akun Midtrans atau Xendit Anda. {offer}",
+    "title": "Marky: aplikasi booking salon, MUA, dan barbershop",
+    "description": "Pelanggan pilih jam dan bayar DP dari link di bio Anda. Uangnya masuk ke akun Midtrans atau Xendit Anda sendiri. {offer}",
     "offerEarly": "Semua fitur gratis selama masa awal.",
     "offerPaid": "Gratis untuk {n} transaksi per bulan."
   },
@@ -18,16 +18,16 @@
     "startShort": "Mulai"
   },
   "hero": {
-    "title": "Booking masuk sendiri. Anda tinggal melayani.",
-    "lead": "Satu tautan di bio untuk jadwal, DP, dan pengingat.",
+    "title": "Pelanggan pilih jam dan bayar DP sendiri.",
+    "lead": "Marky adalah aplikasi booking untuk salon, MUA, barbershop, dan usaha jasa lain.",
     "claim": "Klaim {host}/nama-anda",
     "seeHow": "Lihat cara kerjanya",
     "noteEarly": "Semua fitur gratis selama masa awal, tanpa kartu kredit.",
     "notePaid": "Gratis untuk {n} transaksi per bulan, tanpa kartu kredit.",
-    "figureLabel": "Sebelum dan sesudah: obrolan WhatsApp menjadi slip booking yang sudah lunas",
+    "figureLabel": "Sebelum: tanya jawab jadwal di WhatsApp. Sesudah: slip booking dengan DP yang sudah dibayar",
     "before": "Sebelum, lewat DM",
     "chat1": "Kak, Sabtu jam 10 masih kosong?",
-    "chat2": "Sebentar ya kak, saya cek dulu",
+    "chat2": "Sebentar ya Kak, saya cek dulu",
     "chat3": "Kak? Jadi bisa nggak?",
     "chatDelay": "dibalas 3 jam kemudian",
     "business": "Rias by Sekar",
@@ -53,9 +53,9 @@
     "pause": "Jeda animasi"
   },
   "workflow": {
-    "title": "Satu booking, dari tautan sampai hari H.",
+    "title": "Begini jalannya satu booking.",
     "step1": "1. Pelanggan membuka tautan di bio",
-    "step1Body": "Mereka melihat layanan, harga, dan jam yang masih kosong, dengan warna dan logo usaha Anda.",
+    "step1Body": "Di sana ada layanan, harga, dan jam yang masih kosong. Warna dan logonya pakai punya usaha Anda.",
     "examplesLegend": "Contoh usaha",
     "qrisTitle": "Mutasi QRIS, Sabtu",
     "qrisCaption": "Contoh pembayaran DP yang masuk.",
@@ -63,19 +63,19 @@
     "qrisIn": "Masuk",
     "qrisNote": "Langsung ke akun Midtrans atau Xendit milik Anda.",
     "step2": "2. DP masuk ke akun pembayaran Anda",
-    "step2Body": "Lewat QRIS, tanpa menunggu bukti transfer. Untuk restoran atau barbershop, layanan bisa diatur bayar di tempat.",
-    "step3": "3. Pengingat terkirim sendiri",
-    "step3Body": "Pengingat H-1 dikirim lewat email atau notifikasi HP (WhatsApp segera hadir), dan bisa ditambah pengingat pagi hari H. {proStudio} Pelanggan bisa pindah jadwal sendiri bila Anda mengizinkan.",
+    "step2Body": "Pelanggan membayar lewat QRIS, jadi Anda tidak perlu mengecek bukti transfer. Restoran dan barbershop bisa memilih bayar di tempat.",
+    "step3": "3. Sehari sebelumnya, pelanggan diingatkan",
+    "step3Body": "Pengingat H-1 dikirim lewat email atau notifikasi HP (WhatsApp segera hadir). Anda bisa menambah pengingat pagi hari H. {proStudio} Kalau Anda izinkan, pelanggan bisa pindah jadwal sendiri.",
     "reminderWhen": "Jumat, 10.00",
     "reminderText": "Halo Ayu, besok pukul 10.00 jadwal Makeup Wisuda di Rias by Sekar. Perlu pindah jadwal? Buka tautan di bawah.",
     "reply": "Siap, sampai besok",
     "reminderNote": "Contoh pengingat.",
     "agendaNote": "Contoh agenda.",
-    "step4": "4. Hari H, semua sudah tertata",
-    "step4Body": "Dashboard di HP menunjukkan siapa yang datang, siapa yang sudah bayar, dan siapa yang membayar di tempat."
+    "step4": "4. Di hari H, cek daftarnya di HP",
+    "step4Body": "Anda bisa melihat siapa yang datang hari ini, siapa yang sudah bayar, dan siapa yang akan bayar di tempat."
   },
   "pricing": {
-    "titlePaid": "Mulai gratis, naik saat ramai.",
+    "titlePaid": "Mulai gratis, ganti paket kalau sudah ramai.",
     "zeroEarly": "selama masa awal",
     "zeroPaid": "untuk mulai",
     "futureHeading": "Harga nanti, setelah masa awal",
@@ -85,8 +85,8 @@
     "ctaFree": "Mulai gratis",
     "ctaStarter": "Mulai dengan Starter",
     "ctaFromStarter": "Mulai dari Starter",
-    "footEarly": "Tanpa kartu kredit. Harga paket berlaku nanti.",
-    "footPaid": "Tanpa kartu kredit. Perubahan paket dibantu tim Marky.",
+    "footEarly": "Tanpa kartu kredit. Harga paket baru berlaku setelah masa awal.",
+    "footPaid": "Tanpa kartu kredit. Mau ganti paket? Tim Marky bantu.",
     "caption": "Perbandingan paket Marky",
     "planColumn": "Paket",
     "perMonth": "{price} / bulan",
@@ -142,44 +142,44 @@
     "items": [
       {
         "question": "Apakah uang pelanggan ditahan Marky?",
-        "answer": "Tidak. Pembayaran pelanggan masuk langsung ke akun Midtrans atau Xendit milik Anda. Marky tidak pernah memegang uangnya."
+        "answer": "Tidak. Pembayaran masuk langsung ke akun Midtrans atau Xendit milik Anda, tanpa lewat Marky."
       },
       {
         "question": "Bisa booking tanpa bayar dulu?",
-        "answer": "Bisa. Atur cara bayar sebuah layanan menjadi bayar di tempat, dan pelanggan langsung dapat jadwal tanpa membayar dulu."
+        "answer": "Bisa. Pilih bayar di tempat untuk layanan itu, dan pelanggan langsung dapat jadwal."
       },
       {
         "question": "Pelanggan perlu unduh aplikasi?",
-        "answer": "Tidak. Pelanggan memesan lewat browser di HP, dan pengingatnya datang lewat email atau notifikasi HP (WhatsApp segera hadir)."
+        "answer": "Tidak. Mereka booking lewat browser di HP. Pengingatnya dikirim ke email atau lewat notifikasi HP (WhatsApp segera hadir)."
       },
       {
         "question": "Bisa pakai voucher dan banner promo?",
-        "answer": "Bisa. Pasang banner di halaman dan buat kode diskon dengan kuota serta masa berlaku."
+        "answer": "Bisa. Anda bisa memasang banner di halaman dan membuat kode diskon, lengkap dengan kuota dan masa berlakunya."
       },
       {
         "question": "Ada potongan per transaksi dari Marky?",
-        "answer": "Tidak. Biaya QRIS ditagih langsung oleh Midtrans atau Xendit sesuai tarif mereka. Marky tidak memotong apa pun dari pembayaran pelanggan."
+        "answer": "Tidak ada. Biaya QRIS tetap ada, ditagih langsung oleh Midtrans atau Xendit sesuai tarif mereka."
       },
       {
-        "question": "Bagaimana kalau saya ingin berhenti?",
-        "answer": "Unduh salinan data Anda lalu hapus akun dari menu Pengaturan. Tautan booking langsung berhenti berfungsi."
+        "question": "Kalau mau berhenti, bagaimana?",
+        "answer": "Unduh dulu salinan data Anda, lalu hapus akun di menu Pengaturan. Setelah itu tautan booking Anda langsung mati."
       }
     ]
   },
   "policies": {
-    "heading": "Kebijakan singkat",
+    "heading": "Yang perlu Anda tahu",
     "items": [
       {
         "title": "Uang pelanggan",
-        "body": "DP masuk ke akun Midtrans atau Xendit milik Anda. Marky tidak pernah menahan dana."
+        "body": "DP masuk ke akun Midtrans atau Xendit milik Anda. Marky tidak menahan dana."
       },
       {
         "title": "Data pribadi",
-        "body": "Data tidak dijual dan tidak dipakai untuk iklan pihak ketiga. Data disimpan di server Singapura."
+        "body": "Kami tidak menjual data dan tidak memakainya untuk iklan pihak ketiga. Datanya disimpan di server Singapura."
       },
       {
         "title": "Hak Anda",
-        "body": "Anda bisa mengunduh salinan data, memperbaikinya, atau menghapus akun kapan saja dari Pengaturan."
+        "body": "Kapan saja Anda bisa mengunduh salinan data, memperbaikinya, atau menghapus akun dari Pengaturan."
       },
       {
         "title": "Yang dilarang",
@@ -190,7 +190,7 @@
     "privacy": "Baca kebijakan privasi"
   },
   "claim": {
-    "title": "Pelanggan Anda menerima pesan ini.",
+    "title": "Pesan seperti ini yang diterima pelanggan.",
     "legend": "Jenis pesan",
     "whatsappTo": "Email ke Ayu Lestari, {when}",
     "note": "Contoh pesan.",
@@ -200,7 +200,7 @@
     "submit": "Klaim tautan"
   },
   "footer": {
-    "tagline": "Untuk usaha jasa kecil di Indonesia.",
+    "tagline": "Aplikasi booking untuk usaha jasa kecil di Indonesia.",
     "nav": "Kaki halaman",
     "pricing": "Harga",
     "login": "Masuk",
@@ -214,8 +214,8 @@
   },
   "bizCardNote": "Contoh halaman.",
   "availability": {
-    "early": "Gratis selama masa awal, nanti di paket {tiers}.",
-    "paid": "Tersedia di paket {tiers}.",
+    "early": "Gratis selama masa awal. Setelah itu ada di paket {tiers}.",
+    "paid": "Ada di paket {tiers}.",
     "proStudio": "Pro dan Studio",
     "studio": "Studio"
   },

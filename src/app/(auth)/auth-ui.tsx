@@ -66,6 +66,8 @@ export function OrDivider() {
 
 export function EmailField({ error }: { error?: string }) {
   const t = useTranslations("auth.common");
+  // Terkendali: React mengosongkan input biasa setelah form action selesai, juga saat gagal.
+  const [value, setValue] = useState("");
   return (
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>
@@ -73,6 +75,8 @@ export function EmailField({ error }: { error?: string }) {
         id="email"
         name="email"
         type="email"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
         inputMode="email"
         autoComplete="email"
         placeholder={t("emailPlaceholder")}

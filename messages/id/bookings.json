@@ -27,7 +27,7 @@
     "BELUM_BAYAR": "Belum bayar",
     "PERMINTAAN": "Permintaan",
     "dpAmount": "DP {amount}",
-    "noteQris": "Menunggu QRIS, {minutes} menit lagi",
+    "noteQris": "Menunggu pembayaran, {minutes} menit lagi",
     "noteRest": "Sisa {amount} di tempat",
     "attended": "Hadir",
     "noShow": "Tidak datang"

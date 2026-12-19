@@ -15,7 +15,7 @@
     "groupDrop": "Where customers drop off",
     "groupWhen": "When and what sells",
     "groupSource": "Where customers come from",
-    "footnote": "Money in counts payments that are fully paid: online QRIS, deposits, and on-site payments that have been marked. Visits are counted per browser session without tracking cookies.",
+    "footnote": "Money in counts payments that are fully paid: online payments, deposits, and on-site payments that have been marked. Visits are counted per browser session without tracking cookies.",
     "loading": "Loading analytics...",
     "failed": "Analytics could not be loaded. Your data is safe; this is a connection or server problem on our side."
   },
@@ -136,7 +136,7 @@
     "viewAsTable": "View as a table"
   },
   "revenue": {
-    "online": "Online QRIS",
+    "online": "Online",
     "deposit": "Deposit",
     "onSite": "Pay on site",
     "orders": "Table orders",
@@ -154,7 +154,7 @@
     "previous": "Previous"
   },
   "payment": {
-    "gateway": "Online QRIS",
+    "gateway": "Online",
     "cash": "Cash on site",
     "qrisCashier": "Cashier QRIS",
     "transfer": "Transfer",
@@ -162,7 +162,7 @@
     "sub": "Out of {amount} received",
     "empty": "No payments in {period}.",
     "donutVia": "via",
-    "donutOnline": "online QRIS",
+    "donutOnline": "online",
     "owed": "Not yet collected on site",
     "dpHeld": "Deposit received, balance on site",
     "caption": "Money in by payment method",

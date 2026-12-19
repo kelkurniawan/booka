@@ -802,7 +802,7 @@ export function BookingFlow({
         window.scrollTo({ top: 0 });
         return;
       }
-      toast.error(error instanceof Error ? error.message : t("flow.submitFailed"));
+      toast.error(error instanceof Error ? error.message : t("flow.submitFailed"), { duration: 12_000 });
       if (courtAction === "reload-schedule" && selectedDate && courtDuration !== null) {
         setSelectedSlot(null);
         void loadCourtSlots(selectedServiceId, selectedDate, courtDuration);

@@ -38,7 +38,7 @@
     },
     "BELUM_BAYAR": {
       "name": "Unpaid",
-      "rest": ", on site or waiting for QRIS"
+      "rest": ", on site or waiting for payment"
     },
     "PERMINTAAN": {
       "name": "Request",

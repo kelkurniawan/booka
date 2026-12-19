@@ -154,7 +154,7 @@ punya error boundary sendiri (`unstable_catchError`), palet Sunkist hanya untuk
 grafik, unduh CSV di `/dashboard/analitik/csv` (Studio, ekspor parsial). Kode
 BK105 dan `ANALYTICS_*` (DECISIONS #46).
 
-Logo Marky "Cap m" (DESIGN.md bagian Logo): bentuk satu sumber di
+Logo Marky "Lingkar" (DESIGN.md bagian Logo, DECISIONS #53): bentuk satu sumber di
 `src/lib/brand/mark.ts`, komponen di `src/components/brand/marky-mark.tsx`,
 favicon dan ikon dibuat ulang dengan `npm run brand:icons`.
 

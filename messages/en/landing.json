@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Marky: bookings, deposits, and reminders from one link",
-    "description": "One link in your bio for scheduling, deposits, and reminders. Customer deposits go straight to your own Midtrans or Xendit account. {offer}",
+    "title": "Marky: booking app for salons, makeup artists, and barbers",
+    "description": "Customers book and pay a deposit from the link in your bio. It goes to your own Midtrans or Xendit account. {offer}",
     "offerEarly": "Every feature is free during the early period.",
     "offerPaid": "Free for {n} transactions per month."
   },
@@ -18,13 +18,13 @@
     "startShort": "Start"
   },
   "hero": {
-    "title": "Bookings come in on their own. You just serve.",
-    "lead": "One link in your bio for scheduling, deposits, and reminders.",
+    "title": "Customers book and pay the deposit themselves.",
+    "lead": "Marky is a booking app for salons, makeup artists, barbershops, and other service businesses.",
     "claim": "Claim {host}/your-name",
     "seeHow": "See how it works",
     "noteEarly": "Every feature is free during the early period, no credit card needed.",
     "notePaid": "Free for {n} transactions per month, no credit card needed.",
-    "figureLabel": "Before and after: a WhatsApp chat becomes a paid booking slip",
+    "figureLabel": "Before: a back-and-forth about times on WhatsApp. After: a booking slip with the deposit paid",
     "before": "Before, over DM",
     "chat1": "Hi, is Saturday at 10 still free?",
     "chat2": "One moment, let me check",
@@ -53,9 +53,9 @@
     "pause": "Pause animation"
   },
   "workflow": {
-    "title": "One booking, from link to the big day.",
+    "title": "How one booking works.",
     "step1": "1. Customers open the link in your bio",
-    "step1Body": "They see your services, prices, and open times, in your business colors and logo.",
+    "step1Body": "They see your services, prices, and open times, with your own colors and logo.",
     "examplesLegend": "Sample businesses",
     "qrisTitle": "QRIS statement, Saturday",
     "qrisCaption": "Sample deposits received.",
@@ -63,19 +63,19 @@
     "qrisIn": "Received",
     "qrisNote": "Straight to your own Midtrans or Xendit account.",
     "step2": "2. Deposits land in your payment account",
-    "step2Body": "Through QRIS, with no waiting for transfer receipts. Restaurants and barbershops can set services to pay on site.",
-    "step3": "3. Reminders go out on their own",
-    "step3Body": "A reminder goes out the day before by email or phone notification (WhatsApp coming soon), with an optional extra reminder on the morning of the booking. {proStudio} Customers can reschedule themselves if you allow it.",
+    "step2Body": "They pay by QRIS, so you don't have to check transfer receipts. Restaurants and barbershops can choose pay on site.",
+    "step3": "3. The day before, customers get a reminder",
+    "step3Body": "It goes out by email or phone notification (WhatsApp coming soon). You can add another one on the morning of the booking. {proStudio} If you allow it, customers can reschedule themselves.",
     "reminderWhen": "Friday, 10.00",
     "reminderText": "Hi Ayu, tomorrow at 10.00 you have Graduation makeup at Rias by Sekar. Need to reschedule? Open the link below.",
     "reply": "Got it, see you tomorrow",
     "reminderNote": "Sample reminder.",
     "agendaNote": "Sample agenda.",
-    "step4": "4. On the day, everything is in order",
-    "step4Body": "The dashboard on your phone shows who is coming, who has paid, and who is paying on site."
+    "step4": "4. On the day, check the list on your phone",
+    "step4Body": "You can see who is coming today, who has paid, and who will pay on site."
   },
   "pricing": {
-    "titlePaid": "Start free, upgrade when you get busy.",
+    "titlePaid": "Start free and change plans when you get busy.",
     "zeroEarly": "during the early period",
     "zeroPaid": "to start",
     "futureHeading": "Future prices, after the early period",
@@ -85,8 +85,8 @@
     "ctaFree": "Start for free",
     "ctaStarter": "Start with Starter",
     "ctaFromStarter": "Start from Starter",
-    "footEarly": "No credit card. Plan prices apply later.",
-    "footPaid": "No credit card. The Marky team helps with plan changes.",
+    "footEarly": "No credit card. Plan prices only apply after the early period.",
+    "footPaid": "No credit card. The Marky team will help you change plans.",
     "caption": "Marky plan comparison",
     "planColumn": "Plan",
     "perMonth": "{price} / month",
@@ -142,27 +142,27 @@
     "items": [
       {
         "question": "Does Marky hold my customers' money?",
-        "answer": "No. Customer payments go straight to your own Midtrans or Xendit account. Marky never holds the money."
+        "answer": "No. Payments go straight to your own Midtrans or Xendit account without passing through Marky."
       },
       {
         "question": "Can customers book without paying first?",
-        "answer": "Yes. Set a service to pay on site, and customers get their time slot without paying anything up front."
+        "answer": "Yes. Choose pay on site for that service and customers get their time slot right away."
       },
       {
         "question": "Do customers need to download an app?",
-        "answer": "No. Customers book in their phone browser, and reminders arrive by email or phone notification (WhatsApp coming soon)."
+        "answer": "No. They book in their phone browser. Reminders arrive by email or phone notification (WhatsApp coming soon)."
       },
       {
         "question": "Can I use vouchers and promo banners?",
-        "answer": "Yes. Put a banner on your page and create discount codes with a quota and an expiry date."
+        "answer": "Yes. You can put a banner on your page and create discount codes with a quota and an expiry date."
       },
       {
         "question": "Does Marky take a cut of each transaction?",
-        "answer": "No. QRIS fees are charged directly by Midtrans or Xendit at their own rates. Marky takes nothing from your customers' payments."
+        "answer": "No. QRIS fees still apply, and Midtrans or Xendit charges them directly at its own rates."
       },
       {
         "question": "What if I want to stop?",
-        "answer": "Download a copy of your data, then delete your account from the Settings menu. Your booking link stops working right away."
+        "answer": "Download a copy of your data first, then delete your account in Settings. Your booking link stops working right away."
       }
     ]
   },
@@ -171,11 +171,11 @@
     "items": [
       {
         "title": "Customer money",
-        "body": "Deposits go to your own Midtrans or Xendit account. Marky never holds funds."
+        "body": "Deposits go to your own Midtrans or Xendit account. Marky does not hold funds."
       },
       {
         "title": "Personal data",
-        "body": "Data is never sold or used for third-party ads. Data is stored on servers in Singapore."
+        "body": "We don't sell your data or use it for third-party ads. It is stored on servers in Singapore."
       },
       {
         "title": "Your rights",
@@ -190,7 +190,7 @@
     "privacy": "Read the privacy policy (in Indonesian)"
   },
   "claim": {
-    "title": "Your customers get this message.",
+    "title": "Your customers get messages like this.",
     "legend": "Message type",
     "whatsappTo": "Email to Ayu Lestari, {when}",
     "note": "Sample message.",
@@ -200,7 +200,7 @@
     "submit": "Claim link"
   },
   "footer": {
-    "tagline": "For small service businesses in Indonesia.",
+    "tagline": "A booking app for small service businesses in Indonesia.",
     "nav": "Footer",
     "pricing": "Pricing",
     "login": "Log in",
@@ -214,8 +214,8 @@
   },
   "bizCardNote": "Sample page.",
   "availability": {
-    "early": "Free during the early period, later on the {tiers} plans.",
-    "paid": "Available on the {tiers} plans.",
+    "early": "Free during the early period. After that, it comes with {tiers}.",
+    "paid": "Comes with {tiers}.",
     "proStudio": "Pro and Studio",
     "studio": "Studio"
   },

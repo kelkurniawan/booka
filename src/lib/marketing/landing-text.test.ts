@@ -24,8 +24,8 @@ import {
   type CatalogT,
 } from "@/lib/marketing/landing-text";
 
-// Teks Indonesia sebelum dipindah ke katalog, direkam dari content.ts, industries.ts, dan
-// PLAN_COMPARISON lama (planAvailability dengan EARLY_ACCESS_FREE = true).
+// Teks landing Indonesia yang disetujui (DECISIONS #52), direkam dengan EARLY_ACCESS_FREE = true.
+// Saat teksnya sengaja diubah, rekam ulang berkas ini bersama katalognya.
 import golden from "./testdata/landing-id-golden.json";
 
 const CATALOGS = {
@@ -38,7 +38,7 @@ const tr = (locale: keyof typeof CATALOGS, namespace: "landing" | "industries") 
 const industriesFor = (locale: keyof typeof CATALOGS) =>
   INDUSTRIES.map((i) => industryText(tr(locale, "landing"), tr(locale, "industries"), i));
 
-test("katalog id sama persis dengan teks landing lama", () => {
+test("katalog id sama persis dengan teks landing yang direkam", () => {
   const t = tr("id", "landing");
   assert.deepEqual(landingFaqs(t), golden.faqs);
   assert.deepEqual(policies(t), golden.policies);

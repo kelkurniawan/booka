@@ -1,5 +1,8 @@
 # Logo Marky: desain singkat
 
+> Simbol "Cap m" di spek ini diganti "Lingkar" pada 2026-12-19 (DECISIONS #53).
+> Aturan satu warna, tulisan "marky", dan tempat pemakaian tetap berlaku.
+
 Papan sumber: kanvas Claude Design "Marky Logo",
 https://claude.ai/artifact/EcQsGazAHZAP9ULhzKuiMx (salinan lokal di
 `docs/design/logo/`). Variasi terpilih: **E Cap m**.

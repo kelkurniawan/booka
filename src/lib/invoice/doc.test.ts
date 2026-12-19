@@ -202,8 +202,8 @@ test("bahasa dokumen: bawaan id, en menerjemahkan teks dokumen tanpa mengubah an
   };
   const id = doc(b, invoice);
   assert.equal(id?.locale, "id");
-  assert.equal(id?.paid?.label, "Dibayar lewat QRIS dan di tempat, Tunai");
-  assert.equal(id?.paid?.method, "QRIS dan Tunai");
+  assert.equal(id?.paid?.label, "Dibayar online dan di tempat, Tunai");
+  assert.equal(id?.paid?.method, "Online dan Tunai");
   assert.equal(id?.schedule?.day, "Sabtu, 21 November 2026");
   assert.equal(id?.schedule?.time, "10.00 sampai 11.30 WIB");
   assert.equal(id?.lines[0].detail, "1 jam 30 menit, 2 orang");
@@ -211,8 +211,8 @@ test("bahasa dokumen: bawaan id, en menerjemahkan teks dokumen tanpa mengubah an
 
   const en = bookingInvoiceDoc({ booking: { ...booking, ...b }, invoice, seller, statusUrl: null, locale: "en" });
   assert.equal(en?.locale, "en");
-  assert.equal(en?.paid?.label, "Paid via QRIS and on site, Cash");
-  assert.equal(en?.paid?.method, "QRIS and Cash");
+  assert.equal(en?.paid?.label, "Paid online and on site, Cash");
+  assert.equal(en?.paid?.method, "Online and Cash");
   assert.equal(en?.schedule?.day, "Saturday, November 21, 2026");
   assert.equal(en?.schedule?.time, "10.00 to 11.30 WIB");
   assert.deepEqual(
@@ -244,7 +244,7 @@ test("bahasa dokumen: bayar di tempat saja dan QRIS saja dalam en", () => {
     statusUrl: null,
     locale: "en",
   });
-  assert.deepEqual([qris?.paid?.label, qris?.paid?.method], ["Paid via QRIS", "QRIS online"]);
+  assert.deepEqual([qris?.paid?.label, qris?.paid?.method], ["Paid online", "Online"]);
   assert.equal(doc({ duration_minutes: 60 })?.lines[0].detail, "1 jam");
   assert.equal(doc({ duration_minutes: 45 })?.lines[0].detail, "45 menit");
 });

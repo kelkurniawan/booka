@@ -85,7 +85,7 @@
     "modes": {
       "FULL": {
         "title": "Pay in full when booking",
-        "description": "The full price is paid through QRIS. The safest option against last-minute cancellations.",
+        "description": "The full price is paid upfront, online. The safest option against last-minute cancellations.",
         "fit": "classes, photo sessions, event tickets"
       },
       "DEPOSIT": {
