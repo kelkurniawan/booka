@@ -75,7 +75,8 @@ export function ManualBookingForm({
   const [party, setParty] = useState("");
   const service = services.find((s) => s.id === serviceId);
   const needsParty = service?.party_max != null;
-  const partyNumber = needsParty && party ? Number(party) : null;
+  // Sebelum diisi, jam dimuat untuk jumlah tamu terkecil; menyimpan tetap butuh isian.
+  const partyNumber = needsParty ? Number(party) || (service?.party_min ?? 1) : null;
   // Layanan reservasi tidak memakai staf (Keputusan 10 F8).
   const seat = !!service && isSeatService({ seat_duration_minutes: service.seat_duration_minutes ?? null }, tableMode);
   const showTables = seat && needsParty && tableMode === "TABLE";
@@ -105,7 +106,7 @@ export function ManualBookingForm({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (needsParty && !partyNumber) {
+    if (needsParty && !Number(party)) {
       setMessage(t("form.needParty"));
       return;
     }

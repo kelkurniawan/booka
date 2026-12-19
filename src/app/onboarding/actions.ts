@@ -15,6 +15,7 @@ import {
 } from "@/lib/validations/onboarding";
 
 import { saveOnboarding } from "./save-onboarding";
+import { writeProfile } from "./write-profile";
 
 export type OnboardingState = {
   // "missing_profile" -- lihat komentar di saveOptionalProfile/
@@ -215,7 +216,7 @@ export async function saveOptionalProfile(
   //
   // `.select("merchant_id").maybeSingle()` dipakai, BUKAN update polos --
   // PostgREST melaporkan `error: null` sekalipun UPDATE mengenai NOL baris.
-  // Fungsi ini SENGAJA tetap UPDATE (bukan upsert seperti skipOptionalProfile
+  // Fungsi ini SENGAJA tetap UPDATE (bukan writeProfile seperti skipOptionalProfile
   // /saveProfileFromDashboard di bawah): mengisi blok opsional adalah jawaban
   // SUNGGUHAN, jadi butuh business_category yang sudah pasti terisi lebih
   // dulu (lihat constraint merchant_profiles_category_required_with_answers
@@ -259,7 +260,7 @@ export async function saveOptionalProfile(
 /**
  * Merchant melewati blok opsional. Ditandai, bukan dihapus dari alur.
  *
- * `upsert`, BUKAN update biasa -- sejak business_category menjadi NULLABLE
+ * `writeProfile` (ubah, atau buat bila belum ada), BUKAN update biasa -- sejak business_category menjadi NULLABLE
  * (migration 20260830171027_nullable_business_category.sql), dismissal
  * sudah tidak butuh baris merchant_profiles ada lebih dulu maupun kategori
  * apa pun untuk dicatat: baris "menolak menjawab" secara sah punya
@@ -274,11 +275,8 @@ export async function saveOptionalProfile(
  * payload -- pada konflik (baris sudah ada), PostgREST hanya menulis ulang
  * kolom yang ada di payload, jadi business_category dan jawaban lain yang
  * sudah tersimpan (mis. merchant yang sebelumnya menjawab, lalu melewati
- * blok berikutnya) TIDAK ikut tertimpa NULL. `upsert` aman di sini --
- * `authenticated` punya `insert` penuh plus `update` per kolom yang mencakup
- * seluruh kolom non-kunci (`merchant_id` adalah primary key, bukan kolom
- * yang di-grant update-nya) -- lihat komentar serupa di
- * saveProfileFromDashboard di bawah.
+ * blok berikutnya) TIDAK ikut tertimpa NULL. Alasan tidak
+ * memakai `upsert` ada di write-profile.ts.
  */
 export async function skipOptionalProfile(): Promise<OnboardingState> {
   const t = await getTranslations("onboarding");
@@ -289,14 +287,10 @@ export async function skipOptionalProfile(): Promise<OnboardingState> {
 
   if (!user) redirect(ROUTES.login);
 
-  const { error } = await supabase.from("merchant_profiles").upsert(
-    {
-      merchant_id: user.id,
-      optional_skipped_at: new Date().toISOString(),
-      optional_answered_at: null,
-    },
-    { onConflict: "merchant_id" },
-  );
+  const error = await writeProfile(supabase, user.id, {
+    optional_skipped_at: new Date().toISOString(),
+    optional_answered_at: null,
+  });
 
   if (error) {
     return { status: "error", message: t("saveFailed") };
@@ -313,12 +307,7 @@ export async function skipOptionalProfile(): Promise<OnboardingState> {
  * lewat `skipOptionalProfile`, lalu kembali lewat "Isi sekarang"). Kedua
  * populasi itu sama-sama butuh `KategoriStep` di ProfileNudgeDialog.
  *
- * `upsert` aman DI SINI, berbeda dari `merchants` (lihat komentar 1. di
- * migration `complete_onboarding`): `authenticated` punya `insert` penuh
- * plus `update` per kolom yang mencakup SELURUH kolom non-kunci
- * (`merchant_id` adalah primary key, bukan kolom yang di-grant update-nya),
- * jadi tidak ada masalah grant kolom `id` yang memaksa RPC memakai pola
- * update-lalu-insert di sana.
+ * Alasan tidak memakai `upsert` ada di write-profile.ts.
  *
  * Hanya menulis `business_category`/`business_type_slug` -- pada konflik,
  * PostgREST hanya menulis ulang kolom yang ada di payload, jadi
@@ -349,14 +338,10 @@ export async function saveProfileFromDashboard(
 
   if (!user) redirect(ROUTES.login);
 
-  const { error } = await supabase.from("merchant_profiles").upsert(
-    {
-      merchant_id: user.id,
-      business_category: parsed.data.business_category,
-      business_type_slug: parsed.data.business_type_slug,
-    },
-    { onConflict: "merchant_id" },
-  );
+  const error = await writeProfile(supabase, user.id, {
+    business_category: parsed.data.business_category,
+    business_type_slug: parsed.data.business_type_slug,
+  });
 
   if (error) {
     return { status: "error", message: t("saveFailed") };

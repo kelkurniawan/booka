@@ -49,7 +49,7 @@ type Screen = "kategori" | "profil" | "kebutuhan";
  * saveOptionalProfile. `saveOptionalProfile` (via "Simpan") mensyaratkan
  * business_category sudah terisi (lihat constraint
  * merchant_profiles_category_required_with_answers); layar "kategori" di
- * bawah memastikan itu lewat `saveProfileFromDashboard` (upsert) sebelum
+ * bawah memastikan itu lewat `saveProfileFromDashboard` sebelum
  * kedua komponen itu dipasang.
  */
 export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean }) {
@@ -73,7 +73,7 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
    * ProfileNudge (Server Component) query ulang lalu tidak lagi merender
    * kartu ini karena optional_skipped_at sudah terisi.
    *
-   * `skipOptionalProfile` sendiri sudah upsert (lihat actions.ts), jadi di
+   * `skipOptionalProfile` membuat barisnya sendiri (lihat actions.ts), jadi di
    * sini TIDAK perlu lagi membuat baris `merchant_profiles` lebih dulu untuk
    * merchant yang belum punya baris (`missingProfile`) -- business_category
    * nullable sejak migration 20260830171027_nullable_business_category.sql,
@@ -86,7 +86,7 @@ export function ProfileNudgeDialog({ missingProfile }: { missingProfile: boolean
     startSkip(async () => {
       const result = await skipOptionalProfile();
       // Jalur sukses berakhir lewat redirect() di dalam action, jadi baris di
-      // bawah ini hanya tercapai kalau upsert-nya gagal.
+      // bawah ini hanya tercapai kalau penyimpanannya gagal.
       if (result.status !== "success") {
         setSkipError(result.message ?? tc("errors.saveFailed"));
       }
