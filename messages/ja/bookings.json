@@ -27,7 +27,7 @@
     "BELUM_BAYAR": "未払い",
     "PERMINTAAN": "リクエスト",
     "dpAmount": "前金 {amount}",
-    "noteQris": "QRIS の支払い待ち、あと{minutes}分",
+    "noteQris": "支払い待ち、あと{minutes}分",
     "noteRest": "残額 {amount} は現地でのお支払い",
     "attended": "来店済み",
     "noShow": "来店なし"

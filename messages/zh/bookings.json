@@ -27,7 +27,7 @@
     "BELUM_BAYAR": "未付款",
     "PERMINTAAN": "申请",
     "dpAmount": "定金 {amount}",
-    "noteQris": "等待 QRIS 付款，还剩 {minutes} 分钟",
+    "noteQris": "等待付款，还剩 {minutes} 分钟",
     "noteRest": "尾款 {amount} 到店支付",
     "attended": "已到店",
     "noShow": "未到店"

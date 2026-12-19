@@ -24,7 +24,7 @@
     "aria": "{customer}、{column}、{time}、{code}、{pay}",
     "pay": {
       "request": "リクエスト",
-      "waitingQris": "未払い（QRIS待ち）",
+      "waitingQris": "未払い（オンライン支払い待ち）",
       "free": "無料",
       "paid": "支払い済み",
       "deposit": "前金 {paid}、残り {rest}",
