@@ -30,7 +30,7 @@
     },
     "payment": {
       "title": "Choose how you get paid",
-      "body": "Connect Midtrans or Xendit so customers can pay in full or pay a deposit via QRIS, straight into your own account. Not ready yet? Choose pay on site for each service.",
+      "body": "Connect Midtrans or Xendit so customers can pay in full or pay a deposit, straight into your own account. Not ready yet? Choose pay on site for each service.",
       "cta": "Open Payments"
     },
     "page": {
@@ -68,7 +68,7 @@
         },
         "4": {
           "term": "Last 7 days",
-          "text": "A summary of the number of bookings, money received via QRIS, money paid on site, and no-shows. The Open analytics link is right below it."
+          "text": "A summary of the number of bookings, money received online, money paid on site, and no-shows. The Open analytics link is right below it."
         },
         "5": {
           "term": "Manual booking",
@@ -241,7 +241,7 @@
         },
         "3": {
           "term": "Money in and how customers pay",
-          "text": "Money actually received by date received, split into online QRIS, deposit, paid on site, and table orders. Next to it are the sections by payment method and the balance not yet collected."
+          "text": "Money actually received by date received, split into online payments, deposit, paid on site, and table orders. Next to it are the sections by payment method and the balance not yet collected."
         },
         "4": {
           "term": "Where customers drop off",

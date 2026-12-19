@@ -62,7 +62,7 @@
     "onSiteSummary": "{count, plural, one {# booking} other {# bookings}}, {amount} already marked as paid",
     "weekTitle": "Last 7 days",
     "weekBookings": "Bookings",
-    "weekQris": "Received via QRIS",
+    "weekQris": "Received online",
     "weekOnSite": "Paid on site",
     "weekNoShow": "No-shows",
     "openAnalytics": "Open analytics"

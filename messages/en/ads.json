@@ -131,7 +131,7 @@
         "note": "Includes pay-on-site bookings"
       },
       "paid": {
-        "what": "QRIS payment successful",
+        "what": "Successful online payment",
         "note": "Includes the value in rupiah"
       }
     },

@@ -180,6 +180,16 @@ export default function PrivacyPage() {
       <ul>
         <li>Supabase: basis data, autentikasi, dan penyimpanan berkas, di region Singapura.</li>
         <li>Vercel: hosting aplikasi, di region Singapura. Domain sendiri merchant didaftarkan lewat Vercel.</li>
+        <li>
+          Vercel Web Analytics: menghitung kunjungan ke halaman depan dan halaman
+          jenis usaha Marky, tanpa cookie. Halaman booking, pesanan, dan dashboard
+          tidak ikut dihitung.
+        </li>
+        <li>
+          Pwned Passwords (Have I Been Pwned): memeriksa apakah password baru
+          pernah bocor. Yang dikirim hanya 5 karakter pertama hash password,
+          tanpa email dan tanpa password itu sendiri.
+        </li>
         <li>Google: hanya bila merchant memilih masuk lewat akun Google.</li>
         <li>Midtrans atau Xendit: payment gateway yang dihubungkan merchant sendiri.</li>
         <li>Resend: pengiriman email pemberitahuan dan email akun.</li>

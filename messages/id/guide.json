@@ -30,7 +30,7 @@
     },
     "payment": {
       "title": "Pilih cara menerima uang",
-      "body": "Hubungkan Midtrans atau Xendit supaya pelanggan bisa membayar lunas atau DP lewat QRIS, langsung ke akun Anda. Belum siap? Pilih bayar di tempat di setiap layanan.",
+      "body": "Hubungkan Midtrans atau Xendit supaya pelanggan bisa membayar lunas atau DP, langsung ke akun Anda. Belum siap? Pilih bayar di tempat di setiap layanan.",
       "cta": "Buka Pembayaran"
     },
     "page": {
@@ -68,7 +68,7 @@
         },
         "4": {
           "term": "7 hari terakhir",
-          "text": "Ringkasan jumlah booking, uang masuk via QRIS, uang dibayar di tempat, dan yang tidak datang. Tautan Buka analitik ada di bawahnya."
+          "text": "Ringkasan jumlah booking, uang masuk online, uang dibayar di tempat, dan yang tidak datang. Tautan Buka analitik ada di bawahnya."
         },
         "5": {
           "term": "Booking manual",
@@ -241,7 +241,7 @@
         },
         "3": {
           "term": "Uang masuk dan cara bayar",
-          "text": "Uang yang benar-benar diterima menurut tanggal terima, dipisah QRIS online, DP, bayar di tempat, dan pesanan meja. Di sebelahnya bagian per cara bayar dan sisa yang belum ditagih."
+          "text": "Uang yang benar-benar diterima menurut tanggal terima, dipisah pembayaran online, DP, bayar di tempat, dan pesanan meja. Di sebelahnya bagian per cara bayar dan sisa yang belum ditagih."
         },
         "4": {
           "term": "Di mana pelanggan berhenti",

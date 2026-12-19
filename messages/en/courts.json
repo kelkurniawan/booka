@@ -24,7 +24,7 @@
     "aria": "{customer}, {column}, {time}, {code}, {pay}",
     "pay": {
       "request": "Request",
-      "waitingQris": "Unpaid, waiting for QRIS",
+      "waitingQris": "Unpaid, waiting for online payment",
       "free": "No charge",
       "paid": "Paid",
       "deposit": "Deposit {paid}, {rest} remaining",

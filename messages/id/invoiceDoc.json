@@ -49,10 +49,10 @@
     "pdf": "Unduh PDF"
   },
   "line": {
-    "paidQris": "Dibayar lewat QRIS",
-    "methodQrisOnline": "QRIS online",
-    "paidQrisAndOnSite": "Dibayar lewat QRIS dan di tempat",
-    "methodQrisAnd": "QRIS dan {method}",
+    "paidQris": "Dibayar online",
+    "methodQrisOnline": "Online",
+    "paidQrisAndOnSite": "Dibayar online dan di tempat",
+    "methodQrisAnd": "Online dan {method}",
     "onSiteLower": "di tempat",
     "paidOnSite": "Dibayar di tempat",
     "methodOnSite": "{method} di tempat",

@@ -7,7 +7,7 @@ import type { Database } from "@/types/database";
 
 import { sitemapUsernames } from "./sitemap-merchants";
 
-test("sitemapUsernames: menyaring is_demo = false dan membuang username kosong", async () => {
+test("sitemapUsernames: hanya merchant bukan demo dengan layanan aktif, tanpa username kosong", async () => {
   const filters: [string, unknown][] = [];
   const chain: Record<string, unknown> = {
     select: () => chain,
@@ -17,7 +17,10 @@ test("sitemapUsernames: menyaring is_demo = false dan membuang username kosong",
   };
   const client = { from: () => chain } as unknown as SupabaseClient<Database>;
   assert.deepEqual(await sitemapUsernames(client), ["budi"]);
-  assert.deepEqual(filters, [["is_demo", false]]);
+  assert.deepEqual(filters, [
+    ["is_demo", false],
+    ["services.is_active", true],
+  ]);
 });
 
 test("sitemapUsernames: galat query dilempar", async () => {

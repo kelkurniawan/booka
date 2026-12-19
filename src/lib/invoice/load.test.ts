@@ -59,10 +59,10 @@ const client = () => fakeClient({ invoices: { data: invoice } }).client as unkno
 test("invoice dashboard mengikuti bahasa booking, bukan bahasa dashboard", async () => {
   const en = await load(client(), { ...row, locale: "en" });
   assert.equal(en?.locale, "en");
-  assert.equal(en?.paid?.label, "Paid via QRIS");
+  assert.equal(en?.paid?.label, "Paid online");
   const id = await load(client(), { ...row, locale: "id" });
   assert.equal(id?.locale, "id");
-  assert.equal(id?.paid?.label, "Dibayar lewat QRIS");
+  assert.equal(id?.paid?.label, "Dibayar online");
 });
 
 test("booking tanpa bahasa (booking lama, booking manual) mendapat invoice Indonesia", async () => {

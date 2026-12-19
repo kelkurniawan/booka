@@ -1,0 +1,30 @@
+# Salin folder ini ke repo PRIVAT. Jangan dijalankan dari repo booka: repo itu publik,
+# dan artifact repo publik bisa diunduh siapa saja yang login ke GitHub.
+name: Cadangan basis data
+on:
+  schedule:
+    - cron: "17 19 * * *" # 02:17 WIB
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cadangan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Tolak repo publik
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+      - uses: actions/checkout@v4
+      - run: ./backup.sh hasil
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marky-${{ github.run_id }}
+          path: hasil/*.enc
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

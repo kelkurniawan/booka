@@ -24,7 +24,7 @@
     "aria": "{customer}, {column}, {time}, {code}, {pay}",
     "pay": {
       "request": "Permintaan",
-      "waitingQris": "Belum bayar, menunggu QRIS",
+      "waitingQris": "Belum bayar, menunggu pembayaran online",
       "free": "Tanpa biaya",
       "paid": "Lunas",
       "deposit": "DP {paid}, sisa {rest}",

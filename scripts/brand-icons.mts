@@ -26,7 +26,7 @@ async function write(path: string, data: string | Buffer) {
 const plain = markSvg({ color: INK_HEX });
 const tile = markSvg({
   color: PAPER_HEX,
-  tile: { background: INK_HEX, radius: 22, scale: 0.66 },
+  tile: { background: INK_HEX, radius: 22, scale: 0.62 },
 });
 
 await write("src/app/icon.svg", `${markSvg({ adaptive: true })}\n`);

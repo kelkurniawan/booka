@@ -32,7 +32,7 @@ Arah visual yang mengikat semua UI Marky. Disusun untuk dibaca agen (antislop R-
 
 ## Logo
 
-- Simbol "Cap m": cap bersudut membulat, miring 8 derajat, huruf m dilubangi. Kanvas: https://claude.ai/artifact/EcQsGazAHZAP9ULhzKuiMx, spek: `docs/superpowers/specs/2026-11-22-marky-logo-design.md`.
+- Simbol "Lingkar": huruf m yang dilingkari spidol, seperti tanggal di kalender (DECISIONS #53). Kanvas: https://claude.ai/artifact/PdFGNLVPzARKkNDBEJkNtL, papan C. Dipakai sementara, pemilik masih mencari simbol yang lebih pas.
 - Satu sumber bentuk: `src/lib/brand/mark.ts`. Komponen: `MarkyMark`, `MarkyLogo`, `MarkyLoader` di `src/components/brand/marky-mark.tsx`. Ikon statis dibuat ulang dengan `npm run brand:icons`.
 - Satu warna saja: tinta di landing, `currentColor` di dashboard, kertas di atas latar gelap. Coral tidak untuk favicon atau dashboard. Tanpa gradasi atau glow.
 - Tulisan "marky" huruf kecil, General Sans 700, `letter-spacing: -0.05em`.

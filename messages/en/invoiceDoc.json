@@ -49,10 +49,10 @@
     "pdf": "Download PDF"
   },
   "line": {
-    "paidQris": "Paid via QRIS",
-    "methodQrisOnline": "QRIS online",
-    "paidQrisAndOnSite": "Paid via QRIS and on site",
-    "methodQrisAnd": "QRIS and {method}",
+    "paidQris": "Paid online",
+    "methodQrisOnline": "Online",
+    "paidQrisAndOnSite": "Paid online and on site",
+    "methodQrisAnd": "Online and {method}",
     "onSiteLower": "on site",
     "paidOnSite": "Paid on site",
     "methodOnSite": "{method} on site",

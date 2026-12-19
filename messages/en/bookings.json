@@ -27,7 +27,7 @@
     "BELUM_BAYAR": "Unpaid",
     "PERMINTAAN": "Request",
     "dpAmount": "Deposit {amount}",
-    "noteQris": "Waiting for QRIS, {minutes, plural, one {# minute} other {# minutes}} left",
+    "noteQris": "Waiting for payment, {minutes, plural, one {# minute} other {# minutes}} left",
     "noteRest": "{amount} balance due on site",
     "attended": "Attended",
     "noShow": "No-show"

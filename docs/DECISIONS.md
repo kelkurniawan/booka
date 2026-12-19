@@ -834,3 +834,23 @@ Spek: `docs/superpowers/specs/2026-12-02-bahasa-design.md`. Rencana dan laporan:
 10. **Terjemahan en dibuat AI, tinjauan penutur asli menyusul.**
 
 **Migration:** `20261207000100` (`p_locale` pada RPC booking dan pesanan, `en` masuk `reserved_usernames`, kolom `bookings.locale`/`orders.locale`). Wajib diterapkan ke produksi SEBELUM deploy; sudah diterapkan ke produksi 2026-12-03.
+
+## 52. Teks landing ditulis ulang (2026-12-19)
+
+1. **Teks landing dan `/untuk/*` menyimpang dari papan `docs/design/landing/`.** Pemilik meminta kalimat yang lebih wajar dan tidak terasa buatan AI. Slogan dan penutup yang berulang di tiap halaman ("masuk sendiri", "Cara bayar dipilih per layanan") diganti kalimat biasa. Tata letak tidak berubah. `messages/*/landing.json` dan `messages/*/industries.json` adalah sumber teksnya.
+2. **Judul dan H1 memakai kata yang dicari orang**, misalnya "aplikasi booking salon", karena nama merek belum dicari. Riset kata kuncinya disimpan pemilik di luar repo karena repo ini publik.
+3. **WhatsApp tetap disebut "segera hadir"**, dan tidak ada klaim atau testimoni baru.
+
+## 53. Simbol logo diganti "Lingkar" (2026-12-19)
+
+1. **Simbol "Cap m" diganti "Lingkar"**: huruf m yang dilingkari spidol, seperti orang menandai tanggal di kalender. Pemilik menilai Cap m membosankan dan terasa buatan AI. Sembilan arah ditimbang di https://claude.ai/artifact/PdFGNLVPzARKkNDBEJkNtL.
+2. **Pilihan ini sementara.** Pemilik belum sepenuhnya suka. Karena itu bentuknya tetap satu sumber di `src/lib/brand/mark.ts`: ganti di sana, jalankan `npm run brand:icons`, lalu buat ulang gambar pemasaran.
+3. **Aturan lain tidak berubah**: satu warna, tanpa coral di favicon dan dashboard, tulisan "marky" General Sans 700.
+4. **Risiko yang belum dicek:** kemiripan merek di PDKI DJKI. Sekilas simbolnya juga bisa terbaca seperti tanda "@".
+
+## 54. Persiapan rilis tanpa paket berbayar (2026-12-19)
+
+1. **Cek password bocor dilakukan app sendiri** (`src/lib/auth/leaked-password.ts`) karena versi Supabase hanya ada di paket Pro. Hanya 5 karakter pertama hash SHA-1 yang dikirim ke Pwned Passwords. Gagal terbuka: layanan mati tidak menghalangi pendaftaran. Panggilan langsung ke API Auth Supabase tidak ikut dicek.
+2. **Vercel Web Analytics hanya di landing** (`(marketing)/layout.tsx`), supaya token pesanan di URL tidak pernah terkirim.
+3. **Sitemap hanya memuat merchant dengan layanan aktif.** Halaman kosongnya sendiri tetap bisa dibuka.
+4. **Cadangan terenkripsi di luar Supabase** lewat repo GitHub privat, bukan basis data kedua: salinan yang terus ditimpa ikut menyalin data yang rusak atau terhapus. Panduan di `docs/BACKUP.md`.
