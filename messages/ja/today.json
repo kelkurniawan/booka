@@ -62,7 +62,7 @@
     "onSiteSummary": "予約{count}件、{amount}が支払い済みに設定されています",
     "weekTitle": "直近7日間",
     "weekBookings": "予約",
-    "weekQris": "QRIS入金",
+    "weekQris": "オンライン入金",
     "weekOnSite": "店頭支払い",
     "weekNoShow": "来店なし",
     "openAnalytics": "分析を開く"

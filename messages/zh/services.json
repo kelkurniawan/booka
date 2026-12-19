@@ -85,7 +85,7 @@
     "modes": {
       "FULL": {
         "title": "预约时全额付款",
-        "description": "全部费用通过 QRIS 支付。最能避免临时取消。",
+        "description": "全部费用提前在线支付。最能避免临时取消。",
         "fit": "课程、拍照、活动门票"
       },
       "DEPOSIT": {

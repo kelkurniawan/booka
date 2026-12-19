@@ -38,7 +38,7 @@
     },
     "BELUM_BAYAR": {
       "name": "未払い",
-      "rest": "、現地払いまたは QRIS の支払い待ち"
+      "rest": "、現地払いまたは支払い待ち"
     },
     "PERMINTAAN": {
       "name": "リクエスト",

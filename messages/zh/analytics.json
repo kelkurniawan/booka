@@ -15,7 +15,7 @@
     "groupDrop": "客户在哪里流失",
     "groupWhen": "何时、什么卖得好",
     "groupSource": "客户从哪里来",
-    "footnote": "收入统计的是已付清的款项：在线 QRIS、定金，以及已标记的到店付款。访问量按浏览器会话统计，不使用跟踪 Cookie。",
+    "footnote": "收入统计的是已付清的款项：在线付款、定金，以及已标记的到店付款。访问量按浏览器会话统计，不使用跟踪 Cookie。",
     "loading": "正在加载数据分析...",
     "failed": "无法加载数据分析。您的数据是安全的；这是连接或我们服务器的问题。"
   },
@@ -136,7 +136,7 @@
     "viewAsTable": "以表格查看"
   },
   "revenue": {
-    "online": "在线 QRIS",
+    "online": "在线付款",
     "deposit": "定金",
     "onSite": "到店付款",
     "orders": "桌边点单",
@@ -154,7 +154,7 @@
     "previous": "上一周期"
   },
   "payment": {
-    "gateway": "在线 QRIS",
+    "gateway": "在线付款",
     "cash": "到店现金",
     "qrisCashier": "收银台 QRIS",
     "transfer": "转账",
@@ -162,7 +162,7 @@
     "sub": "已到账 {amount}",
     "empty": "{period}内没有付款。",
     "donutVia": "通过",
-    "donutOnline": "在线 QRIS",
+    "donutOnline": "在线付款",
     "owed": "尚未到店收取",
     "dpHeld": "已收定金，余款到店付",
     "caption": "按付款方式统计的收入",

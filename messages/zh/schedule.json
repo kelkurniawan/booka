@@ -38,7 +38,7 @@
     },
     "BELUM_BAYAR": {
       "name": "未付款",
-      "rest": "，到店支付或等待 QRIS 付款"
+      "rest": "，到店支付或等待付款"
     },
     "PERMINTAAN": {
       "name": "申请",
